@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090b16">
-<meta name="emberblade" content="ascension-1">
+<meta name="emberblade" content="ascension-1.1">
 <title>烬刃 · 五境篇 | Good Game Boy</title>
 <style>
 :root{--paper:#fff6db;--gold:#f3cc8b;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;--black:#070a13;--red:#e93a24;--s:min(1vw,1.98vh)}
@@ -3135,6 +3135,18 @@ window.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'&&!touchMode){touchMode=true;tools()}
  if(e.target.closest('button')?.id!=='sound')unlock()
 },{capture:true});
+// Keep native zoom gestures out of combat. Pointer events still drive each key.
+function guardCombatGesture(e){
+ if(mode!=='play'||nameGate.open||!touchMode||!e.cancelable)return;
+ const el=e.target;
+ if(el.closest?.('#tools,#veil,#nameGate,input,textarea,a'))return;
+ if(el.closest?.('#touch button')||e.type.startsWith('gesture')||
+    e.type==='dblclick'||e.touches?.length>1||e.type==='touchend')e.preventDefault()
+}
+for(const event of ['touchstart','touchmove','touchend','gesturestart','gesturechange','gestureend','dblclick']){
+ document.addEventListener(event,guardCombatGesture,{capture:true,passive:false})
+}
+
 for(let b of document.querySelectorAll('#touch button')){
  b.innerHTML=icon(b.dataset.k);
  b.addEventListener('pointerdown',e=>{
