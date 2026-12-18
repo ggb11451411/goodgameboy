@@ -1,2 +1,0 @@
-# goodgameboy
-GGB Gaming Webside 
