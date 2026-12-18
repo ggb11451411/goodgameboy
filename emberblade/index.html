@@ -249,14 +249,48 @@ kbd{display:flex;justify-content:center;align-items:center;border:1px solid #f5d
 #contact a:hover,#contact button:hover{color:white}
 #contact button:after{content:'';height:1em;border-right:1px solid #e9bc7866;margin-left:12px}
 @media(orientation:portrait){#contact{top:calc(100% + 6px)}#contact a,#contact button{min-height:32px}}
+#nameGate{padding:0;margin:auto;color:#fff4db;background:linear-gradient(150deg,#29191bfa,#11101bf9 60%,#1a1018fa);width:min(430px,91vw);border:1px solid #d7ac6688;border-radius:7px;box-shadow:0 18px 90px #03010c99,0 0 0 4px #100910aa;max-height:calc(100dvh - 24px);overflow:auto;touch-action:pan-y}
+#nameGate::backdrop{background:radial-gradient(ellipse,#0e071142,#020613a6);backdrop-filter:blur(3px)}
+#naming{text-align:center;padding:clamp(20px,4.5vh,38px) clamp(20px,6vw,38px) 14px;touch-action:pan-y}
+#naming .sign{display:flex;align-items:center;justify-content:center;gap:15px;font:600 14px var(--serif);letter-spacing:.25em;color:#f7c884}
+.sign span{width:50px;height:1px;background:linear-gradient(90deg,transparent,#e1b277)}
+.sign span:last-child{transform:rotate(180deg)}
+#nameTitle{outline:none;font:700 clamp(26px,6vw,34px)/1.35 var(--serif);letter-spacing:.1em;margin:13px 0 9px}
+#nameHelp,#nameHint{font:14px/1.5 system-ui,sans-serif;color:#e6d7c2;margin:0 0 22px}
+#nameHint{text-align:left;color:#cabbab;font-size:12px;margin:7px 0 18px;min-height:18px}
+#nameHint.invalid{color:#ff9e82}
+#naming .entry{display:flex;align-items:center;gap:8px;border:1px solid #d8b88088;border-radius:4px;background:#090811bb;padding:0 13px}
+#naming .entry:focus-within{border-color:#ffe7a6}
+#nickname{font:19px/1.4 var(--serif);width:100%;min-width:0;padding:13px 0;outline:none;background:none;color:#fff4dd;caret-color:#ffcc80;border:none;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#nickname::placeholder{color:#a3958c}
+#lengthMark{font:13px system-ui;white-space:nowrap;color:#e3c796}
+#naming button{touch-action:manipulation;min-height:42px;font:600 15px var(--serif);letter-spacing:.1em}
+#naming button:focus-visible,#rename:focus-visible{outline:2px solid #f7c884}
+#naming #nameSave{width:100%;font-size:19px;letter-spacing:.26em;background:linear-gradient(110deg,#951e13,#bd3523 45%,#9e1d11);border:1px solid #ffb97788;border-radius:4px;min-height:49px}
+#naming .minor{margin-top:5px;display:flex;justify-content:center;gap:30px;color:#efd3a5}
+#rename{max-width:11em;overflow:hidden}
+@media(max-height:470px){#naming{padding:14px 23px 4px}#nameTitle{font-size:23px;margin:0 0 5px}#naming .sign{display:none}#nameHelp{margin-bottom:10px}#nameHint{margin:4px 0 9px}#nickname{padding:7px 0}#naming #nameSave{min-height:39px}#naming .minor{margin:0}}
+@media(max-width:480px){#contact{gap:8px;padding:0 9px}#contact button:after{margin-left:8px}}
 </style>
 </head>
 <body>
+<dialog id="nameGate" aria-labelledby="nameTitle">
+ <form id="naming" novalidate>
+  <div class="sign" aria-hidden="true"><span></span>烬 刃<span></span></div>
+  <h1 id="nameTitle" tabindex="-1" autofocus>留下你的名号</h1>
+  <p id="nameHelp">名号将公开显示在排行榜上，请使用昵称。</p>
+  <label class="entry"><input id="nickname" aria-label="玩家名号" aria-describedby="nameHint" type="text" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" enterkeyhint="done" placeholder="输入名号"><span id="lengthMark">0 / 12</span></label>
+  <div id="nameHint" aria-live="polite"></div>
+  <button id="nameSave" type="submit">确认名号</button>
+  <div class="minor"><button id="anonymous" type="button">匿名出发</button><button id="nameCancel" type="button" hidden>取消</button></div>
+ </form>
+</dialog>
+
 <div id="stage">
  <div id="frame" hidden>
   <canvas id="screen" aria-label="烬刃 · 五章连战"></canvas>
   <div id="introScene" hidden>
-   <div class="actNo">第一章</div>
+   <div class="actNo" id="namePlate">第一章</div>
    <div class="actPlace">红枫坂</div>
    <div class="actHint">向右前进 <i>›</i><i>›</i></div>
   </div>
@@ -276,7 +310,7 @@ kbd{display:flex;justify-content:center;align-items:center;border:1px solid #f5d
   <button class="dash" data-k="dash" aria-label="闪避"></button><button class="guard" data-k="guard" aria-label="弹反"></button><button class="skill" data-k="skill" aria-label="一闪"></button>
  </div>
  <div id="tools">
-  <div id="contact" hidden><button type="button" id="ranking">排行榜</button><a title="ggbwonanshen@gmail.com" href="mailto:ggbwonanshen@gmail.com?subject=烬刃%20问题反馈">问题反馈</a></div>
+  <div id="contact" hidden><button id="rename" aria-label="更改名号">起名</button><button type="button" id="ranking">排行榜</button><a title="ggbwonanshen@gmail.com" href="mailto:ggbwonanshen@gmail.com?subject=烬刃%20问题反馈">问题反馈</a></div>
   <button id="loadRun" hidden>读取存档</button>
   <button id="sound" class="round"></button><button id="full" class="round"></button><button id="pause" class="round" hidden></button>
  </div>
@@ -632,6 +666,64 @@ function drawEncounter(){
 }
 // Local builds never report runs. Network work stays outside the simulation.
 const live=location.protocol==='https:'&&['goodgameboy.com','www.goodgameboy.com'].includes(location.hostname);
+const nameGate=$('nameGate'), field=$('nickname');
+let playerName=getData('nickname'), profileRequest=null, editing=false;
+const cleaned=value=>value.normalize('NFKC').trim().replace(/ +/g,' ');
+const usable=value=>/^[\p{L}\p{N} _·-]{1,12}$/u.test(value)&&/[\p{L}\p{N}]/u.test(value);
+if(typeof playerName!=='string'||(playerName&&!usable(playerName)))playerName=null;
+function nameLabel(){
+ $('rename').textContent=playerName?'改名':'起名';
+ $('rename').title=playerName||'匿名浪人';
+ $('namePlate').textContent=playerName?'第一章 · '+playerName:'第一章';
+}
+function pushProfile(){
+ if(!live||!getData('profilePending')||playerName===null)return;
+ if(profileRequest)return profileRequest;
+ if(!getData('player')&&crypto.randomUUID)setData('player',crypto.randomUUID());
+ const player=getData('player'),nickname=playerName;
+ if(!player)return;
+ profileRequest=fetch('https://emberblade-momiji-71257.glitteringlatch32.chatgpt.site/api/run',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'profile',player,nickname}),signal:AbortSignal.timeout(7000)})
+ .then(res=>{if(res.ok&&getData('nickname')===nickname)setData('profilePending',false)})
+ .catch(()=>{}).finally(()=>{profileRequest=null;if(playerName!==nickname)pushProfile()});
+ return profileRequest
+}
+function checkField(show=false){
+ const name=cleaned(field.value),n=Array.from(name).length;
+ $('lengthMark').textContent=n+' / 12';
+ const bad=(n||show)&&!usable(name);
+ $('nameHint').textContent=bad?(n>12?'最多 12 个字':!n?'请输入名号，或选择匿名':'请用中文、字母或数字，可加空格、·、-、_'):'1–12 个字，可用中文、字母或数字';
+ $('nameHint').classList.toggle('invalid',!!bad);
+ field.setAttribute('aria-invalid',String(!!bad));
+ return usable(name)
+}
+function fitGate(){
+ if(!nameGate.open)return;
+ const v=window.visualViewport;
+ if(!v)return;
+ nameGate.style.maxHeight=Math.max(120,v.height-18)+'px';
+ nameGate.style.top=Math.round(v.offsetTop+v.height/2)+'px';
+ nameGate.style.bottom='auto';nameGate.style.marginBlock='0';
+ nameGate.style.transform='translateY(-50%)'
+}
+function openName(){
+ if(nameGate.open||locked)return;
+ editing=playerName!==null;clearInput();
+ $('nameTitle').textContent=editing?'更改名号':'留下你的名号';
+ $('nameCancel').hidden=!editing;
+ $('anonymous').textContent=editing?'恢复匿名':'匿名出发';
+ $('nameSave').textContent=editing?'保存名号':'确认出发';
+ field.value=playerName||'';checkField();
+ nameGate.showModal();fitGate();
+ if(!touchMode){field.focus({preventScroll:true});field.select()}
+}
+function finishName(name){
+ const prev=playerName;
+ playerName=name;setData('nickname',name);
+ if(name!==prev&&(name||getData('player')))setData('profilePending',true);
+ nameLabel();nameGate.close();clearInput();last=performance.now();chime(570);
+ pushProfile();
+}
+
 let uploading=false;
 async function flushScores(){
  if(!live||uploading)return;
@@ -664,6 +756,7 @@ async function board(ret,hard=false){
  if(!live)return;
  let host=$('storage'),current=activeMenu;host.style.maxHeight='39dvh';
  try{
+  await pushProfile();
   const res=await fetch('https://emberblade-momiji-71257.glitteringlatch32.chatgpt.site/api/board?hard='+Number(hard),{cache:'no-store',signal:AbortSignal.timeout(7000)});
   if(!res.ok)throw Error();
   const data=await res.json();if(current!==activeMenu)return;
@@ -672,7 +765,7 @@ async function board(ret,hard=false){
   function row(t){let el=document.createElement('p');el.textContent=t;host.append(el)}
   row('按过关数、用时、死亡数排序 · 每人最佳成绩');
   if(!data.top.length)row('还没有过关记录');
-  data.top.forEach((a,i)=>row((i+1)+'　浪人 '+a.alias+'　'+a.stage+'/15　'+clock(a.frames)+'　倒下 '+a.deaths+' 次'));
+  data.top.forEach((a,i)=>row((i+1)+'　'+(a.nickname?a.nickname+' · '+a.alias:'浪人 '+a.alias)+'　'+a.stage+'/15　'+clock(a.frames)+'　倒下 '+a.deaths+' 次'));
   host.scrollTop=0
  }catch{if(current===activeMenu)$('words').textContent='未连接到榜单，请稍后重试。'}
 }
@@ -711,6 +804,7 @@ function fade(fn){
 }
 function resume(){mode='play';back=null;activeMenu=[];$('veil').hidden=true;$('frame').hidden=false;$('title').hidden=true;tools();clearInput();last=performance.now()}
 function pause(){
+ if(nameGate.open)return;
  if(mode!=='play'||locked||hero.hp<=0||ending)return;
  if(atEntrance){
   let options=[['play','继续第一章',resume]];
@@ -1502,6 +1596,7 @@ function updateBolts(){
  bolts=bolts.filter(b=>b.life>0)
 }
 function step(){
+ if(nameGate.open)return;
  clockT++;
  if(mode!=='play'||locked)return;
  if(shake>0)shake*=.84;if(blink>0)blink--;if(hurt>0)hurt--;
@@ -2229,6 +2324,7 @@ function resize(){
  if(hero){$('stats').textContent=clock(run.time)+'　 ·　斩敌 '+run.kills+'　 ·　弹反 '+run.parries;cam=clamp(hero.x-W*.36,0,max(0,world-W));render()}
 }
 function keydown(e){
+ if(nameGate.open||e.isComposing||e.target===field)return;
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  let k=e.code;
  if(k==='Tab'||(k==='Enter'&&e.target.closest?.('#contact')))return;
@@ -2290,6 +2386,17 @@ function loop(now){
  }
  requestAnimationFrame(loop)
 }
+$('naming').onsubmit=e=>{e.preventDefault();if(checkField(true))finishName(cleaned(field.value));else field.focus()};
+field.oninput=e=>{if(!e.isComposing)checkField()};
+field.oncompositionend=()=>checkField();
+$('anonymous').onclick=()=>finishName('');
+$('nameCancel').onclick=()=>nameGate.close();
+nameGate.oncancel=e=>{if(!editing){e.preventDefault();finishName('')}};
+$('rename').onclick=openName;
+window.visualViewport?.addEventListener('resize',fitGate);
+window.visualViewport?.addEventListener('scroll',fitGate);
+nameLabel();
+if(live){pushProfile();addEventListener('online',pushProfile);setInterval(pushProfile,45000)}
 window.addEventListener('keydown',keydown);
 window.addEventListener('keyup',e=>release(e.code));
 window.addEventListener('resize',resize);
@@ -2297,7 +2404,7 @@ document.addEventListener('fullscreenchange',()=>{tools();resize()});
 document.addEventListener('webkitfullscreenchange',()=>{tools();resize()});
 window.addEventListener('blur',()=>{clearInput();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause()}if(!document.hidden&&audio)unlock();last=performance.now()});
-window.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('contextmenu',e=>{if(!nameGate.open)e.preventDefault()});
 window.addEventListener('pointerdown',e=>{
  if(e.pointerType==='touch'&&!touchMode){touchMode=true;tools()}
  if(e.target.closest('button')?.id!=='sound')unlock()
@@ -2317,7 +2424,7 @@ for(let b of document.querySelectorAll('#touch button')){
 $('ranking').onclick=()=>{if(mode==='play'&&!locked)board(resume)};
 setButton('pause','pause','暂停');$('pause').onclick=pause;$('sound').onclick=toggleSound;$('full').onclick=toggleFull;
 $('loadRun').onclick=()=>{if(atEntrance&&mode==='play'&&!locked)chooseSave(resume)};
-ink();$('emblem').src=$('logo').toDataURL();resize();firstChapter();if(['#board','#ranking'].includes(location.hash))board(resume);requestAnimationFrame(loop);
+ink();$('emblem').src=$('logo').toDataURL();resize();firstChapter();if(['#board','#ranking'].includes(location.hash))board(resume);else if(playerName===null)openName();requestAnimationFrame(loop);
 
 </script>
 </body>
