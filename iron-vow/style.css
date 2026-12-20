@@ -324,3 +324,4 @@ body.touch.playing #touch{display:block}body.touch #keys,body:not(.playing) :is(
 }
 @media(max-height:420px) and (orientation:landscape){.config{gap:1.06vh}#kit{line-height:1.16}#attributes{font-size:10px}#keys{gap:.8em;font-size:10px}}
 @media(max-width:520px){.rail{gap:5px}.rail>div{height:5px}#attributes{font-size:12px}}
+#digits{pointer-events:auto;text-decoration:none;cursor:pointer;-webkit-touch-callout:default}

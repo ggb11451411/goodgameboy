@@ -504,6 +504,7 @@ $('create').onclick=()=>connect('')
 function restoreLobby(){
  locked=false;duel=null;room.active=false;screen('select')
  $('digits').textContent=room.code
+ $('digits').href=new URL('./',location.href).href+'#join='+room.code
  $('botConfig').hidden=true;$('private').hidden=false
  $('homeBtn').lastChild.textContent='退出房间'
  $('netStatus').hidden=$('lag').hidden=true
@@ -544,9 +545,10 @@ async function connect(code){
    $('roomMsg').textContent=e.reason?e.message:'房间暂时连不上，请检查网络后重试'
  }
 }
+$('digits').onclick=e=>{e.preventDefault();$('invite').click()}
 $('invite').onclick=async()=>{
  if(!room)return
- const code=room.code,url=new URL('./',location.href).href+'#join='+code
+ const code=room.code,url=$('digits').href
  try{
    await navigator.clipboard.writeText(url)
    tip('邀请链接已复制，发给好友即可')

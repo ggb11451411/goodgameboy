@@ -74,7 +74,7 @@ export class Link{
    }catch{this.pc?.close()}
  }
  async sync(direct){
-   this.busy=true
+   this.busy=true;this.urgent=false
    const rtc=this.rtc,clear=direct||(this.paired&&now()-this.started>35000)
    try{
      const data=await api({...this.auth,op:'sync',packet:this.packet(),rtc,clear})
@@ -89,7 +89,7 @@ export class Link{
        this.pc.setRemoteDescription({type:'answer',sdp:data.rtc}).catch(()=>this.pc?.close())
      }
      this.readPacket(data.packet)
-     this.nextHTTP=now()+(direct?18000:!this.paired?805:this.active?41:211)
+     this.nextHTTP=now()+(direct?18000:!this.paired?805:this.urgent?0:this.active?34:211)
    }catch(e){
      if(this.dead)return
      if((e.reason==='gone'||e.reason==='version')&&!this.direct)return this.fail(e.message)
@@ -113,7 +113,7 @@ export class Link{
  }
  flush(){
    this.lastTx=0
-   if(!this.direct)this.nextHTTP=0
+   if(!this.direct){this.nextHTTP=0;this.urgent=true}
    this.tick()
  }
  fail(text){

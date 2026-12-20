@@ -10,7 +10,7 @@ export const separation=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 const attacking=a=>a?.kind==='attack'&&!a.resolved
 export const dodgeCost=32,rushCost=46
 export const forward=([x,z])=>z>.32&&z>Math.abs(x)*.85
-export const canRush=f=>f.action?.kind==='dodge'&&f.action.dz>.64&&f.action.t<=.32&&forward(f.move)
+export const canRush=(f,slack=0)=>f.action?.kind==='dodge'&&f.action.dz>.64&&f.action.t<=.32+slack&&forward(f.move)
 export const parryWindow=.16
 // Only network bouts use this allowance. A host tell must travel out and a
 // response back; a visitor's input has already spent one leg in transit.
@@ -46,14 +46,14 @@ export class Duel{
    }
    return false
  }
- command(kind,f=this.player){
+ command(kind,f=this.player,slack=0){
   if(this.phase!=='play'||!['attack','dodge'].includes(kind))return false
-  if(kind==='dodge'&&canRush(f)){
+  if(kind==='dodge'&&canRush(f,slack)){
     if(f.stamina<rushCost-dodgeCost)return false
-    const covered=f.weapon.evade*(1-cos(PI*f.action.t/.32))*.5
+    const covered=f.weapon.evade*(1-cos(PI*min(1,f.action.t/.32)))*.5
     f.stamina-=rushCost-dodgeCost;f.rest=1.31;f.buffer=null
     const wind=.322+(this.online?transit(this.rtt)*(f.ai?.5:1):0)
-    f.action={...timer('rush',wind+.548,f.dir),angle:f.angle,wind,distance:1.23-.62*covered,resolved:false}
+    f.action={...timer('rush',wind+.548,f.dir),angle:f.angle,wind,distance:1.25-.62*covered,resolved:false}
     this.emit('rush',f);return true
   }
   if(this.start(f,kind))return true

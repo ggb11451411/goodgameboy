@@ -1,5 +1,5 @@
 // One simulation, two views. Only the host advances the clock or computes a hit.
-import {Duel,titles,transit,cueTime,parryWindow,fakeWindow,forward,dodgeCost,rushCost} from './duel.js'
+import {Duel,titles,transit,cueTime,parryWindow,fakeWindow,forward,canRush,dodgeCost,rushCost} from './duel.js'
 import {heroes} from './roster.js'
 const n=(x,a=-100,b=100)=>Number.isFinite(x)?Math.min(b,Math.max(a,x)):0
 const q=x=>Math.round(x*1000)/1000
@@ -32,11 +32,18 @@ function reflect(f,s){
    dx:n(a[5]),dz:n(a[6]),progress:n(a[7]),resolved:!!a[8],blocked:!!a[9],missed:!!a[10],travel:n(a[11],0,.65),rule:kind==='attack'?f.weapon:null})
 }
 export class Challenger{
- constructor(){this.commands=[];this.next=0;this.seen=0;this.vector=[0,0]}
+ constructor(clock=()=>performance.now()){this.clock=clock;this.commands=[];this.next=0;this.seen=0;this.vector=[0,0]}
  send(cmd,value,d,rtt=0){
    if(this.commands.length>=24)return
    const seq=++this.next
-   this.commands.push([seq,cmd,value,moves(this.vector)])
+   // Preserve the local tap pair even if both inputs arrive in a single relay poll.
+   let pair=0
+   if(cmd==='dodge'&&forward(this.vector)){
+     const time=this.clock()
+     if(this.tap&&time-this.tap.time<=320)pair=this.tap.seq
+     this.tap=pair?null:{seq,time}
+   }else if(cmd!=='dir')this.tap=null
+   this.commands.push([seq,cmd,value,moves(this.vector),pair])
    if(!d||d.phase!=='play')return
    // Anticipate our own pose, never a hit, health change or a remote action.
    // The next acknowledged snapshot always supersedes this animation.
@@ -48,7 +55,7 @@ export class Challenger{
    }else if(!a&&cmd==='attack'&&f.stamina>=f.weapon.cost){
      const wind=f.weapon.wind+.5*transit(rtt)
      this.local={seq,action:{kind:'attack',t:0,dir:f.dir,wind,rule:f.weapon,duration:wind+f.weapon.recover}}
-   }else if(cmd==='dodge'&&a?.kind==='dodge'&&a.dz>.64&&a.t<=.32&&forward(this.vector)&&f.stamina>=(this.local?rushCost:rushCost-dodgeCost)){
+   }else if(cmd==='dodge'&&pair&&a?.kind==='dodge'&&a.dz>.64&&forward(this.vector)&&f.stamina>=(this.local?rushCost:rushCost-dodgeCost)){
      const wind=.322+.5*transit(rtt)
      this.local={seq,action:{kind:'rush',t:0,dir:f.dir,wind,duration:wind+.548}}
    }else if(!a&&cmd==='dodge'&&f.stamina>=dodgeCost){
@@ -60,6 +67,7 @@ export class Challenger{
  apply(d,frame,signal){
    if(!phases.includes(frame.phase)||!Array.isArray(frame.actors)||!frame.actors.every(Array.isArray)||frame.actors.length!==2)return
    if(!Array.isArray(frame.stats)||!Array.isArray(frame.w)||!Array.isArray(frame.log))return
+   if(frame.index!==d.index||frame.phase!=='play')this.tap=null
    if(frame.index!==d.index){d.list.forEach(f=>f.smoothed=false)}
    this.commands=this.commands.filter(([i])=>i>frame.ack)
    d.phase=frame.phase;d.elapsed=n(frame.t,0,1e7);d.index=n(frame.index,0,4)
@@ -111,13 +119,24 @@ export class Referee{
    if(!Array.isArray(cmds))return
    for(const a of cmds.slice(0,24)){
      if(!Array.isArray(a)||a[0]!==this.ack+1)continue
-     this.ack=a[0];const [,cmd,value,at]=a
+     this.ack=a[0];const [,cmd,value,at,pair]=a
      if(cmd==='choice'&&d.phase==='choice'&&d.winner===f)d.decide(value===true)
      if(d.phase!=='play'&&d.phase!=='intro')continue
      if(cmd==='dir')d.change(f,dir(value))
      if(cmd==='attack'||cmd==='dodge'){
        f.move=moves(at)
        const tell=d.player.action
+       // The host is authoritative. Extra time is bounded, applies only to the same
+       // ongoing forward dodge, and cannot undo hits or resurrect a completed action.
+       if(cmd==='dodge'&&pair!==undefined){
+         if(pair===0){
+           if(f.action?.kind!=='dodge'&&d.command(cmd,f))f.action.inputSeq=a[0]
+         }else{
+           const slack=Math.min(.14,.35*transit(d.rtt))
+           if(pair===f.action?.inputSeq&&canRush(f,slack))d.command(cmd,f,slack)
+         }
+         continue
+       }
        if(d.command(cmd,f)&&cmd==='attack'&&tell?.kind==='attack'&&tell.travel>0&&
           !tell.resolved&&tell.dir===f.dir&&cueTime(tell)<=parryWindow+.075){
          // Small allowance for a response that arrived before its predicted slot.
