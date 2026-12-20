@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>刃契 · IRON VOW</title>
+<meta name="theme-color" content="#131415">
+<meta name="description" content="灰石要塞的冷兵器决斗。六名战士，好友约战或单人决斗，五局三胜。">
+<link rel="icon" href="crest.svg">
+<link rel="preload" as="font" href="type.woff2" crossorigin>
+<link rel="preload" as="image" href="key.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="home">
+<svg id="lib" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<filter id="worn" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".33 .5" numOctaves="4" seed="34" result="grain"/><feColorMatrix type="matrix" in="grain" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  8 0 0 0 -1.62" result="scrape"/><feComposite in="SourceGraphic" in2="scrape" operator="in"/></filter>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10.5 10.5 0 0 1 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.5 2 .9L19 4.2l2 3.5-1.8 1.9v4.8l1.8 1.9-2 3.5-2.3-1.2-2 .9L14 22h-4l-.7-2.5-2-.9L5 19.8l-2-3.5 1.8-1.9V9.6L3 7.7l2-3.5 2.3 1.2 2-.9z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M2 5q5-2 10 1 5-3 10-1v14q-5-2-10 1-5-3-10-1zM12 6v14M5 9q2-.5 4 .5M15 9.5q2-1 4-.5M5 12.5q2-.5 4 .5M15 13q2-1 4-.5"/></symbol>
+<symbol id="swords" viewBox="0 0 24 24"><path d="m2 2 4 1 13 14-2 2L3 6zm13 18 5-5M18 18l4 4M9 20l-5-5m2 3-4 4m3-5 4-4m-2 6 4-4m2-6 5-6 4-1-1 4-6 5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M4 12h17"/></symbol>
+<symbol id="pauseGlyph" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+<symbol id="castle" viewBox="0 0 24 24"><path d="M2 21h20m-19 0V9L2 8V5h2v2h2V5h2v3L7 9v2h10V9l-1-1V5h2v2h2V5h2v3l-1 1v12M10 21v-4a2 2 0 0 1 4 0v4M10 10V6l2-4 2 4v4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M4 4q4 0 8-2 4 2 8 2v7q0 6-8 11-8-5-8-11zM12 5v13m-5-9h10"/></symbol>
+<symbol id="flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11Q5 4 12 4q7 0 0 7m-1 1Q4 5 4 12q0 7 7 0m2 0q7-7 7 0 0 7-7 0m-1 1q-7 7 0 7t0-7"/></symbol>
+<symbol id="sword" viewBox="0 0 24 24"><path d="m7 14 10-11 5-1-1 5-11 10zM4 12l8 8m-4-4-6 6"/></symbol>
+<symbol id="antler" viewBox="0 0 24 24"><path d="m8 10-5-3-1-5m4 6 1-5m9 7 5-3 1-5m-4 6-1-5M5 12l4 1 3 9 3-9 4-1-3 5-4 5-4-5zm3-2 4-4 4 4-4 5z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M20 4l-3 3M7 17l-3 3M12 9l2 3-2 3-2-3z"/></symbol>
+<symbol id="wings" viewBox="0 0 24 24"><path d="M12 2l3 6-3 14L9 8zm-4 8L2 5l1 5 5 4m-4-1 5 5m7-8 6-5-1 5-5 4m4-1-5 5"/></symbol>
+<symbol id="forge" viewBox="0 0 24 24"><path d="M6 2h12v8h-4v10l-2 2-2-2V10H6zM6 4H2v5h4m12-5h4v5h-4M12 4l2 2-2 2-2-2z"/></symbol>
+<symbol id="pair" viewBox="0 0 24 24"><path d="m12 6-4-3-6 2v7l6 8 4-5 4 5 6-8V5l-6-2zm0 0v9M5 8l3 1m8 0 3-1"/></symbol>
+</defs></svg>
+<main id="game">
+<div id="cover"></div><canvas id="world"></canvas><div id="shade"></div><canvas id="weather"></canvas><div id="hurt"></div>
+<nav id="tools"><button id="audio" aria-label="声音" title="声音"><svg><use href="#sound"/></svg></button><button id="full" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button><button id="opts" aria-label="设置" title="设置"><svg><use href="#gear"/></svg></button></nav>
+<section id="home"><a id="toHall" href="/" style="position:absolute;top:max(3vh,env(safe-area-inset-top),12px);left:var(--pad);display:flex;align-items:center;gap:7px;height:33px;pointer-events:auto;text-decoration:none;color:#ece9db;letter-spacing:.1em;font:600 14px system-ui,sans-serif"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"><path d="M15 9H3m6 6L3 9l6-6"/></svg>游戏大厅</a>
+<div class="lobby">
+<h1 aria-label="刃契 IRON VOW"><span>IRON</span><svg viewBox="0 0 38 164"><path fill="currentColor" d="M19 0 24 6 22 10 22 34 36 38 37 44 26 42 25 129 19 164 13 129 12 42 1 44 2 38 16 34 16 10 14 6zm-1 44v87l1 11 1-11V44z" fill-rule="evenodd"/></svg><span>VOW</span></h1>
+<div class="cname">刃契</div>
+<div class="startActions">
+<button id="choose" class="selected"><svg><use href="#swords"/></svg>单人决斗<span>1 V 1</span></button>
+<button id="friends"><svg><use href="#pair"/></svg>好友约战<span>PVP</span></button>
+<button id="train"><svg><use href="#book"/></svg>新手教程</button>
+<button id="options"><svg><use href="#gear"/></svg>游戏设置</button>
+</div></div>
+<footer><span class="shortcuts"><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>ENTER</kbd> 确认</span><span><svg><use href="#castle"/></svg>灰石要塞</span></footer>
+</section>
+<section id="select" hidden>
+<button class="back" id="homeBtn"><svg><use href="#back"/></svg>返回</button>
+<div class="config">
+<div class="rule caption" id="land">灰石要塞</div>
+<h2 id="warrior">重甲骑士</h2><div id="kit"><div id="style"></div><div id="attributes"></div></div>
+<div class="tabs" id="heroes" aria-label="选择战士"></div>
+<div id="botConfig">
+<div class="rule caption" id="aiCaption">对手难度</div>
+<div class="tabs" id="levels"><button>入门</button><button>普通</button><button>高手</button></div>
+<button id="botHero" class="cycle">对手　随机战士</button>
+<button class="primary" id="fight"><svg><use href="#swords"/></svg>进入战场</button>
+<div class="note">灰石要塞　/　五局三胜</div>
+</div>
+<div id="private" hidden>
+<div class="codeLine"><div>房间号 <b id="digits"></b></div><button id="invite">复制邀请链接</button></div>
+<div id="rival" aria-live="polite"></div>
+<button class="primary" id="prepared">准备</button>
+<div class="note" id="qualityNet"></div>
+</div>
+</div><span id="spin">拖动旋转视角</span>
+</section>
+<section id="arena" hidden>
+<div id="netStatus" hidden></div><div id="lag" hidden></div><div id="cinema"></div>
+<div id="drill" hidden>
+<button id="skip">跳过</button>
+<div id="learn" aria-live="polite"><div><span id="count"></span><strong id="subject"></strong></div><div id="task"></div><div id="progress"></div><div id="trainingMeter"><div class="rail"><div class="energy"><b></b><em>精力</em></div><div class="strain"><b></b><em>架势</em></div></div></div></div>
+</div>
+<div id="hud">
+<div class="bar" id="pbar"><strong></strong><small>你</small><span></span><div class="hp"><b></b><i></i></div><div class="rail"><div class="energy"><b></b><em>精力</em></div><div class="strain"><b></b><em>架势</em></div></div><div class="wins"></div></div>
+<div id="round"><div>第一局</div><small>五局三胜</small></div>
+<div class="bar" id="ebar"><strong></strong><small>AI</small><span></span><div class="hp"><b></b><i></i></div><div class="rail"><div class="energy"><b></b><em>精力</em></div><div class="strain"><b></b><em>架势</em></div></div><div class="wins"></div></div>
+</div>
+<button aria-label="暂停" id="pause"><svg><use href="#pauseGlyph"/></svg></button>
+<div id="markers"><div id="enemy" class="reticle"></div><div id="player" class="reticle"></div></div>
+<div id="event"></div><div id="announce"></div>
+<div id="keys"><span><kbd>WASD</kbd>移动</span><span><kbd>鼠标划动</kbd>换向</span><span><kbd>左键</kbd>出刀</span><span><kbd>空格</kbd>闪避</span><span><kbd>W + 空格 × 2</kbd>冲撞</span></div>
+<div id="touch">
+<div id="stick" aria-label="移动摇杆"><b></b></div>
+<button id="dodge"><svg viewBox="0 0 36 36"><path d="m21 6-10 12 10 12m8-24L19 18l10 12M4 18h7"/></svg>闪避</button>
+<button id="pad" aria-label="出刀" data-dir="1">
+<svg viewBox="0 0 120 120" aria-hidden="true">
+<circle cx="60" cy="60" r="56"/><circle class="rim" cx="60" cy="60" r="39"/>
+<path class="sector" d="M12 44 19 50 19 70 12 76 5 60Z"/>
+<path class="sector" d="M44 12 60 5 76 12 70 19 50 19Z"/>
+<path class="sector" d="M108 44 115 60 108 76 101 70 101 50Z"/>
+</svg>
+<span><svg><use href="#sword"/></svg>出刀</span></button>
+</div>
+<div id="choice" hidden><div class="rule" id="downLabel">对手已倒地</div><div><button id="execute" class="primary">处决</button><button class="dark" id="spare">放过</button></div></div>
+</section>
+<div id="veil" hidden><div id="panel">
+<button id="close" aria-label="关闭"><svg><use href="#cross"/></svg></button>
+<div id="onlinePanel" hidden>
+<h2>好友约战</h2><div class="rule caption">灰石要塞　/　五局三胜</div>
+<button class="primary" id="create"><svg><use href="#pair"/></svg>创建房间</button>
+<form id="joinRoom">
+<input type="text" inputmode="numeric" autocomplete="off" aria-label="房间号" placeholder="六位房间号" id="roomCode" maxlength="6" pattern="[0-9]{6}" required>
+<button class="dark" type="submit" id="join">加入房间</button></form>
+<div id="roomMsg" role="status"></div>
+<p class="notice">把邀请链接或房间号发给一位好友。直连时双方可能看到彼此的网络地址，请只邀请信任的人。</p>
+</div>
+<div id="pausePanel" hidden><h2 id="pauseTitle">暂停</h2><button class="primary" id="resume">继续对决</button><button class="dark help">操作指南</button><button class="dark settings">游戏设置</button><button class="sub leave">退出对决</button></div>
+<div id="helpPanel" hidden><h2>操作指南</h2>
+<div class="tabs" id="devices"><button>键鼠</button><button>触屏</button></div>
+<div id="guide"></div>
+<p>同向格挡，金光时出刀弹反。橙条满会破防。前进时连按两次闪避可撞开格挡，遇到出刀会受伤。</p>
+<p>起手时马上换向，可收刀骗招。挥空有后摇，等对手出空再反击。</p>
+<button class="primary" id="got">知道了</button></div>
+<div id="settingsPanel" hidden><h2>游戏设置</h2>
+<div class="option">背景音乐<div id="music" class="tabs"><button>关</button><button>标准</button><button>强</button></div></div>
+<div class="option">战斗音效<div id="sounds" class="tabs"><button>关</button><button>开</button></div></div>
+<div class="option">画面精度<div id="quality" class="tabs"><button>流畅</button><button>自动</button><button>精细</button></div></div>
+<div class="option">镜头震动<div id="shakes" class="tabs"><button>关</button><button>开</button></div></div>
+<div class="option">触屏按键<div id="controls" class="tabs"><button>隐藏</button><button>自动</button><button>显示</button></div></div>
+<button class="primary" id="ok">完成</button></div>
+<div id="trainedPanel" hidden><div class="rule caption">八项训练通过</div><h2>训练完成</h2><p>试试长枪控距离，或用弯刀侧闪抢攻。去打一场五局三胜的决斗吧。</p><button id="ready" class="primary">选择战士</button><button class="dark" id="repeat">再练一次</button><button class="sub" id="leavePractice">返回主界面</button></div>
+<div id="summaryPanel" hidden><div class="rule caption" id="match"></div><h2 id="verdict"></h2><div id="score"></div><div id="stats"></div><button class="primary" id="again">再战一场</button><button id="reselect" class="dark leave">重选战士</button><button id="exit" class="sub">返回主界面</button></div>
+</div></div>
+<div id="toast" hidden></div>
+</main>
+<script type="module" src="main.js"></script>
+</body></html>

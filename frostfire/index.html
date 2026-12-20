@@ -1,0 +1,889 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>极寒余火 · Frostfire</title><meta name="theme-color" content="#132c41"><meta name="description" content="砍树、救援、建营，守住极夜里的最后一团火。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}html,body{margin:0;overflow:hidden;overscroll-behavior:none;background:#c9e7fe;color:#fff9e5;font:600 15px/1.45 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}#world,#ui,#shade{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#ui{pointer-events:none;inset:max(env(safe-area-inset-top),17px) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));width:auto;height:auto}button{appearance:none;border:none;cursor:pointer;color:inherit;font:inherit;touch-action:manipulation;pointer-events:auto;transition:transform .1s,filter .1s}button:active{transform:scale(.96)}button:focus-visible{outline:3px solid #ffe3a0}button:hover{filter:brightness(1.1)}[hidden]{display:none!important}svg{width:23px;height:23px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.bar,.row,button,.pill,.set,.tile{display:flex;align-items:center;gap:9px}.row{justify-content:space-between}.panel,.pill,.ctrl{background:linear-gradient(#213f53f5,#122c3ef7);border:1px solid #668899;border-radius:17px;box-shadow:0 4px 0 #0a233a44,0 7px 22px #10395320,inset 0 1px #ffffff1f}.pill{border-radius:40px;padding:8px 15px;gap:8px;font:750 17px system-ui;font-variant-numeric:tabular-nums}.ctrl{border-radius:50%;justify-content:center;width:44px;height:44px;padding:0}.ico{display:inline-flex;align-items:center;justify-content:center}.amber,em{color:#ffcb70;font-style:normal}.sub,small{font-size:13px;font-weight:500;color:#b6d3de}#time{padding:9px 15px;gap:11px;border-radius:24px}#time svg{color:#ffce6d}.line{height:18px;border-left:1px solid #abc4ce55}#top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}#goods{position:absolute;top:2px;left:50%;transform:translateX(-50%);gap:8px}#goods .pill{min-width:84px;justify-content:center}.res{width:28px;height:28px;filter:drop-shadow(0 2px 1px #09192280)}#goal{position:absolute;top:64px;left:0;max-width:315px;padding:12px 16px;display:block;text-align:left;border-left:4px solid #ffb440;border-radius:5px 16px 16px 5px}#goal .row{font-size:12px;letter-spacing:1px;color:#ffd48b}#goal strong{display:block;font-size:17px;margin:4px 0}#goal svg{width:17px;height:17px}.meter{background:#091f30;border-radius:10px;overflow:hidden;height:9px;box-shadow:0 1px #ffffff30}i{display:block;height:100%;background:linear-gradient(#ffe394,#ff9826);border-radius:8px}#weather{position:absolute;right:0;top:63px;font-size:13px;letter-spacing:.4px;padding:7px 13px;color:#dbf5ff}#weather svg{width:18px;height:18px}#foot{position:absolute;bottom:0;left:0;right:0;display:flex;align-items:flex-end;justify-content:space-between}#fire{text-align:left;padding:11px 14px;min-width:207px;gap:12px}#fire b{font-size:16px}#fire .meter{margin:5px 0}#fire span{flex:1}#fire svg{width:38px;height:44px;color:#ffb744;fill:#e45820}#actions{align-items:flex-end;gap:9px}.act{position:relative;flex-direction:column;justify-content:center;gap:4px;min-width:72px;min-height:74px;padding:9px;font-size:14px}.act svg{width:29px;height:29px}.hot{background:linear-gradient(#ffd378,#ffad39);box-shadow:0 4px #bb681d,0 7px 15px #522c1440,inset 0 2px #fff5c3;border:1px solid #ffeaad;color:#3b261b}.ready:after{content:'';position:absolute;top:-4px;right:-3px;background:#ff6336;border:2px solid #fff8df;border-radius:8px;width:11px;height:11px}#hint,#toast{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:14px;padding:9px 17px;background:#132c41db;border-radius:28px;box-shadow:0 2px 8px #09233327}#hint{bottom:9px}#toast{top:15%;color:#ffde93;opacity:0;transition:opacity .15s}#toast.on{opacity:1}#dash{position:absolute;right:0;bottom:102px;border-radius:50%;width:76px;height:76px;font-size:13px}#dash svg{color:#ffdb7a}#dash.hot svg{color:#4d2e12}
+#shade{display:grid;place-items:center;background:#071b2a99;backdrop-filter:blur(4px);padding:3vh 12px;z-index:3;touch-action:pan-y}#dialog{display:flex;flex-direction:column;width:min(600px,100%);max-height:92dvh;padding:18px;background:linear-gradient(155deg,#214557,#112b3c);border-radius:24px}h2,h3,p{margin:0}h2{font-size:23px;letter-spacing:1px}#content{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:0 5px 6px 0;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#507789 transparent}.tile{padding:13px;background:#071e2e82;border-radius:15px;margin:9px 0;border:1px solid #7fcde426;gap:12px}.tile>div{flex:1}.tile svg{color:#ffc871}.tile b{font-size:16px}p{font-size:14px;font-weight:500;line-height:1.6;color:#bddce6;margin-top:4px}.btn,.tab{background:#3e6173;border-radius:11px;padding:10px 14px;justify-content:center;font-size:14px}.btn:not(:disabled){background:linear-gradient(#ffd579,#ffb13d);color:#422815}.btn:disabled{opacity:.6;cursor:default}.btn.danger{background:#ab4b3c;color:white}.tab.active{background:#bce6ef;color:#103144}.set{margin:10px 0;flex-wrap:wrap}.set>*{flex:1}#cash{color:#ffdd97;font-size:14px;margin:8px 0}.price{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:14px;color:#94e7bd;margin-top:5px}.price svg,#cash svg{width:21px;height:21px}.bad{color:#ff996e}.tile button{flex-shrink:0}#map{display:block;width:100%;border-radius:13px;touch-action:none}#dialog .ctrl{width:36px;height:36px}.diag{padding:8px 0}kbd{color:#ffcf79;font:inherit}
+@media(max-width:1020px){#hint{bottom:95px}#goods{gap:4px;left:54%}#goods .pill{min-width:61px;padding:8px;font-size:14px;gap:4px}.res{width:23px;height:23px}#time{font-size:14px;padding:10px;gap:6px}}
+@media(max-width:760px){#ui{inset:max(9px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}#time{font-size:13px;padding:7px 10px}.ctrl{width:36px;height:36px}.bar{gap:6px}#goods{left:0;top:45px;transform:none;right:0;justify-content:space-between}#goods .pill{flex:1;min-width:0;padding:5px 3px;gap:3px;font-size:14px}.res{width:21px;height:21px}#weather{top:89px;font-size:11px;padding:6px 8px;gap:4px}#goal{top:89px;padding:8px 10px;max-width:67%}#goal strong{font-size:14px}#goal small{font-size:11px}#goal .row{font-size:11px}#fire{min-width:0;gap:3px;padding:9px 8px}#fire svg{width:26px}#fire b{font-size:13px}#fire small{font-size:11px}#fire .meter{margin:4px 0}.act{min-width:54px;min-height:62px;font-size:12px;gap:3px;padding:6px;border-radius:13px}.act svg{width:25px;height:25px}#actions{gap:5px}#dash{width:64px;height:64px;bottom:87px;min-height:0}#hint{bottom:91px;font-size:12px;padding:7px 9px;max-width:calc(100vw - 155px);white-space:normal}#toast{top:26%;font-size:12px}#dialog{padding:13px}.tile{padding:10px;gap:7px}.tile>.ico{display:none}.btn,.tab{padding:10px;font-size:13px}.tile b{font-size:14px}p{font-size:13px}.set{gap:4px}.price{font-size:12px}#cash{font-size:12px}h2{font-size:20px}}
+@media(max-height:540px) and (orientation:landscape){#ui{inset:6px max(10px,env(safe-area-inset-right)) 9px max(10px,env(safe-area-inset-left))}#goods{position:static;transform:none;gap:3px}#goods .pill{min-width:45px;padding:4px;font-size:12px}#goods svg{width:18px;height:18px}#time{padding:6px;font-size:12px}#time svg{width:16px}.ctrl{width:32px;height:32px}#goal{top:42px;padding:6px 9px;max-width:200px}#goal strong{font-size:13px;margin:0}#goal small,#hint{display:none}#weather{top:42px;padding:4px 9px;font-size:11px}#fire{min-width:140px;padding:4px 8px;gap:5px}#fire svg{width:24px}#fire b,#fire small{font-size:12px}#actions .act{min-width:54px;min-height:48px;padding:4px;gap:0;font-size:11px}#actions svg{width:20px;height:20px}#dash{bottom:62px;width:53px;height:53px;font-size:11px;gap:1px}#dash svg{width:20px}#toast{top:14%}}
+#toast{max-width:92%;width:max-content;white-space:normal}
+@media(max-width:390px){#goods .pill{font-size:12px;min-width:0;padding:6px 3px;gap:3px}#cash svg{width:17px;height:17px}#cash{font-size:11px}.tile>div{min-width:0}}
+@media(max-height:540px) and (orientation:landscape){#dialog{padding:10px 14px}#cash{margin:2px}.set{margin:4px 0}#toast{max-width:53%;font-size:12px}}
+</style>
+<body><noscript>请用开启 JavaScript 的浏览器游玩《极寒余火》。</noscript><canvas id="world"></canvas><div id="ui">
+<div id="top"><div class="pill" id="time"></div><div id="goods" class="bar"></div><div class="bar"><button class="ctrl" id="audio" aria-label="声音"></button><button class="ctrl" id="pause" aria-label="暂停与存档"></button></div></div>
+<button id="goal" class="panel"></button><div class="pill" id="weather"></div><div id="toast"></div><div id="hint"></div><button class="panel act" id="dash"></button>
+<div id="foot"><button id="fire" class="panel"></button><div id="actions" class="bar"><button class="panel act" id="home"></button><button class="panel act" id="mapBtn"></button><button class="panel act hot" id="camp"></button></div></div></div>
+<div id="shade" hidden><section class="panel" id="dialog"><div class="row"><h2 id="heading"></h2><button id="close" class="ctrl" aria-label="关闭"></button></div><div id="cash"></div><div id="tabs"></div><div id="content"></div></section></div>
+<script>
+'use strict';
+// Synthesis only. Each sound is built from a short transient and a resonating body.
+let ac,out,hiss,wind,coal,echo,muted=false,lastPop=0,noteIx=0,airTime=0;
+function audioStart(){
+ if(muted)return;
+ try{
+ if(!ac){
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ out=ac.createGain();let comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination);out.gain.value=.57;
+ hiss=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const bed=(freq,q)=>{let s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=hiss;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;v.gain.value=0;s.connect(f);f.connect(v);v.connect(out);s.start();return {v:v.gain,f:f.frequency}};
+ wind=bed(370,2.4);coal=bed(145,.6);
+ echo=ac.createDelay();echo.delayTime.value=.215;let fb=ac.createGain();fb.gain.value=.19;echo.connect(fb);fb.connect(echo);fb.connect(out)
+ }
+ if(ac.state!=='running')ac.resume().catch(()=>{});
+ }catch{muted=true}
+}
+function tone(f,end,vol,len,kind='sine',delay=0,wet=false,pan=0){
+ if(!ac||muted||ac.state!=='running')return;
+ let t=ac.currentTime+delay,s,v=ac.createGain(),param;
+ if(kind==='n'){s=ac.createBufferSource();s.buffer=hiss;let filter=ac.createBiquadFilter();filter.type='bandpass';filter.Q.value=.8;param=filter.frequency;s.connect(filter);filter.connect(v)}
+ else{s=ac.createOscillator();s.type=kind;param=s.frequency;s.connect(v)}
+ param.setValueAtTime(f,t);param.exponentialRampToValueAtTime(end,t+len);
+ let g=v.gain;g.setValueAtTime(0,t);g.linearRampToValueAtTime(vol,t+Math.min(.008,len*.16));g.exponentialRampToValueAtTime(.0001,t+len);
+ if(pan&&ac.createStereoPanner){let p=ac.createStereoPanner();p.pan.value=pan;v.connect(p);p.connect(out)}else v.connect(out);
+ if(wet)v.connect(echo);
+ if(kind==='n')s.start(t,Math.random());else s.start(t);s.stop(t+len+.015)
+}
+function bell(f,t=0,v=.13){
+ tone(f,f*.998,v,1.05,'sine',t,true);tone(f*2.004,f*2,v*.4,.53,'sine',t);tone(f*3.03,f*3,v*.16,.19,'triangle',t)
+}
+function snd(k,j=0){
+ if(!ac||muted)return;
+ let a=1+Math.random()*.13;
+ switch(k){
+ case 'tap':tone(500,360,.085,.085,'triangle');break;
+ case 'step':tone(1650*a,240,.12,.16,'n');tone(138,62,.045,.09);break;
+ case 'chop':tone(820*a,290,.36,.105,'n');tone(200*a,83,.25,.2,'triangle');tone(640*a,422,.08,.07);tone(2900,840,.13,.106,'n',.036);break;
+ case 'ore':tone(2660,810,.32,.18,'n');bell(794*a,0,.088);tone(134,55,.19,.17);break;
+ case 'fall':tone(790,94,.4,.64,'n');tone(124,44,.44,.53,'sine',.08);[0,.067,.14,.19].forEach((d,i)=>tone(2050-i*390,355,.22,.18,'n',d));break;
+ case 'take':case 'drop':{if(ac.currentTime-lastPop<.034)break;lastPop=ac.currentTime;let f=(k==='drop'?330:440)*[1,1.125,1.25,1.5,1.666,2,2.25,2.5,3][j%9];tone(f*.65,f,.12,.13,'triangle',0,false,(j%3-1)*.25);tone(f*2,f*2,.044,.22,'sine',.03);break}
+ case 'fire':tone(155,56,.39,.72);tone(188,1200,.45,1,'n');bell(660,.11);bell(990,.25);break;
+ case 'build':case 'win':case 'rescue':tone(122,50,.24,.42);(k==='win'?[220,330,440,554,660,880,990,1320]:k==='rescue'?[587,740,880,1174]:[330,494,660,830,988]).forEach((n,i)=>bell(n,i*.103,.14));break;
+ case 'hit':tone(470,70,.29,.16,'n');tone(133,46,.3,.19);tone(2300,430,.19,.12,'n');break;
+ case 'howl':tone(273,497,.083,.76,'triangle',0,true);tone(496,290,.092,1.4,'sine',.32,true);tone(207,290,.11,1.35,'triangle',.57,true);break;
+ case 'dash':tone(1700,95,.32,.53,'n');tone(240,735,.06,.3,'sine');break;
+ case 'warn':tone(129,285,.14,.65,'triangle');tone(268,526,.08,.65,'sine',.1,true);break;
+ case 'slam':tone(182,36,.48,.68);tone(970,60,.52,.67,'n');tone(89,41,.26,.42,'triangle',.057);break;
+ case 'cold':tone(95,42,.34,.6);tone(150,56,.26,.47,'sine',.21);break
+ }
+}
+function ambience(dt,d,storm){
+ if(!ac||muted||ac.state!=='running')return;
+ let t=ac.currentTime,h=Math.max(0,1-d/430);
+ if(t>airTime){airTime=t+.16;wind.v.setTargetAtTime((storm?.28:.055)*(1-h*.68),t,.4);wind.f.setTargetAtTime(405+125*Math.sin(t*.66)+44*Math.sin(t*1.81),t,.27);coal.v.setTargetAtTime(h*.22,t,.23)}
+ if(Math.random()<dt*h*7)tone(1500+Math.random()*3100,265,h*(.03+Math.random()*.09),.04+Math.random()*.11,'n',0,false,Math.random()-.5)
+}
+
+const {sin,cos,atan2,hypot,min,max,abs,round,floor,ceil,PI}=Math,TAU=PI*2,clamp=(x,a,b)=>max(a,min(b,x)),dist=(a,b)=>hypot(a.x-b.x,a.y-b.y),ZERO={x:0,y:0},keys={},saveKey='ff-v1-icefield';
+const rn=['木材','口粮','铁矿','火晶'],rc=['#ffb467','#ff8371','#b5d8eb','#61f9f3'];
+const lands=[['余火谷',0,0,'找回失散的伐木队。'],['白松岭',-770,-480,'废弃林场的图纸能提高营地伐木产量。'],['镜冰湖',960,-665,'湖畔有捕鱼人留下的渔网，猎人产量提高。'],['锈铁峡',1340,670,'循着矿车找回精炼技术，矿工产量提高。'],['蓝晶窟',-1190,1010,'点燃冰窟热泉，工坊开始凝聚火晶。'],['风啸隘',-1850,-890,'打通峡口，所有哨塔获得双发弩。'],['极夜港',430,-2140,'修复海角灯塔，接引最后一艘破冰船。']].map(([name,x,y,lore],i)=>({name,x,y,i,lore}));
+const plots=[['木屋',-227,-134,[9], '安置居民，提升全员生产效率。'],['伐木场',218,-131,[14],'让伐木工持续带回木材。'],['猎人屋',-279,90,[22,4],'猎人带回食物，供给居民和救援队。'],['矿场',308,82,[35,8,5],'开采铁矿，矿工可在营地自动生产。'],['雪橇站',-373,-213,[44,15,10],'搬运工远程收走背包货物，升级增加运量。'],['工坊',364,-238,[58,24,21,3],'提高采集量，点亮蓝晶窟后定时产火晶。'],['哨塔',-416,205,[42,12,10],'自动射击狼群，每次升级提高威力。'],['围墙',413,197,[65,6,14],'拦截袭击的恶狼，每场战斗自动修复。']].map(([name,x,y,cost,info],i)=>({name,x,y,cost,info,i,unlock:[1,1,2,2,3,3,2,3][i]}));
+const gear=[['伐木斧','砍伐、采矿和拆除狼巢更快。',[13,3]],['登山背架','背包容量 +8，木头会堆得更高。',[16,2]],['雪地靴','移速提升，冲刺恢复更快。',[9,6]],['厚皮大衣','提高抗寒和自动反击能力。',[10,7]],['猎弩','自动射程、伤害和射速提升。',[22,6,3]]];
+const jobs=['伐木','打猎','采矿','搬运','守卫'],jobPlot=[1,2,3,4,6];
+const fireCost=[[],[15,3],[52,15,6],[155,53,40,6],[295,116,90,17],[435,184,170,29],[650,295,250,48],[860,410,345,76]];
+const sites=[[0],[18,5],[52,19,9],[95,35,21,5],[145,62,51,9],[220,115,85,18],[315,175,130,24]];
+const origin={x:0,y:0},limits=2850;
+function randomSeed(n){return ()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)}
+function initState(){return {v:1,t:0,seed:Math.floor(Math.random()*1e7),p:{x:9,y:124,dir:1,cold:100},bag:[0,0,0,0],bank:[0,0,0,0],lvl:1,heat:54,first:false,people:[],jobs:[0,0,0,0,0],b:plots.map(()=>0),g:gear.map(()=>0),lit:[0],dens:[],chests:[],spent:{},rush:0,cd:0,storms:0,slain:0,raid:0,wave:0,win:false,bytes:0,signal:0,perks:[],port:0,breach:false}}
+let topple=[],chainEnd=0,fever=0;
+let s=initState(),p=s.p,nodes=[],special=[],wolves=[],workers=[],particles=[],flights=[],shots=[],rings=[],target=null,harvest=null,progress=0,walk=0,moving=false,cdHit=0,cdTower=0,deposit=0,unload=0,clock=0,playing=false,panel='',notice='',until=0,latestSave=0,coolFood=0,warning=0,wall=0,waveTime=0,spawn=0,taps=0,streak=0,lastTip=0,jobTime=0,autoTime=0,impact=0,fxClock=0,skid=0,delivery=0,paused=false,joystick=null;
+const cap=()=>12+s.g[1]*8+(perk(1,2)?18:0),sum=a=>a.reduce((x,y)=>x+y,0),woodRadius=()=>!s.first?107:min(610,159+s.lvl*55+s.heat*.78),sat=i=>s.lit.includes(i),full=()=>sum(s.bag)>=cap(),owned=a=>a.every((v,i)=>s.bank[i]>=v),pay=a=>a.forEach((v,i)=>s.bank[i]-=v),gain=a=>a.forEach((v,i)=>s.bank[i]+=v),storm=()=>s.t%160>=126,day=()=>floor(s.t/160)+1,remaining=()=>ceil((storm()?160:126)-s.t%160),edge=()=>s.lvl>=7?limits:[0,655,1290,1550,1880,2000,2440][s.lvl],rebate=()=>1+s.b[0]*.14+s.port*.15,price=(a,k)=>a.map(n=>ceil(n*(1+k*.85+k*k*.22))),rescueCost=i=>i===0?[]:[0,2+i],readySite=i=>s.people.filter(x=>x.startsWith(i+':')).length>=2&&s.dens.includes(i)&&!!s.perks[i-1];
+const rewards=[
+ [],
+ [['连锁伐木','每次伐木额外砍倒附近一棵树，木材直接入库。'],['雪橇背架','背包加 18 格，满载时移速增加 35%。']],
+ [['冰湖大餐','喝汤不再消耗口粮，额外回复 20 体温。'],['双层渔网','猎人每趟多带回 4 份口粮。']],
+ [['磁力矿镐','亲手采矿时额外获得 6 铁矿，直接入库。'],['钢头箭','猎弩每击额外造成 17 点伤害。']],
+ [['晶能过载','冲刺持续 6 秒，期间采集量再增加 3。'],['热能回收','连续卸货 4 次以上并清空背包，获得 2 枚火晶。']],
+ [['风暴之眼','暴雪中移速提升 50%，冲刺额外造成 60 点伤害。'],['永固城墙','围墙耐久翻倍，哨塔每击额外造成 18 点伤害。']],
+ [['极光引擎','每击退一头狼，获得 5 木材、3 铁矿。'],['舰炮齐射','哨塔每轮追加一箭，猎弩射程增加 100。']]
+];
+const perk=(i,k=1)=>s.perks[i-1]===k;
+const cargoNames=['','伐木队图纸','冰湖渔网','精炼齿轮','地热核心','北风号角','航标透镜'];
+const quota=i=>[0,1,2,2,3,2,3][i],found=i=>s.chests.filter(a=>a.startsWith(i+':')).length;
+function generate(){
+ nodes=[];special=[];let r=randomSeed(s.seed),seq=0;
+ function put(x,y,k,reg=0,sz=1){nodes.push({x,y,k,reg,sz,id:seq++,a:r()*TAU})}
+ function marker(reg,type,x,y,j=0){special.push({x,y,reg,type,id:reg+':'+type+':'+j})}
+ for(let a of lands){
+  let {x,y,i}=a;
+  if(!i){marker(0,'person',253,-12);marker(0,'person',-337,-65,1);marker(0,'person',71,-374,2);marker(0,'cache',347,262);continue}
+  marker(i,'beacon',x,y);let ang=i*2.6;
+  for(let j=0;j<3;j++)marker(i,'person',x+cos(ang+j*2.09)*(168+j*58),y+sin(ang+j*2.09)*(168+j*58),j);
+  marker(i,'den',x+cos(ang+1.1)*310,y+sin(ang+1.1)*310);
+  for(let j=0;j<3;j++)marker(i,'cache',x+cos(ang+2.09*j-.83)*(248+j*50),y+sin(ang+2.09*j-.83)*(248+j*50),j)
+ }
+ for(let a of [[-139,92,0,1.08],[-218,180,0,1.23],[173,146,0,.91],[217,225,0,1.1],[128,-156,0,1.03],[-96,-218,0,1.31],[108,49,1,.94],[-111,252,1,1],[304,-228,2,.91],[-342,184,2,.92],[-32,-414,3,.89]])put(...a.slice(0,3),0,a[3]);
+ function scatter(x,y,k,i){
+ if(hypot(x,y)<308||hypot(x,y)>limits-35||special.some(n=>hypot(x-n.x,y-n.y)<(n.type==='beacon'?119:86))||plots.some(n=>hypot(x-n.x,y-n.y)<85)||nodes.some(n=>hypot(x-n.x,y-n.y)<75))return;
+ put(x,y,k,i,.76+r()*.62)
+ }
+ for(let a of lands.slice(1))for(let j=0;j<68;j++){
+ let ag=r()*TAU,d=100+r()*370;
+ scatter(a.x+cos(ag)*d,a.y+sin(ag)*d,r()<.42?[0,0,1,2,3,2,3][a.i]:floor(r()*4),a.i)
+ }
+ for(let j=0;j<1570;j++){let ag=r()*TAU,d=305+r()**1.3*2480,v=r();scatter(cos(ag)*d,sin(ag)*d,v<.57?0:v<.77?1:v<.94?2:3,0)}
+}
+function msg(t,len=2.6){notice=t;until=clock+len}
+function label(o,str,col='#fff2a3'){particles.push({x:o.x,y:o.y,z:78,life:1.28,total:1.28,str,col})}
+function pulse(o,color='#ffe486',size=100){rings.push({x:o.x,y:o.y,color,size,t:0})}
+function burst(o,col,n=12,z=34){for(let i=0;i<n;i++){let a=Math.random()*TAU,v=30+Math.random()*95;particles.push({x:o.x,y:o.y,z,vx:cos(a)*v,vy:sin(a)*v,vz:50+Math.random()*97,col,life:.65,total:.65})}}
+function fly(a,b,k,z=35,delay=0){flights.push({x:a.x,y:a.y,z,b,k,t:-delay})}
+function warmSpot(o){
+ let near=dist(o,origin)-woodRadius(),src=origin;
+ for(let i of s.lit.slice(1)){let v=dist(o,lands[i])-233;if(v<near){near=v;src=lands[i]}}
+ return {src,d:near}
+}
+function move(o,b,v){let d=dist(o,b);if(d<1)return true;o.dir=Math.sign(b.x-o.x)||o.dir;o.x+=(b.x-o.x)*min(v/d,1);o.y+=(b.y-o.y)*min(v/d,1);return d<=v}
+function available(n){
+ if(n.type==='person')return !s.people.includes(n.id);
+ if(n.type==='cache')return !s.chests.includes(n.id);
+ if(n.type==='den')return !s.dens.includes(n.reg);
+ if(n.type==='beacon')return !sat(n.reg);
+ return !(s.spent[n.id]>s.t)
+}
+const accessible=n=>n.reg<s.lvl&&hypot(n.x,n.y)<edge()+8;
+function closest(arr,o,filter,r=Infinity){let b=null;for(let n of arr){let d=dist(n,o);if(d<r&&filter(n)){r=d;b=n}}return b}
+function jobOpen(j){return s.b[jobPlot[j]]>0}
+function autoAssign(){
+ let extra=s.people.length-sum(s.jobs);
+ while(extra-->0){
+ let j=[0,1,2,3,4].filter(j=>jobOpen(j)).sort((a,b)=>s.jobs[a]*[1,1.5,1.3,3,3][a]-s.jobs[b]*[1,1.5,1.3,3,3][b])[0];if(j===undefined)break;s.jobs[j]++
+ }
+ syncWorkers()
+}
+function syncWorkers(){
+ let before=workers;workers=[];for(let j=0;j<5;j++)for(let k=0;k<s.jobs[j];k++){
+ let a=plots[jobPlot[j]];workers.push(before.find(w=>w.j===j&&w.k===k)||{x:a.x,y:a.y,base:a,j,k,dir:1,go:true,wait:k*.62})
+ }
+}
+function workerStep(dt){
+ for(let w of workers){
+ if(w.wait>0){w.wait-=dt;continue}
+ let j=w.j,b=s.b[jobPlot[j]];
+ if(j===4){let a=s.t*.6+w.k*2.4;move(w,{x:cos(a)*288,y:sin(a)*288},dt*195);continue}
+ if(j===3&&w.go&&(!sum(s.bag)||dist(p,origin)<200)){move(w,w.base,dt*190);continue}
+ if(!w.goal&&j<3){
+ let a=w.k*2.4+w.j*1.8+s.t*.06;
+ let n=closest(nodes,{x:cos(a)*329,y:sin(a)*329},n=>n.k===j&&dist(n,origin)<560&&available(n));w.goal=n||w.base
+ }
+ if(move(w,w.go?(j===3?p:w.goal):origin,dt*(j===3?350+60*b:115+12*b))){
+ if(w.go){
+ if(j===3){w.cargo=[0,0,0,0];for(let m=0;m<6+5*b&&sum(s.bag);m++){let k=s.bag.findIndex(x=>x>0);s.bag[k]--;w.cargo[k]++;if(m<4)fly(p,w,k,62,m*.055)}gain(w.cargo);label(p,'雪橇收货');snd('take')}
+ w.go=false;w.wait=j===3?.15:1.8
+ }else{
+ if(j===3){w.cargo=null}
+ else{let q=max(1,round(([3,2,2][j]+b)*rebate()*(sat(j+1)?1.4:1)*(s.bank[1]>0||j===1?1:.65)));if(j===1&&perk(2,2))q+=4;s.bank[j]+=q;if(j===0)s.heat=min(100,s.heat+q*.36);if(dist(p,origin)<550)label(origin,'+'+q+' '+rn[j],rc[j])}
+ w.go=true;w.goal=null;w.wait=2.2
+ }
+ }
+ }
+}
+function doSpecial(n){
+ let i=n.reg;
+ if(n.type==='person'){
+ pay(rescueCost(i));s.people.push(n.id);autoAssign();snd('rescue');msg('救出幸存者 · 营地现有 '+s.people.length+' 人');label(n,'获救！')
+ }else if(n.type==='cache'){
+ let a=[9+5*i,6+i*2,3+i*2,1+i];gain(a);s.chests.push(n.id);snd('build');msg('补给箱 · 木材 +'+a[0]+'   口粮 +'+a[1]+'   铁矿 +'+a[2]+'   火晶 +'+a[3],3.4)
+ }else if(n.type==='beacon'){
+ pay(sites[i]);s.lit.push(i);snd('fire');msg(lands[i].name+'分炉点燃 · '+lands[i].lore,4.5)
+ }else if(n.type==='den'){
+ s.dens.push(i);gain([20*i,10*i,6*i,4*i]);snd('win');msg('狼巢已清除 · 找回补给与 '+i*4+' 枚火晶')
+ }
+ pulse(n,'#ffe471',175);burst(n,'#ffdb66',30);save()
+}
+function blocked(n){
+ if(!accessible(n))return '需要 '+(n.reg+1)+' 级主炉';
+ if(n.type==='person'){
+ if(s.lvl===1&&warmSpot(n).d>95&&n.reg===0)return s.first?'升级主炉，扩大暖区':'先给主炉送木材';
+ if(n.reg&&!sat(n.reg))return '先点燃分炉';
+ if(!owned(rescueCost(n.reg)))return '救援需要 '+(2+n.reg)+' 口粮'
+ }
+ if(n.type==='beacon'&&!owned(sites[n.reg]))return '分炉物资不足 · 查看地图';
+ if(n.type==='den'&&!sat(n.reg))return '先点燃分炉';
+ if(n.type==='den'&&!s.perks[n.reg-1])return '搜寻补给，先选择远征强化';
+ if(n.type==='den'&&wolves.some(w=>w.den===n.reg))return '击退守巢狼群';
+ if(!n.type&&full())return '背包已满 · 返回火炉';
+ return ''
+}
+function gainDirect(k,num){s.bank[k]+=num;s.bytes+=num}
+function collect(n){
+ let k=n.k,num=min(cap()-sum(s.bag),[5,4,3,2][k]+floor(s.g[0]/2)+s.b[5]+(s.rush>0?perk(4)?5:2:0));
+ if(k===0){topple.push({n,t:0,dir:n.x<p.x?-1:1});impact=max(impact,.075)}
+ s.spent[n.id]=s.t+25+10*k;s.bag[k]+=num;s.bytes+=num;
+ if(k===0&&perk(1)){
+ let b=closest(nodes,n,x=>x.k===0&&accessible(x)&&available(x),190);
+ if(b){topple.push({n:b,t:0,dir:b.x<p.x?-1:1});s.spent[b.id]=s.t+25;gain([num]);s.bytes+=num;burst(b,rc[k]);label(b,'连砍 +'+num);fly(b,p,0)}
+ }
+ if(k===2&&perk(3)){gain([0,0,6]);label(n,'磁力 +6',ice)}
+ burst(n,rc[k]);pulse(n,rc[k],62);snd(k===0?'fall':'take',num);for(let m=0;m<min(8,num);m++)fly(n,p,k,42,m*.035);
+ label(p,'+'+num+' '+rn[k],rc[k]);if(fever>clock){gainDirect(k,num);label(n,'送仓 +'+num,sun);fly(n,warmSpot(n).src,k)}
+ else if(s.first){
+ streak=clock<chainEnd?streak+1:1;chainEnd=clock+12;
+ if(streak>=5){fever=clock+9;streak=0;snd('win');pulse(p,sun,220);msg('连采爆发！额外一份直接入库',3)}
+ }
+ if(full()&&!s.jobs[3]&&clock>=fever)msg('背包满了，点「回炉」自动卸货')
+}
+function spawnW(o,den=0,alpha=false){
+ let a=Math.random()*TAU,d=den?130:560,health=(den?34+den*13:32+s.lvl*8+s.wave*2);
+ if(alpha)health*=den?4+den:16;
+ wolves.push({alpha,tell:0,cool:1.5,x:o.x+d*cos(a),y:o.y+d*sin(a),hp:health,max:health,dir:1,den,atk:.5})
+}
+function wave(final=false){
+ s.breach=false;s.raid=final?2:1;waveTime=0;spawn=final?22:2+s.lvl+min(s.wave,10);wall=s.b[7]*(perk(5,2)?320:160);
+ snd('howl');msg(final?'守住信号，击退最后一波狼群！':'狼群来袭！回到主炉附近防守',4)
+}
+function fight(dt){
+ if(s.raid){
+ waveTime-=dt;
+ if(spawn>0&&waveTime<=0){spawnW(origin,0,s.raid===2&&spawn===1);spawn--;waveTime=s.raid===2?.95:1.85}
+ if(!spawn&&!wolves.some(w=>!w.den)){
+ if(s.breach){
+ if(s.raid===2)s.signal=1;
+ s.raid=0;msg('主炉失守！添柴后再战，本次没有补给',4);snd('cold');save()
+ }else{
+ if(s.raid===2){s.win=true;s.signal=3;snd('win');openPanel('end')}
+ else{gain([8*s.lvl,4*s.lvl,2*s.lvl,s.lvl]);msg('营地守住了！获得防守补给');snd('build')}
+ s.wave++;s.raid=0;save()}
+ }
+ }
+ for(let w of wolves){
+ let target=w.den||dist(w,p)<147?p:origin;
+ if(w.den&&dist(p,lands[w.den])>590){w.gone=true;continue}
+ if(w.alpha){
+ w.cool-=dt;
+ if(w.tell>0){
+ w.tell-=dt;
+ if(w.tell<=0){
+ let d=dist(p,w.aim);w.x=w.aim.x;w.y=w.aim.y;pulse(w,'#ff692b',110);burst(w,'#ffad65',28);snd('slam');
+ if(d<106){p.cold-=max(15,35-s.g[3]*3);impact=.42}
+ if(!w.den&&dist(w,origin)<130){s.heat=max(0,s.heat-21);if(!s.heat)s.breach=true}
+ w.cool=2.2;w.atk=1
+ }
+ continue
+ }
+ if(w.cool<=0&&dist(w,target)<320){
+ w.tell=1.24;w.aim={x:target.x,y:target.y};snd('warn');continue
+ }
+ }
+ let fence=!w.den&&target===origin&&wall>0;
+ w.atk-=dt;
+ if(dist(w,target)>(fence?255:52))move(w,target,dt*(w.den?89:76+s.lvl*5));
+ else if(w.atk<=0){w.atk=1.45;burst(w,'#ff9d78',5);
+ if(fence)wall=max(0,wall-16);
+ else if(target===p){p.cold-=max(3,12-s.g[3]);impact=.17;snd('hit')}
+ else{s.heat=max(0,s.heat-8);if(!s.heat){s.breach=true;w.gone=true;s.bank[0]=max(0,s.bank[0]-4);msg('狼叼走了木料 · 添柴恢复炉温')}}
+ }
+ }
+ function shoot(from,w,dmg){w.hp-=dmg;shots.push({x:from.x,y:from.y,z:from===p?47:100,b:w,t:.14});if(dist(from,p)<440)snd('hit');burst(w,'#ffd18d',6);if(w.hp<=0){s.slain++;if(perk(6))gain([5,0,3]);gain([0,2,0,s.slain%4===0?1:0]);label(w,'+2 口粮');pulse(w)}}
+ cdHit-=dt;cdTower-=dt;
+ if(cdHit<=0){let w=closest(wolves,p,w=>!w.gone&&w.hp>0,172+24*s.g[4]+(perk(6,2)?100:0));if(w){shoot(p,w,17+(perk(3,2)?17:0)+s.g[4]*8+s.g[3]*3);cdHit=.53-.04*s.g[4]}}
+ if(cdTower<=0&&s.b[6]){for(let j=0;j<(sat(5)?2:1)+(perk(6,2)?1:0);j++){let w=closest(wolves,origin,w=>!w.gone&&w.hp>0,436);if(w)shoot(plots[6],w,(perk(5,2)?18:0)+14*s.b[6]+s.jobs[4]*9)}cdTower=.94/(1+s.jobs[4]*.24)}
+ wolves=wolves.filter(w=>w.hp>0&&!w.gone)
+}
+let denVisited=0;
+function step(dt,input){
+ s.t+=dt;clock+=dt;s.cd=max(0,s.cd-dt);s.rush=max(0,s.rush-dt);impact=max(0,impact-dt);
+ let speed=(194+20*s.g[2])*(s.rush>0?1.82:1)*(storm()?perk(5)?1.5:s.win?1:.84:1)*(perk(1,2)&&full()?1.35:1);
+ let v=hypot(input.x,input.y);moving=v>.06;
+ if(moving){target=null;move(p,{x:p.x+input.x*500,y:p.y+input.y*500},speed*dt*min(1,v))}
+ else if(target){moving=true;if(move(p,target,speed*dt)){let act=target.action;target=null;moving=false;if(act)openPanel(act)}}
+ let r=dist(p,origin);if(r>edge()){p.x*=edge()/r;p.y*=edge()/r;target=null;if(clock>lastTip){msg('冰雾封路 · 先升级主炉');lastTip=clock+4}}
+ if(moving){let last=walk;walk+=speed*dt*.046;if(floor(last/PI)!==floor(walk/PI)){snd('step');burst(p,'#e8faff',3,3)}}
+ let warm=warmSpot(p);
+ if(s.first){
+ s.heat=max(0,s.heat-dt*(storm()?1.09:.32)/(1+.14*s.lvl));
+ if(s.heat<22&&s.bank[0]>max(8,s.lvl*3)){s.bank[0]-=3;s.heat+=31;if(r<350)label(origin,'自动添柴')}
+ if(s.t%160>=126&&s.storms<day()){s.storms=day();if(s.lvl>=2&&!s.raid)wave();else msg('暴风雪！在火炉旁避寒')}
+ if(warm.d>0)p.cold-=dt*(storm()?5.6:2.25)/(1+s.g[3]*.32);else p.cold=min(100,p.cold+dt*19);
+ if(p.cold<30&&(perk(2)||s.bank[1]>=3)&&clock>coolFood){coolFood=clock+15;if(!perk(2))s.bank[1]-=3;p.cold+=perk(2)?54:34;label(p,perk(2)?'热汤 +54':'热汤 +34')}
+ if(p.cold<=0){p.x=10;p.y=98;p.cold=72;s.bag=s.bag.map(n=>floor(n*.75));target=null;msg('巡逻队把你送回营地 · 损失部分背包物资');snd('cold')}
+ workerStep(dt);
+ if((jobTime+=dt)>=40){jobTime=0;s.bank[1]=max(0,s.bank[1]-ceil(s.people.length/4))}
+ if(sat(4)&&(autoTime+=dt)>14){autoTime=0;s.bank[3]+=s.b[5]}
+ }
+ deposit-=dt;
+ if(dist(p,warm.src)<92&&sum(s.bag)){
+ if(deposit<=0){
+ let k=s.bag.findIndex(n=>n>0),n=min(s.bag[k],max(1,ceil(sum(s.bag)/10)));
+ s.bag[k]-=n;s.bank[k]+=n;deposit=.054;s.first=true;
+ fly(p,warm.src,k,74);snd('drop',unload++);if(k===0)s.heat=min(100,s.heat+n*3.6);
+ if(!sum(s.bag)){if(perk(4,2)&&unload>=4)gain([0,0,0,2]);snd('fire');pulse(warm.src);unload=0;burst(warm.src,'#ffcd60',25,66);save()}
+ }
+ }
+ let den=closest(special,p,n=>n.type==='den'&&sat(n.reg)&&available(n),214);
+ if(den&&s.perks[den.reg-1]&&denVisited!==den.reg&&!wolves.some(w=>w.den===den.reg)){denVisited=den.reg;for(let j=0;j<2+floor(den.reg*.75);j++)spawnW(den,den.reg);spawnW(den,den.reg,true);snd('howl')}
+ if(denVisited&&dist(p,lands[denVisited])>590)denVisited=0;
+ fight(dt);
+ let a=closest(special,p,n=>available(n)&&!blocked(n),82);
+ if(!a&&!full()&&dist(p,warm.src)>94)a=closest(nodes,p,n=>available(n)&&accessible(n),90);
+ if(a!==harvest){harvest=a;progress=0;taps=0}
+ if(a){
+ let len=a.type?(a.type==='den'?2.2/(1+s.g[0]*.2):1.04):[.89,.58,1.29,1.57][a.k]/(1+s.g[0]*.26)/(s.rush?2.5:1);
+ progress+=dt/len;
+ if(progress*3>=taps){taps++;snd(a.type?'take':a.k>=2?'ore':'chop',taps);burst(a,a.type?'#adf7ff':rc[a.k],5)}
+ if(progress>=1){a.type?doSpecial(a):collect(a);harvest=null;progress=0}
+ }
+ ambience(dt,dist(p,warm.src),storm());
+ if(clock-latestSave>6)save()
+}
+
+const $=id=>document.getElementById(id),screen=$('world');let g=screen.getContext('2d'),W,H,S,D,cx=0,cy=0,ky=.68,py=.51,drawlist=[],cacheG=new Map(),worldTime=0;
+const cream='#fff4d2',ink='#132f41',sun='#ffbc51',ice='#adf8ff';
+function resize(){
+ W=innerWidth;H=innerHeight;D=min(2,devicePixelRatio||1);screen.width=round(W*D);screen.height=round(H*D);S=min(max(W/1420,H/1110,.53),W/690,H/515,1.52);py=H>W?.535:.515
+}
+function xy(o){return [W*.5+(o.x-cx)*S,H*py+(o.y-cy)*S*ky]}
+function box(x,y,w,h,c,r=0){g.fillStyle=c;if(!r){g.fillRect(x,y,w,h);return}g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function oval(x,y,w,h,c){g.beginPath();g.ellipse(x,y,w,h,0,0,TAU);g.fillStyle=c;g.fill()}
+function poly(c,...v){g.fillStyle=c;g.beginPath();for(let j=0;j<v.length;j+=2)g.lineTo(v[j],v[j+1]);g.closePath();g.fill()}
+function line(c,l,...v){g.beginPath();g.strokeStyle=c;g.lineWidth=l;for(let j=0;j<v.length;j+=2)g.lineTo(v[j],v[j+1]);g.stroke()}
+function txt(t,x,y,size=15,c=cream,stroke=0){g.font='bold '+size+'px system-ui,sans-serif';g.textBaseline='middle';g.textAlign='center';if(stroke){g.strokeStyle='#102539bd';g.lineWidth=stroke;g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+function glow(x,y,r,c){let b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,c);b.addColorStop(1,c.slice(0,7)+'00');box(x-r,y-r,r*2,r*2,b)}
+function at(x,y,fn,sx=1,sy=sx){g.save();g.translate(x,y);g.scale(sx,sy);fn();g.restore()}
+function cast(w){oval(5,1,w,w*.32,'#4263973b');oval(2,-2,w*.66,w*.21,'#223f6947')}
+function cube(x,y,w,h,d,c,a,b){
+ box(x,y,w,h,c);poly(a,x,y,x+d,y-d*.55,x+w+d,y-d*.55,x+w,y);poly(b,x+w,y,x+w+d,y-d*.55,x+w+d,y+h-d*.55,x+w,y+h)
+}
+function log(x,y,w=37,h=10){box(x,y,w,h,'#8c4729',2);box(x,y,w,h*.35,'#cb7435');oval(x+w,y+h/2,h*.38,h*.5,'#753b25');oval(x+w,y+h/2,h*.29,h*.39,'#ffe095');oval(x+w,y+h/2,h*.16,h*.21,'#ce803f')}
+function crystal(x,y,r,c='#33ccda',a='#e3feff',b='#348abd'){
+ poly(c,x-r,y-6,x-r*.8,y-r*2,x,y-r*3,x+r,y-r*1.9,x+r*.85,y-2,x,y);
+ poly(a,x-r*.8,y-r*2,x,y-r*3,x+.4*r,y-r*2.45,x-.24*r,y-r*1.6,x-r,y-6);
+ poly(b,x-.24*r,y-r*1.6,x+r,y-r*1.9,x+r*.85,y-2,x,y)
+}
+function tree(style){
+ let m=style%3;
+ cast(44);poly('#456d9b34',-16,2,75,-68,57,-42,103,-51,43,-7,24,-11,10,6);
+ cube(-8,-59,13,59,6,'#855035','#bc8755','#633832');
+ for(let i=0;i<3;i++){
+ let w=[53,42,29][i]*(m===2?.82:1),h=62-i*4,y=-24-i*35;
+ at(0,y,()=>{
+ let mid=['#1d706e','#397e82','#246375'][m];
+ poly('#104858',-w,-12,0,-h,w,-12,w*.65,-2,w*.17,7,-w*.45,3);
+ poly(mid,-w,-12,0,-h,w*.17,7,-w*.45,3);
+ poly('#529784',-w,-12,0,-h,-w*.45,2);
+ poly('#90bddc',-w*.99,-17,0,-h-5,w*.96,-17,w*.55,-9,w*.15,-11,-w*.16,-6,-w*.51,-13);
+ poly('#c5e4fa',-w*.99,-17,0,-h-5,w*.17,-12,-w*.16,-6,-w*.51,-13);
+ poly('#f6fdff',-w*.99,-17,0,-h-5,-w*.16,-22,-w*.31,-15,-w*.41,-22,-w*.55,-13);
+ poly('#eaf9ff',-3,-h-1,3,-h-1,w*.51,-34,3,-40,-w*.47,-26);
+ if(i===2)poly('#fbffff',-11,-46,0,-h-11,12,-43,0,-48)
+ })
+ }
+}
+function nodeArt(k,m){
+ if(k===0){tree(m);return}
+ cast(36);
+ if(k===1){
+ for(let j of [-1,1,0]){let x=j*18,y=j? -21:-15;oval(x,y,18,17,'#1a5661');oval(x-3,y-5,17,13,'#367862');oval(x-4,y-10,14,7,'#eaf9ff')}
+ for(let j=0;j<11;j++){let x=sin(j*7)*29,y=-20+cos(j*11)*10;oval(x,y,5,5,'#922e31');oval(x-1,y-2,4,4,'#ff4c39');oval(x-2,y-3,1.6,1.6,cream)}
+ }else if(k===2){
+ for(let [x,y,r] of [[13,-9,24],[-16,-1,20],[21,3,13]]){
+ poly('#536584',x-r,y-4,x-r*.65,y-r*1.3,x+7,y-r*1.65,x+r,y-r,x+r*.85,y-2,x+1,y+4);
+ poly('#8399b3',x-r,y-4,x-r*.65,y-r*1.3,x+7,y-r*1.65,x,y+3);poly('#e7f7ff',x-r*.65,y-r*1.3,x+7,y-r*1.65,x+r,y-r,x+5,y-r*.7);
+ line('#c97d46',4,x-5,y-10,x+2,y-r*.9,x+8,y-12)
+ }
+ }else{glow(0,-29,62,'#68feffb3');crystal(-16,-1,13);crystal(2,-5,21);crystal(23,1,10)}
+}
+function cached(k,m){
+ let id=k*4+m;
+ if(!cacheG.has(id)){let a=document.createElement('canvas');a.width=390;a.height=400;let old=g;g=a.getContext('2d');g.scale(2,2);g.translate(77,179);nodeArt(k,m);g=old;cacheG.set(id,a)}
+ g.drawImage(cacheG.get(id),-77,-179,195,200)
+}
+function human(o,player=false){
+ let t=worldTime,go=player?moving:o.wait<=0,step=go?sin(player?walk:t*10+o.k):0,ax=player&&harvest;
+ let coat=player?'#eb4121':['#118887','#ae4932','#4264a5','#b7761d','#346353','#218990'][o.j??5];
+ cast(23);g.scale(o.dir||1,1);g.translate(0,-abs(step)*3);
+ for(let i of [-1,1]){let x=i*(8+step*7);box(x-6,-23,12,21,ink,3);box(x-6,-9,15,9,'#422f35',3);box(x-6,-9,13,3,'#875137')}
+ let n=player?sum(s.bag):!o.go&&o.j<4?3:0;
+ if(n||player){
+ cube(-26,-43,15,27,6,'#8f522f','#dc9e53','#613620');
+ for(let i=0;i<min(12,n);i++){
+ let x=-31+sin(i*2+t*4)*abs(step)*3,y=-42-7*i;
+ let k=player?s.bag.findIndex((v,j)=>s.bag.slice(0,j+1).reduce((a,b)=>a+b,0)>i):o.j;
+ if(!k)log(x-10,y,28,9);else{box(x-8,y,24,10,rc[k]||sun,3);box(x-7,y+1,19,3,'#fff8d588',1)}
+ }
+ }
+ if(player)poly('#bd251f',-8,-48,-36,-48+step*5,-50,-41+step*6,-37,-37+step*4,-11,-43);
+ box(-16,-46,32,30,coat,8);box(-16,-23,32,6,'#69382a');box(1,-23,6,6,sun);box(-17,-47,34,9,player?'#ff8728':cream,5);
+ box(-18,-73,41,32,cream,13);box(-10,-65,32,21,'#60392c',9);box(-6,-64,27,18,'#ffc489',7);
+ for(let i of [3,15])oval(i,-56,1.9,3.1,ink);
+ box(-16,-79,36,16,coat,9);oval(-1,-80,6,6,cream);box(-19,-70,41,7,player?'#a52721':ink,4);box(-15,-70,35,2,'#ffdb8877');
+ box(-14,-40,12,16,coat,5);oval(-8,-28,6,6,'#3c3441');
+ if(player||o.j===0){g.save();g.translate(18,-32);g.rotate(ax?-.8+1.67*(.5-.5*cos(progress*TAU*3)):.45+step*.14);box(-2,-30,5,41,'#78432b');poly('#476479',-6,-30,15,-33,16,-20,-6,-21);poly('#f5fcff',10,-32,16,-34,17,-20,12,-19);g.restore()}
+ oval(17,-32,6,6,'#523a2d')
+}
+function furnace(small=false){
+ let t=worldTime;cast(62);
+ for(let i=0;i<12;i++){let a=i*TAU/12;at(48*cos(a),23*sin(a),()=>cube(-10,-12,20,14,5,'#51586a','#91817b','#343e4f'))}
+ for(let x of [-1,1]){g.save();g.rotate(x*.24);for(let j=0;j<2;j++)log(-34,-18-j*10,65,13);g.restore()}
+ if(!small&&s.lvl>=3){
+ for(let j of [-1,1]){cube(j*46-5,-71,10,68,6,'#60473b','#bd9b76','#433537');box(j*46-6,-63,15,9,sun)}
+ }
+ let h=(small?.78:.81+s.lvl*.033)*(s.heat>0||small?1:.33);
+ glow(0,-43,123,'#ff742adb');glow(0,-35,73,'#ffc026ff');
+ for(let j=0;j<3;j++){
+ let w=41-j*10,u=h*(105-j*19+7*sin(t*7+j)),x=sin(t*4+j)*7;
+ poly(['#ee5715','#ffab0b','#fff271'][j],-w,-28,-w*.8,-u*.67,-w*.4,-u*.5,-w*.1+x,-u*.8,x-6,-u-12,w*.54,-u*.59,w*.87,-u*.78,w,-u*.38,w*.82,-20,0,-10,-w*.7,-17)
+ }
+ oval(1,-29,13,18,'#fffee0');for(let i=0;i<24;i++){let k=(i*.093+t*(.35+.03*(i%4)))%1;g.globalAlpha=1-k;box(sin(i*67+k*6)*34+k*24,-32-147*k*h,4,6,i%2?sun:cream,1)}g.globalAlpha=1;
+}
+function hut(b){
+ let l=s.b[b.i],red=['#ba4531','#296260','#a84123','#445070','#397888','#6d4a48','#4b586a','#755641'][b.i];
+ cast(70);
+ if(b.i===7){for(let i=0;i<6;i++){let x=-54+18*i;cube(x,-56,15,54,6,'#9a5838','#eefaff','#754129');poly('#fffaff',x,-56,x+8,-69,x+18,-57)}box(-58,-27,114,6,'#683c25');return}
+ if(b.i===6){for(let x of [-35,26])box(x,-102,11,104,'#8a4f2f');line('#643822',7,-30,-80,32,-6);g.translate(0,-67)}
+ cube(-49,-58,82,58,28,'#aa5d34','#f5c48a','#623a30');
+ for(let i=0;i<5;i++)box(-49,-52+11*i,82,3,'#753c29');
+ box(-36,-39,23,39,'#512e29');box(-31,-34,14,32,'#714233');box(1,-43,23,22,ink);box(4,-40,17,16,'#ffbd4e');glow(13,-32,30,'#ffb54480');box(11,-40,2,17,'#8c4b31');
+ poly('#80432c',-52,-57,-7,-101,38,-57);poly(red,-8,-103,25,-119,73,-72,37,-54);poly('#f7fcff',-7,-103,25,-119,71,-78,36,-61);poly('#b3d6ee',36,-61,71,-78,72,-71,36,-54);
+ line('#f5fbff',9,-54,-57,-8,-101,36,-60);
+ cube(27,-124,12,27,8,'#633b32','#fff7ed','#422829');
+ for(let j=0;j<4;j++){let u=(worldTime*.3+j*.25)%1;oval(34+u*30,-128-u*59,6+10*u,8+8*u,'rgba(255,250,230,'+(.7-u*.7)+')')}
+ if(b.i===1)for(let i=0;i<4;i++)log(-68,-10-i*9,38)
+}
+function markerArt(n){
+ cast(33);
+ if(n.type==='person'){at(0,0,()=>human({dir:-1,wait:1}),.79);poly('#53c8ffe0',-34,-8,-24,-62,0,-90,28,-59,36,-9,8,0);poly('#d6faff99',-34,-8,-24,-62,-7,-74,0,-31);poly('#8cdefabb',0,-31,28,-59,36,-9,8,0);line('#e4feff',3,-34,-8,-24,-62,0,-90,28,-59);txt('!',0,-105+sin(worldTime*4)*4,29,sun,5)}
+ if(n.type==='cache'){cube(-27,-31,48,31,14,'#a95129','#ffb33b','#68392a');for(let x of [-23,11])box(x,-33,6,33,sun);box(-27,-23,49,5,'#602d21');box(-8,-24,9,12,cream);glow(-2,-28,46,'#ffe073a9')}
+ if(n.type==='beacon'){if(sat(n.reg))furnace(true);else{cube(-30,-36,49,36,16,'#556783','#a8cadf','#384566');box(-34,-47,62,15,ink);for(let i=0;i<3;i++)log(-22,-58+i*4,42);txt('♨',0,-91,35,cream,4)}}
+ if(n.type==='den'){poly('#405979',-66,1,-55,-58,-12,-100,41,-87,65,-26,55,3);poly('#bedbec',-55,-58,-12,-100,41,-87,64,-30,17,-61,-10,-51,-30,-65);poly('#f7ffff',-55,-58,-12,-100,41,-87,-18,-79);oval(0,-20,32,28,'#172139');for(let x of [-7,7])oval(x,-26,4,2,'#ff7836')}
+}
+function wolf(w){
+ if(w.alpha){g.scale(1.65,1.65);glow(0,-30,63,'#f14a30b3');txt(w.den?'霜牙狼王':'极夜狼王',0,-75,14,sun,4)}
+ cast(31);g.scale(w.dir,1);for(let x of [-17,14])box(x,-21,7,22,ink);poly('#414d68',-19,-11,-42,-31,-19,-24,-9,-31,24,-29,19,-7);poly('#273046',7,-23,4,-48,17,-39,30,-48,30,-26,40,-22,25,-12);poly('#adbdd0',7,-22,29,-17,13,-7);box(22,-33,6,3,'#ff812f');box(-22,-59,45,5,ink);box(-22,-59,45*w.hp/w.max,5,'#fa623d')}
+function ground(o,r,hot){
+ at(o.x,o.y,()=>{
+ let grad=g.createRadialGradient(0,0,12,0,0,r+36);
+ for(let [k,c] of [[0,'#ffb84e'],[.32,'#e8a850'],[.62,'#c08852'],[.84,'#a37350'],[.87,'#efc892'],[.878,'#fff5cc'],[.89,'#fff2c877'],[1,'#ffba4000']])grad.addColorStop(k,c);
+ oval(0,0,r+36,r+36,grad);
+ let rand=randomSeed(313);
+ for(let i=0;i<max(60,r*.6);i++){
+ let a=rand()*TAU,u=rand()*.84*r;oval(cos(a)*u,sin(a)*u,2+rand()*10,2+rand()*6,i%3?'#75422a30':'#ffda854c')
+ }
+ if(!hot)return;
+ for(let b of plots)if(s.b[b.i]){line('#85563255',39,0,0,b.x,b.y);for(let j=0;j<10;j++){oval(b.x*j/10,b.y*j/10,14,11,'#e9ad7396')}}
+ })
+}
+let radiusShown=107;
+function render(dt){
+ worldTime+=dt;let t=worldTime;
+ let sm=1-Math.exp(-dt*8);cx+=(p.x-cx)*sm;cy+=(p.y-cy)*sm;
+ let sh=impact*20;
+ g.setTransform(D,0,0,D,0,0);g.lineJoin='round';g.lineCap='round';
+ let bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#b1d4ef');bg.addColorStop(.55,'#e4f6ff');bg.addColorStop(1,'#b2d4ee');box(0,0,W,H,bg);
+ g.save();g.translate(W/2-S*cx+sh*sin(t*100),H*py-cy*ky*S+sh*cos(t*120));g.scale(S,S*ky);
+ for(let x=floor((cx-W/S*.6)/147);x<=(cx+W/S*.6)/147;x++)for(let y=floor((cy-H/S)/124);y<=(cy+H/S)/124;y++){
+ let r=randomSeed(x*639343+y*111173);let a=x*147+r()*125,b=y*124+r()*108;
+ oval(a,b,r()*97+27,24,'#fffaff34');oval(a,b+13,56,8,'#91bbda1f');
+ for(let i=0;i<7;i++)oval(a+r()*104,b+r()*73,r()*6+1,2,i%2?'#ffffffa6':'#6e9abd42')
+ }
+ for(let l of lands.slice(1)){
+ let {x,y,i}=l;
+ if(dist(l,p)>1900)continue;
+ let c=['','#528eaf38','#5fb8d591','#727eaa60','#55e0db7a','#8291c88c','#64a1cd99'][i];
+ oval(x,y,448,402,c);
+ for(let j=0;j<8;j++){let a=j*TAU/8;line('#ecfcff72',3,x+cos(a)*94,y+sin(a)*94,x+cos(a+.08)*315,y+sin(a+.08)*315,x+cos(a)*414,y+sin(a)*414)}
+ if(i===2){for(let j=0;j<3;j++){let a=j*1.9;oval(x+cos(a)*352,y+sin(a)*352,66,47,'#b0faff');oval(x+cos(a)*352,y+sin(a)*352,56,37,'#2981a8')}}
+ if(i===3){for(let j=-370;j<370;j+=31)line('#875e4b',10,x+j,y-185+j*.4,x+j-22,y-126+j*.4);for(let u of [-173,-139])line('#525669',9,x-378,y+u-150,x+360,y+u+144)}
+ if(i===6){for(let j=0;j<17;j++)line('#92573f',18,x-340+j*38,y+350,x-340+j*38,y+440)}
+ if(sat(i))ground(l,233,false)
+ }
+ radiusShown+=(woodRadius()-radiusShown)*(1-Math.exp(-dt*3.5));ground(origin,radiusShown,true);
+ g.beginPath();g.rect(-5000,-5000,10000,10000);g.arc(0,0,edge(),0,TAU,true);g.fillStyle='#28548488';g.fill('evenodd');
+ g.beginPath();g.arc(0,0,edge(),0,TAU);g.strokeStyle='#e6fdffb0';g.lineWidth=5;g.stroke();
+ if(s.b[7])for(let j=0;j<32;j++){if(j%8<2)continue;let a=j*TAU/32,b=a+TAU/32;line('#684633',12,254*cos(a),254*sin(a),254*cos(b),254*sin(b));line('#d49159',6,254*cos(a),254*sin(a),254*cos(b),254*sin(b))}
+ for(let w of wolves)if(w.tell>0){
+ let a=w.aim;oval(a.x,a.y,106,106,'#ee323566');oval(a.x,a.y,106*(1-w.tell/1.24),106*(1-w.tell/1.24),'#ee271bbb');
+ g.beginPath();g.arc(a.x,a.y,106,0,TAU);g.strokeStyle='#ffefba';g.lineWidth=5;g.stroke();
+ line('#e43c2c',8,w.x,w.y,a.x,a.y)
+ }
+ if(target){g.setLineDash([5,14]);line('#2447658c',6,p.x,p.y,target.x,target.y);line('#ffffcf',3,p.x,p.y,target.x,target.y);g.setLineDash([]);oval(target.x,target.y,26,26,'#ffd23188')}
+ for(let u of rings){g.globalAlpha=1-u.t;g.beginPath();g.arc(u.x,u.y,u.size*u.t,0,TAU);g.strokeStyle=u.color;g.lineWidth=4;g.stroke()}g.globalAlpha=1;
+ if(!s.first){g.setLineDash([6,15]);let a=sum(s.bag)?origin:nodes[0];line('#fff1a7',6,p.x,p.y,a.x,a.y);g.setLineDash([]);oval(a.x,a.y,56+sin(t*6)*5,56+sin(t*6)*5,'#ffdd6670')}
+ g.restore();
+ drawlist.length=0;
+ function put(o,fn,off=0){let [x,y]=xy(o);if(x< -195*S||x>W+195*S||y< -90*S||y>H+270*S)return;drawlist.push({o,x,y,fn,z:o.y+off})}
+ for(let n of nodes)put(n,()=>{
+ if(!available(n)){if(!n.k)cube(-11,-12,17,12,9,'#986244','#ffdc9b','#784332');return}
+ let m=n===harvest?sin(progress*6*PI)*.067:0;
+ if(m)g.rotate(m);
+ let reg=n.reg;
+ if(n.k===0&&reg===1)g.scale(1,1.15);
+ if(n.k===0&&reg===5)g.filter='hue-rotate(52deg)';
+ g.scale(n.sz,n.sz);cached(n.k,floor(n.a)%3)
+ });
+ for(let f of topple)put(f.n,()=>{g.globalAlpha*=1-f.t*f.t;g.rotate(f.dir*(f.t**1.45)*1.42);g.scale(f.n.sz,f.n.sz);cached(0,floor(f.n.a)%3)});
+ for(let n of special)if(available(n)||n.type==='beacon')put(n,()=>markerArt(n));
+ for(let a of plots)if(s.b[a.i])put(a,()=>hut(a));
+ if(s.win)put({x:lands[6].x,y:lands[6].y+460},()=>{
+ oval(0,10,240,67,'#459bc6');poly('#b34532',-158,-50,160,-50,115,7,-91,7);box(-150,-57,303,14,cream);cube(-76,-124,132,68,24,'#e6dbc0','#fffbee','#bea386');for(let j=0;j<4;j++)box(-64+31*j,-111,20,20,ink);box(-38,-190,38,56,'#ad3028');box(-39,-195,40,14,ink);glow(30,-126,88,'#ffd451a3');txt('破冰船 · '+s.port+' / 4',0,-230,23,cream,6)
+ });
+ put(origin,()=>furnace());for(let w of workers)put(w,()=>human(w));
+ for(let w of wolves)put(w,()=>wolf(w));put(p,()=>human(p,true),1);
+ drawlist.sort((a,b)=>a.z-b.z);
+ const [px,yy]=xy(p);
+ for(let o of drawlist){g.save();if(o.o!==p&&o.z>p.y&&abs(o.x-px)<65*S&&o.y-yy<169*S)g.globalAlpha=.39;g.translate(o.x,o.y);g.scale(S,S);o.fn();g.restore()}
+ const night=clamp((s.t%160-85)/34,0,1)*min(1,(160-s.t%160)/9);
+ if(night)box(0,0,W,H,'rgba(14,43,91,'+night*.34+')');
+ for(let i of s.lit){let [x,y]=xy(lands[i]);glow(x,y-40*S,S*185,night>.4?'#ffbd4c74':'#ffad452a')}
+ for(let sh of shots){let [x,y]=xy(sh),[a,b]=xy(sh.b);line('#ffe792',3,x,y-sh.z*S,a,b-23*S)}
+ for(let a of flights){if(a.t<0)continue;let [x,y]=xy(a),[u,v]=xy(a.b),k=a.t;at(x*(1-k)+u*k,y*(1-k)+v*k-S*(a.z+sin(k*PI)*85),()=>{if(a.k===0)log(-15,-4,28,10);else oval(0,0,10,9,rc[a.k])},S)}
+ for(let a of particles){let [x,y]=xy(a);g.globalAlpha=min(1,a.life*3);if(a.str)txt(a.str,x,y-a.z*S,max(15,S*18),a.col,4);else box(x,y-a.z*S,5*S,5*S,a.col)}g.globalAlpha=1;
+ let cold=storm(),amt=cold?340:85;
+ for(let i=0;i<amt;i++){let j=(i*23.74)%1,v=t*(.54+j),x=((i*179.09-v*(cold?424:20))%(W+100)+W+100)%(W+100)-30,y=(i*98.9+v*(cold?164:40))%(H+50)-25;if(cold)line('#ffffff83',1.2+j,x,y,x+19,y-8);else oval(x,y,1+j*1.4,1+j*1.4,'#ffffffac')}
+ if(p.cold<42||cold){let b=g.createRadialGradient(W/2,H/2,0,W/2,H/2,hypot(W,H)*.54);b.addColorStop(.36,'#caecff00');b.addColorStop(1,p.cold<42?'#e4ffffdc':'#b8e4ff8c');box(0,0,W,H,b)}
+ for(let a of drawlist){
+ if(a.o.type==='person'||a.o.type==='beacon'||a.o.type==='den'||a.o===origin||(!s.first&&!sum(s.bag)&&a.o===nodes[0])){
+ let n=a.o,str=n===origin?'主炉  Lv.'+s.lvl:n===nodes[0]?'砍伐':n.type==='person'?'幸存者':n.type==='den'?'狼巢':lands[n.reg].name;
+ let y=a.y-(n===origin?149:n.type==='person'?137:n.type==='den'?113:158)*S;
+ if(abs(a.x-px)<90&&abs(y-(yy-99*S))<53)continue;
+ if(y<(W<760?92:74))continue;
+ txt(str,a.x,y,max(13,S*14),n===origin?cream:'#fff',3.7)
+ }
+ }
+ let bw=full()?96:77,bx=px-bw/2,by=yy-max(94,99+min(12,sum(s.bag))*6)*S;
+ if(sum(s.bag)||playing){
+ by=max(H<540?70:W<760?177:95,by);
+ box(bx,by-12,bw,24,'#102c40dc',11);txt((full()?'满 ':'')+sum(s.bag)+' / '+cap(),px,by,13,full()?sun:cream);
+ if(fever>clock||chainEnd>clock){
+ let hot=fever>clock,x=bx+bw/2,y=by-26;
+ box(x-42,y-11,84,21,hot?'#a23f15':'#174050ee',9);
+ txt(hot?'双倍 '+ceil(fever-clock)+'s':'连采 '+streak+' / 5',x,y,12,'#ffdd88');
+ box(x-34,y+9,68*max(0,hot?(fever-clock)/9:(chainEnd-clock)/12),2,sun)
+ }
+ if(p.cold<99){box(bx,by+14,bw,5,ink,3);box(bx,by+14,bw*max(0,p.cold/100),5,ice,3)}
+ }
+ for(let w of wolves)if(w.tell>0){let [x,y]=xy(w.aim);g.beginPath();g.ellipse(x,y,106*S,106*S*ky,0,0,TAU);g.strokeStyle='#ff462a';g.lineWidth=4;g.stroke();txt('避开！',x,y+22,17,'#fff',5)}
+ if(harvest){g.beginPath();g.arc(px,yy+10,17,-PI/2,TAU*progress-PI/2);g.strokeStyle=cream;g.lineWidth=4;g.stroke()}
+ if(target){
+ let [tx,ty]=xy(target),dx=tx-W/2,dy=ty-H*py,lim=min(W*.39/abs(dx),H*.27/abs(dy));
+ if(lim<1){let x=W/2+dx*lim,y=H*py+dy*lim;oval(x,y,20,20,ink);at(x,y,()=>{g.rotate(atan2(dy,dx));poly(sun,-8,-10,12,0,-8,10,-4,0)});txt(ceil(dist(p,target)/10)+'m',x,y+30,13,cream,4)}
+ }
+ if(joystick&&joystick.drag){let {x,y,dx,dy}=joystick;oval(x,y,55,55,'#15314c5c');oval(x,y,50,50,'#e9fdff38');oval(x+dx*36,y+dy*36,23,23,'#fffcdfcb')}
+}
+function effects(dt){
+ for(let f of topple)f.t+=dt*2.4;
+ topple=topple.filter(f=>f.t<1);
+ for(let f of flights)f.t+=dt*2.9;flights=flights.filter(f=>f.t<1);
+ for(let f of rings)f.t+=dt*1.84;rings=rings.filter(f=>f.t<1);
+ for(let f of shots)f.t-=dt;shots=shots.filter(f=>f.t>0);
+ for(let f of particles){f.life-=dt;if(f.str)f.z+=dt*43;else{f.x+=dt*f.vx;f.y+=dt*f.vy;f.z+=dt*f.vz;f.vz-=dt*450}}
+ particles=particles.filter(f=>f.life>0&&f.z>=0)
+}
+
+const paths={
+ fire:'M13 2c1 6-6 6-4 12-2-1-3-3-3-5C0 16 6 22 12 22c8 0 12-11 3-16 1 4-1 5-1 5 1-4 0-7-1-9ZM12 15q-6 6 0 7 6-1 0-7',
+ sound:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14',mute:'M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6',
+ pause:'M8 5v14M16 5v14',close:'M5 5l14 14M19 5 5 19',
+ house:'M2 11 12 3l10 8M5 10v11h14V10M9 21v-7h6v7M17 6V4h2v4',
+ camp:'M10 3l12 18H2L14 3M8 21l4-7 4 7M4 18h5m6 0h5',
+ map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17',
+ sun:'M12 7a5 5 0 1 0 .01 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ snow:'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3M3 10l4-1-1-4M18 19l-1-4 4-1M3 14l4 1-1 4M18 5l-1 4 4 1',
+ dash:'M14 2 4 14h7l-1 8 10-13h-7z',go:'M3 10 21 3l-7 18-3-8z',axe:'M4 21 17 3M9 4l11 8 2-5L12 1z',people:'M10 3a4 4 0 1 0 .01 0M2 21v-2a8 6 0 1 1 16 0v2zM17 4a4 4 0 0 1 0 7m2 3q4 1 3 6',
+ flag:'M5 22V3q4-2 8 0t7 0v11q-4 2-7 0t-8 0',shield:'M12 2 3 6q0 12 9 16 9-4 9-16zM8 12l3 3 5-6',
+};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+const items=[
+'<path fill="#a75b2e" d="M3 12 16 4q6-2 6 5l-13 11z"/><path d="m8 12 10-6m-7 9 9-6" stroke="#f3a64f"/><ellipse cx="7" cy="16" rx="5" ry="5.5" fill="#ffcf83"/><circle cx="7" cy="16" r="2" fill="#b37441" stroke="none"/>',
+'<path fill="#9bc86c" d="M12 11Q0 8 6 2q7 1 6 9 0-9 10-8 1 7-10 8"/><g fill="#fe6242"><circle cx="16" cy="13" r="5"/><circle cx="7" cy="13" r="5"/><circle cx="12" cy="17" r="5"/></g><path stroke="#ffdeb1" d="M5 11h1m4 5h1m5-5h1"/>',
+'<path fill="#7593ad" d="M2 16 7 6l9-3 6 12-5 5H6z"/><path fill="#e5f2ff" d="m7 6 9-3-3 8-8 2z"/><path fill="#d78144" d="m12 16 4-5 3 4-4 3z"/>',
+'<path fill="#38ceec" d="M4 10 13 2l7 7-7 13z"/><path fill="#b3ffff" d="m4 10 9-8-2 11z"/><path fill="#338ace" d="m11 13 9-4-7 13z"/>'
+].map(a=>'<svg class="res" viewBox="0 0 24 24" style="stroke:#273446;stroke-width:1.25">'+a+'</svg>');
+const id=(name,fn)=>$(name).onclick=()=>{audioStart();snd('tap');fn()};
+let page='build',selection=1,persist=true,uiNext=0,lastGoal,chosen=1,confirmReset=false;
+function save(){
+ try{localStorage.setItem(saveKey,JSON.stringify({...s,muted}));persist=true}catch{persist=false}latestSave=clock
+}
+function restore(a){
+ topple=[];streak=fever=chainEnd=0;workers=[];s={...initState(),...a};p=s.p;selection=min(6,s.lvl-1);radiusShown=woodRadius();
+ coolFood=warning=lastTip=jobTime=autoTime=cdHit=cdTower=deposit=unload=impact=until=0;muted=!!s.muted;cx=p.x;cy=p.y;clock=s.t;latestSave=clock;generate();syncWorkers();wolves=[];particles=[];rings=[];flights=[];shots=[];harvest=target=null;denVisited=0;progress=0;
+ if(s.raid)wave(s.raid===2);else if(s.signal===2&&!s.win)wave(true)
+}
+try{let a=JSON.parse(localStorage.getItem(saveKey));restore(a?.v===1?a:s)}catch{restore(initState())}
+function go(o,action=''){if(!o)return;target={x:o.x,y:o.y,action};closePanel();playing=true}
+const home=()=>go({x:5,y:64});
+function forage(k){
+ if(full()){unloadNear();return}
+ let a=closest(nodes,p,n=>n.k===k&&accessible(n)&&available(n)&&dist(n,warmSpot(n).src)>94);
+ if(!a){msg('资源正在恢复，稍后再试');closePanel();return}go(a)
+}
+function specialGo(i,type){
+ let a=closest(special,p,n=>n.reg===i&&n.type===type&&available(n));
+ if(!a)return;
+ if(type==='person'&&i===0&&s.lvl===1)a=closest(special,p,n=>n.reg===0&&n.type===type&&available(n)&&!blocked(n))||a;
+ if(type==='person'&&!owned(rescueCost(i))){need(rescueCost(i));return}
+ if(type==='den'&&blocked(a)&&!wolves.some(w=>w.den===i)){closePanel();msg(blocked(a));return}
+ if(type==='beacon'&&!owned(sites[i])){need(sites[i]);return}
+ go(a)
+}
+function unloadNear(){
+ const a=closest(s.lit.map(i=>lands[i]),p,()=>true);
+ if(!a?.i){home();return}
+ go(a);msg('前往最近的分炉卸货')
+}
+function need(cost){let k=cost.findIndex((v,i)=>v>s.bank[i]);if(k<0)return;let how=cost[k]-s.bank[k];if(s.bag[k]>=how||full()){unloadNear();return}forage(k);msg('还需 '+how+' '+rn[k]+'，已指路')}
+function goal(){
+ const i=s.lvl-1;
+ function deliver(str,cost,dest){let k=cost.findIndex((v,i)=>s.bank[i]<v);return k<0?[str,'物资已备齐，点此查看',()=>openPanel(dest)]:[str,'缺 '+(cost[k]-s.bank[k])+' '+rn[k]+' · 点此寻路',()=>need(cost)]}
+ if(!s.first)return sum(s.bag)?['把物资送回火炉','靠近火炉自动卸货',home]:['砍下第一棵松树','靠近自动砍伐 · 点此寻路',()=>go(nodes[0])];
+ if(s.raid)return ['保卫主炉','击退狼群 · 剩余 '+(spawn+wolves.filter(w=>!w.den).length)+' 只',home];
+ if(!s.people.length)return ['解救冰封的幸存者','靠近冰块，等待破冰',()=>specialGo(0,'person')];
+ for(let j of [0,1,2,3,6,4,5,7]){
+ let lv=[1,1,2,2,3,4,3,5][j];
+ if(!s.b[j]&&lv<=s.lvl)return deliver('建造'+plots[j].name,plots[j].cost,'build')
+ }
+ if(s.lvl>=2&&s.people.filter(x=>x.startsWith('0:')).length<3)return ['找齐伐木队','余火谷还藏着幸存者',()=>specialGo(0,'person')];
+ if(s.win&&s.port<portWorks.length)return portGoal();
+ if(s.win)return ['无尽冬夜 · 第 '+(s.wave+1)+' 波','继续经营，或主动召唤狼群',()=>openPanel('fire')];
+ if(s.lvl===8)return s.signal===0?deliver('修复极夜信号塔',signalCost,'fire'):['点亮航标，迎接破冰船','回营准备最后的防守',()=>openPanel('fire')];
+ if(i){
+ if(!sat(i)){
+ let k=sites[i].findIndex((v,j)=>s.bank[j]<v);
+ return ['点燃'+lands[i].name+'分炉',k<0?'带上物资，点击前往':'缺 '+(sites[i][k]-s.bank[k])+' '+rn[k]+' · 点此寻路',()=>specialGo(i,'beacon')]
+ }
+ let n=s.people.filter(x=>x.startsWith(i+':')).length;
+ if(n<2)return ['救援 · '+lands[i].name+'  '+n+'/2','每人需要 '+(i+2)+' 口粮',()=>specialGo(i,'person')];
+ if(!s.perks[i-1]&&found(i)<quota(i))return ['寻找'+cargoNames[i]+'  '+found(i)+'/'+quota(i),'搜查补给箱 · 解锁强化',()=>specialGo(i,'cache')];
+ if(!s.perks[i-1])return ['选择远征强化','两项永久加成，任选其一',()=>openPanel('perk')];
+ if(!s.dens.includes(i)&&s.g[4]<i-1)return deliver('强化猎弩至 '+(s.g[4]+1)+' 级',price(gear[4][2],s.g[4]),'tools');
+ if(!s.dens.includes(i)&&s.g[3]<i-1)return deliver('强化大衣至 '+(s.g[3]+1)+' 级',price(gear[3][2],s.g[3]),'tools');
+ if(!s.dens.includes(i))return ['清除'+lands[i].name+'狼巢','避开红圈 · 冲刺撞狼',()=>specialGo(i,'den')];
+ }
+ return deliver('主炉升至 '+(s.lvl+1)+' 级',fireCost[s.lvl],'fire')
+}
+const portWorks=[
+ ['重开渔港',[460,230,180,55],'救齐镜冰湖和白松岭的六位居民',()=>[1,2].find(i=>s.people.filter(x=>x.startsWith(i+':')).length<3),'person'],
+ ['铺设铁道',[620,260,330,68],'找回锈铁峡与蓝晶窟的全部补给箱',()=>[3,4].find(i=>found(i)<3),'cache'],
+ ['修建救援站',[795,420,360,95],'救出全部 21 位幸存者',()=>lands.find(x=>s.people.filter(a=>a.startsWith(x.i+':')).length<3)?.i,'person'],
+ ['点亮北方航线',[940,660,550,140],'开启全部 19 个补给箱',()=>lands.find(x=>found(x.i)<(x.i?3:1))?.i,'cache']
+];
+function portGoal(){
+ let [title,c,desc,check,type]=portWorks[s.port],i=check(),k=c.findIndex((v,j)=>s.bank[j]<v);
+ if(i!==undefined)return [title,desc,()=>specialGo(i,type)];
+ if(k>=0)return [title,'缺 '+(c[k]-s.bank[k])+' '+rn[k]+' · 点击寻路',()=>need(c)];
+ return [title,'物资齐全 · 点击进入港务处',()=>openPanel('fire')]
+}
+function rebuild(){
+ let w=portWorks[s.port];if(!s.win||!w||w[3]()!==undefined||!owned(w[1]))return;
+ pay(w[1]);s.port++;s.heat=100;save();closePanel();snd('win');pulse(p,sun,420);burst(p,sun,65);msg(s.port===4?'北方航线全面通航 · 七境全收集！':w[0]+'完成 · 全员产量增加 15%',5)
+}
+function choosePerk(k){
+ let i=s.lvl-1;if(i<1||i>6||found(i)<quota(i)||s.perks[i-1]||![1,2].includes(k))return;
+ s.perks[i-1]=k;save();closePanel();snd('win');pulse(p,ice,210);msg('获得永久强化 · '+rewards[i][k-1][0])
+}
+const signalCost=[655,350,260,72];
+function prereq(){
+ if(!s.people.length||!s.b[0]||!s.b[1])return '先完成新手营地任务';
+ if(s.lvl>=2&&s.people.filter(x=>x.startsWith('0:')).length<3)return '先找齐余火谷的三名幸存者';
+ if(s.lvl>1&&!s.perks[s.lvl-2])return '完成本区救援，搜寻补给并选择强化';
+ if(s.lvl>1&&!readySite(s.lvl-1))return '在本区救出两人并清除狼巢';
+ if(s.lvl>1&&(!s.b[2]||!s.b[3]))return '需要猎人屋和矿场';
+ if(s.lvl>=3&&(!s.b[6]||!s.b[4]))return '需要哨塔和雪橇站';
+ if(s.lvl>=4&&!s.b[5])return '需要工坊';
+ if(s.lvl>=5&&!s.b[7])return '需要围墙';
+ return ''
+}
+function level(){
+ if(s.lvl>=8||prereq()||!owned(fireCost[s.lvl]))return;
+ pay(fireCost[s.lvl]);s.lvl++;s.heat=100;selection=min(6,s.lvl-1);
+ closePanel();snd('win');pulse(origin,sun,woodRadius());burst(origin,sun,60,88);msg(s.lvl===8?'极夜港 · 终局信号已解锁':'主炉升至 '+s.lvl+' 级 · '+lands[selection].name+' 开放',4);save()
+}
+function advance(i,tool){
+ let a=tool?s.g:s.b,priceNow=price(tool?gear[i][2]:plots[i].cost,a[i]);if(a[i]>=(tool?6:4)||!owned(priceNow)||(!tool&&s.lvl<plots[i].unlock))return;
+ pay(priceNow);a[i]++;snd('build');if(!tool){autoAssign();burst(plots[i],sun,25);pulse(plots[i])}
+ save();openPanel(page,true)
+}
+function charge(){
+ if(panel||s.cd>0)return;playing=true;s.rush=perk(4)?6:3.6;s.cd=12-s.g[2];snd('dash');pulse(p,'#fff7af',228);burst(p,'#e4fcff',22);
+ for(let w of wolves)if(dist(p,w)<228){w.hp-=42+s.g[4]*9+(perk(5)?60:0);burst(w,sun);if(w.hp<=0){s.slain++;if(perk(6))gain([5,0,3]);gain([0,2])}}
+ wolves=wolves.filter(w=>w.hp>0)
+}
+let callbacks=[];
+function btn(title,fn,cls='btn',off=false){let i=callbacks.push(fn)-1;return '<button class="'+cls+'" data-f="'+i+'" '+(off?'disabled':'')+'>'+title+'</button>'}
+const funds=(a)=>'<div class="price">'+a.map((x,k)=>x?items[k]+'<span class="'+(s.bank[k]<x?'bad':'')+'">'+x+'</span>':'').join(' ')+'</div>';
+function buy(c,fn,label){return owned(c)?btn(label,fn):btn('找物资',()=>need(c),'tab')}
+function tile(iconName,name,desc,action='',cost=null){return '<div class="tile"><span class="ico">'+icon(iconName)+'</span><div><b>'+name+'</b><p>'+desc+'</p>'+(cost?funds(cost):'')+'</div>'+action+'</div>'}
+function openPanel(k,stay=false){
+ panel=k;joystick=null;for(let key in keys)keys[key]=false;
+ if(ac)out.gain.setTargetAtTime(muted?0:.18,ac.currentTime,.035);
+ let past=$('content').scrollTop;callbacks=[];$('shade').hidden=false;
+ $('heading').textContent=({fire:'暖炉与远征',build:'营地建设',tools:'远征装备',crew:'居民分工',map:'极地地图',pause:'极寒余火',reset:'清除进度？',end:'破冰船抵达了',help:'生存手册',perk:'远征强化 · 二选一'})[k];
+ $('cash').innerHTML=items.map((a,i)=>a+s.bank[i]).join('　')+'　'+icon('people')+' '+s.people.length;
+ $('tabs').innerHTML='';
+ let h='';
+ if(['build','tools','crew'].includes(k)){
+ page=k;$('tabs').innerHTML='<div class="set">'+['build','tools','crew'].map((a,i)=>btn(['建设','装备','居民 '+s.people.length][i],()=>openPanel(a),'tab '+(a===k?'active':''))).join('')+'</div>'
+ }
+ if(k==='perk'){
+ let i=s.lvl-1;
+ h='<p>已找回'+cargoNames[i]+'。选择一项，效果持续到本局结束。</p>'+rewards[i].map(([name,text],j)=>tile(j?'shield':'axe',name,text,btn('选定',()=>choosePerk(j+1)))).join('')
+ }else if(k==='build'||k==='tools'){
+ let tool=k==='tools';
+ h='<p>库存可远程使用。点击「找物资」寻找材料，连采 5 次可触发双倍收益。</p>';
+ let order=tool?(goal()[0].includes('猎弩')?[4,0,1,2,3]:goal()[0].includes('大衣')?[3,4,0,1,2]:gear.map((a,i)=>i)):[0,1,2,3,6,4,5,7].sort((a,b)=>(+!!s.b[a])-(+!!s.b[b]));
+ for(let i of order){
+ let a=(tool?gear:plots)[i],l=(tool?s.g:s.b)[i],c=price(tool?a[2]:a.cost,l),lock=!tool&&a.unlock>s.lvl,top=l>=(tool?6:4);
+ h+=tile(tool?'axe':'house',(tool?a[0]:a.name)+(l?' <em>Lv.'+l+'</em>':''),tool?a[1]:a.info,lock?'<small>炉 '+a.unlock+' 级</small>':top?'<em>满级</em>':buy(c,()=>advance(i,tool),l?'升级':tool?'制作':'建造'),top?null:c)
+ }
+ if(tool)for(let [i,k] of s.perks.entries())if(k)h+=tile('flag',rewards[i+1][k-1][0],rewards[i+1][k-1][1])
+ }else if(k==='crew'){
+ let free=s.people.length-sum(s.jobs);
+ h='<p>待分配 '+free+' 人 · 每 40 秒消耗 '+ceil(s.people.length/4)+' 口粮。缺粮时伐木和采矿减速，猎人仍会工作。<br>新岗位开放时自动安排闲置居民。</p>';
+ for(let i=0;i<5;i++){
+ const adjust=d=>{if(s.jobs[i]+d<0||d>free)return;s.jobs[i]+=d;syncWorkers();save();openPanel('crew',true)};
+ h+=tile('people',jobs[i]+'　'+s.jobs[i]+' 人',plots[jobPlot[i]].name,jobOpen(i)?btn('−',()=>adjust(-1),'btn',!s.jobs[i])+btn('＋',()=>adjust(1),'btn',!free):'<small>尚未建造</small>')
+ }
+ h+=btn('自动分配',()=>{s.jobs.fill(0);autoAssign();save();openPanel('crew')})
+ }else if(k==='fire'){
+ let why=prereq();
+ h=tile('fire','主炉 Lv.'+s.lvl+'　·　炉温 '+round(s.heat)+'%','背包内的木材入库时会添火。炉温低时自动消耗备用木材。',btn('添柴',()=>{if(s.bank[0]>=3){pay([3]);s.heat=min(100,s.heat+32);snd('fire');closePanel();save()}},'btn',s.heat>=100||s.bank[0]<3),[3]);
+ if(s.lvl<8)h+=tile('flag','升至 '+(s.lvl+1)+' 级',why||'融化冰雾，解锁'+(lands[s.lvl]?.name||'极夜信号塔'),why?btn('查看任务',()=>{closePanel();msg(why)}):buy(fireCost[s.lvl],level,'升炉'),fireCost[s.lvl]);
+ else if(!s.signal)h+=tile('flag','修复极夜信号塔','发出救援信号的最后一步。',buy(signalCost,()=>{pay(signalCost);s.signal=1;snd('win');save();openPanel('fire')},'修复'),signalCost);
+ if(s.win&&s.port<4){
+ let [title,c,desc,check]=portWorks[s.port];
+ h+=tile('flag','港务处 · '+title,desc+'。建成后全员增产 15%。',check()===undefined?buy(c,rebuild,'动工'):btn('前往',()=>portGoal()[2]()),c)
+ }else if(s.win)h+=tile('flag','北方航线已通航','七境全收集 · 全员增产 60%');
+ if(s.signal===1||s.win)h+=tile('shield',s.win?'无尽狼潮':'最后的防守','建议升级猎弩、哨塔和围墙。',btn('迎战',()=>{if(!s.raid){if(!s.win)s.signal=2;wave(!s.win);home();save()}},'btn',!!s.raid));
+ h+=tile('house','营地仓库','背包 '+sum(s.bag)+' / '+cap()+'　·　'+s.bag.map((v,i)=>rn[i]+v).join(' '),btn('回炉',home));
+ h+='<p>库内物资可直接支付。点顶部的资源图标寻找最近的采集点。分炉点燃后也能卸货和取暖。</p>'
+ }else if(k==='map'){
+ let a=lands[selection],i=selection;
+ h='<canvas width="820" height="420" id="map"></canvas><div class="set">'+lands.map(l=>btn(l.i?l.i:'家',()=>{selection=l.i;openPanel("map")},'tab '+(i===l.i?'active':''))).join('')+'</div>';
+ let clear=sat(i);h+=tile('flag',a.name+(i>=s.lvl?' · 未开放':clear?' · 已点燃':''),i>=s.lvl?'主炉 '+(i+1)+' 级开放':a.lore,i>=s.lvl?btn('升炉',()=>openPanel('fire')):clear?btn('前往',()=>go(a)):owned(sites[i])?btn('点火',()=>specialGo(i,'beacon')):btn('找物资',()=>need(sites[i])),clear?null:sites[i]);
+ if(i<s.lvl)h+='<div class="set">'+['person','cache','den'].filter(t=>i||t!=='den').map((t,j)=>{let n=special.filter(a=>a.type===t&&a.reg===i&&available(a)).length;return btn(['救人','宝箱','狼巢'][j]+' '+n,()=>specialGo(i,t),'tab',!n||(!clear&&j!==1))}).join('')+'</div><p>点击标记选择区域。选择目标后自动行走，手动移动可中断。</p>';
+ }else if(k==='pause'){
+ save();confirmReset=false;
+ h='<p>FROSTFIRE　 /　 第 '+day()+' 天　 ·　 '+(persist?'已保存到本机':'当前环境无法自动存档，请导出')+'</p>';
+ h+=tile('flag','七境远征　'+s.lit.length+' / 7','救出 '+s.people.length+' / 21 人　·　开启 '+s.chests.length+' / 19 箱<br>采集 '+s.bytes+' 份　·　击退 '+s.slain+' 狼　·　守住 '+s.wave+' 波');
+ h+=btn('继续游戏',closePanel)+'<div class="set">'+btn('操作指南',()=>openPanel('help'),'tab')+btn('重新开始',()=>openPanel('reset'),'tab')+'</div><div class="set">'+btn('导出存档',exportGame,'tab')+btn('导入存档',()=>openPanel('import'),'tab')+'</div>'+btn('保存并返回游戏大厅',()=>{save();location.href='/'},'tab')
+ }else if(k==='reset'){h='<p>会覆盖当前营地，建议先导出存档。</p><div class="set">'+btn('取消',()=>openPanel('pause'),'tab')+btn('重新开局',()=>{restore(initState());selection=1;playing=false;save();closePanel()},'btn danger')+'</div>'}
+ else if(k==='import'||k==='export'){
+ $('heading').textContent=k==='import'?'导入存档':'导出存档';
+ h='<p>'+(k==='import'?'粘贴存档码，确认后替换当前营地。':'复制并妥善保存，下次可以在暂停菜单导入。')+'</p><textarea id="code" style="user-select:text;-webkit-user-select:text;width:100%;height:120px;font-size:16px;touch-action:auto" '+(k==='export'?'readonly':'')+'></textarea>'+btn(k==='export'?'选中存档码':'确认导入',k==='export'?()=>$('code').select():loadCode)+'<div class="set">'+(k==='export'?btn('下载 TXT 存档',downloadSave,'tab'):btn('读取 TXT 存档',chooseSave,'tab'))+'</div><p id="result"></p>'
+ }else if(k==='end'){
+ h='<p>第 '+day()+' 天，浓雾里亮起了回航的灯。七座火炉连成一道航线，营地终于等到了补给船。</p>'+tile('flag','余火不熄','获救 '+s.people.length+' 人 · 清除 6 个狼巢 · 找回 '+s.chests.length+' 个补给箱')+btn('继续经营 · 重建港口与无尽狼潮',closePanel)
+ }else if(k==='help'){
+ h='<p>拖动任意空地使用摇杆，轻点地面自动行走。电脑也可用 WASD 或方向键移动，空格冲刺，E 营地，M 地图，R 回炉，Esc 暂停。</p>'+tile('axe','采集与搬运','靠近松树、红果、铁矿或蓝晶自动采集。背满后回到火炉卸货。点击库存图标或任务自动寻路。每次间隔不超过 12 秒，连采 5 次后，接下来 9 秒每次采集额外送一份到仓库。')+tile('people','探索与救援','靠近冻住的人救援，远方的人需要分炉和口粮。点亮分炉后增产。地图可定位宝箱和狼巢。')+tile('snow','御寒与战斗','蓝条耗尽会被送回营地并丢失部分背包物资。有口粮会自动喝汤。冲刺加速采集并击伤附近狼群。猎弩自动瞄准。')+btn('出发',closePanel)
+ }
+ $('content').innerHTML=h;$('content').scrollTop=stay?past:0;
+ if(k==='map')drawMap();
+ if(k==='export')$('code').value=btoa(JSON.stringify({...s,muted}));
+}
+function downloadSave(){
+ const file=new Blob([$('code').value],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);
+ a.download='Frostfire-Day'+day()+'-'+Date.now()+'.txt';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ $('result').textContent='如果浏览器未下载，请选中并复制存档码。'
+}
+function chooseSave(){
+ const file=document.createElement('input');file.type='file';file.accept='.txt,text/plain';
+ file.onchange=async()=>{
+ const f=file.files[0];if(!f)return;
+ try{
+ if(f.size>1000000)throw Error();
+ let str=(await f.text()).trim();
+ const d=JSON.parse(atob(str));
+ if(!d||d.v!==1||!Number.isInteger(d.lvl)||!Number.isFinite(d.t))throw Error();
+ if(panel!=='import')return;
+ $('code').value=str;$('result').textContent='第 '+(Math.floor(d.t/160)+1)+' 天 · 主炉 '+d.lvl+' 级。确认导入会覆盖本机进度。'
+ }catch{if(panel==='import')$('result').textContent='请选择本游戏导出的 TXT 存档。'}
+ };file.click()
+}
+function exportGame(){openPanel('export')}
+function loadCode(){
+ try{
+ let a=JSON.parse(atob($('code').value.trim()));
+ if(a.v!==1||!a.p||!Number.isInteger(a.lvl)||a.lvl<1||a.lvl>8)throw Error();
+ for(let [k,l,m] of [['jobs',5,21],['g',5,6],['b',8,4],['bank',4,1e9],['bag',4,100]])if(!Array.isArray(a[k])||a[k].length!==l||!a[k].every(n=>Number.isInteger(n)&&n>=0&&n<=m))throw Error();
+ if(!Array.isArray(a.perks)||a.perks.length>6||!a.perks.every(k=>k===1||k===2)||!Number.isInteger(a.port)||a.port<0||a.port>4||!a.chests.every(x=>typeof x==='string'&&/^[0-6]:cache:[0-2]$/.test(x)))throw Error();
+ if(!a.lit.every(n=>Number.isInteger(n)&&n>=0&&n<=6)||!a.people.every(n=>/^\d:person:\d$/.test(n))||!Array.isArray(a.dens)||!Array.isArray(a.chests)||!a.spent)throw Error();
+ for(let k of Object.keys(initState()))if(typeof initState()[k]==='number'&&!Number.isFinite(a[k]))throw Error();
+ if(![a.p.x,a.p.y,a.p.cold,a.p.dir].every(Number.isFinite))throw Error();
+ restore(a);save();closePanel();msg('营地已恢复')
+ }catch{$('result').textContent='存档码无效，请检查是否复制完整。'}
+}
+function closePanel(){panel='';$('shade').hidden=true;uiNext=0;if(ac)out.gain.setTargetAtTime(muted?0:.57,ac.currentTime,.04)}
+$('dialog').addEventListener('click',e=>{let b=e.target.closest('[data-f]');if(b){snd('tap');callbacks[+b.dataset.f]()}})
+function drawMap(){
+ let a=$('map'),old=g;g=a.getContext('2d');let x=n=>410+n.x*.152,y=n=>276+n.y*.101;
+ box(0,0,820,420,'#b7d8ea');for(let n of nodes)oval(x(n),y(n),3,3,'#6295a577');
+ for(let l of lands){line('#62869e',3,410,276,x(l),y(l));oval(x(l),y(l),53,35,l.i>=s.lvl?'#7494ae':sat(l.i)?'#ffaa4b':'#d0fff0')}
+ for(let n of special)if(available(n)&&accessible(n))oval(x(n),y(n),6,6,n.type==='den'?'#ba302f':n.type==='cache'?'#ffaf09':'#1a6ce0');
+ for(let l of lands){let a=x(l),b=y(l);if(l.i===selection){g.strokeStyle='white';g.lineWidth=6;g.beginPath();g.ellipse(a,b,55,38,0,0,TAU);g.stroke()}txt((l.i?l.i+' ':'')+l.name,a,b,23,cream,5)}
+ oval(x(p),y(p),11,11,'white');oval(x(p),y(p),8,8,'#e23719');g=old;
+ a.onclick=e=>{let r=a.getBoundingClientRect(),u=(e.clientX-r.left)*820/r.width,v=(e.clientY-r.top)*420/r.height;let b=lands.slice().sort((a,b)=>hypot(u-x(a),v-y(a))-hypot(u-x(b),v-y(b)))[0];selection=b.i;openPanel('map')}
+}
+function updateUI(){
+ let a=goal(),d=day(),stormy=storm(),hint='',near=closest(special,p,available,82);
+ $('goal').innerHTML='<div class="row">第 '+s.lvl+' 章　·　'+lands[min(s.lvl-1,6)].name+' '+icon('go')+'</div><strong>'+a[0]+'</strong><small>'+a[1]+'</small>';
+ $('time').innerHTML=icon(stormy?'snow':'sun')+'第 '+d+' 天<span class="line"></span>−'+(8+3*s.lvl+(stormy?22:0))+'°C<span class="line"></span>'+icon('people')+s.people.length;
+ $('weather').innerHTML=icon('snow')+(stormy?'暴雪中 ':'暴雪 ')+remaining()+'s';
+ $('fire').innerHTML=icon('fire')+'<span><b>主炉 Lv.'+s.lvl+'</b><div class="meter"><i style="width:'+s.heat+'%"></i></div><small>'+(s.lvl<8&&!prereq()&&owned(fireCost[s.lvl])?'可升级':'炉温 '+round(s.heat)+'%')+'</small></span>';
+ $('fire').classList.toggle('hot',s.lvl<8&&!prereq()&&owned(fireCost[s.lvl]));
+ $('dash').innerHTML=icon('dash')+(s.rush?'疾行':s.cd?ceil(s.cd)+'s':'冲刺');$('dash').classList.toggle('hot',!!s.rush);
+ $('camp').classList.toggle('ready',plots.some(b=>!s.b[b.i]&&b.unlock<=s.lvl&&owned(b.cost)));
+ for(let i=0;i<4;i++)$('r'+i).textContent=s.bank[i];
+ $('audio').innerHTML=icon(muted?'mute':'sound');
+ if(!playing)hint=matchMedia('(pointer:coarse)').matches?'拖动行走 · 靠近采集':'WASD 移动　·　点击地面寻路　·　靠近自动采集';
+ else if(target)hint='自动行走 · 手动移动取消';
+ else if(near&&blocked(near))hint=blocked(near);
+ else if(full())hint='背包已满 · 点回炉卸货';
+ else if(!s.first)hint=sum(s.bag)?'送到火堆 · 自动入库':'靠近松树自动砍伐';
+ else if(p.cold<75)hint='体温 '+round(p.cold)+'% · 靠近火炉取暖';
+ else if(s.raid)hint='剩余 '+(spawn+wolves.length)+' 狼  ·  围墙 '+wall;
+ else if(s.b[1]&&!s.bank[1])hint='缺粮减产 · 采集红果';
+ else if(s.lvl===1)hint='点左上角任务自动寻路';
+ $('hint').hidden=!hint;$('hint').textContent=hint;
+ $('toast').classList.toggle('on',until>clock);$('toast').textContent=notice;
+}
+$('goods').innerHTML=rn.map((v,j)=>'<button title="寻找'+v+'" aria-label="寻找'+v+'" class="pill" id="item'+j+'">'+items[j]+'<span id="r'+j+'"></span></button>').join('');
+for(let j=0;j<4;j++)id('item'+j,()=>forage(j));
+for(let [k,i,t] of [['camp','camp','营地'],['home','house','回炉'],['mapBtn','map','地图'],['pause','pause',''],['close','close','']])$(k).innerHTML=icon(i)+t;
+id('home',home);id('pause',()=>openPanel('pause'));id('mapBtn',()=>{selection=min(6,s.lvl-1);openPanel('map')});id('camp',()=>openPanel('build'));id('fire',()=>openPanel('fire'));id('close',closePanel);id('dash',charge);id('goal',()=>{playing=true;goal()[2]()});
+id('audio',()=>{muted=!muted;if(!muted){audioStart();bell(587)}if(ac)out.gain.setTargetAtTime(muted?0:.57,ac.currentTime,.018);save();updateUI()});
+$('shade').onpointerdown=e=>{if(e.target===$('shade'))closePanel()};
+screen.onpointerdown=e=>{
+ if(joystick||panel)return;audioStart();playing=true;screen.setPointerCapture(e.pointerId);joystick={x:e.clientX,y:e.clientY,dx:0,dy:0,id:e.pointerId,drag:false}
+};
+screen.onpointermove=e=>{
+ let j=joystick;if(!j||e.pointerId!==j.id)return;
+ let x=e.clientX-j.x,y=e.clientY-j.y,v=hypot(x,y);
+ if(v>8)j.drag=true;j.dx=x/max(37,v);j.dy=y/max(37,v)
+};
+screen.onpointerup=e=>{
+ let j=joystick;if(!j||e.pointerId!==j.id)return;joystick=null;
+ if(!j.drag){
+ let a={x:(e.clientX-W/2)/S+cx,y:(e.clientY-H*py)/(S*ky)+cy};
+ let n=closest([...special.filter(available),...nodes.filter(available),origin],{x:a.x,y:a.y+47},n=>true,69);
+ if(n===origin){home();return}
+ if(n?.type==='beacon'&&accessible(n)&&!owned(sites[n.reg])){selection=n.reg;openPanel('map');return}
+ go(n||a)
+ }
+};
+screen.onlostpointercapture=screen.onpointercancel=e=>{if(joystick?.id===e.pointerId)joystick=null};
+addEventListener('keydown',e=>{
+ if(e.code==='Escape'){panel?closePanel():openPanel('pause');return}
+ if(panel||e.metaKey||e.ctrlKey)return;
+ if(e.repeat)return;audioStart();playing=true;keys[e.code]=true;
+ if(e.code==='Space'){e.preventDefault();charge()}
+ if(e.code==='KeyR')home();if(e.code==='KeyE')openPanel('build');if(e.code==='KeyM')openPanel('map')
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('resize',resize);addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(playing&&!panel)openPanel('pause');ac?.suspend()}else{last=performance.now();if(ac&&!muted)ac.resume()}});
+function loop(now){
+ let dt=clamp((now-last)*.001,0,.09);last=now;
+ if(!panel){
+ if(playing){
+ let k=(a,b)=>+(keys['Key'+a]||keys['Arrow'+b]||false);
+ let input=joystick?.drag?{x:joystick.dx,y:joystick.dy}:{x:k('D','Right')-k('A','Left'),y:k('S','Down')-k('W','Up')};
+ for(let left=dt;left>0&&!panel;left-=1/60)step(min(left,1/60),input);
+ effects(dt)
+ }
+ render(dt);if(now>=uiNext){updateUI();uiNext=now+140}
+ }
+ requestAnimationFrame(loop)
+}
+let last=performance.now();resize();updateUI();requestAnimationFrame(loop);
+
+</script></body></html>
