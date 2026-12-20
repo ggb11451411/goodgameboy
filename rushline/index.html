@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="race-server" content="https://rushline-ggb.glitteringlatch32.chatgpt.site">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#131127">
+<meta name="description" content="疾影 RUSHLINE，双人联机 2D 跑酷。和好友在日落下的天台竞速，二段跳、滑铲、冲刺撞击，争夺终点。">
+<title>疾影 · RUSHLINE | Good Game Boy</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./game.css">
+<link rel="preload" href="./duo.webp" as="image">
+</head>
+<body>
+<div id="app">
+ <section id="lobby" aria-label="游戏大厅">
+  <div id="art"></div><div id="shade"></div><div id="drift"></div>
+  <a class="brand" href="/" aria-label="返回 Good Game Boy 游戏大厅"><svg viewBox="0 0 126 37" aria-label="Good Game Boy" role="img"><g transform="translate(10) skewX(-15)" fill="currentColor" stroke="none">
+    <path id="gg" d="M7 0H36V9H12V27H25V22H17V15H36V36H6L0 30V7Z"/><use href="#gg" x="40"/><path fill="#ffcd27" fill-rule="evenodd" d="M80 0H111L117 6V14L113 18L117 22V30L111 36H80ZM92 8V14H105V8ZM92 21V28H105V21Z"/>
+   </g></svg><i></i><span>双人联机跑酷</span></a>
+  <main id="start">
+   <h1><img src="./rush.svg" alt="疾影 RUSHLINE" draggable="false"></h1>
+   <nav id="actions">
+    <button id="create" class="strip hot"><span data-icon="plus"></span><b>创建房间</b><i></i></button>
+    <button id="join" class="strip"><span data-icon="keypad"></span><b>输入联机码</b><i></i></button>
+    <button id="solo" class="strip"><span data-icon="run"></span><b>单人试跑</b><i></i></button>
+   </nav>
+  </main>
+  <button id="course" aria-label="选择赛道"><span data-icon="track"></span><small>赛道</small><strong>落日天台</strong><span data-icon="swap"></span></button>
+ </section>
+ <div id="scene" hidden>
+  <canvas id="world" aria-label="疾影赛道"></canvas>
+  <div id="hud">
+   <div id="clock"><span id="mode"></span><strong id="elapsed">00:00.00</strong></div>
+   <div id="racebar"><div id="progress"></div><div id="them" class="pin"></div><div id="me" class="pin"></div><span data-icon="flag"></span><small id="gap"></small></div>
+   <span id="ping"></span>
+  </div>
+  <div id="banner" hidden></div>
+  <div id="hints">
+   <button id="slide" data-cmd="2"><span data-icon="slide"></span><kbd>S</kbd><b>滑铲</b></button>
+   <button id="dash" data-cmd="3"><span data-icon="dash"></span><kbd>Shift</kbd><b>冲刺</b><em></em></button>
+   <button id="jump" data-cmd="1"><span data-icon="jump"></span><kbd>空格</kbd><b>跳跃</b></button>
+  </div>
+ </div>
+ <aside id="tools">
+  <button id="help" aria-label="玩法说明" title="玩法说明" data-icon="help"></button>
+  <button id="audio" aria-label="关闭声音" title="关闭声音" data-icon="volume"></button>
+  <button id="full" aria-label="全屏" title="全屏" data-icon="full"></button>
+  <button id="pause" aria-label="游戏菜单" title="游戏菜单" data-icon="pause" hidden></button>
+ </aside>
+ <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
+ <div id="toast" role="status" hidden></div>
+</div>
+<script type="module" src="./game.js"></script>
+</body></html>

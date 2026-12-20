@@ -1,13 +1,14 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const highlights=[
  ['刃契','IRON VOW','看准刀路，用假动作和冲撞撕开防守。','好友约战','/iron-vow/?mode=friends','pair'],
+ ['疾影','RUSHLINE','飞跃天台，冲刺撞开对手，抢先一步踩过终点线。','输码加入','/rushline/?mode=join','pair'],
  ['极寒余火','FROSTFIRE','搜集物资，守住营火，在漫长极夜里等来破冰船。'],
  ['烬刃','EMBERBLADE','踏入红枫坂，弹开来刀，在五境中杀出一条路。','挑战榜单','/emberblade/#board','trophy']
 ]
 const cards=all('article'),dots=all('.dots button'),cover=all('.art img'),shelf=$('.shelf')
 let index=0,x0,y0
 function show(n){
- index=(n+3)%3
+ index=(n+highlights.length)%highlights.length
  const [title,english,info,second,dest,icon]=highlights[index]
  $('.info h1').textContent=title
  $('.eng').textContent=english
@@ -51,7 +52,7 @@ function render(){
    button.setAttribute('aria-label',(yes?'取消收藏':'收藏')+c.querySelector('h3').firstChild.textContent.trim())
  }
  $('#empty').hidden=!!count
- $('#total').textContent='0'+count
+ $('#total').textContent=String(count).padStart(2,'0')
 }
 for(const c of cards)c.querySelector('button').onclick=()=>{
  const id=c.dataset.id
@@ -79,7 +80,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    ctx.clearRect(0,0,w,h)
    for(const [a,b,c] of particles){
-    const rain=index===0,snow=index===1
+    const rain=cards[index].dataset.id==='iron-vow',snow=cards[index].dataset.id==='frostfire'
     const t=time*.001*(c+.48)*(rain?.93:snow?.106:-.144)+b
     const y=t-Math.floor(t)
     const x=((a+1-.1*y+(rain?0:Math.sin(t*5+c*9)*.045))%1)*w
