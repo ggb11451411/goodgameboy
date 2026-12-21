@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="/ggb-touch.js?v=1" data-game></script>
+<meta name="description" content="在 Good Game Boy 免费玩《屁力升空》。按住放屁升空，松手下落。绕过皮搋子、橡皮鸭和风扇，集齐 150 卷厕纸。">
+<meta property="og:title" content="屁力升空 · Gas Blast | Good Game Boy">
+<meta property="og:image" content="https://goodgameboy.com/gas-blast/cover.svg">
+<script src="/ggb-lang.js?v=2"></script>
+<meta name="theme-color" content="#96aec1">
+<link rel="canonical" href="https://goodgameboy.com/gas-blast/">
+<title>屁力升空 · Gas Blast</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 3Q5 28 10 36C16 51 48 46 36 23Z' fill='%239eda5a' stroke='%23111' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="game">
+  <canvas id="room"></canvas>
+  <canvas id="play" aria-label="按住放屁升空，松手下落"></canvas>
+  <section id="status">
+    <button id="level" aria-label="选择关卡" class="plain">
+      <svg class="han" viewBox="0 0 45 52"><path d="M10 5 Q8 12 3 16 M10 10L21 9 M14 10L16 15 M30 4Q28 10 24 14 M30 9L42 8 M34 9L37 14 M6 21 Q26 18 39 19L37 27L9 28L7 36L40 34 Q40 50 33 43 M24 21L23 48 M22 34 Q15 41 4 45"/></svg>
+      <span id="levelEN">LV.</span><span id="number">01</span>
+      <svg class="han" viewBox="0 0 45 52"><path d="M10 6L16 14 M34 4L28 14 M6 20 Q19 19 38 18 M3 31 Q18 29 42 29 M22 20 Q23 39 5 47 M24 30Q32 42 41 46"/></svg>
+      <span class="total">/ 50</span>
+      <svg id="underline" preserveAspectRatio="none" viewBox="0 0 174 8"><path d="M2 6Q90 -1 172 4 M7 6 Q76 4 122 5" stroke-width="2.6"/></svg>
+    </button>
+    <div id="name"></div>
+  </section>
+  <div id="papers" aria-label="厕纸"></div>
+  <button id="stop" class="plain" aria-label="暂停">
+    <svg viewBox="0 0 132 136">
+      <path d="M6 64 C7 27 34 5 66 5 Q104 4 122 42 Q135 73 119 102 C105 129 70 139 42 127 Q4 111 6 64Z" fill="#9e2b26" stroke-width="5.8"/>
+      <path d="M7 60Q10 24 41 11 Q67 -2 95 13 Q129 32 126 70 C124 100 98 126 68 125 Q36 125 18 98 Q3 78 7 60Z" fill="#f03e31" stroke-width="5"/>
+      <path d="M10 58Q12 23 52 10Q90 0 114 35Q80 18 44 39Q13 57 15 88Q7 71 10 58Z" fill="#c52f26" stroke="none"/>
+      <path d="M26 34 Q35 20 52 17 M63 15L67 15" stroke="#ff9581" stroke-width="5.6"/>
+      <path d="M114 91Q106 108 87 114" stroke="#ff5640" stroke-width="5"/>
+      <g transform="rotate(-6 65 67)" stroke-width="5.4">
+        <path d="M36 52Q27 47 22 56C17 67 37 63 34 75Q31 84 20 79 M44 80L50 53 M41 52Q50 50 59 52 M73 52C65 45 56 64 59 74 Q62 86 72 75 Q81 59 73 52Z M82 81L87 52Q101 50 99 59Q97 68 84 68 M106 73L114 50"/>
+        <path d="M104 81L104.5 80" stroke-width="7"/>
+      </g>
+    </svg>
+  </button>
+  <div id="tip" role="status"></div>
+  <footer>
+    <div id="distance"><div id="track"><div id="fill"></div></div><b id="progress">0%</b></div>
+    <nav>
+      <button class="plain tool" id="sound" aria-label="音效">
+        <svg viewBox="0 0 44 44"><path d="M4 17L11 17L21 8L21 36L11 27L4 27Z" fill="#f9f7ed" stroke-width="3.8"/><path id="waves" d="M28 15Q35 21 28 29 M34 9Q46 20 34 35" stroke-width="3.7"/><path id="cross" d="M28 16L40 29M28 29L40 16" stroke-width="4.3"/></svg>
+      </button>
+      <button class="plain tool" id="restart" aria-label="重玩本关">
+        <svg viewBox="0 0 44 44"><path d="M9 16C13 4 34 4 37 19 C42 39 14 44 8 27 M8 7L8 18L19 17" stroke-width="4.3"/></svg>
+      </button>
+      <button class="plain tool" id="levels" aria-label="选择关卡">
+        <svg viewBox="0 0 44 44"><path d="M5 6L18 5L18 18L5 18Z M26 5L39 6L38 18L25 18Z M5 26L18 25L19 38L6 39Z M25 26L38 25L39 38L26 39Z" fill="#f9f7ed" stroke-width="3.6"/></svg>
+      </button>
+      <a class="plain tool" id="home" href="/" aria-label="返回游戏大厅" title="返回游戏大厅">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M7 20L22 6L37 19L37 38L26 38L26 26L18 26L18 38L7 38Z" stroke-width="3.8" fill="#f9f7ed"/><path d="M3 22L22 5L41 21" stroke-width="4"/></svg>
+      </a>
+    </nav>
+  </footer>
+  <div id="overlay" hidden>
+    <section id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading"></section>
+  </div>
+</main>
+<script src="course.js"></script>
+<script src="hero.js"></script>
+<script src="paint.js"></script>
+<script src="fx.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

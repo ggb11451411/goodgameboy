@@ -13,7 +13,7 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"Good Game Boy","alternateName":["GoodGameBoy","GGB"],"url":"https://goodgameboy.com/"}
 </script>
 <meta name="theme-color" content="#0e1014">
-<meta name="description" content="Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》的 50 关。">
+<meta name="description" content="Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。">
 <title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
 <link rel="icon" href="ggb.svg">
@@ -64,7 +64,7 @@
 </div>
 </section>
 <section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total">09</span></div>
+<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total">10</span></div>
 <div class="tiles">
 <article data-id="eclipsefall"><a href="/eclipsefall/">
 <div class="pic"><img alt="" src="/eclipsefall/dusk.webp"></div>
@@ -120,6 +120,12 @@
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏憋不住了！" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
+<article data-id="gas-blast"><a href="/gas-blast/">
+<div class="pic"><img alt="" src="/gas-blast/cover.svg" decoding="async"></div>
+<div class="text"><h3>屁力升空</h3><p>搞笑飞行 <b>·</b> 50 关</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏屁力升空" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
 </div>
 <div id="empty" hidden><svg><use href="#bookmark"/></svg><h3>还没有收藏的游戏</h3><p>点封面上的书签，就能在这台设备上收藏游戏。</p><a href="#games" class="solid">去游戏大厅</a></div>
 <div id="note" role="status"></div>
@@ -127,6 +133,9 @@
 </main>
 <script>
 GGB.start({
+ "屁力升空": "Gas Blast",
+ "收藏屁力升空": "Save Gas Blast",
+ "搞笑飞行": "Comedy flight",
  "云轨疾驰": "Skyrail",
  "收藏云轨疾驰": "Save Skyrail",
  "3D 跑酷": "3D runner",
@@ -167,7 +176,7 @@ GGB.start({
  "取消收藏": "Unsave ",
  "收藏": "Save ",
  "当前浏览器只允许临时收藏": "Bookmarks are only available for this session.",
- "Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》的 50 关。": "Play Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Frostfire, Emberblade and Panic Flush in the Good Game Boy browser arcade.",
+ "Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。": "Play Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Frostfire, Emberblade, Panic Flush and Gas Blast in the Good Game Boy browser arcade.",
  "Good Game Boy · 游戏大厅": "Good Game Boy · Arcade",
  "主导航": "Main navigation",
  "游戏大厅": "Arcade",
