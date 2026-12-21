@@ -215,18 +215,20 @@ world.onpointerdown=e=>{
  if(e.pointerType==='mouse'&&e.button===0&&world.requestPointerLock){if(!document.pointerLockElement){try{world.requestPointerLock()?.catch(()=>{})}catch{}}else{press('attack');return}}
  if(e.pointerType==='mouse'&&e.button===2){press('guard');return}
  if(e.pointerType==='mouse'&&e.button===1){press('lock');return}
- drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};world.setPointerCapture(e.pointerId)
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0}
+ if(e.pointerType!=='mouse'&&world.hasPointerCapture(e.pointerId)===false)world.setPointerCapture(e.pointerId)
  if(e.pointerType==='mouse'&&g.lock)press('attack')
 }
 world.onpointermove=e=>{
  if(document.pointerLockElement||!g?.active||drag?.id!==e.pointerId)return
+ if(e.pointerType==='mouse'&&!(e.buttons&1)){drag=null;return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
  if(!g.lock)V.look(dx*4.2/innerWidth,dy*1.4/innerHeight)
 }
 world.onpointerup=e=>{
  if(e.button===2)pressed.delete('guard')
  if(drag?.id===e.pointerId){
-   if(e.pointerType==='mouse'&&e.button===0&&drag.d<8&&!g?.lock)press('attack')
+   if(e.pointerType==='mouse'&&e.button===0&&drag.d<8&&!g?.lock&&!document.pointerLockElement)press('attack')
    drag=null
  }
 }
