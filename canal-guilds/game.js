@@ -1,5 +1,5 @@
 import * as R from './rules.js'
-import {icon,token,worker,town,playSound} from './pieces.js?v=rooms2'
+import {icon,token,worker,town,playSound} from './pieces.js?v=rooms3'
 
 const $=id=>document.getElementById(id)
 const safeRead=(k,d=null)=>{try{return JSON.parse(localStorage.getItem('ggb.cg.'+k))??d}catch{return d}}
@@ -587,11 +587,10 @@ let connecting=false
 const validCode=v=>typeof v==='string'&&/^\d{6}$/.test(v)
 const msgFor=reason=>({
   gone:t('房间已关闭或过期，请让房主重新开房。','Room closed or expired. Ask the host for a new code.'),
-  full:t('这个席位已有人，请向房主索取新的邀请码。','Seat taken. Ask the host for another invite.'),
+  full:t('房间已满。如果你刚刚掉线，请用原来的设备重连。','Room full. Reconnect on the original device if you lost connection.'),
   version:t('房间版本不同，请刷新再试。','Room version changed. Refresh and try again.'),
   code:t('请输入六位数字房间码。','Enter a six-digit room code.'),
   key:t('无法恢复这个席位，请重新开房。','Seat expired. Create a new table.'),
-  wrong:t('这个房间不属于《江南行商》，请核对房间码。','This code belongs to a different game.'),
   busy:t('建房繁忙，请重试。','Please try again in a moment.')
 })[reason]||t('暂时连不上房间，请检查网络后重试。','Could not reach the room. Check your connection and try again.')
 const err=reason=>Object.assign(Error(reason),{reason})
@@ -608,8 +607,8 @@ function remember(r){
   store('lastRoom',v)
 }
 function forget(r){
-  try{if(recovery(true)?.code===r.code)sessionStorage.removeItem(roomKey)}catch{}
-  if(JSON.stringify(safeRead('lastRoom')?.auth)===JSON.stringify(r.auth))store('lastRoom',null)
+  try{if(recovery(true)?.auth?.key===r.auth.key)sessionStorage.removeItem(roomKey)}catch{}
+  if(safeRead('lastRoom')?.auth?.key===r.auth.key)store('lastRoom',null)
 }
 function onlinePanel(code='',error=''){
   const group=(k,title,rng)=>`<fieldset><legend>${title}</legend><div class="segments">${rng.map(n=>btn('table:'+k+':'+n,
@@ -665,9 +664,8 @@ async function openRoom(op){
   try{
     const room=await connectTable(code,old)
     online=room
-    room.live=false;room.since=Date.now()
-    if(room.data)accept(room,room.data,true)
-    else {remember(room);waiting(room)}
+    room.live=false
+    accept(room,room.data,true)
     poll(room,0)
   }catch(e){
     if(old&&['key','gone','version'].includes(e.reason))forget(old)
@@ -675,19 +673,20 @@ async function openRoom(op){
   }finally{connecting=false}
 }
 function waiting(r){
-  const d=r.data,n=d?.count||1,size=d?.seats||2
-  const tip=r.host?(r.codes.length===1?t('把房间码或邀请链接发给好友。','Send a code or invitation link to a friend.'):
-    t('每位好友各用一个码，分别发给两人。','Send a different code to each friend.')):t('已入座，请等待其他玩家。','You’re in. Waiting for the others.')
+  const d=r.data,code=r.code
+  const tip=d.seats===3?t('把同一个码发给两位好友。','Share this code with both friends.'):t('把房间码或邀请链接发给好友。','Send the code or invitation link to a friend.')
   show('waiting',icon('friends')+t('等待开局','Waiting room'),
-    `<div class="netWait"><div class="roomLine"><b>${d?house(d.you)+' · '+t('你','You'):t('正在入座','Joining…')}</b><b>${d?n+' / '+size+t(' 人',' seats')+' · '+d.rounds+t(' 季',' seasons'):''}</b></div>
-    <p class="sub">${tip}</p>`+(r.host?r.codes.map((code,i)=>`<div class="ticket">${r.peers?.has(i)?'<div class="joined">✓ '+house(i+1)+' · '+t('已入座','Joined')+'</div>':''}
-      <button class="number" data-do="copy:${i}" aria-label="${t('复制房间码','Copy code')} ${code}">${code}</button>
-      <div class="duo">${btn('copy:'+i,t('复制房间码','Copy code'),'light')}${btn('link:'+i,t('复制邀请链接','Copy link'),'light')}</div></div>`).join(''):'')+
-    `<p class="sub" id="netStatus" role="status">${t('人数到齐自动开局。请保持页面打开，等候限 10 分钟。','Keep this page open. Games start when full. Invites expire in 10 minutes.')}</p>
+    `<div class="netWait"><div class="roomLine"><b>${house(d.you)} · ${t('你','You')}</b><b>${d.count} / ${d.seats}${t(' 人',' seats')} · ${d.rounds}${t(' 季',' seasons')}</b></div>
+    <p class="sub">${r.host?tip:t('你已入座，等好友加入。','You’re in. Waiting for friends.')}</p>
+    <div class="ticket">
+      <button class="number" data-do="copy" aria-label="${t('复制房间码','Copy code')} ${code}">${code}</button>
+      <div class="duo">${btn('copy',t('复制房间码','Copy code'),'light')}${btn('link',t('复制邀请链接','Copy link'),'light')}</div></div>
+    <div class="seatRow">${Array.from({length:d.seats},(_,i)=>`<div class="${i<d.count?'seated':''}">${crest(i)}${i===d.you?t('你','You'):i<d.count?house(i):t('空位','Open')}</div>`).join('')}</div>`+
+    `<p class="sub" id="netStatus" role="status">${t('人数到齐自动开局，空房保留 1 小时。','Starts when full. Waiting rooms expire after one hour.')}</p>
     ${btn('quitRoom',t('退出房间','Leave room'),'text wide')}</div>`,'mini',false)
 }
-async function copyRoom(i,link){
-  const room=online,code=room?.codes[i]
+async function copyRoom(link){
+  const room=online,code=room?.code
   if(!validCode(code))return
   const url=new URL('/canal-guilds/',location.origin)
   url.searchParams.set('room',code)
@@ -711,9 +710,10 @@ function roomMenu(){
     btn('journal',icon('scroll')+t('行动记录','Move history'),'light wide')+
     btn('rules',icon('book')+t('规则速查','Rulebook'),'light wide')+
     btn('toggle',icon(muted?'mute':'sound')+(muted?t('开启音效','Enable audio'):t('关闭音效','Mute audio')),'light wide')+
-    btn('askQuit',t('退出房间','Leave room'),'text wide')+`<p class="sub" id="netStatus" role="status">${t('保持页面打开。断线后请在 90 秒内刷新重连，单机进度独立保存。','Keep this page open. If disconnected, reload within 90 seconds to reconnect. Local saves are separate.')}</p></div>`,'mini')
+    btn('askQuit',t('退出房间','Leave room'),'text wide')+`<p class="sub" id="netStatus" role="status">${t('掉线后用原设备刷新重连。棋局从最后一次操作起保留 24 小时，单机进度独立保存。','Reload on the same device to reconnect. Games expire 24 hours after the last move. Local saves are separate.')}</p></div>`,'mini')
 }
 function netFinal(){
+  if(online.ended)return btn('quitRoom',t('好友已离开 · 返回主菜单','Friend left · Main menu'),'light')+'</div>'
   const d=online.data,v=d.votes.includes(online.you)
   return btn('rematch',(v?t('等待好友','Waiting'):t('再来一局','Play again'))+' '+d.votes.length+'/'+d.seats,'primary',v?'disabled':'')+
    btn('quitRoom',t('退出房间','Leave room'),'light')+'</div><p id="netStatus" class="sub" role="status"></p>'
@@ -727,7 +727,8 @@ function quitRoom(reason=''){
   const r=online
   if(!r)return
   clearTimeout(r.timer);online=null
-  disconnect(r);forget(r)
+  if(!reason)disconnect(r)
+  forget(r)
   s=load();opts={...(s?.opts||defaults)}
   $('toast').hidden=true
   startPage()
@@ -747,7 +748,7 @@ function handleRoom(action){
     return false
   }
   switch(cmd){
-    case 'link':case 'copy':copyRoom(+a,cmd==='link');break
+    case 'link':case 'copy':copyRoom(cmd==='link');break
     case 'askQuit':
       show('askQuit',t('退出房间？','Leave room?'),`<p class="sub">${t('退出将结束所有人的这场对局。','Leaving ends this game for everyone.')}</p>`+
        btn('close',t('继续对局','Keep playing'),'primary wide')+btn('quitRoom',t('确认退出','Leave room'),'text wide'),'mini');break
@@ -780,7 +781,13 @@ function replayTable(d){
 }
 function accept(r,d,initial=false){
   if(r!==online)return
-  if(d.ended>=0)return quitRoom(t('有玩家离开了房间。','A player left this game.'))
+  if(d.ended>=0){
+    if(r.live&&s.over){
+      clearTimeout(r.timer);r.ended=true;forget(r)
+      end();return
+    }
+    return quitRoom(t('有玩家离开了房间。','A player left this game.'))
+  }
   const last=r.data
   if(!initial&&last&&d.rev<=last.rev)return
   const board=replayTable(d)
@@ -810,7 +817,7 @@ function accept(r,d,initial=false){
   if(s.over){if(!previous?.over)sound('win');end()}
 }
 function poll(r,delay){
-  if(r!==online)return
+  if(r!==online||r.ended)return
   clearTimeout(r.timer)
   if(r.busy){r.urgent=true;return}
   r.timer=setTimeout(async()=>{
@@ -826,14 +833,14 @@ function poll(r,delay){
       }
     }catch(e){
       if(online!==r)return
-      if(['gone','key','wrong','version','full'].includes(e.reason))return quitRoom(msgFor(e.reason))
+      if(['gone','key','version','full'].includes(e.reason))return quitRoom(msgFor(e.reason))
       r.offline=true;roomStatus(t('连接中断，正在重连…','Reconnecting…'))
     }finally{
       r.busy=false
       if(online===r){
         const urgent=r.urgent
         r.urgent=false
-        poll(r,urgent?0:document.hidden?2500:r.offline?1800:r.pending?430:r.live?850:1150)
+        poll(r,urgent?0:document.hidden?4500:r.offline?2400:r.pending?480:r.live?1200:1500)
       }
     }
   },delay)
@@ -842,100 +849,48 @@ document.addEventListener('visibilitychange',()=>{if(online&&!document.hidden)po
 window.addEventListener('online',()=>{if(online)poll(online,0)})
 
 
-// Reuse the arcade's two-seat relay. The host keeps one private channel
-// per guest and publishes a complete move log, never seat credentials.
-const transport='canal/1'
-const channel=body=>request('https://iron-vow-rainfall.glitteringlatch32.chatgpt.site/api/room',{v:4,...body})
-const draw=()=>crypto.getRandomValues(new Uint32Array(1))[0]
-function disconnect(r){
-  for(const auth of r.auth)channel({...auth,op:'leave'}).catch(()=>{})
+// One anonymous credential per seat. Invitations contain only the shared code.
+// The service owns the deal, turn number and move history.
+const transport='canal-tables-v1'
+const tableRequest=body=>request('https://ggb-canal-rooms.glitteringlatch32.chatgpt.site/api/table',{v:1,...body})
+const joining=new Map()
+function seatKey(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('')
 }
 async function connectTable(code,old){
-  const auth=old?.auth||[],host=old?auth[0].side===0:!code
-  try{
-    if(!old){
-      for(let i=0;i<(host?roomConfig.seats-1:1);i++){
-        const x=await channel(host?{op:'create'}:{op:'join',code})
-        if(!validCode(x.code)||typeof x.key!=='string')throw err('version')
-        auth.push({code:x.code,key:x.key,side:host?0:1})
-      }
-    }
-    const data=old?.data||(host?{...roomConfig,game:1,you:0,rev:1,ended:-1,seed:draw(),count:1,log:[],votes:[]} : null)
-    const room={host,auth,codes:auth.map(a=>a.code),code:auth[0].code,data,peers:new Set(),last:[],stamps:[]}
-    if(old){
-      for(const a of auth){
-        if(typeof a.key!=='string'||!validCode(a.code))throw err('key')
-      }
-    }
-    return room
-  }catch(e){
-    if(!old)disconnect({auth})
-    throw e
-  }
+  const key=old?.auth?.key||joining.get(code)||seatKey()
+  if(code)joining.set(code,key)
+  const body=old?{op:'sync',code:old.code}:code?{op:'join',code}:{op:'create',...roomConfig}
+  const data=await tableRequest({...body,key})
+  if(code)joining.delete(code)
+  if(!validCode(data.code)||data.ended>=0)throw err('gone')
+  return {host:data.you===0,auth:{code:data.code,key},code:data.code,data}
 }
-// Only the indicated house may place a worker at this exact turn. Replaying
-// the log gives each client the same inventory, legal actions and final score.
-function applyRequest(r,i,m){
-  const d=r.data
-  if(!m||d.count!==d.seats||d.game!==m.game||d.log.length!==m.at)return
-  const board=replayTable(d)
-  const next={...d,rev:d.rev+1}
-  if(m.op==='again'){
-    if(!board.over||d.votes.includes(i))return
-    next.votes=d.votes.concat(i)
-    if(next.votes.length===d.seats)Object.assign(next,{seed:draw(),game:d.game+1,votes:[],log:[]})
-  }else{
-    if(m.op!=='move'||board.turn!==i||!R.play(board,m.k,m.id))return
-    next.log=d.log.concat([[m.k,m.id]])
-  }
-  accept(r,next)
-  poll(r,0)
+function disconnect(r){
+  tableRequest({...r.auth,op:'leave'}).catch(()=>{})
 }
 function submitMove(r,m){
-  if(r.host)return applyRequest(r,0,m)
   r.pending=m
   roomStatus(t('正在同步…','Sending…'))
   poll(r,0)
 }
 async function syncTable(r){
-  const now=Date.now()
-  const states=await Promise.all(r.auth.map(async (auth,j)=>{
-    const envelope=r.host?{state:{...r.data,you:j+1}}:{input:r.pending||null}
-    const packet=JSON.stringify({app:transport,stamp:now,...envelope})
-    return channel({...auth,op:'sync',packet})
-  }))
-  if(online!==r)return
-  let slow=false
-  for(const [j,b] of states.entries()){
-    if(!b.paired||!b.packet){
-      if(!r.host&&now-r.since>18000)throw err('gone')
-      continue
-    }
-    let m
-    try{m=JSON.parse(b.packet)}catch{throw err('wrong')}
-    if(!m||m.app!==transport)throw err('wrong')
-    if(r.stamps[j]!==m.stamp){r.stamps[j]=m.stamp;r.last[j]=now}
-    if(now-r.last[j]>10500)slow=true
-    if(r.host){
-      r.peers.add(j)
-      if(r.peers.size+1>r.data.count){
-        accept(r,{...r.data,count:r.peers.size+1,rev:r.data.rev+1})
-        r.urgent=true
-      }
-      if(r.data.count===r.data.seats)applyRequest(r,j+1,m.input)
-    }else{
-      const d=m.state,old=r.data
-      if(!d||!Number.isSafeInteger(d.rev)||![1,2].includes(d.you))throw err('version')
-      if(old&&(d.rev<old.rev||d.game<old.game))continue
-      if(old&&d.game===old.game&&(d.seats!==old.seats||d.rounds!==old.rounds||d.seed!==old.seed||
-        old.log.some(([k,id],l)=>d.log?.[l]?.[0]!==k||d.log[l][1]!==id)))throw err('version')
-      if(r.pending&&(d.game!==r.pending.game||d.log.length>r.pending.at||d.votes.includes(d.you)))r.pending=null
-      accept(r,d)
-    }
+  const intent=r.pending
+  let d
+  try{
+    d=await tableRequest({...r.auth,...(intent||{op:'sync'})})
+  }catch(e){
+    if(!['illegal','turn','wait'].includes(e.reason))throw e
+    d=await tableRequest({...r.auth,op:'sync'})
+    if(r===online)notify(t('棋局有变化，已重新同步。','The board changed. Moves refreshed.'))
   }
-  if(slow)roomStatus(t('好友暂时离线，等待重连…','Waiting for a friend to reconnect…'))
-  else if(r.slow){if(r.live)render();else waiting(r)}
-  r.slow=slow
+  if(r!==online)return
+  // Keep an unacknowledged placement across dropped responses. The server
+  // accepts only the exact game and move index, so retries are idempotent.
+  if(intent&&r.pending===intent)r.pending=null
+  const same=d.rev===r.data.rev
+  accept(r,d)
+  if(online===r&&intent&&same&&r.live)render()
 }
 
 GGB.start({

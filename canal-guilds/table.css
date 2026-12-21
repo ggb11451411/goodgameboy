@@ -543,4 +543,9 @@ html[lang=en] .capacity{margin-left:0}
 .manualCopy{width:100%;height:43px;letter-spacing:0;font-size:16px}
 #netStatus{overflow-wrap:anywhere}
 .netWait .text{min-height:36px;padding:5px;color:#902e1a}
-.ticket .joined{font-size:14px;text-align:center;font-weight:bold;color:#166041}
+.seatRow,.seatRow>div{display:flex;align-items:center;justify-content:space-around;gap:5px}
+.seatRow{margin:20px 0}
+.seatRow>div{font-weight:600;color:#695b42}
+.seatRow>div:not(.seated) .crest{opacity:.45;filter:grayscale(1)}
+.seatRow>div.seated{color:#115546}
+.seatRow .crest{font-size:18px}
