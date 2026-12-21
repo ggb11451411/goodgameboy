@@ -1,4 +1,4 @@
-import {H} from './levels.js?v=depth8'
+import {H} from './levels.js?v=vow9'
 const along=(x,z,s)=>(x-s.x)*s.dx+(z-s.z)*s.dz
 const across=(x,z,s)=>Math.abs((x-s.x)*s.dz-(z-s.z)*s.dx)
 const floor=Math.floor, round=Math.round,abs=Math.abs
@@ -23,12 +23,12 @@ export function navigation(M,g){
  const {S,p}=g
  function closed(q,out=false){
    if(S.stage>q.stage)return false
-   return out||S.stage<q.stage||!!g.boss||g.remaining(q.stage).length>0
+   return out||S.stage<q.stage||!!g.boss||g.remaining(q.stage).length>0||!!g.sealed?.(q.stage)
  }
  function point(x,z,y){
    const h=height(M,x,z,y)
    if(!Number.isFinite(h))return NaN
-   // The only barriers inside an otherwise walkable tile are physical gates.
+   for(const o of M.shutters)if((!o.done||o.delay>.16)&&Math.abs(o.y-h)<.5&&nearPort({x,z,y:h},o,.24))return NaN
    for(const q of M.gates){
      if(abs(q.y-h)>.65)continue
      if(abs(along(x,z,q))<.23&&across(x,z,q)<q.w*.5+.1&&closed(q))return NaN

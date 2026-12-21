@@ -1,11 +1,12 @@
+import {fixtures} from './fixtures.js?v=vow9'
 const ggbT = globalThis.GGB?.t ?? (text => text);
-import {height} from './navigation.js?v=depth8'
+import {height} from './navigation.js?v=vow9'
 import * as T from './three.js'
-import {realm} from './realm.js?v=depth8'
-import {reliquaries} from './reliquary.js?v=depth8'
+import {realm} from './realm.js?v=vow9'
+import {reliquaries} from './reliquary.js?v=vow9'
 import {knight} from './knight.js?v=steel6'
-import {Soft} from './soft.js?v=depth8'
-import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=depth8'
+import {Soft} from './soft.js?v=vow9'
+import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=vow9'
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos
 let renderer,gl
 export function view(g,cfg){
@@ -14,7 +15,7 @@ export function view(g,cfg){
  if(!gl)renderer=new Soft(canvas,S.zone)
  else if(!renderer)renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.07,420),weather=realm(scene,S.zone,M)
- const urns=reliquaries(scene,S.zone,M)
+ const urns=reliquaries(scene,S.zone,M),mechanisms=fixtures(scene,g)
  let w,h,scale,shoulder=0,tilt=.186,yaw=p.yaw,shake=0,flash=0,hurt=0,clock=0,lag=0,heat=[],fly=[],adaptive=1,frame=0
  const v={soft:!gl,look:(x,y)=>{yaw+=x;tilt=clamp(tilt+y,.05,.71)},get yaw(){return yaw}}
  v.resize=()=>{
@@ -120,6 +121,9 @@ export function view(g,cfg){
    for(let i=0;i<n;i++)heat.push({base:o.y,x:o.x,z:o.z,y,dy:Math.random()*5,dx:Math.random()*8-4,dz:Math.random()*8-4,color,life:.18+Math.random()*.42})
  }
  v.effect=(type,d)=>{
+   if(['door','align','lever','sluice','key','antidote','trap'].includes(type)){
+     shake=type==='trap'?.18:.07;shower(d,19,type==='antidote'?'#9cf799':'#ffcc67',1.2)
+   }
    if(type==='toll'){shake=.13;shower(d,40,'#ffe5a4',2)}
    if(type==='evade')shower(p,11,'#adf6ff',.58)
    if(type==='stabHit'){fly.push({base:d.y,x:d.x,z:d.z,y:2.07,life:.83,ex:true,txt:ggbT('背刺')});flash=.14;shower(d,20,'#fc531b',1.04)}
@@ -179,8 +183,8 @@ export function view(g,cfg){
      }ctx.globalAlpha=1
      if(d<13)label(project(o,y+.7),({rest:ggbT('余火'),item:ggbT('遗物'),next:ggbT('残日之门'),lost:ggbT('失落的余烬'),read:ggbT('碑文')})[type],col,14)
    }
-   for(const {o,bar,end} of barriers)if(bar.visible&&!end&&Math.abs(o.y-p.y)<2.7&&dist(o,p)<12&&!g.boss)label(project(o,2.3),ggbT('封印未解  ·  寻找 ◆'), '#ffd194',16)
-   for(const o of M.vents)if(dist(o,p)<15&&Math.abs(p.y-o.y)<1.5&&o.phase>2.56&&o.phase<4.28)ring(o,o.r,'#ff4b15',.1+.28*(o.phase-2.56))
+   for(const {o,bar,end} of barriers)if(bar.visible&&!end&&Math.abs(o.y-p.y)<2.7&&dist(o,p)<12&&!g.boss)label(project(o,2.3),S.zone<2?ggbT('封印未解  ·  寻找 ◆'):g.sealed(S.stage)&&o.stage===S.stage?g.inscription():'', '#ffd194',16)
+   for(const o of M.vents)if(!o.off&&dist(o,p)<15&&Math.abs(p.y-o.y)<1.5&&o.phase>2.56&&o.phase<4.28)ring(o,o.r,'#ff4b15',.1+.28*(o.phase-2.56))
    for(const o of g.suns||[])if(o.live&&g.boss){
      glow(project(o,1.3),48,'#ff9948');ring(o,1.15,'#ffd875',.3);label(project(o,2),ggbT('日核 · 击碎'),'#ffd785')
    }
@@ -189,9 +193,10 @@ export function view(g,cfg){
      else{ring(a,a.r,'#ff5632',a.m==='wave'?.04:.1+.34*a.t/a.delay,a.len,a.a);if(a.m!=='wave'&&!a.len)ring(a,a.r*a.t/a.delay,'#ffbb61',.04)}
    }
    if(!g.boss&&b.stage===S.stage&&!b.active&&dist(b,p)<15&&g.clearPath(p,b))label(project(b,2.72),b.lit?ggbT('余音已歇'):ggbT('失落钟堂'),'#efcc89')
+   for(const o of M.fixtures)if(o.kind==='sun'&&!o.done&&dist(o,p)<4&&g.clearPath(p,o))label(project(o,2.68),ggbT('金像 · 斩击'),'#ffd785')
    const rear=g.backTarget()
    for(const {e,r} of actors){
-     if(!e.kind||e.hp<=0||Math.abs(e.y-p.y)>3.1||dist(e,p)>19||g.boss&&e!==g.boss)continue
+     if(!e.kind||e.hp<=0||Math.abs(e.y-p.y)>3.1||dist(e,p)>19||!g.clearPath(p,e)||g.boss&&e!==g.boss)continue
      const pt=project(e,r*2.4),aim=project(e,1.12*r)
      if(g.lock===e&&aim){
        ctx.beginPath();ctx.arc(...aim,5,0,TAU);ctx.fillStyle='#fff3d9';ctx.strokeStyle='#443422';ctx.lineWidth=1.5;ctx.fill();ctx.stroke()
@@ -223,6 +228,11 @@ export function view(g,cfg){
      return q.life>0
    })
    fly=fly.filter(q=>{q.life-=dt;q.y+=dt*1.31;label(project(q,q.y),q.txt,q.ex?'#ffbb42':'#fff3d9',q.ex?31:20);return q.life>0})
+   if(g.miasma){
+     const haze=ctx.createRadialGradient(w*.5,h*.5,h*.21,w*.5,h*.5,Math.max(w,h)*.62)
+     haze.addColorStop(0,'#29372000');haze.addColorStop(1,'#7eaa3866')
+     ctx.fillStyle=haze;ctx.fillRect(0,0,w,h)
+   }
    if(hurt>0){const red=ctx.createRadialGradient(w/2,h/2,h*.27,w/2,h/2,Math.max(h,w)*.61);red.addColorStop(0,'#85000000');red.addColorStop(1,'#b20000');ctx.fillStyle=red;ctx.globalAlpha=hurt*1.8;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1}
    if(flash>.002){ctx.fillStyle='rgba(255,225,140,'+flash+')';ctx.fillRect(0,0,w,h)}
    flash*=Math.exp(-dt*11);hurt=Math.max(0,hurt-dt)
@@ -256,12 +266,12 @@ export function view(g,cfg){
    const rise=Number.isFinite(cameraGround)?cameraGround-p.y:0
    cam.position.y=Math.min(cam.position.y,1.63+radius*.37)+p.y+rise*.59
    cam.rotation.set(-pitch-.52*Math.atan2(rise,radius),-shot,0,'YXZ');cam.updateMatrixWorld()
-   weather(clock,p,cam);urns(g.t,p.x,p.z)
+   weather(clock,p,cam);mechanisms(dt);urns(g.t,p.x,p.z)
    shrine.visible=dist(p,b)<34&&b.stage===S.stage
    bellTop.rotation.z=sin(clock*(b.active?5:1.16))*(b.active?.45:.035)
    gong.material.color.setHex(b.lit?0x554c40:b.active?0xff3211:0xfbc875)
    for(const {o,group,light,jets} of furnaces){
-     group.visible=dist(p,o)<35
+     group.visible=dist(p,o)<35&&!o.off
      if(!group.visible)continue
      const hot=o.phase>=3.78&&o.phase<4.28
      light.material.opacity=hot?1:o.phase>2.56&&o.phase<3.78?.49+.35*sin(g.t*21):.12

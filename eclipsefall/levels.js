@@ -1,3 +1,4 @@
+import {layout} from './pilgrimage.js?v=vow9'
 // World units are metres. Grid coordinates denote a tile's northwest corner.
 // Each plan has its own footprint, stair wells, landmarks and encounter order.
 export const H=6
@@ -57,7 +58,7 @@ export function mapFor(zone){
    const id=seal?ids[zone][stage*(zone?2:1)+seq]:100+spawns.length
    spawns.push({...pt(x,z),stage,id,kind,face:Math.atan2(face[0],-face[1]),key:seal})
  }
- function seal(k,x,z,face){m(k,x,z,face,true)}
+ function seal(k,x,z,face){m(k,x,z,face,zone<2)}
  function pack(...pack){for(const a of pack)m(...a)}
  function relic(x,z){treasures.push({...pt(x,z),id:zone*2+treasures.length})}
  function lore(x,z){marks.push({...pt(x,z),id:zone*2+marks.length})}
@@ -172,8 +173,9 @@ export function mapFor(zone){
    road(5,[7,-7],[15,-10],[23,-9]);road(4,[33,11],[39,2],[32,-6])
    road(7,[32,-10],[50,-10]);oval(14,-24,7,6);road(4,[13,-9],[14,-24])
    oval(-14,-20,8);road(5,[-6,-11],[-14,-20])
+   hole(38,-14,44,-6)
    trial(-14,-20);relic(16,-26);lore(33,16)
-   pack([13,2,2],[15,-5,-7],[16,11,-9,W],[13,19,14,W],[14,30,7],[15,29,-3],[13,39,3],[14,15,-24],[16,38,-11,W])
+   pack([13,2,2],[15,-5,-7],[16,11,-9,W],[13,19,14,W],[14,30,7],[15,29,-3],[13,39,3],[14,15,-24],[16,36,-11,W])
    seal(13,3,-10);seal(15,28,15,W)
    pots([6,14],[0,-11,1],[10,-23],[24,12],[34,-7,1])
    label(-3,-4,'红叶渡','Red ford');label(30,9,'灯市','Lantern pier')
@@ -297,14 +299,17 @@ export function mapFor(zone){
      }
    }
  }
+ layout(M)
  const edges=[]
  M.cells=Array.from(tiles.values());M.edges=edges
  for(const {x,z,layer:h} of M.cells){
    for(const [u,v,a,b] of [[0,0,1,0],[1,0,0,1],[1,1,-1,0],[0,1,0,-1]]){
      if(tiles.has(key(x+b,z-a,h))||ports.has(key(2*(x+u)+a,2*(z+v)+b,h)))continue
+     if(M.span&&h===0&&!a&&(x+u===38||x+u===44)&&z+v+b*.5>=-14&&z+v+b*.5< -6)continue
      edges.push({x:x+u,z:z+v,dx:a,dz:b,layer:h})
    }
  }
- M.tile=(x,z,h)=>tiles.has(key(Math.floor(x),Math.floor(z),h))
+ M.tile=(x,z,h)=>tiles.has(key(Math.floor(x),Math.floor(z),h))||
+   !!(h===0&&M.span?.done&&!M.span.delay&&x>=38&&x<44&&z>=-14&&z< -6)
  return M
 }

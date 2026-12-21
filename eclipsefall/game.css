@@ -122,3 +122,7 @@ em{font-size:.7em;font-style:normal;color:var(--gold);margin:0 8px}
  header button,header a{height:32px}#toast{font-size:14px}
  #card{padding:15px 26px}
 }
+
+#toast{max-width:94vw;width:max-content;padding-inline:4vw;white-space:normal;line-height:1.4;pointer-events:none}
+#use{white-space:nowrap}
+@media(max-width:650px){#toast{font-size:14px}#use{padding:6px 13px;max-width:84vw}}

@@ -1,5 +1,6 @@
-import {mapFor} from './levels.js?v=depth8'
-import {navigation,height,nearPort} from './navigation.js?v=depth8'
+import {pilgrimage,tr} from './pilgrimage.js?v=vow9'
+import {mapFor} from './levels.js?v=vow9'
+import {navigation,height,nearPort} from './navigation.js?v=vow9'
 export {mapFor}
 import {cutPath,strikes} from './combat.js?v=steel6'
 const ggbT = globalThis.GGB?.t ?? (text => text);
@@ -50,6 +51,9 @@ export function init(save,fx=()=>{}){
  const S=save, M=mapFor(S.zone),has=id=>S.equipped.includes(id)
  // Map old linear checkpoints onto the equivalent encounter and preserve keys,
  // loot, upgrade levels and lost currency. New anchors remember their storey.
+ const cleared=S.ng?12:S.zone*2+S.stage
+ S.crowns??=Array.from({length:cleared},(_,i)=>i+1)
+ const boon=id=>S.crowns.includes(id)
  const gate=M.gates[S.stage],previous=M.gates[S.stage-1]
  const fallback=previous?.respawn||M.start
  let anchor=S.anchor?.zone===S.zone&&S.anchor.stage===S.stage?S.anchor:null
@@ -76,8 +80,10 @@ export function init(save,fx=()=>{}){
  const p=spawn({...S.anchor,kind:0});p.yaw=S.anchor.yaw
  const enemies=M.spawns.map(v=>{
    const e=spawn(v);e.boss=e.kind<=12;e.yaw=v.face??(e.z===1.2?0:Math.PI);e.home={x:e.x,z:e.z,y:e.y,layer:e.layer}
-   e.hp=e.maxhp=Math.round((e.boss?635+e.kind*142:87+S.zone*24+(e.kind===14?22:0))*(1+S.ng*.34))
-   e.maxpost=e.boss?161+e.kind*9:78+S.zone*5
+   // A fixed grade per half-realm, independent of the player's allocation.
+   e.rank=S.zone*2+v.stage
+   e.hp=e.maxhp=Math.round((e.boss?665+e.rank*225:80+e.rank*33+(e.kind===14?22:0))*(1+S.ng*.34))
+   e.maxpost=e.boss?146+e.rank*16:69+e.rank*8
    if(v.key){e.maxhp=Math.round(e.maxhp*1.32);e.hp=e.maxhp;e.maxpost*=1.26}
    if(v.warden){
      e.maxhp=Math.round(e.hp*2.45);e.maxpost*=1.32
@@ -90,7 +96,7 @@ export function init(save,fx=()=>{}){
  const trials=['axe cut sweep','stab rush stab sweep','flash cut flash rush','fire rain fan nova','smash axe line cut','stab flash sweep shade'].map(s=>s.split(' '))
  const g={S,M,p,enemies,fx,lock:null,boss:null,events:[],hazards:[],down:false,t:0,freeze:0,guard:false,queued:'',qtime:0,combo:0,comboEnd:0,interact:null,grace:0,active:true}
  g.refill=()=>{
-   p.hp=p.maxhp=125+S.level[0]*18+(has(7)?50:0);p.sp=p.maxsp=100+S.level[1]*11+(has(2)?30:0);p.flasks=3+(has(1)?1:0)+Number(bell.lit);p.regen=0
+   p.hp=p.maxhp=125+S.level[0]*18+(has(7)?50:0);p.sp=p.maxsp=100+S.level[1]*11+(has(2)?30:0);p.flasks=3+(has(1)?1:0)+Number(bell.lit)+Number(boon(2));p.regen=0
  }
  g.refill()
  const say=(msg)=>fx('say',msg), saveNow=()=>fx('save')
@@ -98,6 +104,8 @@ export function init(save,fx=()=>{}){
  g.remaining=remaining
  const {surface,closed,move,clearPath,cameraLimit}=navigation(M,g)
  Object.assign(g,{closed,move,clearPath,cameraLimit})
+ pilgrimage(g,fx)
+ const ready=i=>!remaining(i).length&&!g.sealed(i)
  function act(e,s,d=1){e.action=s;e.time=0;e.dur=d;e.hit=false}
  const busy=e=>!['idle','guard','run','sprint'].includes(e.action)
  function closest(r=13,face=p.yaw){
@@ -121,6 +129,7 @@ export function init(save,fx=()=>{}){
  function interact(){
    let o=g.interact
    if(!o||g.down||busy(p))return
+   if(o.type==='mechanism'){g.useFixture(o.obj);return}
    if(o.type==='bell'){
      bell.active=true;g.interact=null
      Object.assign(warden,{...warden.home,hp:warden.maxhp,gone:false,post:0,idx:0,wait:1.15,alert:true,yaw:angle(warden.home,p),move:null})
@@ -129,7 +138,7 @@ export function init(save,fx=()=>{}){
    }
    if(o.type==='rest'){
      const q=o.gate?M.gates[S.stage].camp:o.hearth?M.start:{...o,yaw:p.yaw}
-     setAnchor(q);saveNow();fx('rest');return
+     S.spent=false;setAnchor(q);saveNow();fx('rest');return
    }
    if(o.type==='next'){fx('next');return}
    if(o.type==='read'){S.read.push(o.id);S.xp+=125+S.zone*40;saveNow();fx('lore',o.id)}
@@ -143,7 +152,7 @@ export function init(save,fx=()=>{}){
  function die(e){
    e.hp=0;act(e,'dead',1.25);fx('death',e)
    if(e===p){
-     g.down=true;S.deaths++;if(S.xp>0||S.lost)S.lost=S.xp>0?{x:p.x,z:p.z,y:p.y,layer:p.layer,xp:S.xp}:null
+     S.spent=false;g.down=true;S.deaths++;if(S.xp>0||S.lost)S.lost=S.xp>0?{x:p.x,z:p.z,y:p.y,layer:p.layer,xp:S.xp}:null
      S.xp=0;saveNow();return
    }
    if(g.lock===e)g.lock=null
@@ -157,6 +166,10 @@ export function init(save,fx=()=>{}){
    if(e.key){S.keys.push(e.id);say(remaining(e.stage).length?ggbT('封印已破 · 尚余一名执印者'):ggbT('封印解除 · 雾门已开'));saveNow()}
    if(e.boss){
      bell.active=false
+     const repeat=boon(e.kind)
+     if(!repeat)S.crowns.push(e.kind)
+     S.prize={id:e.kind,award,repeat}
+     S.spent=false;g.grantAt=g.t+1.15
      S.stage=e.stage+1;setAnchor(M.gates[e.stage].respawn);g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
      enemies.filter(a=>a.stage===e.stage&&a.hp>0).forEach(a=>{a.hp=0;a.gone=true})
      saveNow();fx('victory',e)
@@ -165,7 +178,7 @@ export function init(save,fx=()=>{}){
  function breakPoise(e){act(e,'broken',e.boss?2.4:1.95);e.post=e.maxpost;fx('break',e)}
  function hitEnemy(e,raw,post,ex=false){
    if(e.hp<=0)return
-   const damage=Math.round(raw*(1+.105*S.level[2])*(has(10)&&p.hp>=p.maxhp?1.3:1)*(has(11)&&p.hp<p.maxhp*.33?1.65:1))
+   const damage=Math.round(raw*(1+.105*S.level[2])*(boon(12)?1.15:1)*(has(10)&&p.hp>=p.maxhp?1.3:1)*(has(11)&&p.hp<p.maxhp*.33?1.65:1))
    e.alert=true;e.hp-=damage;fx('hit',{e,damage,ex});g.freeze=ex?.107:.045
    if(e.hp<=0){die(e);return}
    if(ex){act(e,'hit',.65);e.post=0;e.wait=.75;return}
@@ -184,7 +197,7 @@ export function init(save,fx=()=>{}){
    }
    const blockable=!unblock.has(m),front=Math.abs(diff(angle(p,e),p.yaw))<1.55
    if(blockable&&front&&p.action==='parry'&&p.time<=.245){
-     p.sp=Math.min(p.maxsp,p.sp+28);p.inv=.27;S.parries++
+     p.sp=Math.min(p.maxsp,p.sp+28+(boon(1)?12:0));p.inv=.27;S.parries++
      if(has(0))p.hp=Math.min(p.maxhp,p.hp+10)
      if(physical){
        e.post+=e.maxpost*.57;e.poise=5
@@ -193,13 +206,17 @@ export function init(save,fx=()=>{}){
      }else hitEnemy(e,72,50)
      fx('parry',p);g.freeze=.087;return
    }
-   let damage=moves[m][1]*(1.04+S.zone*.107+S.ng*.19)*(e.boss?1.39:1)*(e.phase?1.11:1)
+   let damage=moves[m][1]*(.76+(e.rank??(S.zone*2+S.stage))*.17+S.ng*.22)*(e.boss?1.34:1)*(e.phase?1.09:1)
    if(blockable&&front&&(p.action==='guard'||p.action==='parry')){
-     p.sp-=moves[m][5]*(has(3)?.5:1);p.regen=.65
+     p.sp-=moves[m][5]*(has(3)?.5:1)*(boon(9)?.75:1);p.regen=.65
      if(p.sp>0){fx('guard',p);p.inv=.19;move(p,angle(e,p),.16);return}
      p.sp=0;say(ggbT('精力耗尽'))
    }
    p.hp-=Math.round(damage);p.inv=.55;fx('hurt',p)
+   if(p.hp<=0&&boon(11)&&!S.spent){
+     S.spent=true;p.hp=1;p.inv=1.35
+     saveNow();fx('heal',p);say(tr('誓物护命 · 重燃后恢复','Death averted · Rest to renew'))
+   }
    if(p.hp<=0){die(p);return}
    act(p,'hit',.31);g.combo=0;g.comboEnd=0;p.rollUntil=p.sprintUntil=0
    move(p,angle(e,p),.23)
@@ -274,7 +291,7 @@ export function init(save,fx=()=>{}){
        p.speed=walking?io.mag*(io.guard?.48:1):0
        p.strafe=walking?diff(a,p.yaw):0
        if(sprinting){
-         p.sp=Math.max(0,p.sp-dt*12);p.regen=.38;p.sprintUntil=g.t+.15
+         p.sp=Math.max(0,p.sp-dt*(boon(3)?8.4:12));p.regen=.38;p.sprintUntil=g.t+.15
          if(!p.sp)p.exhausted=g.t+1.5
        }
        if(walking)move(p,a,p.speed*(sprinting?8.3:5.08)*dt)
@@ -286,14 +303,15 @@ export function init(save,fx=()=>{}){
      move(p,p.roll,(1-f)*dt*13.3)
      for(const o of M.urns)if(!o.broken&&dist(o,p)<.93&&clearPath(p,o))shatter(o)
    }
-   if(p.action==='heal'&&f>.69&&!p.hit){p.hit=true;p.flasks--;p.hp=Math.min(p.maxhp,p.hp+Math.ceil(p.maxhp*.45));fx('heal',p)}
+   if(p.action==='heal'&&f>.69&&!p.hit){p.hit=true;p.flasks--;p.hp=Math.min(p.maxhp,p.hp+Math.ceil(p.maxhp*(boon(7)?.6:.45)));fx('heal',p)}
    if(p.action==='backstab'||p.action==='execute'){
      const back=p.action==='backstab',victim=p.target
      if(f<.48)move(p,p.yaw,Math.min(dt*5.6,Math.max(0,dist(p,victim)-(back?1.17:1.52))))
      if(!p.hit&&f>=.48){
        p.hit=true
        if(back)fx('stabHit',victim)
-       hitEnemy(victim,(back?98+w[2]*1.6:155)*(has(6)?1.6:1),0,true)
+       if(!back&&boon(5))p.hp=Math.min(p.maxhp,p.hp+25)
+       hitEnemy(victim,(back?(98+w[2]*1.6)*(boon(8)?1.3:1):155)*(has(6)?1.6:1),0,true)
      }
      return
    }
@@ -308,12 +326,13 @@ export function init(save,fx=()=>{}){
      return d<w[3]+r+(run?.28:0)&&da<(path.thrust?.21:.30)+Math.atan2(.47+r,Math.max(.45,d))&&
        (!path.thrust||f>=.435&&f<=.565)&&(!path.down||f>=.425)&&clearPath(p,e)
    }
+   if(S.zone===5)g.shatterIdols(touches)
    for(const o of M.urns)if(!o.broken&&touches(o,0)){shatter(o);p.hit=true}
    for(const e of enemies)if(live(e)&&!p.targets.has(e)&&touches(e,e.boss?.54:0)){
      if(!p.targets.size&&has(4)&&g.combo===2)p.hp=Math.min(p.maxhp,p.hp+7)
      p.hit=true;p.targets.add(e)
      const mult=roll||run?(roll?1.09:1.32)*(has(8)?1.3:1):g.combo===2?1.48:1
-     hitEnemy(e,w[2]*mult,w[6]*(run?1.53:roll?1.14:g.combo===2?1.38:1))
+     hitEnemy(e,w[2]*mult*(roll&&boon(4)?1.2:run&&boon(10)?1.25:1),w[6]*(run?1.53:roll?1.14:g.combo===2?1.38*(boon(6)?1.4:1):1))
    }
    if(g.boss)for(const sun of g.suns||[])if(sun.live&&touches(sun,.1)){
      sun.live=false;p.hit=true;fx('burst',{...sun,r:2});say(ggbT('日核破碎'));hitEnemy(g.boss,75,18);if(!g.boss)break
@@ -381,14 +400,14 @@ export function init(save,fx=()=>{}){
      }
      if(e.time>=e.dur){
        // Follow up only completed swings. A parry or posture break cancels the chain.
-       if(e.boss&&e.chain&&e.hit&&d<4.15)e.follow=e.chain
+       if(e.chain&&e.hit&&d<4.15)e.follow=e.chain
        e.chain=null;act(e,'idle');e.move=null
      }
      return
    }
    if(e.boss&&!e.phase&&e.hp<=e.maxhp*.5){
      e.phase=1;e.idx=0;e.follow=null;act(e,'cast',1.5);e.move=null;fx('phase',e)
-     if(k===12){const q=M.gates[1];g.suns=[[-8,-6],[7,-6],[0,8]].map(([x,z])=>({x:x+q.cx,z:z+q.cz,y:q.y,layer:q.layer,live:true}));g.eclipse=g.t+3.5}
+     if(k===12){const q=M.gates[1];g.suns=[[-8,-6],[7,-6],[0,8]].slice(g.idols).map(([x,z])=>({x:x+q.cx,z:z+q.cz,y:q.y,layer:q.layer,live:true}));g.eclipse=g.t+3.5}
      else danger(e,'nova',e.x,e.z,4,1.45)
      return
    }
@@ -421,13 +440,14 @@ export function init(save,fx=()=>{}){
      else if(!follow)e.idx++
      e.variant=1-e.variant;e.move=m;e.aim={x:p.x,z:p.z,y:p.y}
      let cast=['wave','rain','nova','line','fan','fire','crown','scythe'].includes(m)
-     e.wind=cfg[3]*(e.phase?.9:1)
+     e.wind=cfg[3]*(e.phase?.92:1)*(1.085-e.rank*.013)
      if(e.boss&&!follow){
        if(m==='cut'||m==='rush'||m==='shade')e.chain='sweep'
        else if(m==='stab'||(e.phase&&m==='axe'))e.chain='flash'
        else if(['fire','fan','rain'].includes(m)&&d<3.6)e.chain='wave'
      }
-     const recovery=e.chain?.23:follow?.92:cfg[4]
+     if(!e.boss&&k!==16&&!follow&&e.rank>3&&e.idx%3===0)e.chain=k===15?'cut':'sweep'
+     const recovery=(e.chain?.23:follow?.92:cfg[4])*(1.12-e.rank*.019)
      act(e,cast?'cast':cfg[1]>22?'heavy':'attack',e.wind+recovery);e.wait=e.dur+(e.chain?0:e.boss?.09:.38)
      if(m==='smash'||m==='nova')danger(e,m,e.x,e.z,cfg[2],e.wind)
      if(m==='line'||m==='crown')for(let j=0;j<(m==='line'?1:6);j++)danger(e,m,e.x,e.z,1.15,e.wind,a+j*Math.PI/3,19)
@@ -448,11 +468,11 @@ export function init(save,fx=()=>{}){
      if(i<2){
        const gate=M.gates[i]
        const depth=(p.x-gate.x)*gate.dx+(p.z-gate.z)*gate.dz
-       if(!remaining(i).length&&dist(p,gate)<5.2&&depth<0&&
+       if(ready(i)&&dist(p,gate)<5.2&&depth<0&&
             (S.anchor.x!==gate.camp.x||S.anchor.z!==gate.camp.z)){
          setAnchor(gate.camp);saveNow();say(ggbT('已点燃余火 · 门前重生'))
        }
-       if(!remaining(i).length&&depth>=.5&&nearPort(p,gate,1.4)){
+       if(ready(i)&&depth>=.5&&nearPort(p,gate,1.4)){
          g.boss=enemies.find(e=>e.boss&&e.stage===i);g.lock=g.boss;g.boss.alert=true;g.boss.wait=1.2
          g.hazards=[];fx('boss',g.boss)
        }
@@ -467,9 +487,10 @@ export function init(save,fx=()=>{}){
          say(ggbT('钟声消散 · 可再次鸣钟'))
        }
      }
-     for(let o of M.shrines)if(o.stage===i&&(!o.gate||!remaining(i).length))near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
+     for(let o of M.shrines)if(o.stage===i&&(!o.gate||ready(i)))near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
      for(let o of M.treasures)if(!S.found.includes(o.id))near(o,'item',ggbT('拾取遗物'))
      for(let o of M.marks)if(!S.read.includes(o.id))near(o,'read',ggbT('聆听碑文'))
+     g.offer()
      if(i===2)near(M.exit,'next',S.zone===5?ggbT('触碰残日'):ggbT('前往')+lands[S.zone+1][0],6.2)
    }
    if(S.lost&&dist(p,S.lost)<2.3&&clearPath(p,S.lost)){S.xp+=S.lost.xp;say(ggbT('寻回 ')+S.lost.xp+ggbT(' 余烬'));S.lost=null;saveNow();fx('heal',p)}
@@ -480,7 +501,17 @@ export function init(save,fx=()=>{}){
    for(const a of [p,...enemies]){a.time+=dt;a.inv-=dt;if(a.hp<=0&&a.time>1.35)a.gone=true}
    if(g.down)return
    S.seconds+=dt;g.grace-=dt
+   if(S.prize&&g.grantAt&&g.t>=g.grantAt){
+     g.grantAt=0;fx('award',S.prize)
+     if(!g.active)return
+   }
+   g.stepFixtures(dt,()=>{
+     if(!g.down&&p.inv<=0&&g.grace<=0){
+       p.hp=Math.max(1,p.hp-Math.ceil(p.maxhp*.095));fx('hurt',p)
+     }
+   })
    for(const vent of M.vents){
+     if(vent.off){vent.phase=0;continue}
      const f=(g.t+vent.offset)%4.6
      vent.phase=f
      if(f>=3.78&&f<4.28&&!vent.fired&&dist(p,vent)<vent.r+.12){

@@ -113,7 +113,7 @@ export function atlas(g,modal,cancel,names,lands){
  const {M,S,p}=g,en=document.documentElement.lang.startsWith('en')
  const tr=(zh,eng)=>en?eng:zh
  const home=clamp(Math.round(floor(p)),0,M.floors.length-1),floors=M.floors,keys=g.enemies.filter(e=>e.key&&e.stage===S.stage&&e.hp>0)
- const goals=keys.length?keys:[M.gates[S.stage]||M.exit].filter(Boolean)
+ const goals=[]
  const title=lands[S.zone][0]
  const buttons=floors.map((pair,i)=>{
    const label=pair[en?1:0]||pair[0]
@@ -135,17 +135,24 @@ export function atlas(g,modal,cancel,names,lands){
  let w=0,h=0,ratio=1,forceNorth=false
  function pick(i){
   layer=i;zoom=1;panX=panY=0;drag=null
-  if(!charts.has(i))charts.set(i,chart(M.cells,M.stairs||[],i))
+  if(!charts.has(i)){
+    let cells=M.cells
+    if(M.span?.done&&i===0){
+      cells=cells.slice()
+      for(let x=38;x<44;x++)for(let z=-14;z< -6;z++)cells.push({x,z,layer:0})
+    }
+    charts.set(i,chart(cells,M.stairs||[],i))
+  }
   tabs.forEach((tab,j)=>tab.setAttribute('aria-pressed',String(i===j)))
   const pins=[]
   const add=(o,k,name)=>{if(o&&(o===p?home:floor(o))===layer)pins.push({o,k,name})}
   for(const o of M.marks)if(!S.read.includes(o.id))add(o,'mark')
-  for(const o of M.treasures)if(!S.found.includes(o.id))add(o,'treasure')
-  for(const o of M.shrines)add(o,'rest')
+  for(const o of M.treasures)if(!S.found.includes(o.id)&&Math.hypot(o.x-p.x,o.z-p.z,o.y-p.y)<12)add(o,'treasure')
+  for(const o of M.shrines)if(o.stage<=S.stage)add(o,'rest')
   if(M.bell&&S.stage<=M.bell.stage&&!M.bell.lit)add(M.bell,'bell')
-  for(const o of g.enemies)if(o.hp>0&&o.boss)add(o,'boss',names[o.kind-1])
-  for(const o of keys)add(o,'key')
-  if(!keys.length&&S.stage<2)add(M.gates[S.stage],'gate')
+  for(const o of g.enemies)if(o.hp>0&&o.boss&&g.boss===o)add(o,'boss',names[o.kind-1])
+  for(const o of keys)if(Math.hypot(o.x-p.x,o.z-p.z,o.y-p.y)<15)add(o,'key')
+  if(!keys.length&&S.stage<2&&!g.sealed(S.stage)&&S.zone<2)add(M.gates[S.stage],'gate')
   if(S.stage===2)add(M.exit,'exit')
   add(S.lost,'lost');add(p,'player')
   const used=new Set(pins.map(o=>o.k))
