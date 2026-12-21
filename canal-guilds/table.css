@@ -476,3 +476,71 @@ html[lang=en] .capacity{margin-left:0}
  html[lang=en] .order-title .points{font-size:1.12em}
  html[lang=en] .order-title .points small{display:none}
 }
+
+.launch{gap:clamp(10px,1.7vh,16px) 12px;margin-top:clamp(18px,4vh,42px)}
+.launch .netBtn,.netBtn{color:#fff2ce;background:var(--waves),linear-gradient(#206153,#12453c);box-shadow:inset 0 0 0 2px #19483d,inset 0 0 0 3px #caab68,0 2px 0 #102e29;border-color:#173f39}
+.pref{margin-top:clamp(11px,2vh,25px)}
+#halo{position:absolute;z-index:10;pointer-events:none;border:3px solid #ffde85;box-shadow:0 0 0 300vmax #031713b9,0 0 14px 2px #ffcf6f;border-radius:11px}
+#coach{position:absolute;z-index:11;outline:none;width:min(380px,calc(100% - 38px));background:var(--stock);color:var(--ink);border-radius:9px;padding:12px 20px 19px;box-shadow:inset 0 0 0 3px #f8dc9d,inset 0 0 0 4px #ad8042,0 10px 36px #0007;max-height:92dvh;overflow:auto;touch-action:pan-y}
+#coach h2{font:700 22px/1.27 var(--song);margin:4px 0 8px}
+#coach p{font:500 16px/1.54 var(--font);margin:0 0 10px}
+#coach strong{color:#982e1a;display:flex;align-items:center;gap:.45em;font-size:16px;line-height:1.35}
+.coach-top,.lessonResult{display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:14px;color:#86341e}
+.coach-top button{font-weight:600;color:#5f5944;height:34px;padding:3px 0 4px 14px;text-decoration:underline;text-underline-offset:4px}
+#coach .primary{min-height:41px;padding-block:6px;font-size:16px}
+.lessonResult{font-size:18px;color:var(--ink);margin:6px 0 16px;font-weight:bold}
+.lessonResult .points{margin-left:auto}
+.learning #table button:not([inert]){cursor:pointer}
+.learning #table .site:not([inert]) .plate,.learning #table .order:not([inert]){filter:brightness(1.1)}
+.learning #news{visibility:hidden}
+@media(max-width:760px),(max-aspect-ratio:6/5){
+ #title{bottom:calc(var(--bottom) + 3.3dvh)}
+ .launch{margin-top:2.3dvh;gap:1.5dvh 10px}
+ .launch .light{min-height:42px;padding-block:8px}
+ .pref{margin-top:1.65dvh}
+ .overline{font-size:13px}
+ h1{font-size:min(15vw,8dvh,98px)}
+ #cover{background:linear-gradient(0deg,#f6e2bb 0%,#fbeac9 32%,#ffebc8e8 43%,transparent 57%),url(cover.webp) 78% top/auto 61% no-repeat,#f9e6c0}
+}
+@media(max-width:380px){
+ #coach{padding:9px 15px 15px}
+ #coach h2{font-size:19px}
+ #coach p,#coach strong{font-size:14px}
+ .launch .light,:lang(en) .launch .light{font-size:14px}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #title{bottom:auto}
+ #cover{background:linear-gradient(90deg,#ffecc693 0%,#fff0c856 27%,transparent 52%),url(cover.webp) center center/cover no-repeat,#f7e6c8}
+ .launch{margin-top:2.5dvh;gap:9px}
+ .launch .light,.launch .primary{min-height:35px;padding:6px;font-size:14px}
+ .launch .primary{min-height:40px;padding-inline:12px;font-size:16px}
+ .pref{margin-top:10px}
+ h1,html[lang=en] h1{font-size:min(6.9vw,10dvh)}
+ #coach{width:min(315px,43vw);padding:8px 15px 14px}
+ #coach p,#coach strong{font-size:14px;line-height:1.35}
+ #coach h2{font-size:17px;margin:0 0 5px}
+ .coach-top{font-size:13px}
+ .coach-top button{height:27px}
+ #coach .primary{min-height:33px}
+}
+.learning .site{align-self:end}
+
+.netForm .rejoin{margin-bottom:20px}
+.netForm label{display:block;font:700 17px var(--song);margin-bottom:9px}
+.joinRow{display:flex;gap:9px}
+.joinRow input,.manualCopy{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;min-width:0;flex:1;border:1px solid #997a4c;background:#fff7df;border-radius:5px;font:600 19px var(--font);text-align:center;letter-spacing:.17em;color:#174037;padding:0 4px}
+.joinRow input::placeholder{font-size:16px;letter-spacing:.04em;color:#806d55}
+.joinRow button{font-size:16px;letter-spacing:0}
+.netForm .red:not(:empty){margin:14px 0 0;font-size:14px}
+.netForm h3{display:flex;align-items:center;gap:14px;font:700 16px var(--song);color:#893c22;margin:20px 0 15px}
+.netForm h3:before,.netForm h3:after{content:'';height:1px;background:#b0804c7d;flex:1}
+.netForm .sub{margin-bottom:0}
+.netForm .sub button{color:var(--red);text-decoration:underline;text-underline-offset:3px;font-weight:bold;min-height:32px}
+.roomLine{display:flex;justify-content:space-between;gap:5px;align-items:center;color:#753321}
+.ticket{border-radius:7px;border:1px solid #c39b59;background:#ffffff2e;padding:7px 10px 14px;margin:10px 0}
+.ticket .light{font-size:15px;letter-spacing:0;padding-inline:5px;min-height:41px}
+.number{font:700 clamp(32px,9vw,40px)/1.4 Georgia,serif;font-variant-numeric:lining-nums;width:100%;text-align:center;letter-spacing:.16em;padding:0 0 4px .16em;color:#173f39}
+.manualCopy{width:100%;height:43px;letter-spacing:0;font-size:16px}
+#netStatus{overflow-wrap:anywhere}
+.netWait .text{min-height:36px;padding:5px;color:#902e1a}
+.ticket .joined{font-size:14px;text-align:center;font-weight:bold;color:#166041}

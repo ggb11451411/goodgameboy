@@ -25,7 +25,16 @@ shelf.addEventListener('touchend',e=>{
  const d=e.changedTouches[0].clientX-x0
  if(Math.abs(d)>45&&Math.abs(d)>Math.abs(e.changedTouches[0].clientY-y0)*1.5) show(index+(d>0?-1:1))
 },{passive:true})
-let saved=new Set()
+let saved=new Set(),mode='all'
+// Group new cards by their existing multiplayer badge, regardless of insertion order.
+for(const c of cards){
+ const key=c.querySelector('.mode use[href="#pair"]')?'online':'solo'
+ if(c.closest('[data-mode]')?.dataset.mode!==key)$('[data-mode="'+key+'"] .tiles').append(c)
+}
+for(const filter of all('[data-filter]'))filter.onclick=()=>{
+ mode=filter.dataset.filter
+ render()
+}
 function restore(){
  try{saved=new Set(JSON.parse(localStorage.getItem('ggb.bookmarks.v1')||'[]'))}catch{}
  render()
@@ -33,17 +42,25 @@ function restore(){
 function render(){
  const fav=location.hash==='#saved'
  document.body.classList.toggle('fav',fav)
- $('#heading').textContent=fav?ggbT('我的收藏'):ggbT('全部游戏')
+ $('#heading').textContent=fav?ggbT('我的收藏'):mode==='online'?ggbT('联机游戏'):mode==='solo'?ggbT('单机游戏'):ggbT('全部游戏')
+ $('.filters').hidden=fav
+ for(const b of all('[data-filter]'))b.setAttribute('aria-pressed',b.dataset.filter===mode)
  shelf.hidden=fav
  $('#mine').removeAttribute('aria-current');$('#all').removeAttribute('aria-current')
  $(fav?'#mine':'#all').setAttribute('aria-current','page')
  let count=0
  for(const c of cards){
    const yes=saved.has(c.dataset.id),button=c.querySelector('button')
-   c.hidden=fav&&!yes
+   c.hidden=fav?!yes:mode!=='all'&&c.closest('[data-mode]')?.dataset.mode!==mode
    if(!c.hidden)count++
    button.setAttribute('aria-pressed',yes)
    button.setAttribute('aria-label',(yes?ggbT('取消收藏'):ggbT('收藏'))+c.querySelector('h3').firstChild.textContent.trim())
+ }
+ for(const section of all('[data-mode]')){
+   const visible=section.querySelectorAll('article:not([hidden])').length
+   section.hidden=!visible
+   section.querySelector('.modeHead span').textContent=visible
+   section.querySelector('.modeHead').hidden=!fav&&mode!=='all'
  }
  $('#empty').hidden=!!count
  $('#total').textContent=String(count).padStart(2,'0')
@@ -56,6 +73,7 @@ for(const c of cards)c.querySelector('button').onclick=()=>{
 }
 addEventListener('storage',restore)
 addEventListener('hashchange',()=>{
+ mode='all'
  if(['#board','#ranking'].includes(location.hash))location.replace('/emberblade/'+location.hash)
  render()
  window.scrollTo(0,0)
