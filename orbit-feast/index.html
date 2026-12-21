@@ -145,6 +145,34 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
 @media(max-width:670px){.cities #content{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cities .mapCard{font-size:16px;height:96px;padding:0 8px}.cities .mapCard span{font-size:11px}.cities .choice:after{width:15px;height:15px;top:4px;right:4px;font-size:11px}section.cities{padding:18px 12px}}
 @media(max-width:365px){.cities .mapCard{font-size:14px}.ggb img{width:34px}}
 </style>
+<style>
+#ranking{width:182px;padding:8px 10px;backdrop-filter:blur(8px)}
+#ranking small{font-size:11px}
+#ranking .row{font:650 12px/1 system-ui;gap:4px;height:23px}
+#ranking .row strong{margin-left:0;width:42px;text-align:right}
+#ranking .row .diameter{margin-left:auto}
+.diameter{color:#a1ecd9;font-size:11px;font-variant-numeric:tabular-nums}
+#content .diameter{margin-left:auto;font-size:12px}
+#content .row em{margin-left:0}
+#content .row{gap:6px}
+#content .row strong{width:46px}
+#tags>div,#tags>div.leader{background:none;border:0;box-shadow:none;outline:none}
+#tags>div.locked{outline:2px dashed #ff846e;outline-offset:-4px}
+#tags>div.protect{outline:2px dashed #a6feff;outline-offset:-5px}
+#tags>div.leader span{border-color:#ffd567}
+#tags span{padding:3px 7px;background:#101123ee;font-size:12px;box-shadow:0 2px 6px #08091639}
+#capture{position:absolute;top:61%;left:50%;transform:translate(-50%,0);background:#121631ed;padding:6px 11px;border-radius:10px;overflow:hidden;text-align:center;font-size:13px;font-weight:800;min-width:104px;box-shadow:0 2px 12px #04081847;color:var(--mint)}
+#capture.bad{color:#ff8774}
+#capture i{display:block;height:4px;background:currentColor;transform-origin:left;border-radius:5px;margin-top:3px}
+#stats{gap:1px}#mass{font-weight:700;font-size:12px}
+#score{font-size:24px}
+@media(pointer:fine) and (min-width:850px){#pad{opacity:0}#stats{min-width:138px;padding:11px 15px}#mass,#eaten{font-size:14px}#ranking{width:200px}#ranking .row{height:25px;font-size:13px}#ranking .diameter{font-size:12px}}
+@media(max-width:540px),(orientation:landscape) and (max-height:530px){
+ #stats{padding:9px}#ranking{padding:6px;width:152px}#ranking .row{font-size:11px;height:19px;gap:2px}#ranking .diameter{font-size:10px}#ranking .row strong{width:35px}#ranking .row i{width:7px;height:7px}
+ #ranking .row b{width:9px}#tags span{font-size:11px}#content .row{padding:0 6px;font-size:12px;gap:4px}
+}
+@media(max-width:370px){#content .row em{display:none}#mass{font-size:10px}#stats{min-width:72px}#score{font-size:20px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -177,7 +205,7 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
  <div id="timerPanel"><div><svg><use href="#timer"/></svg><strong id="time">03:00</strong></div><i id="timeRatio"></i></div>
  <button id="ranking" aria-label="查看本局排行榜"><small><svg><use href="#cup"/></svg> 实时排名 <svg><use href="#right"/></svg></small><div id="live"></div></button>
  <button class="square" id="pause" aria-label="暂停"><svg><use href="#pauseIcon"/></svg></button>
- <div id="banner"></div><div id="pop"></div><div id="revive"></div>
+ <div id="capture" hidden><span></span><i></i></div><div id="banner"></div><div id="pop"></div><div id="revive"></div>
  <div id="stats"><small id="place"></small><strong id="score">0</strong><div id="eaten"></div><div id="mass"></div></div>
  <canvas id="radar" width="210" height="210"></canvas>
  <div id="pad"><div id="knob"></div></div>
@@ -258,7 +286,7 @@ GGB.start({
  "音效": "Sound",
  "关闭": "Close",
  "正在布置街区": "Building the city",
- "正在载入": "Loading",
+ "正在载入": "Loading ",
  "地图载入失败　<button id=\"retry\">重试<\/button>　<a href=\"/#games\">返回大厅<\/a>": "Map failed to load <button id=\"retry\">Retry<\/button> <a href=\"/#games\">Arcade<\/a>",
  "城市竞技场　/　15": "City arenas / 15",
  "切换地图": "Change map",
@@ -274,7 +302,6 @@ GGB.start({
  "<p>每局结束后，按得分记录这台设备上的最佳表现。<\/p>": "<p>Your best scores on this device are recorded at the end of each match.<\/p>",
  "都市竞技场": "City arena",
  "比赛规则": "How to play",
- "<p>拖动摇杆或屏幕移动，电脑上可用方向键或 WASD。你和 6 名人机同场竞技，180 秒后按总分排名。同分时依次比较击败次数和体型。<\/p><p>吞掉比自己小的物件可以增长直径。金圈代表榜首，领先期间免疫吞噬。攻方直径至少比对方大 30%，并让对方中心在黑洞内圈连续停留 0.34 秒才能吞噬。红圈表示正在被锁定，移出内圈即可脱身。绿色名字代表可吞噬，红色名字代表有危险。被吞后保留得分，缩小并在 2 秒后复活。复活保护持续 3 秒，期间双方无法互吞。树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。<\/p><small>地图与署名<\/small><p>道路、建筑轮廓取自 <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a>，按 <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。<\/p><p>": "<p>Drag the stick or anywhere on the screen to move. On desktop, use WASD or the arrows. Compete against six bots for 180 seconds. Score decides the winner, then knockouts and size break ties.<\/p><p>Eat smaller objects to grow. A gold ring marks the leader, who cannot be eaten while in first place. You must be at least 30% wider than your rival and keep their center inside your inner ring for 0.34 seconds to eat them. A red ring means you are targeted. Move out of the inner ring to escape. Green names are edible. Red names are a threat.<\/p><p>When eaten, you keep your score, shrink and return after 2 seconds. For 3 seconds after respawning, you cannot eat other players or be eaten. Buildings and trees never respawn. Traffic and pedestrians take at least 26 seconds, objects at least 46 seconds. Add 36 seconds near spawn.<\/p><small>Map credits<\/small><p>Roads and building outlines by <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a> under <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a>. Heights are estimated and compressed. Vehicles, people and props are simulated. Gold lines mark the arena. Download each city below as gzipped JSON.<\/p><p>",
  " 米": " m",
  "<\/p><p>GGB 城市版　·　基于 <a href=\"https://orbit-feast-6b1128.alivebroom4.chatgpt.site/\" rel=\"noopener\" target=\"_blank\">黑洞大作战 5.0<\/a> 改编<\/p><details><summary>Three.js 许可<\/summary><pre style=\"white-space:pre-wrap;font-size:12px\">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n<\/pre><\/details><p><\/p>": "<\/p><p>GGB City Edition · Adapted from <a href=\"https://orbit-feast-6b1128.alivebroom4.chatgpt.site/\" rel=\"noopener\" target=\"_blank\">Orbit Feast 5.0<\/a><\/p><details><summary>Three.js license<\/summary><pre style=\"white-space:pre-wrap;font-size:12px\">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n<\/pre><\/details><p><\/p>",
  "<em>击败 ": "<em>KOs ",
@@ -298,8 +325,7 @@ GGB.start({
  " 吞掉了 ": " ate ",
  "排名  #": "Rank #",
  "击败 ": "KOs ",
- "直径 ": "Size ",
- " · 免吞": " · Immune",
+ "直径 ": "Ø ",
  "WASD · 方向键": "WASD · Arrow keys",
  "拖动摇杆移动": "Drag to move",
  "复活保护　": "Shield ",
@@ -307,12 +333,20 @@ GGB.start({
  "被 ": "Eaten by ",
  " 吞掉了<small>": "<small>Respawn in ",
  " 秒后复活<\/small>": "s<\/small>",
- " · 榜首": " · Leader"
+ " · 榜首": " · Leader",
+ "<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。<\/p><small>分数决定直径<\/small><p>起始直径 3 米。前 500 分每分增加 2 厘米，此后每分增加 1 厘米。相同分数的黑洞一样大。被吞后保留分数和直径，2 秒后复活，随后 3 秒双方无法互吞。<\/p><small>如何吞掉对手<\/small><p>直径比对方大至少 30%，并让对方中心在你的内圈连续停留 0.34 秒。进度条满时吞噬，离开内圈会清零。绿色名字代表可以追击，红色表示对方能吞你。金色标记只显示排名第一。<\/p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。<\/p><small>地图与署名<\/small><p>道路、建筑轮廓取自 <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a>，按 <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。<\/p><p>": "<p>Drag to move or use WASD or the arrow keys. Beat six bots in 180 seconds. Most points wins. KOs break ties.<\/p><small>Score sets diameter<\/small><p>Start at 3 m. Each of the first 500 points adds 2 cm. Each point after that adds 1 cm. Equal scores mean equal size. Keep your points and size after a KO. Respawn in 2 seconds with a 3-second shield that blocks attacks both ways.<\/p><small>Catch a rival<\/small><p>You need at least 30% more diameter. Keep the other center inside your inner ring for 0.34 seconds to fill the capture bar. Break contact to reset it. Green names mark prey, red names mark threats. Gold only indicates first place.<\/p><p>Buildings and trees never respawn. People and traffic take at least 26 seconds to return, fixtures at least 46. Add 36 seconds near the starting plaza.<\/p><small>Map credits<\/small><p>Roads and building outlines by <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a> under <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a>. Heights are estimated and compressed. Vehicles, people and props are simulated. Gold lines mark the arena. Download each city below as gzipped JSON.<\/p><p>",
+ "直径": "Diameter",
+ "分数": "Score",
+ "击败": "KOs",
+ "捕获中": "Capturing",
+ "快脱身": "Escape",
+ "对局中": "In play",
+ "复活保护": "Shield"
 }, async () => {
   for(const file of ['arena','render','ui']){
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='./'+file+'.js?v=6-lang1';
+      script.src='./'+file+'.js?v=7.1';
       script.onload=resolve;
       script.onerror=reject;
       document.head.append(script);

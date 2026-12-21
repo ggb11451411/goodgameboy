@@ -73,7 +73,7 @@ function resetWorld(randomSeed=Date.now()){
  props=objects.filter(o=>!o.p&&within(o.x,o.y,16)&&o.s<2.25)
  actors=[]
  for(let [i,name] of pilots.entries()){
- let a={i,name,skin:i?(skin+[0,5,7,2,3,1,4][i])%8:skin,x:0,y:0,d:2.91,score:0,kos:0,deaths:0,count:0,streak:0,locks:Array(7).fill(0),best:0,vx:0,vy:0,out:0,shield:0,bounce:0,think:0,target:null,wander:0}
+ let a={i,name,skin:i?(skin+[0,5,7,2,3,1,4][i])%8:skin,x:0,y:0,score:0,get d(){return diameterCm(this.score)/100},kos:0,deaths:0,count:0,streak:0,locks:Array(7).fill(0),best:0,vx:0,vy:0,out:0,shield:0,bounce:0,think:0,target:null,wander:0}
  if(!i)[a.x,a.y]=arenas[arena].spawn
  else{
  let angle=TAU*(i-1)/6+rand()*.42,r=74+rand()*76
@@ -85,26 +85,22 @@ function resetWorld(randomSeed=Date.now()){
  }
  player=actors[0]
 }
-function ranking(){return [...actors].sort((a,b)=>b.score-a.score||b.kos-a.kos||b.d-a.d||a.i-b.i)}
-function grow(a,amount){
- // Smooth saturation leaves room for every elimination to increase the winner.
- let room=70-a.d
- a.d+=room*(1-Math.exp(-amount/70))
+// Score is the only size state, for every player, alive or respawning.
+// Centimetres avoid both rounding ties in the HUD and threshold drift.
+function diameterCm(score){
+ return 300+score+Math.min(500,score)
 }
+function ranking(){return [...actors].sort((a,b)=>b.score-a.score||b.kos-a.kos||a.i-b.i)}
 function award(a,o){
  a.count++
  let f=Math.min(1,o.s/Math.max(1,a.d)),points=Math.round(2+14*f+Math.min(22,o.s*.83))
  if(o.type==='tree')points=Math.ceil(points*.55)
  if(o.central&&o.born>=0)points=Math.ceil(points*.75)
  a.score+=points
- // Small holes rebound quickly. A lead still has to be defended in combat.
- let rookie=1-saturate(a.d,3,7)
- if(alive(a))grow(a,((.079*o.s+.01)*Math.pow(f,.38)*(1-.78*saturate(a.d,8,44))+.116*rookie)*(o.type==="tree"?.55:1))
  if(!a.i){
  chain=clock-comboAt<1.55?chain+1:1;comboAt=clock;eventSink.emit('eat',o,points)
  }
 }
-function saturate(n,l,h){return clamp((n-l)/(h-l),0,1)}
 function traffic(dt){
  for(let o of dynamic){
  if(o.gone)continue
@@ -152,12 +148,12 @@ function respawn(a){
  a.x=spot.homeX;a.y=spot.homeY;a.out=0;a.shield=clock+3;a.think=0;a.target=null;a.vx=a.vy=0
  eventSink.emit('life',a)
 }
-const ratioNeeded=1.30,holdNeeded=.34
+const holdNeeded=.34
 const leader=()=>ranking()[0]
-function canHunt(a,b,top){
- return b!==top && a.d>=ratioNeeded*b.d && readyToFight(a)&&readyToFight(b)
+function canHunt(a,b){
+ return diameterCm(a.score)*10>=13*diameterCm(b.score) && readyToFight(a)&&readyToFight(b)
 }
-function duel(a,b,dt,top){
+function duel(a,b,dt){
  if(a.d<b.d)[a,b]=[b,a]
  const prior=a.locks[b.i]||0
  a.locks[b.i]=b.locks[a.i]=0
@@ -165,7 +161,7 @@ function duel(a,b,dt,top){
 
  let r=Math.sqrt(sq(a,b))
  if(r>(a.d+b.d)*.5)return
- if(!canHunt(a,b,top)){
+ if(!canHunt(a,b)){
  if(a.bounce>clock||b.bounce>clock)return
  let nx=r?(b.x-a.x)/r:1,ny=r?(b.y-a.y)/r:0
  a.vx-=nx*9;b.vx+=nx*9;a.vy-=ny*9;b.vy+=ny*9
@@ -179,26 +175,26 @@ function duel(a,b,dt,top){
  // Stay over the target. Breaking contact clears progress immediately.
  if(r>a.d*.38)return
  a.locks[b.i]=prior+dt
- if(a.locks[b.i]<holdNeeded || b===leader())return
+ if(a.locks[b.i]+1e-9<holdNeeded)return
  a.locks[b.i]=0
  b.locks.fill(0)
+ for(const other of actors)other.locks[b.i]=0
  let points=86+Math.round(b.d*5),pre=b.d
  duels.push({fromX:b.x,fromY:b.y,toX:a.x,toY:a.y,s:b.d,skin:b.skin,t:0})
  a.kos++;a.streak++;a.best=Math.max(a.streak,a.best);a.score+=points
- grow(a,.13*b.d+.22)
- b.deaths++;b.streak=0;b.out=clock+2;b.d=b.d>3.8?b.d*.74:1.58+(b.d-1.58)*.60;b.vx=b.vy=0;b.target=null
+ b.deaths++;b.streak=0;b.out=clock+2;b.vx=b.vy=0;b.target=null
  b.shield=b.out+3;b.killer=a.name
  if(!b.i){comboAt=-9;chain=0}
  burst(a,{x:b.x,y:b.y,s:pre,color:skins[b.skin][1]},33,pre)
  eventSink.emit('duel',a,b,points)
 }
 function seek(a){
- let best=Infinity,choice=null
+ let best=Infinity,choice=null,d=a.d
  for(let o of searchable){
- if(o.gone||o.s>=a.d||!within(o.x,o.y,0))continue
+ if(o.gone||o.s>=d||!within(o.x,o.y,0))continue
  let r=sq(a,o)
  if(r>145*145)continue
- let weight=.25+Math.pow(o.s/a.d,.75)
+ let weight=.25+Math.pow(o.s/d,.75)
  let value=(r+1)*(1+rand()*.75)/(weight*weight)
  if(value<best){best=value;choice=o}
  }
@@ -207,12 +203,12 @@ function seek(a){
 }
 function botMove(a){
  if(a.think<=clock||a.target?.gone)seek(a)
- let threat,prey,td=Infinity,pd=Infinity,top=leader()
+ let threat,prey,td=Infinity,pd=Infinity
  if(readyToFight(a))for(let b of actors){
  if(a===b||!readyToFight(b))continue
  let r=sq(a,b)
- if(canHunt(b,a,top)&&r<td&&r<(b.d*.56+4+a.i*.61+a.d*.12)**2){threat=b;td=r}
- if(canHunt(a,b,top)&&r<pd&&r<(a.d*.92+10+a.i*1.5)**2&&(b.d>a.d*.25||r<(a.d*.6+8)**2)){prey=b;pd=r}
+ if(canHunt(b,a)&&r<td&&r<(b.d*.56+4+a.i*.61+a.d*.12)**2){threat=b;td=r}
+ if(canHunt(a,b)&&r<pd&&r<(a.d*.92+10+a.i*1.5)**2&&(b.d>a.d*.25||r<(a.d*.6+8)**2)){prey=b;pd=r}
  }
  let u,v
  if(threat){
@@ -303,8 +299,7 @@ function tick(dt){
  if(a.out)respawn(a)
  steer(a,dt)
  }
- const top=leader()
- for(let i=0;i<actors.length;i++)for(let j=i+1;j<actors.length;j++)duel(actors[i],actors[j],dt,top)
+ for(let i=0;i<actors.length;i++)for(let j=i+1;j<actors.length;j++)duel(actors[i],actors[j],dt)
  if(clock>=nextScan){
  nextScan=clock+.15;nearby=[]
  for(let o of searchable){

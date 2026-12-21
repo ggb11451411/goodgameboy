@@ -63,8 +63,8 @@ async function loadArena(k){
  $('status').textContent=ggbT('正在载入')+arenas[k].name
  try{
   const spec=arenas[k]
-  const [data,tex]=await Promise.all([readCity(spec.file),texture(localImages[spec.art])])
-  GEO=data;arena=k;initScene(tex);lobby();save()
+  const data=await readCity(spec.file)
+  GEO=data;arena=k;initScene();lobby();save()
  }catch(e){console.error(e);$('status').innerHTML=ggbT('地图载入失败　<button id="retry">重试</button>　<a href="/#games">返回大厅</a>');$('retry').onclick=()=>{mode='retry';loadArena(k)}}
 }
 function pickMap(){
@@ -85,12 +85,12 @@ function records(){
 }
 function info(){
  mode='info'
- showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动摇杆或屏幕移动，电脑上可用方向键或 WASD。你和 6 名人机同场竞技，180 秒后按总分排名。同分时依次比较击败次数和体型。</p><p>吞掉比自己小的物件可以增长直径。金圈代表榜首，领先期间免疫吞噬。攻方直径至少比对方大 30%，并让对方中心在黑洞内圈连续停留 0.34 秒才能吞噬。红圈表示正在被锁定，移出内圈即可脱身。绿色名字代表可吞噬，红色名字代表有危险。被吞后保留得分，缩小并在 2 秒后复活。复活保护持续 3 秒，期间双方无法互吞。树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
+ showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。</p><small>分数决定直径</small><p>起始直径 3 米。前 500 分每分增加 2 厘米，此后每分增加 1 厘米。相同分数的黑洞一样大。被吞后保留分数和直径，2 秒后复活，随后 3 秒双方无法互吞。</p><small>如何吞掉对手</small><p>直径比对方大至少 30%，并让对方中心在你的内圈连续停留 0.34 秒。进度条满时吞噬，离开内圈会清零。绿色名字代表可以追击，红色表示对方能吞你。金色标记只显示排名第一。</p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
 }
 function rows(list,full=false){
  return list.map((a,i)=>{
  if(!full&&i>=3&&(a.i!==0||!list.slice(0,3).every(v=>v.i)))return ''
- return '<div class="row '+(!a.i?'me':'')+'"><b>'+(i+1)+'</b><i style="--c:'+cssColor(a.skin)+'"></i>'+a.name+(full?ggbT('<em>击败 ')+a.kos+'</em>':'')+'<strong>'+fmt(a.score)+'</strong></div>'
+ return '<div class="row '+(!a.i?'me':'')+'"><b>'+(i+1)+'</b><i style="--c:'+cssColor(a.skin)+'"></i>'+a.name+'<span class="diameter">'+a.d.toFixed(2)+' m</span>'+(full?ggbT('<em>击败 ')+a.kos+'</em>':'')+'<strong>'+fmt(a.score)+'</strong></div>'
  }).join('')
 }
 function standings(end=false){
@@ -213,50 +213,66 @@ function minimap(){
  ctx.strokeStyle="#ffcf77";ctx.strokeRect((centerX-span-player.x)*s,(centerY-span-player.y)*s,2*span*s,2*span*s)
  for(let a of actors){if(!alive(a))continue
  let x=(a.x-player.x)*s,y=(a.y-player.y)*s,t=Math.max(Math.hypot(x,y)/91,1)
- ctx.beginPath();ctx.arc(x/t,y/t,a.i?7:10,0,TAU);ctx.fillStyle=cssColor(a.skin);ctx.fill();ctx.strokeStyle=a.i?'#14142b':'#fff';ctx.lineWidth=3;ctx.stroke()
+ ctx.beginPath();ctx.arc(x/t,y/t,a.i?clamp(4+6*a.d/player.d,5,15):10,0,TAU);ctx.fillStyle=cssColor(a.skin);ctx.fill();ctx.strokeStyle=a.i?'#14142b':'#fff';ctx.lineWidth=3;ctx.stroke()
  }
  ctx.restore()
 }
-let lastLeader=-1
-function paintHUD(){
+let previousRows=''
+function paintHUD(nowUI=performance.now()){
  let sec=Math.max(0,Math.ceil(seconds-clock)),board=ranking()
  $('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
  $('timerPanel').classList.toggle('rush',sec<=15)
  $('timeRatio').style.transform='scaleX('+(1-clock/seconds)+')'
  if(sec<prevSec&&sec<=10&&sec>0)tone(sec<4?840:600,.135,.08,1)
  prevSec=sec
- lastLeader=board[0].i
- $('live').innerHTML=rows(board)
+ const updated=rows(board)
+ if(updated!==previousRows){$('live').innerHTML=updated;previousRows=updated}
  $('score').textContent=fmt(player.score)
  $('place').textContent=ggbT('排名  #')+(board.indexOf(player)+1)
  $('eaten').textContent=ggbT('击败 ')+player.kos+ggbT(' 次')
- $('mass').textContent=ggbT('直径 ')+player.d.toFixed(1)+' m'+(board[0]===player?ggbT(' · 免吞'):'')
+ $('mass').textContent=ggbT('直径 ')+player.d.toFixed(2)+' m'
  if(stickX||stickY||Object.values(keys).some(Boolean))firstMove=true
  $('hint').hidden=firstMove||clock>7
  $('hint').textContent=matchMedia('(pointer:fine)').matches?ggbT('WASD · 方向键'):ggbT('拖动摇杆移动')
  if(clock>=bannerUntil)$('banner').textContent=''
  if(alive(player)&&clock<player.shield)$('banner').textContent=ggbT('复活保护　')+Math.ceil(player.shield-clock)+ggbT(' 秒')
  $('revive').innerHTML=alive(player)?'':ggbT('被 ')+player.killer+ggbT(' 吞掉了<small>')+Math.ceil(player.out-clock)+ggbT(' 秒后复活</small>')
- minimap()
+ if(nowUI-lastUI>70||mode==='over'||clock===0){minimap();lastUI=nowUI}
 }
 function labels(){
- let dy=H*1.097/zoom,top=leader()
+ let dy=H/fieldHeight,top=leader()
+ let hunted=0,hunting=0
+ for(const b of actors){
+  if(!b.i)continue
+  if(canHunt(player,b))hunting=Math.max(hunting,player.locks[b.i])
+  if(canHunt(b,player))hunted=Math.max(hunted,b.locks[0])
+ }
+ const lock=$('capture');lock.hidden=!(hunted||hunting)
+ if(!lock.hidden){
+  lock.classList.toggle('bad',hunted>0)
+  lock.firstChild.textContent=hunted?ggbT('快脱身'):ggbT('捕获中')
+  lock.lastChild.style.transform='scaleX('+Math.min(1,(hunted||hunting)/holdNeeded)+')'
+ }
  $('pop').textContent=clock<scoreUntil?scoreMsg:''
  $('pop').style.top=(H*.5-player.d*dy*.47-27-(.53-scoreUntil+clock)*32)+'px'
  for(let a of actors){
   let el=$('tags').children[a.i]
-  proj.set(a.x,Math.max(.10,a.d*.021),a.y).project(camera)
-  let x=(1+proj.x)*W/2,y=(1-proj.y)*H/2,w=a.d*dy*1.04*zoom/Math.max(.1,pv.set(a.x,0,a.y).applyMatrix4(camera.matrixWorldInverse).z*-1)
+  proj.set(a.x,ringHeight(a.d),a.y).project(camera)
+  let x=(1+proj.x)*W/2,y=(1-proj.y)*H/2,w=a.d*dy
   el.hidden=!alive(a)||proj.z>1||x< -w||x>W+w||y< -w||y>H+w
   if(!el.hidden){
-   el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=w*(arena===2?.92:.84)+'px'
+   el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=w*viewCos+'px'
    el.classList.toggle('protect',clock<a.shield)
    el.classList.toggle('leader',a===top)
-   el.classList.toggle('locked',actors.some(b=>b.locks[a.i]>0)&&a!==top)
-   el.classList.toggle('edible',canHunt(player,a,top))
-   el.classList.toggle('danger',canHunt(a,player,top))
-   const caption=a.name+' · '+a.d.toFixed(1)+' m'+(a===top?ggbT(' · 榜首'):'')
+   el.classList.toggle('locked',actors.some(b=>b.locks[a.i]>0))
+   el.classList.toggle('edible',canHunt(player,a))
+   el.classList.toggle('danger',canHunt(a,player))
+   const caption=(a===top?'♛ ':'')+a.name+'   '+fmt(a.score)+'  ·  '+a.d.toFixed(2)+' m'
    if(el.firstChild.textContent!==caption)el.firstChild.textContent=caption
+   if(a.i){
+    const safe=Math.min(80,W*.23)
+    el.firstChild.style.left=w/2+clamp(x,safe,W-safe)-x+'px'
+   }
    el.firstChild.hidden=!a.i||Math.hypot(x-W/2,y-H/2)<w*.3+14
   }
  }
@@ -267,7 +283,7 @@ function frame(ts){
   lastFrame=ts;advance(dt)
   if(mode==='play'||mode==='over'){
    scene(Math.min(.09,dt));labels()
-   if(ts-lastUI>92||mode==='over'||leader().i!==lastLeader){paintHUD();lastUI=ts}
+   paintHUD(ts)
   }else scene(Math.min(dt,.14))
  }
  requestAnimationFrame(frame)
