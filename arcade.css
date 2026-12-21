@@ -143,3 +143,23 @@ article[data-id="orbit-feast"] .pic img{object-position:75% center}
  .art img[src="/orbit-feast/cover.jpg"]:not(:first-child){object-position:62% 50%;transform:translateY(-15%)}
  .shelf:has(img.current[src="/orbit-feast/cover.jpg"]) .art:after{background:linear-gradient(0deg,#080c13 15%,#080c13ad 45%,transparent 80%)}
 }
+
+#ggb-language{height:39px;gap:7px;margin-left:clamp(18px,2.2vw,36px);border:1px solid #ffffff38;border-radius:24px;padding:0 14px;font:600 14px system-ui,sans-serif}
+#ggb-language svg{width:17px}
+#ggb-language:hover{border-color:var(--flash);color:var(--flash)}
+html:lang(en) .eng{display:none}
+html:lang(en) h1{font:700 clamp(57px,6.5vw,107px)/1.09 W,system-ui,sans-serif;letter-spacing:-.01em;text-transform:uppercase;margin:22px 0 15px}
+html:lang(en) .info p{max-width:min(38vw,470px);text-wrap:pretty}
+html:lang(en) .actions a{letter-spacing:0;padding-inline:1.3em}
+html:lang(en) .text h3{font-weight:650}
+html:lang(en) .text h3 small{font-weight:450;font-size:.77em}
+@media(max-width:950px){.brand strong{display:none}nav{margin-left:4vw;gap:3vw}.ranks .out{display:none}}
+@media(max-width:740px){
+#ggb-language{font-size:13px;height:35px;margin-left:13px;padding:0 11px;gap:6px}
+.ranks span{display:none}.ranks{min-width:34px;height:40px}.ranks svg{width:20px;height:20px}
+html:lang(en) h1{font-size:clamp(37px,10vw,65px);margin:13px 0 5px}
+html:lang(en) .info p{max-width:320px;margin:10px 0 17px}
+html:lang(en) .actions a{padding:0 14px}
+}
+@media(max-width:440px){#ggb-language{margin-left:5px}#ggb-language svg{display:none}nav{margin-left:4vw;gap:3vw}.brand img{width:56px}}
+@media(max-width:365px){.brand img{width:45px}nav{margin-left:10px;gap:9px;font-size:12px}#ggb-language{margin-left:2px;padding:0 8px;font-size:12px}html:lang(en) .actions a{padding:0 10px}}

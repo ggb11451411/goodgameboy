@@ -1,6 +1,7 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 // One reliable, ordered channel. While ICE is negotiating (or blocked) a
 // two-seat HTTP mailbox can carry the same snapshots and acknowledged inputs.
-const messages={full:'房间已满，只能两人对决',gone:'房间已关闭或过期，请重新建房',version:'版本不同，请刷新页面',code:'请输入六位房间号',busy:'建房繁忙，请稍后重试'}
+const messages={full:ggbT('房间已满，只能两人对决'),gone:ggbT('房间已关闭或过期，请重新建房'),version:ggbT('版本不同，请刷新页面'),code:ggbT('请输入六位房间号'),busy:ggbT('建房繁忙，请稍后重试')}
 const now=()=>performance.now()
 const portal=['goodgameboy.com','www.goodgameboy.com'].includes(location.hostname)
 const endpoint=(portal?'https://iron-vow-rainfall.glitteringlatch32.chatgpt.site':'')+'/api/room'
@@ -9,13 +10,13 @@ async function api(body){
  try{
    const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':portal?'text/plain':'application/json'},body:JSON.stringify({v:4,...body}),signal:controller.signal,keepalive:body.op==='leave'})
    const data=await res.json()
-   if(!res.ok)throw Object.assign(new Error(messages[data.error]||'暂时连不上房间，请重试'),{reason:data.error})
+   if(!res.ok)throw Object.assign(new Error(messages[data.error]||ggbT('暂时连不上房间，请重试')),{reason:data.error})
    return data
  }finally{clearTimeout(timeout)}
 }
 export async function enter(code){
  const data=await api(code?{op:'join',code}:{op:'create'})
- if(!data.key||!data.code)throw new Error('房间服务暂时不可用')
+ if(!data.key||!data.code)throw new Error(ggbT('房间服务暂时不可用'))
  return new Link({key:data.key,code:data.code,side:code?1:0})
 }
 export class Link{
@@ -102,8 +103,8 @@ export class Link{
    const direct=!!(open&&this.lastRTC&&t-this.lastRTC<1400)
    if(direct!==this.direct){this.nextHTTP=0;this.direct=direct;this.ping=0}
    const stale=t-(this.lastRx||this.started)
-   if(this.paired&&stale>21000)return this.fail('好友已离开或连接中断')
-   if(!this.paired&&t-this.lastSuccess>16000)return this.fail('房间连接中断，请重新创建')
+   if(this.paired&&stale>21000)return this.fail(ggbT('好友已离开或连接中断'))
+   if(!this.paired&&t-this.lastSuccess>16000)return this.fail(ggbT('房间连接中断，请重新创建'))
    this.stalled=!!(this.paired&&stale>1850)
    if(open&&t-this.lastTx>(this.active?30:169)&&this.channel.bufferedAmount<24576){
      try{this.channel.send(this.packet());this.lastTx=t}catch{}

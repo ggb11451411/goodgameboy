@@ -1,7 +1,11 @@
 <!doctype html>
 <html lang="zh-Hans">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta charset="UTF-8">
+<style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
+<script>document.documentElement.dataset.langPending=""</script>
+<script src="/ggb-lang.js?v=1"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090b16">
 <meta name="emberblade" content="ascension-1.1">
 <title>烬刃 · 五境篇 | Good Game Boy</title>
@@ -336,8 +340,516 @@ kbd{display:flex;justify-content:center;align-items:center;border:1px solid #f5d
 </div>
 <img id="scenes" hidden alt="" src="/emberblade/scenes.webp">
 <img id="set1" hidden alt="" src="/emberblade/set1.webp"><img id="set2" hidden alt="" src="/emberblade/set2.webp">
+<style>
+html:lang(en) #naming .sign,html:lang(en) #naming h1,html:lang(en) #naming button,html:lang(en) #tools button,html:lang(en) #introScene *,html:lang(en) #dialog *,html:lang(en) #edition{letter-spacing:.01em}
+html:lang(en) #naming .minor{flex-wrap:wrap;gap:6px}
+html:lang(en) #nameTitle{font-size:clamp(21px,6vw,30px)}
+html:lang(en) #contact{gap:5px}
+html:lang(en) #contact>*{font-size:13px}
+@media(max-width:580px){html:lang(en) #tools{max-width:95vw;flex-wrap:wrap;justify-content:flex-end;gap:4px}html:lang(en) #tools button{font-size:12px}html:lang(en) #tools .ggb-home{font-size:12px}}
+
+</style>
 <script>
+GGB.start({
+ "一": "I",
+ "閃": "S",
+ "修罗 · ": "Asura · ",
+ "待选遗赠": "Legacy pending",
+ "待选秘技": "Art pending",
+ "待选赐福": "Blessing pending",
+ "旧存档 · 关卡起点": "Old save · Checkpoint",
+ "关卡起点": "Checkpoint",
+ "当前进度": "Current run",
+ "保留进度": "Saved run",
+ "返回": "Back",
+ "读取存档": "Load game",
+ "选择一处进度继续旅程": "Choose a save to continue",
+ "风入红枫": "Maple Wind",
+ "空山竹雨": "Bamboo Rain",
+ "朔夜 · 断月": "Sakuya · Moonbreak",
+ "归帆": "Homeward Sails",
+ "逆流三叠": "Three Currents",
+ "海津 · 潮返": "Kaizu · Riptide",
+ "雪落无声": "Silent Snow",
+ "冰下回廊": "Under the Ice",
+ "白鹭 · 千羽": "Egret · Plume Storm",
+ "金叶晚钟": "Bells of Autumn",
+ "余烬行": "Ember Trail",
+ "玄铁 · 百锻": "Kurogane · Tempered",
+ "浮光乡": "Floating Lights",
+ "彼岸渡": "Last Crossing",
+ "无明 · 吞日": "Mumei · Eclipse",
+ "无明 · 残阳尽": "Mumei · Sunset",
+ "丹枫一刀": "Maple Slash",
+ "竹笠行": "Straw Hat",
+ "沉锚": "Sunken Anchor",
+ "渡口争鸣": "Clash at the Pier",
+ "行雪": "Snowfall",
+ "碎镜": "Shattered Mirror",
+ "钟藏": "Bell Keeper",
+ "焰牙": "Flame Fang",
+ "暮鸦": "Dusk Crow",
+ "忘川骨": "Bones of Oblivion",
+ "灯火": "Lanterns",
+ "旅刀": "Traveler’s Sword",
+ "三连斩": "Triple slash",
+ "望月太刀": "Moonlit Katana",
+ "踏步拔刀，三段长距居合": "Step in and draw three long slashes",
+ "逆潮枪": "Riptide Spear",
+ "贯穿直刺，末段回枪再刺": "Pierce, then thrust again on the return",
+ "白鹭弓": "Egret Bow",
+ "远射穿敌，第三箭后撤": "Piercing shots. Backstep on shot three",
+ "锻山锤": "Forge Hammer",
+ "蓄势重击，末段震地破围": "Heavy blows end in a ground slam",
+ "蚀日双刃": "Eclipse Blades",
+ "回旋双斩，末段三连": "Spin twice, then finish with three cuts",
+ "风切": "Wind Cut",
+ "向前挥出短刃波": "Send a short wave forward",
+ "残月": "Crescent",
+ "环斩并短暂护身": "Spin and briefly shield yourself",
+ "归潮": "Undertow",
+ "吸拢杂兵，再轰出水浪": "Pull foes in and blast them with a wave",
+ "寒星": "Frost Star",
+ "冻结附近敌人的动作": "Freeze nearby enemies",
+ "地火": "Earthfire",
+ "连续三道地火向前爆发": "Three flame bursts in a line",
+ "影葬": "Shadowfall",
+ "三次追踪最近的敌人": "Strike the nearest foe three times",
+ " 已满": " MAX",
+ " 强化 · ": " Upgrade · ",
+ "该武器每级增加 10% 普攻伤害，换武器后保留原等级": "+10% basic damage per level. Each weapon keeps its upgrades.",
+ " · 遗赠": " · Legacy",
+ "　｜　所选配装带入修罗，强化重置": " · Keep gear in Asura. Upgrades reset.",
+ "　｜　仅替换所选一项，随后选择秘技": " · Swap one item, then choose an art.",
+ "换副技 · ": "Skill · ",
+ "换武器 · ": "Weapon · ",
+ "保留原配装": "Keep gear",
+ "武器与副技均不改变": "Keep your weapon and skill",
+ "药×": "Flask ×",
+ "饮药": "Heal",
+ "收势": "Recover",
+ "印": "Seal",
+ "改名": "Rename",
+ "起名": "Name",
+ "匿名浪人": "Nameless Ronin",
+ "第一章 · ": "Ch. 1 · ",
+ "第一章": "Chapter 1",
+ "最多 12 个字": "12 characters max",
+ "请输入名号，或选择匿名": "Enter a name or play anonymously",
+ "请用中文、字母或数字，可加空格、·、-、_": "Use letters, Chinese characters, digits, spaces or · - _",
+ "1–12 个字，可用中文、字母或数字": "1–12 letters, digits or Chinese characters",
+ "更改名号": "Change name",
+ "留下你的名号": "Choose a name",
+ "恢复匿名": "Go anonymous",
+ "匿名出发": "Play anonymously",
+ "保存名号": "Save name",
+ "确认出发": "Start game",
+ "修罗榜": "Asura ranks",
+ "五境榜": "Five Realms",
+ "同步中…": "Syncing…",
+ "离线版不上传成绩，请在网站查看在线榜。": "Offline runs are unranked. Visit the website for rankings.",
+ "普通榜": "Standard",
+ "累计玩家 ": "Players ",
+ "（按浏览器去重） · 开局 ": " (unique browsers) · Runs ",
+ " · 通关 ": " · Clears ",
+ "按过关数、用时、死亡数排序 · 每人最佳成绩": "Best run per player, ranked by stages, time and deaths",
+ "还没有过关记录": "No stages cleared yet",
+ "浪人 ": "Ronin ",
+ "　倒下 ": " · Deaths ",
+ " 次": "",
+ "未连接到榜单，请稍后重试。": "Rankings unavailable. Try again later.",
+ "打开声音": "Unmute",
+ "静音": "Mute",
+ "退出全屏": "Exit fullscreen",
+ "全屏": "Fullscreen",
+ "从第一章开始": "Start chapter 1",
+ "在线榜": "Rankings",
+ "操作指南": "Controls",
+ "修罗挑战": "Asura mode",
+ "移动": "Move",
+ "也可以用左右方向键": "Or use the left and right arrows",
+ "空格": "Space",
+ "二段跳": "Double jump",
+ "在空中再次起跳": "Jump again in midair",
+ "连斩": "Combo",
+ "按住连续出刀，可空中攻击": "Hold to attack, even in midair",
+ "闪避": "Dodge",
+ "向前突进，途中短暂无敌": "Dash forward with brief invulnerability",
+ "弹反": "Parry",
+ "金光将至时格挡，可反弹箭矢": "Block on gold to parry or deflect arrows",
+ "一闪": "Flash",
+ "金色刀意蓄满后斩击周围敌人": "Spend a full gold bar to strike nearby foes",
+ "O 星键 · 副技　 H 药瓶 · 站定喝药，受击中断。\n击杀升级，登高取金烬。战败回到本关起点。": "O / Star  Skill    H / Flask  Stand still to heal. Hits interrupt.\nKill to level up. Climb for gold embers. Death resets the stage.",
+ "继续第一章": "Resume chapter 1",
+ "返回标题": "Title screen",
+ "暂停": "Pause",
+ "　·　向右走到鸟居前选择秘技": " · Go right to the gate to choose an art",
+ "　·　斩敌 ": " · Kills ",
+ "继续游戏": "Resume",
+ "本局行囊": "Inventory",
+ "重回关卡起点": "Restart stage",
+ "封": "X",
+ "山": "▲",
+ "金烬卫": "Ember Guard",
+ "精英": "Elite",
+ "危": "!",
+ "刃": "B",
+ "连 斩": "COMBO",
+ "左侧移动　·　右侧刀键连斩": "Move on the left · Hold the sword to attack",
+ "A / D  移动　　 空格  跳跃　　 J  连斩": "A / D  Move     Space  Jump     J  Attack",
+ "金光亮起时按盾牌弹反": "Tap the shield on gold to parry",
+ "金光亮起时按 L 弹反　·　K 闪避": "L  Parry on gold · K  Dodge",
+ "连续跳跃两次越过断崖": "Double jump across gaps",
+ "空格再按一次，空中二段跳": "Press Space again in midair",
+ "青色灵火只恢复刀意 · 登高可取金烬": "Blue wisps restore focus · Climb for gold",
+ "按盾牌弹回飞箭": "Tap the shield to deflect arrows",
+ "按 L 弹回飞箭": "L  Deflect arrows",
+ "空中也能使用闪避": "You can dodge in midair",
+ "空中按 K 可以向前闪避": "K  Air dash",
+ "砍开高处宝箱 · 有机会获得蓝色被动": "Break high chests for a chance at a passive",
+ "挥刀砍碎陶罐 · 废料可刷新赐福": "Break pots for scrap to reroll blessings",
+ "按住右箭头走向鸟居，选择秘技": "Hold → to reach the gate and pick an art",
+ "按 D 或 → 走向鸟居，选择秘技": "D or → to reach the gate and pick an art",
+ "蓝浪可跃 · 金刺可弹 · 红危须避": "Jump blue · Parry gold · Dodge red",
+ "前往右侧鸟居": "Go to the gate on the right",
+ "双 月": "Twin Moon",
+ "一 闪": "FLASH",
+ "　 ·　斩敌 ": " · Kills ",
+ "　 ·　弹反 ": " · Parries ",
+ "进": "GO",
+ "红枫坂": "Maple Pass",
+ "雾竹林": "Bamboo Mist",
+ "望月城": "Moon Keep",
+ "壹": "I",
+ "贰": "II",
+ "叁": "III",
+ "修罗皆斩": "Asura conquered",
+ "天明刃归": "Dawn returns",
+ "用时 ": "Time ",
+ "　·　最佳 ": " · Best ",
+ "\n斩敌 ": "\nKills ",
+ "　弹反 ": " · Parries ",
+ "　最高连击 ": " · Best combo ",
+ " 次\n": "\n",
+ "月落城静，刀已归鞘。": "The moon sets. The blade rests.",
+ "已解锁修罗挑战，敌人更强，弹反时机更短。": "Asura unlocked. Stronger foes, tighter parries.",
+ "携装入修罗": "Enter Asura with gear",
+ "金光亮起时弹反。看见「危」就闪过落刀点。": "Parry on gold. Dodge the impact when you see ! ",
+ "本关获得的经验和物品已回滚。": "XP and items from this stage have been reset.",
+ "败北": "Defeat",
+ "再战": "Retry",
+ "从关卡起点再战": "Retry from checkpoint",
+ "刀意已满 · 点击闪电释放一闪": "Focus full · Tap lightning for Flash",
+ "刀意已满 · U 释放一闪": "Focus full · U for Flash",
+ "回刃": "Riposte",
+ "守将已败 · 穿过右侧鸟居": "Guard down · Take the right gate",
+ " · 二式": " · Phase II",
+ "替身": "Ward",
+ "饮药中断": "Healing interrupted",
+ "返魂": "Revive",
+ "失足 · 空中可以再跳一次": "Fell · Jump again in midair",
+ "潮生": "High Tide",
+ "霜华": "Hoarfrost",
+ "熔心": "Molten Core",
+ "蚀日": "Eclipse",
+ "断月将军 · 朔夜": "Sakuya · Moon General",
+ "怒涛枪 · 海津": "Kaizu · Tide Spear",
+ "霜弦 · 白鹭": "Egret · Frostbow",
+ "锻山鬼 · 玄铁": "Kurogane · Forge Demon",
+ "蚀日双刃 · 无明": "Mumei · Eclipse Blades",
+ "血月拔刀": "Blood Moon",
+ "潮返千重": "Riptide",
+ "寒星坠落": "Falling Star",
+ "熔炉沸腾": "Furnace",
+ "黑日降临": "Black Sun",
+ "渡潮港": "Tideport",
+ "青岚瀑": "Mist Falls",
+ "鸣雷海": "Thunder Sea",
+ "初雪村": "First Snow",
+ "寒髓洞": "Ice Hollow",
+ "霜华阁": "Frost Hall",
+ "金叶寺": "Golden Temple",
+ "流焰谷": "Fire Valley",
+ "万锻炉": "Great Forge",
+ "云上乡": "Cloud Village",
+ "彼岸川": "Far River",
+ "天蚀城": "Eclipse Keep",
+ "看准金光弹反，红色「危」请闪避。": "Parry on gold. Dodge the red ! ",
+ "码头的木桶里也有东西，挥刀试试。": "Break the barrels on the pier for loot.",
+ "空中再跳一次，去找高处的宝箱。": "Double jump to find chests up high.",
+ "潮刃贴地而行，跳起或弹反。": "Jump or parry low waves.",
+ "雪路多断崖，闪避也能用来赶路。": "Dash over gaps in the snow.",
+ "冰窟上层藏着补给。": "Climb for supplies in the ice cave.",
+ "冰棱落下前，离开红色标记。": "Leave the red marks before the ice falls.",
+ "绕到炉卫背后，避开重击。": "Get behind the guard to avoid the slam.",
+ "熔谷的高台适合空中突袭。": "Ambush from the high platforms.",
+ "岩火从两侧升起，留意脚下的空隙。": "Fire rises on both sides. Watch for gaps.",
+ "长距离跳跃可以接空中闪避。": "Dash in midair to extend a jump.",
+ "穿过最后一座鸟居。": "Pass through the last gate.",
+ "无明会留下刀影，第一击过后别松懈。": "Mumei leaves afterimages. Watch for a second hit.",
+ "第": "Ch. ",
+ "一二三四五": "12345",
+ "章": "",
+ "枫桥": "Maple Bridge",
+ "竹海望台": "Bamboo Lookout",
+ "退潮栈桥": "Tidal Pier",
+ "逆瀑廊": "Falls Walk",
+ "雪松台": "Cedar Rise",
+ "悬冰廊": "Ice Walk",
+ "鸣钟殿": "Bell Hall",
+ "沉炉井": "Furnace Pit",
+ "飞花渡": "Petal Ford",
+ "三途关": "Sanzu Pass",
+ "蓝轮引潮 · 斩断或弹回浪刃": "Tide wheel · Cut or deflect waves",
+ "逆瀑有风 · 借空中闪避过桥": "Dash through the wind to cross",
+ "击碎冰晶，或躲过两轮落冰": "Break the crystals or dodge two volleys",
+ "冰面惯性大 · 提前反向制动": "Brake early on ice",
+ "炉口只喷两次 · 斩碎炉芯可熄火": "Two eruptions · Break the core to stop them",
+ "贴近炉芯出刀，避开红色裂缝": "Hit the core and avoid red cracks",
+ "击杀紫冠召影者，消除影袭": "Kill the purple summoner to stop the shadows",
+ "留影会追踪上一个落点，及时离开": "Shadows target your last landing spot",
+ "已解除": "Cleared",
+ " · 独战": " · Solo",
+ "金烬": "Gold ember",
+ "击败金烬卫，解开封印": "Defeat the Ember Guard to break the seal",
+ " · 登上悬台可得 100 经验": " · Climb for 100 XP",
+ "金烬台": "Ember ledge",
+ "封 · 金烬": "Sealed",
+ "经验 +100": "+100 XP",
+ "警戒 ": "Alert ",
+ "潮轮": "Wheel",
+ "冰晶": "Ice",
+ "炉芯": "Core",
+ "召影": "Shade",
+ "余势": "Echo",
+ "蛮力": "Might",
+ "所有伤害": "All damage",
+ "力": "M",
+ "铁骨": "Iron Bones",
+ "锻体减伤": "Damage reduction",
+ "骨": "B",
+ "健体": "Vigor",
+ "体力上限": "Max HP",
+ "体": "V",
+ "迅刃": "Swift Blade",
+ "连斩速度": "Attack speed",
+ "迅": "S",
+ "轻身": "Lightfoot",
+ "移动速度": "Move speed",
+ "轻": "L",
+ "凝神": "Focus",
+ "刀意获取": "Focus gain",
+ "神": "F",
+ "药理": "Remedy",
+ "饮药恢复": "Healing",
+ "药": "H",
+ "灵巧": "Agility",
+ "闪避冷却": "Dodge cooldown",
+ "闪": "D",
+ " 经验": " XP",
+ "首领": "Boss",
+ "守将": "Guard",
+ "讨伐达成 · 经验 +20　废料 +4": "Hunt complete · +20 XP  +4 scrap",
+ "锻体 · ": "Training · Lv. ",
+ " 级": "",
+ "三选一　·　随本局配装保留，战败回到入关状态": "Pick one · Death resets perks to their state at stage entry",
+ "<div class=\"rarity\">锻体　": "<div class=\"rarity\">Perk ",
+ "<br>累计 ": "<br>Total ",
+ "还有 ": "Remaining perks ",
+ " 次锻体": "",
+ "轻触选择": "Tap to select",
+ "数字键 1 / 2 / 3 选择": "Press 1 / 2 / 3 to choose",
+ "讨伐达成": "Hunt complete",
+ "讨伐 ": "Hunt ",
+ "<\/h2><p>总减伤 ": "<\/h2><p>Damage reduction ",
+ "%　·　药瓶 +": "% · Flask +",
+ " 体力　·　闪避 ": " HP · Dodge ",
+ " 秒<\/p><p>": "s<\/p><p>",
+ "击败敌人或登上金烬台，升级后选择锻体。": "Kill enemies or reach ember ledges to level up and pick perks.",
+ "<p>本关讨伐 ": "<p>Stage hunt ",
+ "　·　达标奖励 20 经验和 4 废料<\/p>": " · Reward 20 XP and 4 scrap<\/p>",
+ "丹枫 · 枝丸": "Maple · Edamaru",
+ "竹笠 · 青蓑": "Bamboo · Aomino",
+ "断锚 · 潮牙": "Anchor · Tidefang",
+ "引渡 · 苍鹭": "Ferry · Heron",
+ "霜狼 · 千冬": "Wolf · Chifuyu",
+ "冰镜 · 玲": "Mirror · Rei",
+ "铜面 · 钟藏": "Bronze · Bell Keeper",
+ "赤炉 · 炽牙": "Forge · Firefang",
+ "云狩 · 玄鸦": "Cloud · Raven",
+ "白骨 · 归客": "Bone · Wanderer",
+ "浪": "Wave",
+ "双浪": "Twin",
+ "影浪": "Shade",
+ "刺": "Jab",
+ "突进": "Rush",
+ "快斩": "Quick",
+ "斩": "Cut",
+ "射": "Shot",
+ "交错": "Cross",
+ "追斩 ×": "Flurry ×",
+ "危 · 日坠": "! Sunfall",
+ "日蚀 · 普攻斩断两端金印，避开刀影": "Eclipse · Cut both gold seals and dodge shadows",
+ "终式 · 残阳尽　　血色天幕下，到金光中躲避": "Final sunset · Shelter in the gold light",
+ "双印已碎 · 追击本体": "Seals broken · Strike the real foe",
+ "交错 · 两侧刀影可跳、可弹反": "Cross · Jump or parry shadows",
+ "日坠 · 进入金色光柱": "Sunfall · Enter the gold pillar",
+ "反": "P",
+ "影": "S",
+ "避": "D",
+ "往右 →": "Right →",
+ "← 往左": "← Left",
+ "绿 · 道具": "Green · Item",
+ "蓝 · 被动": "Blue · Passive",
+ "紫 · 强化": "Purple · Boost",
+ "金 · 秘技": "Gold · Art",
+ "药葫芦": "Flask",
+ "站定按 H 或药瓶，蓄力后恢复 38% 体力。上限 2 瓶。": "Stand still and press H or tap the flask. Heal 38% HP. Carry 2.",
+ "浓茶": "Strong Tea",
+ "拾取时立即恢复 35 点刀意。": "Restore 35 focus on pickup.",
+ "茶": "T",
+ "替身符": "Ward",
+ "自动抵消一次受伤。可带 1 张。": "Negate one hit. Carry one ward.",
+ "符": "W",
+ "返魂香": "Soul Incense",
+ "遭受致命一击时，自动回复 35% 体力。": "Recover 35% HP on a fatal hit.",
+ "香": "I",
+ "回春": "Renewal",
+ "弹反成功时，回复 6 点体力。": "Recover 6 HP on a parry.",
+ "春": "R",
+ "噬魂": "Soul Drain",
+ "每击败一个敌人，回复 5 点体力。": "Recover 5 HP per kill.",
+ "魂": "S",
+ "借风": "Tailwind",
+ "闪避穿过敌人时获得 13 点刀意。": "Gain 13 focus for dodging through a foe.",
+ "风": "W",
+ "背水": "Last Stand",
+ "体力不足四成时，伤害提高 25%。": "Deal 25% more damage below 40% HP.",
+ "怒": "R",
+ "连心": "Rhythm",
+ "每达成 6 连击，额外恢复 16 点刀意。": "Gain 16 focus every 6 hits in a combo.",
+ "连": "C",
+ "鹰击": "Eagle Strike",
+ "在空中挥刀命中，伤害提高 30%。": "Deal 30% more damage in midair.",
+ "鹰": "E",
+ "弹反后下一次普通斩击伤害翻倍。": "Your first basic strike after a parry deals double damage.",
+ "返": "R",
+ "晨钟": "Dawn Bell",
+ "每关入场时恢复 35 点刀意。": "Gain 35 focus at the start of each stage.",
+ "晨": "D",
+ "破阵": "Breach",
+ "对守将与首领额外造成 15% 伤害。": "Deal 15% more damage to guards and bosses.",
+ "破": "B",
+ "刺甲": "Thorns",
+ "受到伤害时，对附近敌人反击 35 点。": "When hit, deal 35 damage to nearby foes.",
+ "棘": "T",
+ "拾荒": "Scavenger",
+ "砍破容器时，多获得 2 份废料。": "Get 2 extra scrap from broken containers.",
+ "拾": "S",
+ "淬火": "Tempering",
+ "所有伤害增加 12%。": "All damage +12%.",
+ "长生": "Vitality",
+ "体力上限增加 20 点。": "Max HP +20.",
+ "命": "V",
+ "明镜": "Still Mirror",
+ "弹反有效时间延长 2 帧。": "Parry window +2 frames.",
+ "镜": "M",
+ "疾步": "Quickstep",
+ "闪避冷却缩短 4 帧。": "Dodge cooldown −4 frames.",
+ "疾": "Q",
+ "聚雷": "Thunder",
+ "一闪和秘技伤害增加 25%。": "Flash and art damage +25%.",
+ "势": "T",
+ "引气": "Flow",
+ "每次斩击命中多获得 2 点刀意。": "Gain 2 extra focus per slash.",
+ "气": "F",
+ "金刚": "Diamond Skin",
+ "累计减伤 12% / 26% / 42%，与铁骨相乘。": "12% / 26% / 42% damage reduction. Stacks with Iron Bones.",
+ "甲": "A",
+ "踏影双闪": "Shadow Step",
+ "一次闪避后可立刻再闪一次，可改变方向。": "Dodge twice in a row, even in different directions.",
+ "地脉突刺": "Earth Spire",
+ "第三刀从脚下唤起石柱，额外造成 52 点伤害。": "Your third hit summons a pillar for 52 extra damage.",
+ "岩": "E",
+ "双月一闪": "Twin Moon",
+ "释放一闪后自动追斩一次，追加 95 点伤害。": "Flash triggers a follow-up for 95 damage.",
+ "月": "M",
+ "惊雷引": "Storm Call",
+ "弹反时落雷，劈中附近敌人，造成 65 点伤害。": "Parrying calls lightning for 65 damage to nearby foes.",
+ "雷": "L",
+ "流火步": "Fire Trail",
+ "闪避沿途留下火焰，灼烧经过的敌人。": "Leave a burning trail when you dodge.",
+ "炎": "F",
+ "飞燕斩": "Swallow Cut",
+ "空中出刀时发出一道贯穿剑气，伤害 52 点。": "Air attacks launch a piercing wave for 52 damage.",
+ "燕": "S",
+ "千钧坠": "Heavy Fall",
+ "二段跳后落地时震击周围敌人，造成 58 点伤害。": "Land after a double jump to deal 58 area damage.",
+ "坠": "H",
+ "护身莲": "Lotus Guard",
+ "一闪后环绕三枚飞刃，触敌各造成 38 点伤害。": "Flash summons three orbiting blades for 38 damage each.",
+ "莲": "L",
+ "锈钉": "Rusty Nail",
+ "破瓦": "Broken Tile",
+ "断镞": "Arrowhead",
+ "废铁": "Scrap Iron",
+ "旧锁": "Old Lock",
+ "废料 +2": "+2 scrap",
+ "替身符 · 自动抵挡一次伤害": "Ward · Blocks one hit",
+ "浓茶 · 刀意 +35": "Strong Tea · +35 focus",
+ "药葫芦 · 按 H 或药瓶主动恢复": "Flask · H or tap to heal",
+ "返魂香 · 抵挡一次致命伤": "Incense · Survive one fatal hit",
+ "浪刃会折返 · 跳过或弹回": "Waves return · Jump or deflect",
+ "白鹭会移位 · 反射箭矢破招": "Egret shifts · Deflect arrows",
+ "玄铁重甲 · 重锤落地后追击": "Kurogane · Punish after the slam",
+ "无明复制你的落点 · 日蚀时斩断双印": "Mumei copies landings · Cut both seals",
+ "寒星 · 离开红色标记": "Frost Star · Leave red marks",
+ "熔岩 · 站在裂隙之间": "Lava · Stand between cracks",
+ "再闪": "Dodge again",
+ "通关": " cleared",
+ "择一赐福": "Choose a blessing",
+ "选一门秘技，带入战斗": "Choose a combat art",
+ " · 以「": " · Ranked as “",
+ "」上榜": "”",
+ " · 匿名计入在线榜": " · Ranked anonymously",
+ "承继一门秘技，前往": "Choose an art for ",
+ "已突破　·　下一关 ": " cleared · Next ",
+ "轻触选择 · 不增加操作键": "Tap to choose · No extra buttons",
+ "方向键选择　·　回车确认": "Arrows to choose · Enter to confirm",
+ "<span>废料　<b>": "<span>Scrap <b>",
+ " 刷新 · ": " Reroll · ",
+ "　·　体力 ": " · HP ",
+ "　·　废料 ": " · Scrap ",
+ "<p>曲目　♪ ": "<p>Music ♪ ",
+ "<p>砍碎陶罐与木箱，掉落会自动拾取。废料用于强化或刷新。药瓶需主动使用，紫色强化最多叠三层。<\/p>": "<p>Break pots and crates to auto-collect drops. Spend scrap on upgrades or rerolls. Use flasks manually. Purple boosts stack up to three times.<\/p>",
+ "烬刃 · 五境篇 | Good Game Boy": "Emberblade · Five Realms | Good Game Boy",
+ "烬 刃": "Emberblade",
+ "名号将公开显示在排行榜上，请使用昵称。": "Use a nickname. It will appear on the public leaderboard.",
+ "玩家名号": "Player name",
+ "输入名号": "Enter a name",
+ "确认名号": "Confirm name",
+ "取消": "Cancel",
+ "返回 GGB 首页": "Back to GGB home",
+ "返回 Good Game Boy 游戏大厅": "Back to the Good Game Boy arcade",
+ "GGB 首页": "GGB Home",
+ "烬刃 · 五章连战": "Emberblade · Five Chapters",
+ "向右前进": "Move right",
+ "烬刃 Emberblade": "Emberblade",
+ "五境篇": "Five Realms",
+ "主菜单": "Main menu",
+ "横屏体验更佳": "Best in landscape",
+ "向左": "Left",
+ "向右": "Right",
+ "副技": "Skill",
+ "喝药": "Heal",
+ "斩击": "Attack",
+ "排行榜": "Leaderboard",
+ "mailto:ggbwonanshen@gmail.com?subject=烬刃%20问题反馈": "mailto:ggbwonanshen@gmail.com?subject=Emberblade%20feedback",
+ "问题反馈": "Feedback"
+}, () => {
 'use strict';
+const ggbT = globalThis.GGB?.t ?? (text => text);
+
 const $=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI,{sin,cos,abs,min,max,floor,round,sign,sqrt,pow}=Math;
 const clamp=(x,a,b)=>min(max(x,a),b),mix=(a,b,t)=>a+(b-a)*t,R=(a=1,b=0)=>b+Math.random()*(a-b);
 function seeded(n){return (a=1,b=0)=>{n=Math.imul(n,1664525)+1013904223|0;return b+(a-b)*(n>>>0)/4294967296}}
@@ -395,7 +907,7 @@ function ink(){
  }
  g.putImageData(pix,0,0);
  for(let i=0;i<260;i++){let x=r(445),y=r(232),idx=(round(y*2)*970+round(x*2))*4;if(src[idx+3]){g.fillRect(x+r(10,-10),y+r(-12,12),r(.5,2.2),r(.5,2.2))}}
- g.translate(430,144);g.rotate(.046);g.fillStyle='#d9341e';g.fillRect(0,0,36,64);g.strokeStyle='#ffad72';g.lineWidth=1;g.strokeRect(3,3,30,58);g.font='bold 23px "Songti SC","Noto Serif CJK SC",serif';g.fillStyle='#fff2ce';g.textAlign='center';g.fillText('一',18,27);g.fillText('閃',18,53);
+ g.translate(430,144);g.rotate(.046);g.fillStyle='#d9341e';g.fillRect(0,0,36,64);g.strokeStyle='#ffad72';g.lineWidth=1;g.strokeRect(3,3,30,58);g.font='bold 23px "Songti SC","Noto Serif CJK SC",serif';g.fillStyle='#fff2ce';g.textAlign='center';g.fillText(ggbT('一'),18,27);g.fillText(ggbT('閃'),18,53);
  const b=sheet(700,132),c=b.getContext('2d');
  for(let j=0;j<1800;j++){let y=r(-52,52),q=y*y/2500,h=66+y,x=r(16,77)+54*q,xx=680-47*q-r(74);
  c.fillStyle=['#ae1412','#c11e13','#d02619','#b81b15','#c32517'][floor(r(5))];
@@ -421,14 +933,14 @@ function continueRun(slot){
 }
 function chooseSave(ret){
  const options=[save,reserve].filter(Boolean).map(s=>{
-  let label=(s.hard?'修罗 · ':'')+stageName(s.zone);
+  let label=(s.hard?ggbT('修罗 · '):'')+stageName(s.zone);
   let art=starters.find(k=>s.bag?.[k]);
-  let where=s.inherit?'待选遗赠':s.offer?(s.offer.initial||s.zone%3===2?'待选秘技':'待选赐福'):s.mid?'旧存档 · 关卡起点':art?items[art][1]:'关卡起点';
-  let detail=(s===save?'当前进度':'保留进度')+'　·　'+where+'　·　'+clock(s.time);
+  let where=s.inherit?ggbT('待选遗赠'):s.offer?(s.offer.initial||s.zone%3===2?ggbT('待选秘技'):ggbT('待选赐福')):s.mid?ggbT('旧存档 · 关卡起点'):art?items[art][1]:ggbT('关卡起点');
+  let detail=(s===save?ggbT('当前进度'):ggbT('保留进度'))+'　·　'+where+'　·　'+clock(s.time);
   return ['play',label,()=>continueRun(s),detail]
  });
- options.push(['home','返回',ret]);
- dialog('saves','CONTINUE','读取存档','选择一处进度继续旅程',options,ret)
+ options.push(['home',ggbT('返回'),ret]);
+ dialog('saves','CONTINUE',ggbT('读取存档'),ggbT('选择一处进度继续旅程'),options,ret)
 }
 mute=getData('mute')||false;
 function unlock(){
@@ -469,34 +981,34 @@ function sfx(s){
 // A row is a score in scale degrees. Each digit is an eighth note, dots leave
 // space for the voice to ring. The drum pattern sets the length of a bar.
 const scores=[
- ['风入红枫',84,50,0,'koto','1..53.2. 3.568..5 6.532.1. 2.35.2..','1645','D...t...'],
- ['空山竹雨',99,57,1,'reed','53.21. 2.356. 8..653 2.1.3. 65.856 3..21.','146251','D..t.t'],
- ['朔夜 · 断月',136,50,2,'bow','118.6.58 9.86.531 2.2.532. 1.18.653','1165','D.tDD.Tt'],
- ['归帆',76,53,1,'reed','3.2.15 3..56. 5.321. 6.589. 8..53. 21.3..','145621','D.t..t'],
- ['逆流三叠',112,55,0,'koto','1.258.6 5.2.3.5 686.5.2 3.21.25','1654','D.ttD.t'],
- ['海津 · 潮返',148,45,3,'brass','1..515 1.6432 4.6.54 2.11.5 3.2.56 8.6542','146521','D.tDTt'],
- ['雪落无声',70,59,0,'bell','8...9.5. 6..5.32. 5..3532. 1....35.','1645','d.....t.'],
- ['冰下回廊',102,54,2,'bell','13.586.3 2.8.956. 5.6.325. 31.2..5.','1342','D.t.t.T.'],
- ['白鹭 · 千羽',158,57,1,'koto','8.853265 98.568.9 8.63.356 5.321.35','6435','Dtt.TtDt'],
- ['金叶晚钟',82,48,0,'bell','1....5.3 2..3.65. 8...5.62 3.2.1...','1465','D...T.t.'],
- ['余烬行',116,46,3,'bow','1.24. 12.65 4.21. 1.56. 88.42 5.421','124651','D.tDT'],
- ['玄铁 · 百锻',128,41,2,'brass','1.1.54.1 11.26.42 4.4.65.2 1.21..51','1142','DD.tTD.T'],
- ['浮光乡',90,56,1,'reed','68.9..85 6.5.3.2. 35.68.53 2..321..','6145','d.t..tT.'],
- ['彼岸渡',108,51,2,'bow','1.23.65 8..9.86 5..63.2 1.12.31','1264','D.tD.tT'],
- ['无明 · 吞日',138,44,3,'brass','1.521..2 4.68.642 11.45.64 2.212.51 5..6.842 1.21.42.','124621','D.t.TDDt'],
- ['无明 · 残阳尽',172,44,3,'bow','18.86542 1.1.4568 98.98652 42421245 88.6542. 15.12421','164521','DDtDTtDt'],
+ [ggbT('风入红枫'),84,50,0,'koto','1..53.2. 3.568..5 6.532.1. 2.35.2..','1645','D...t...'],
+ [ggbT('空山竹雨'),99,57,1,'reed','53.21. 2.356. 8..653 2.1.3. 65.856 3..21.','146251','D..t.t'],
+ [ggbT('朔夜 · 断月'),136,50,2,'bow','118.6.58 9.86.531 2.2.532. 1.18.653','1165','D.tDD.Tt'],
+ [ggbT('归帆'),76,53,1,'reed','3.2.15 3..56. 5.321. 6.589. 8..53. 21.3..','145621','D.t..t'],
+ [ggbT('逆流三叠'),112,55,0,'koto','1.258.6 5.2.3.5 686.5.2 3.21.25','1654','D.ttD.t'],
+ [ggbT('海津 · 潮返'),148,45,3,'brass','1..515 1.6432 4.6.54 2.11.5 3.2.56 8.6542','146521','D.tDTt'],
+ [ggbT('雪落无声'),70,59,0,'bell','8...9.5. 6..5.32. 5..3532. 1....35.','1645','d.....t.'],
+ [ggbT('冰下回廊'),102,54,2,'bell','13.586.3 2.8.956. 5.6.325. 31.2..5.','1342','D.t.t.T.'],
+ [ggbT('白鹭 · 千羽'),158,57,1,'koto','8.853265 98.568.9 8.63.356 5.321.35','6435','Dtt.TtDt'],
+ [ggbT('金叶晚钟'),82,48,0,'bell','1....5.3 2..3.65. 8...5.62 3.2.1...','1465','D...T.t.'],
+ [ggbT('余烬行'),116,46,3,'bow','1.24. 12.65 4.21. 1.56. 88.42 5.421','124651','D.tDT'],
+ [ggbT('玄铁 · 百锻'),128,41,2,'brass','1.1.54.1 11.26.42 4.4.65.2 1.21..51','1142','DD.tTD.T'],
+ [ggbT('浮光乡'),90,56,1,'reed','68.9..85 6.5.3.2. 35.68.53 2..321..','6145','d.t..tT.'],
+ [ggbT('彼岸渡'),108,51,2,'bow','1.23.65 8..9.86 5..63.2 1.12.31','1264','D.tD.tT'],
+ [ggbT('无明 · 吞日'),138,44,3,'brass','1.521..2 4.68.642 11.45.64 2.212.51 5..6.842 1.21.42.','124621','D.t.TDDt'],
+ [ggbT('无明 · 残阳尽'),172,44,3,'bow','18.86542 1.1.4568 98.98652 42421245 88.6542. 15.12421','164521','DDtDTtDt'],
  // Shorter duels have their own entrances and answers, paired with the room.
- ['丹枫一刀',122,50,0,'koto','158.65.1 3.2.135. 865.3.21 1..35.2.','1615','D.tDT.t.'],
- ['竹笠行',127,52,1,'reed','21.356 8.53.5 61.265 321..3','1465','Dt.T.t'],
- ['沉锚',120,43,3,'brass','115.21.4 655.212. 4..542.1 11.42.51','1462','D.tDT.D.'],
- ['渡口争鸣',140,55,0,'koto','12.3.58 6.53.21 868.521 3..2135','1651','DttD.tT'],
- ['行雪',126,47,2,'bow','6.865.12 356.1.35 28.6..52 1.13.5.3','6345','D..tTtD.'],
- ['碎镜',152,59,1,'bell','8.3562 1.3.65 3.2689 856321','1642','DtT.Dt'],
- ['钟藏',114,43,2,'bell','1.5.11.4 6..42.54 5.1.24.2 1.1.15..','1645','DT..DDt.'],
- ['焰牙',145,48,3,'brass','4.541 124.1 6.554 11.21 45.62 1.215','412641','DD.tT'],
- ['暮鸦',135,51,1,'reed','36.532.1 586.9356 8.65.32. 1..3.256','3641','D.t.Tt.D'],
- ['忘川骨',150,46,2,'bow','15.11.2 38.6521 65.32.1 2.351.5','1261','D.tDDtT'],
- ['灯火',65,50,0,'koto','1.58.62. 3.2..5.. 8.6.53.. 5..21...','1645','d.......']
+ [ggbT('丹枫一刀'),122,50,0,'koto','158.65.1 3.2.135. 865.3.21 1..35.2.','1615','D.tDT.t.'],
+ [ggbT('竹笠行'),127,52,1,'reed','21.356 8.53.5 61.265 321..3','1465','Dt.T.t'],
+ [ggbT('沉锚'),120,43,3,'brass','115.21.4 655.212. 4..542.1 11.42.51','1462','D.tDT.D.'],
+ [ggbT('渡口争鸣'),140,55,0,'koto','12.3.58 6.53.21 868.521 3..2135','1651','DttD.tT'],
+ [ggbT('行雪'),126,47,2,'bow','6.865.12 356.1.35 28.6..52 1.13.5.3','6345','D..tTtD.'],
+ [ggbT('碎镜'),152,59,1,'bell','8.3562 1.3.65 3.2689 856321','1642','DtT.Dt'],
+ [ggbT('钟藏'),114,43,2,'bell','1.5.11.4 6..42.54 5.1.24.2 1.1.15..','1645','DT..DDt.'],
+ [ggbT('焰牙'),145,48,3,'brass','4.541 124.1 6.554 11.21 45.62 1.215','412641','DD.tT'],
+ [ggbT('暮鸦'),135,51,1,'reed','36.532.1 586.9356 8.65.32. 1..3.256','3641','D.t.Tt.D'],
+ [ggbT('忘川骨'),150,46,2,'bow','15.11.2 38.6521 65.32.1 2.351.5','1261','D.tDDtT'],
+ [ggbT('灯火'),65,50,0,'koto','1.58.62. 3.2..5.. 8.6.53.. 5..21...','1645','d.......']
 ];
 const modesOfSong=[[0,2,3,5,7,10,11],[0,2,5,6,7,9,11],[0,1,3,5,7,8,10],[0,1,3,6,7,8,11]];
 let musicBus=null,playingSong=-1;
@@ -613,8 +1125,8 @@ const styles=[
  [[34,16,135,74,2],[36,18,148,81,1],[52,24,194,126,4]],
  [[13,2,95,17,5],[14,2,95,20,5],[28,3,130,26,3]]
 ];
-const blades=[['旅刀','三连斩'],['望月太刀','踏步拔刀，三段长距居合'],['逆潮枪','贯穿直刺，末段回枪再刺'],['白鹭弓','远射穿敌，第三箭后撤'],['锻山锤','蓄势重击，末段震地破围'],['蚀日双刃','回旋双斩，末段三连']];
-const arts=[['风切','向前挥出短刃波'],['残月','环斩并短暂护身'],['归潮','吸拢杂兵，再轰出水浪'],['寒星','冻结附近敌人的动作'],['地火','连续三道地火向前爆发'],['影葬','三次追踪最近的敌人']];
+const blades=[[ggbT('旅刀'),ggbT('三连斩')],[ggbT('望月太刀'),ggbT('踏步拔刀，三段长距居合')],[ggbT('逆潮枪'),ggbT('贯穿直刺，末段回枪再刺')],[ggbT('白鹭弓'),ggbT('远射穿敌，第三箭后撤')],[ggbT('锻山锤'),ggbT('蓄势重击，末段震地破围')],[ggbT('蚀日双刃'),ggbT('回旋双斩，末段三连')]];
+const arts=[[ggbT('风切'),ggbT('向前挥出短刃波')],[ggbT('残月'),ggbT('环斩并短暂护身')],[ggbT('归潮'),ggbT('吸拢杂兵，再轰出水浪')],[ggbT('寒星'),ggbT('冻结附近敌人的动作')],[ggbT('地火'),ggbT('连续三道地火向前爆发')],[ggbT('影葬'),ggbT('三次追踪最近的敌人')]];
 
 const kitLabel=()=>blades[run.weapon][0]+' +'+(run.ranks[run.weapon]||0)+'　·　'+arts[run.art][0];
 let pulses=[];
@@ -679,8 +1191,8 @@ function pulseStep(){
 function forgeButton(){
  let id=run.weapon,n=run.ranks[id]||0,price=6+n*4;
  let b=document.createElement('button');b.id='forge';b.disabled=n>=5||run.scrap<price;
- b.textContent=blades[id][0]+' +'+n+(n>=5?' 已满':' 强化 · '+price+(touchMode?'':' [G]'));
- b.title='该武器每级增加 10% 普攻伤害，换武器后保留原等级';
+ b.textContent=blades[id][0]+' +'+n+(n>=5?ggbT(' 已满'):ggbT(' 强化 · ')+price+(touchMode?'':' [G]'));
+ b.title=ggbT('该武器每级增加 10% 普攻伤害，换武器后保留原等级');
  b.onclick=()=>{if(b.disabled||locked||run.scrap<price||!run.offer)return;b.disabled=true;run.scrap-=price;run.ranks[id]=n+1;storeRun();chime();showOffer()};
  $('draftFoot').append(b)
 }
@@ -691,23 +1203,23 @@ function inherit(){
   if(k)run[k]=id;run.inherit=false;
   if(id===5)victory();else deal()
  }
- dialog('saves','LEGACY   /   0'+id,commanders[id-1].split(' · ')[1]+' · 遗赠',kitLabel()+(id===5?'　｜　所选配装带入修罗，强化重置':'　｜　仅替换所选一项，随后选择秘技'),[
-  ['skill','换副技 · '+arts[id][0],()=>take('art'),arts[id][1]],
-  ['slash','换武器 · '+blades[id][0],()=>take('weapon'),blades[id][1]],
-  ['bag','保留原配装',()=>take(null),'武器与副技均不改变']
+ dialog('saves','LEGACY   /   0'+id,commanders[id-1].split(' · ')[1]+ggbT(' · 遗赠'),kitLabel()+(id===5?ggbT('　｜　所选配装带入修罗，强化重置'):ggbT('　｜　仅替换所选一项，随后选择秘技')),[
+  ['skill',ggbT('换副技 · ')+arts[id][0],()=>take('art'),arts[id][1]],
+  ['slash',ggbT('换武器 · ')+blades[id][0],()=>take('weapon'),blades[id][1]],
+  ['bag',ggbT('保留原配装'),()=>take(null),ggbT('武器与副技均不改变')]
  ])
 }
 function combatHud(p){
  if(atEntrance)return;
- textAt((touchMode?'':'O ')+arts[run.art][0]+(p.artCD?' '+Math.ceil(p.artCD/60)+'s':' ◆')+'   '+(touchMode?'':'H ')+'药×'+qty('gourd'),24,111,14,'#c6ffef','left');
+ textAt((touchMode?'':'O ')+arts[run.art][0]+(p.artCD?' '+Math.ceil(p.artCD/60)+'s':' ◆')+'   '+(touchMode?'':'H ')+ggbT('药×')+qty('gourd'),24,111,14,'#c6ffef','left');
  textAt(blades[run.weapon][0]+' +'+(run.ranks[run.weapon]||0),24,131,14,gold,'left');
  xpBar();
  if(p.drinking){
   let x=p.x-cam,y=p.y+scrollUp-108;
   meter(x-40,y,80,6,p.drinking>32?(86-p.drinking)/54:1-p.drinking/32,'#87ffce');
-  textAt(p.drinking>32?'饮药':'收势',x,y-14,16,'#afffd4')
+  textAt(p.drinking>32?ggbT('饮药'):ggbT('收势'),x,y-14,16,'#afffd4')
  }
- if(boss?.seals)for(let x of boss.seals)textAt((x<cam+50?'◀ ':'')+'印'+(x>cam+W-50?' ▶':''),clamp(x-cam,39,W-39),235,20,gold)
+ if(boss?.seals)for(let x of boss.seals)textAt((x<cam+50?'◀ ':'')+ggbT('印')+(x>cam+W-50?' ▶':''),clamp(x-cam,39,W-39),235,20,gold)
 }
 
 function specialAI(e,d,dir,edge){
@@ -747,9 +1259,9 @@ const cleaned=value=>value.normalize('NFKC').trim().replace(/ +/g,' ');
 const usable=value=>/^[\p{L}\p{N} _·-]{1,12}$/u.test(value)&&/[\p{L}\p{N}]/u.test(value);
 if(typeof playerName!=='string'||(playerName&&!usable(playerName)))playerName=null;
 function nameLabel(){
- $('rename').textContent=playerName?'改名':'起名';
- $('rename').title=playerName||'匿名浪人';
- $('namePlate').textContent=playerName?'第一章 · '+playerName:'第一章';
+ $('rename').textContent=playerName?ggbT('改名'):ggbT('起名');
+ $('rename').title=playerName||ggbT('匿名浪人');
+ $('namePlate').textContent=playerName?ggbT('第一章 · ')+playerName:ggbT('第一章');
 }
 function pushProfile(){
  if(!live||!getData('profilePending')||playerName===null)return;
@@ -766,7 +1278,7 @@ function checkField(show=false){
  const name=cleaned(field.value),n=Array.from(name).length;
  $('lengthMark').textContent=n+' / 12';
  const bad=(n||show)&&!usable(name);
- $('nameHint').textContent=bad?(n>12?'最多 12 个字':!n?'请输入名号，或选择匿名':'请用中文、字母或数字，可加空格、·、-、_'):'1–12 个字，可用中文、字母或数字';
+ $('nameHint').textContent=bad?(n>12?ggbT('最多 12 个字'):!n?ggbT('请输入名号，或选择匿名'):ggbT('请用中文、字母或数字，可加空格、·、-、_')):ggbT('1–12 个字，可用中文、字母或数字');
  $('nameHint').classList.toggle('invalid',!!bad);
  field.setAttribute('aria-invalid',String(!!bad));
  return usable(name)
@@ -783,10 +1295,10 @@ function fitGate(){
 function openName(){
  if(nameGate.open||locked)return;
  editing=playerName!==null;clearInput();
- $('nameTitle').textContent=editing?'更改名号':'留下你的名号';
+ $('nameTitle').textContent=editing?ggbT('更改名号'):ggbT('留下你的名号');
  $('nameCancel').hidden=!editing;
- $('anonymous').textContent=editing?'恢复匿名':'匿名出发';
- $('nameSave').textContent=editing?'保存名号':'确认出发';
+ $('anonymous').textContent=editing?ggbT('恢复匿名'):ggbT('匿名出发');
+ $('nameSave').textContent=editing?ggbT('保存名号'):ggbT('确认出发');
  field.value=playerName||'';checkField();
  nameGate.showModal();fitGate();
  if(!touchMode){field.focus({preventScroll:true});field.select()}
@@ -827,7 +1339,7 @@ function beginScore(){
 addEventListener('online',flushScores);
 if(live){flushScores();setInterval(flushScores,45000)}
 async function board(ret,hard=false){
- dialog('satchel','FIVE REALMS',hard?'修罗榜':'五境榜',live?'同步中…':'离线版不上传成绩，请在网站查看在线榜。',[['restart',hard?'普通榜':'修罗榜',()=>board(ret,!hard)],['book','返回',ret]],ret);
+ dialog('satchel','FIVE REALMS',hard?ggbT('修罗榜'):ggbT('五境榜'),live?ggbT('同步中…'):ggbT('离线版不上传成绩，请在网站查看在线榜。'),[['restart',hard?ggbT('普通榜'):ggbT('修罗榜'),()=>board(ret,!hard)],['book',ggbT('返回'),ret]],ret);
  if(!live)return;
  let host=$('storage'),current=activeMenu;host.style.maxHeight='39dvh';
  try{
@@ -835,20 +1347,20 @@ async function board(ret,hard=false){
   const res=await fetch('https://emberblade-momiji-71257.glitteringlatch32.chatgpt.site/api/board?hard='+Number(hard),{cache:'no-store',signal:AbortSignal.timeout(7000)});
   if(!res.ok)throw Error();
   const data=await res.json();if(current!==activeMenu)return;
-  $('words').textContent='累计玩家 '+data.players+'（按浏览器去重） · 开局 '+data.runs+' · 通关 '+data.wins;
+  $('words').textContent=ggbT('累计玩家 ')+data.players+ggbT('（按浏览器去重） · 开局 ')+data.runs+ggbT(' · 通关 ')+data.wins;
   host.hidden=false;host.replaceChildren();
   function row(t){let el=document.createElement('p');el.textContent=t;host.append(el)}
-  row('按过关数、用时、死亡数排序 · 每人最佳成绩');
-  if(!data.top.length)row('还没有过关记录');
-  data.top.forEach((a,i)=>row((i+1)+'　'+(a.nickname?a.nickname+' · '+a.alias:'浪人 '+a.alias)+'　'+a.stage+'/15　'+clock(a.frames)+'　倒下 '+a.deaths+' 次'));
+  row(ggbT('按过关数、用时、死亡数排序 · 每人最佳成绩'));
+  if(!data.top.length)row(ggbT('还没有过关记录'));
+  data.top.forEach((a,i)=>row((i+1)+'　'+(a.nickname?a.nickname+' · '+a.alias:ggbT('浪人 ')+a.alias)+'　'+a.stage+'/15　'+clock(a.frames)+ggbT('　倒下 ')+a.deaths+ggbT(' 次')));
   host.scrollTop=0
- }catch{if(current===activeMenu)$('words').textContent='未连接到榜单，请稍后重试。'}
+ }catch{if(current===activeMenu)$('words').textContent=ggbT('未连接到榜单，请稍后重试。')}
 }
 
 function tools(){
- setButton('sound',mute?'mute':'sound',mute?'打开声音':'静音');
+ setButton('sound',mute?'mute':'sound',mute?ggbT('打开声音'):ggbT('静音'));
  let full=document.fullscreenElement||document.webkitFullscreenElement;
- setButton('full',full?'window':'full',full?'退出全屏':'全屏');
+ setButton('full',full?'window':'full',full?ggbT('退出全屏'):ggbT('全屏'));
  $('full').hidden=!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
  $('pause').hidden=mode!=='play';$('touch').hidden=!(touchMode&&mode==='play');$('tools').hidden=mode!=='title'&&mode!=='play'&&mode!=='pause';
  $('lobbyHome').hidden=!(mode==='title'||mode==='pause'||(mode==='play'&&atEntrance));
@@ -860,9 +1372,9 @@ function tools(){
 }
 function showTitle(){
  mode='title';activeMenu=[];back=null;$('title').hidden=false;$('frame').hidden=$('veil').hidden=true;
- let items=[['play','从第一章开始',()=>fade(()=>firstChapter())]];
- if(canContinue())items.push(['restart','读取存档',()=>chooseSave(showTitle)]);
- items.push(['skill','在线榜',()=>board(showTitle)]);items.push(['book','操作指南',()=>help(showTitle)]);if(record)items.push(['skill','修罗挑战',()=>fade(()=>firstChapter(true,record.legacy))]);
+ let items=[['play',ggbT('从第一章开始'),()=>fade(()=>firstChapter())]];
+ if(canContinue())items.push(['restart',ggbT('读取存档'),()=>chooseSave(showTitle)]);
+ items.push(['skill',ggbT('在线榜'),()=>board(showTitle)]);items.push(['book',ggbT('操作指南'),()=>help(showTitle)]);if(record)items.push(['skill',ggbT('修罗挑战'),()=>fade(()=>firstChapter(true,record.legacy))]);
  makeMenu($('buttons'),items);
  tools();clearInput()
 }
@@ -872,8 +1384,8 @@ function dialog(kind,en,cn,copy,items,ret=null){
  makeMenu($('options'),items)
 }
 function help(ret){
- $('keys').innerHTML=[['A D','移动','也可以用左右方向键'],['空格','二段跳','在空中再次起跳'],['J','连斩','按住连续出刀，可空中攻击'],['K','闪避','向前突进，途中短暂无敌'],['L','弹反','金光将至时格挡，可反弹箭矢'],['U','一闪','金色刀意蓄满后斩击周围敌人']].map(([k,l,d],i)=>'<section><kbd>'+(touchMode?icon(['right','jump','slash','dash','guard','skill'][i]):k)+'</kbd><div><b>'+l+'</b><small>'+d+'</small></div></section>').join('');
- dialog('help','HOW TO PLAY','操作指南','O 星键 · 副技　 H 药瓶 · 站定喝药，受击中断。\n击杀升级，登高取金烬。战败回到本关起点。',[['book','返回',ret]],ret)
+ $('keys').innerHTML=[['A D',ggbT('移动'),ggbT('也可以用左右方向键')],[ggbT('空格'),ggbT('二段跳'),ggbT('在空中再次起跳')],['J',ggbT('连斩'),ggbT('按住连续出刀，可空中攻击')],['K',ggbT('闪避'),ggbT('向前突进，途中短暂无敌')],['L',ggbT('弹反'),ggbT('金光将至时格挡，可反弹箭矢')],['U',ggbT('一闪'),ggbT('金色刀意蓄满后斩击周围敌人')]].map(([k,l,d],i)=>'<section><kbd>'+(touchMode?icon(['right','jump','slash','dash','guard','skill'][i]):k)+'</kbd><div><b>'+l+'</b><small>'+d+'</small></div></section>').join('');
+ dialog('help','HOW TO PLAY',ggbT('操作指南'),ggbT('O 星键 · 副技　 H 药瓶 · 站定喝药，受击中断。\n击杀升级，登高取金烬。战败回到本关起点。'),[['book',ggbT('返回'),ret]],ret)
 }
 function fade(fn){
  if(locked)return;locked=true;$('fade').style.opacity='1';
@@ -884,13 +1396,13 @@ function pause(){
  if(nameGate.open)return;
  if(mode!=='play'||locked||hero.hp<=0||ending)return;
  if(atEntrance){
-  let options=[['play','继续第一章',resume]];
-  if(canContinue())options.push(['restart','读取存档',()=>chooseSave(pauseAgain)]);
-  options.push(['skill','在线榜',()=>board(pauseAgain)],['book','操作指南',()=>help(pauseAgain)],['home','返回标题',()=>fade(showTitle)]);
-  dialog('pause','PAUSED','暂停',stageName(0)+'　·　向右走到鸟居前选择秘技',options,resume);
+  let options=[['play',ggbT('继续第一章'),resume]];
+  if(canContinue())options.push(['restart',ggbT('读取存档'),()=>chooseSave(pauseAgain)]);
+  options.push(['skill',ggbT('在线榜'),()=>board(pauseAgain)],['book',ggbT('操作指南'),()=>help(pauseAgain)],['home',ggbT('返回标题'),()=>fade(showTitle)]);
+  dialog('pause','PAUSED',ggbT('暂停'),stageName(0)+ggbT('　·　向右走到鸟居前选择秘技'),options,resume);
   return
  }
- dialog('pause','PAUSED','暂停',describeRoom()+'　·　'+clock(run.time)+'　·　斩敌 '+run.kills+'　·　Lv.'+run.level+'　♪ '+scores[songIndex()][0],[['play','继续游戏',resume],['bag','本局行囊',()=>inventory(false)],['skill','在线榜',()=>board(pauseAgain)],['book','操作指南',pauseAgain],['restart','重回关卡起点',retry],['home','返回标题',()=>fade(showTitle)]],resume)
+ dialog('pause','PAUSED',ggbT('暂停'),describeRoom()+'　·　'+clock(run.time)+ggbT('　·　斩敌 ')+run.kills+'　·　Lv.'+run.level+'　♪ '+scores[songIndex()][0],[['play',ggbT('继续游戏'),resume],['bag',ggbT('本局行囊'),()=>inventory(false)],['skill',ggbT('在线榜'),()=>board(pauseAgain)],['book',ggbT('操作指南'),pauseAgain],['restart',ggbT('重回关卡起点'),retry],['home',ggbT('返回标题'),()=>fade(showTitle)]],resume)
 }
 function pauseAgain(){help(()=>{mode='play';pause()})}
 
@@ -960,7 +1472,7 @@ function torii(x,y,s,big=false){
  line('#ffc081',2,-151,-248,-81,-237,74,-237,151,-248);
  box(-109,-178,218,13,'#621724');box(-109,-179,218,3,'#b2362a');box(-112,-178,7,15,inkBlue);box(105,-178,7,15,inkBlue);
  box(-15,-214,30,45,'#361a28');box(-12,-209,24,37,'#b3854c');box(-10,-207,20,33,'#1b1421');
- textAt(big?'封':'山',0,-189,15,gold,'center','serif',0);g.restore()
+ textAt(big?ggbT('封'):ggbT('山'),0,-189,15,gold,'center','serif',0);g.restore()
 }
 function lantern(x,y,ready=true,s=1){
  g.save();g.translate(x,y);g.scale(s,s);
@@ -1207,13 +1719,13 @@ function fighter(a,ghost=false){
  if(!b&&(a.hp<a.total||a.awake)){
  let l=elite?86:48,v=y-s*76-10;box(x-l/2-1,v-1,l+2,6,'#0b0815');box(x-l/2,v,l*a.hp/a.total,4,elite?'#ffb554':'#fc4c42');
  if(elite&&!wind)textAt(outfit[0],x,v-22,16,rim);
- if(a.tag==='warden'||a.tag==='veteran')textAt(a.tag==='warden'?'金烬卫':'精英',x,v-15,14,gold)
+ if(a.tag==='warden'||a.tag==='veteran')textAt(a.tag==='warden'?ggbT('金烬卫'):ggbT('精英'),x,v-15,14,gold)
  }
  if(wind&&readable&&!slam){tell(a);return}
  if(wind){
  let v=y-93*s-raise*75,q=x+(a.aim-a.x)*(1-a.t/a.duration)*(slam?1:0);
  if(slam){
- glow(q,v,35,'#ff0f17');textAt('危',q,v,26,'#fff0c0');
+ glow(q,v,35,'#ff0f17');textAt(ggbT('危'),q,v,26,'#fff0c0');
  box(a.aim-103,y-7,206,5,'#ff3225');box(a.aim-103,y-85,206,82,grad(y-85,82,'#ff230000','#ff171980'));
  }else{
  let size=a.warn?24+6*sin(frame*.49):10;
@@ -1251,17 +1763,17 @@ function hud(){
  box(0,0,W,103,grad(0,103,'#060615ac','#06061500'));
  box(0,450,W,90,grad(450,90,'#06061500','#050611aa'));
  g.save();g.translate(46,43);g.rotate(PI/4);box(-22,-22,44,44,'#050914');box(-20,-20,40,40,'#e4b26b');box(-18,-18,36,36,'#181325');box(-15,-15,30,30,'#842325');g.restore();
- textAt('刃',46,44,25,cream);
+ textAt(ggbT('刃'),46,44,25,cream);
  let w=W<730?135:177;
  meter(79,27,w,13,p.hp/run.maxhp,'#db2921','#edbc79',p.trailHp/run.maxhp);
  meter(79,49,w*.87,7,p.energy/100,p.energy===100?'#fff490':'#eb9a22','#b58756');
  belt(p,w);combatHud(p);
- if(p.energy===100){glow(46,43,42,'#ffaf1a77');textAt(touchMode?'一闪':'U',46,43,21,'#fff3b3')}
+ if(p.energy===100){glow(46,43,42,'#ffaf1a77');textAt(touchMode?ggbT('一闪'):'U',46,43,21,'#fff3b3')}
  if(p.dashCd>0)meter(p.x-cam-17,p.y+scrollUp-90,34,2,1-p.dashCd/dashDelay(),'#a2fff6','#23243a');
  if(p.guardCd>0&&!p.guard)meter(p.x-cam-17,p.y+scrollUp-85,34,2,1-p.guardCd/31,'#f8ba55','#23243a');
  if(!boss){
  let x=W/2,ww=min(151,W*.194);
- textAt((run.hard?'修罗 · ':'')+(atEntrance?stageMark():stageName(z)),x,32,W<770?16:18);
+ textAt((run.hard?ggbT('修罗 · '):'')+(atEntrance?stageMark():stageName(z)),x,32,W<770?16:18);
  line('#170e23',4,x-ww/2,54,x+ww/2,54);line('#ffdc94aa',1,x-ww/2,54,x+ww/2,54);
  let k=x-ww/2+ww*clamp(p.x/gate,0,1);
  poly('#fff1bd',k-5,54,k,49,k+5,54,k,59)
@@ -1272,34 +1784,34 @@ function hud(){
  meter((W-ww)/2,y+17,ww,10,boss.hp/boss.total,boss.phase===1?'#cf2926':boss.phase===3?'#ff8420':'#fa2458');
  if(chapter()===4)for(const t of [.35,.70])box(W/2-ww/2+ww*t-1,y+15,2,14,cream)
  }
- if(chainT&&chain>=2){let x=touchMode?W-70:W-76;g.globalAlpha=min(1,chainT/17);textAt(chain,x,105,36,gold,'center','Georgia');textAt('连 斩',x,135,14);g.globalAlpha=1}
+ if(chainT&&chain>=2){let x=touchMode?W-70:W-76;g.globalAlpha=min(1,chainT/17);textAt(chain,x,105,36,gold,'center','Georgia');textAt(ggbT('连 斩'),x,135,14);g.globalAlpha=1}
  if(toastT){
  g.globalAlpha=min(1,toastT/19);let y=boss?167:W<820?189:107;
  textAt(toast,W/2,y,W<820?16:18,'#fff4c6','center','serif',5);g.globalAlpha=1
  }else if(!boss&&!ending){
  let t='';
  if(z===0){
- if(p.x<405)t=touchMode?'左侧移动　·　右侧刀键连斩':'A / D  移动　　 空格  跳跃　　 J  连斩';
- else if(p.x<765)t=touchMode?'金光亮起时按盾牌弹反':'金光亮起时按 L 弹反　·　K 闪避';
- else if(p.x<1190)t=touchMode?'连续跳跃两次越过断崖':'空格再按一次，空中二段跳';
- else if(p.x<1785)t='青色灵火只恢复刀意 · 登高可取金烬';
- else if(p.x<2250)t=touchMode?'按盾牌弹回飞箭':'按 L 弹回飞箭';
- else if(p.x<2850)t=touchMode?'空中也能使用闪避':'空中按 K 可以向前闪避';
+ if(p.x<405)t=touchMode?ggbT('左侧移动　·　右侧刀键连斩'):ggbT('A / D  移动　　 空格  跳跃　　 J  连斩');
+ else if(p.x<765)t=touchMode?ggbT('金光亮起时按盾牌弹反'):ggbT('金光亮起时按 L 弹反　·　K 闪避');
+ else if(p.x<1190)t=touchMode?ggbT('连续跳跃两次越过断崖'):ggbT('空格再按一次，空中二段跳');
+ else if(p.x<1785)t=ggbT('青色灵火只恢复刀意 · 登高可取金烬');
+ else if(p.x<2250)t=touchMode?ggbT('按盾牌弹回飞箭'):ggbT('按 L 弹回飞箭');
+ else if(p.x<2850)t=touchMode?ggbT('空中也能使用闪避'):ggbT('空中按 K 可以向前闪避');
  }
- if(z===1&&p.x<730)t='砍开高处宝箱 · 有机会获得蓝色被动';
- if(z===0&&p.x>245&&p.x<402)t='挥刀砍碎陶罐 · 废料可刷新赐福';
- if(atEntrance)t=touchMode?'按住右箭头走向鸟居，选择秘技':'按 D 或 → 走向鸟居，选择秘技';
+ if(z===1&&p.x<730)t=ggbT('砍开高处宝箱 · 有机会获得蓝色被动');
+ if(z===0&&p.x>245&&p.x<402)t=ggbT('挥刀砍碎陶罐 · 废料可刷新赐福');
+ if(atEntrance)t=touchMode?ggbT('按住右箭头走向鸟居，选择秘技'):ggbT('按 D 或 → 走向鸟居，选择秘技');
  if(z>=3&&p.x<850)t=pathsNew[z];
- if(guardian&&guardian.hp>0&&p.x>=route.court)t='蓝浪可跃 · 金刺可弹 · 红危须避';
- if(guardian&&guardian.hp<=0)t='前往右侧鸟居';
+ if(guardian&&guardian.hp>0&&p.x>=route.court)t=ggbT('蓝浪可跃 · 金刺可弹 · 红危须避');
+ if(guardian&&guardian.hp<=0)t=ggbT('前往右侧鸟居');
  if(t){let y=touchMode&&innerWidth>innerHeight?497:487;
  if(!touchMode||W>=880||innerWidth<innerHeight)textAt(t,W/2,y,touchMode?17:16,cream,'center','serif',4)}
  }
- if(p.special>0){textAt(qty('echo')&&p.special<=13?'双 月':'一 闪',W/2,140,40,qty('echo')&&p.special<=13?'#afffff':gold)}
+ if(p.special>0){textAt(qty('echo')&&p.special<=13?ggbT('双 月'):ggbT('一 闪'),W/2,140,40,qty('echo')&&p.special<=13?'#afffff':gold)}
  if(hurt>0){let r=g.createRadialGradient(W/2,270,120,W/2,270,W*.54);r.addColorStop(0,'#e3000000');r.addColorStop(1,'rgba(233,0,9,'+hurt/30+')');box(0,0,W,H,r)}
  if(blink>0)box(0,0,W,H,'rgba(255,242,185,'+min(.56,blink*.052)+')');
  if(ending<0)box(0,0,W,H,'rgba(3,5,10,'+(.62+ending/125)+')');
- if(innerWidth<=innerHeight&&frame%10===0)$('stats').textContent=clock(run.time)+'　 ·　斩敌 '+run.kills+'　 ·　弹反 '+run.parries;
+ if(innerWidth<=innerHeight&&frame%10===0)$('stats').textContent=clock(run.time)+ggbT('　 ·　斩敌 ')+run.kills+ggbT('　 ·　弹反 ')+run.parries;
  if(touchMode)$('touch').querySelector('.skill').classList.toggle('ready',p.energy>=100)
 }
 function render(){
@@ -1313,8 +1825,8 @@ function render(){
  
  if(guardian){
  let blocked=guardian.hp>0;
- if(blocked){box(gate-77,245,154,168,grad(245,168,'#ef071133','#ff20268e'));textAt('封',gate,315,31,gold)}
- else{glow(gate,332,110,'#ffdb80b9');textAt('进',gate,309,24,cream)}
+ if(blocked){box(gate-77,245,154,168,grad(245,168,'#ef071133','#ff20268e'));textAt(ggbT('封'),gate,315,31,gold)}
+ else{glow(gate,332,110,'#ffdb80b9');textAt(ggbT('进'),gate,309,24,cream)}
  }
  for(let a of wisps)if(!a.used){
  let y=a.y+sin(frame*.08)*6;glow(a.x,y,37,'#24ffb4de');g.save();g.translate(a.x,y);g.rotate(.24*sin(frame*.14));
@@ -1353,7 +1865,7 @@ function render(){
 }
 
 // Simulation in 60 Hz ticks. Positions are feet, in world units.
-const zoneNames=['红枫坂','雾竹林','望月城'],chapters=['壹','贰','叁'],H=540;
+const zoneNames=[ggbT('红枫坂'),ggbT('雾竹林'),ggbT('望月城')],chapters=[ggbT('壹'),ggbT('贰'),ggbT('叁')],H=540;
 let W=960,world=0,run,hero,mobs=[],floors=[],wisps=[],bolts=[],fx=[],echoes=[],boss,guardian,cp,cam=0,frame=0,clockT=0,shake=0,hitStop=0,hurt=0,blink=0,ending=0,toast='',toastT=0,cutscene=0,chain=0,chainT=0,gate=0;
 const layouts=[
  {length:3670,cp:1810,
@@ -1432,13 +1944,13 @@ function loadZone(){
 function victory(){
  let k=run.hard?'hard15':'normal15';record=record||{};record.legacy={art:run.art,weapon:run.weapon};record[k]=min(record[k]||Infinity,run.time);setData('record',record);
  save=null;setData('run',null);sfx('win');
- dialog('victory','EMBERS AT DAWN',run.hard?'修罗皆斩':'天明刃归',
- '用时 '+clock(run.time)+'　·　最佳 '+clock(record[k])+'\n斩敌 '+run.kills+'　弹反 '+run.parries+'　最高连击 '+run.best+'　倒下 '+run.deaths+' 次\n'+(run.hard?'月落城静，刀已归鞘。':'已解锁修罗挑战，敌人更强，弹反时机更短。'),
- [['skill','携装入修罗',()=>fade(()=>firstChapter(true,record.legacy))],['home','返回标题',()=>fade(showTitle)]])
+ dialog('victory','EMBERS AT DAWN',run.hard?ggbT('修罗皆斩'):ggbT('天明刃归'),
+ ggbT('用时 ')+clock(run.time)+ggbT('　·　最佳 ')+clock(record[k])+ggbT('\n斩敌 ')+run.kills+ggbT('　弹反 ')+run.parries+ggbT('　最高连击 ')+run.best+ggbT('　倒下 ')+run.deaths+ggbT(' 次\n')+(run.hard?ggbT('月落城静，刀已归鞘。'):ggbT('已解锁修罗挑战，敌人更强，弹反时机更短。')),
+ [['skill',ggbT('携装入修罗'),()=>fade(()=>firstChapter(true,record.legacy))],['home',ggbT('返回标题'),()=>fade(showTitle)]])
 }
 function death(){
- let msg=boss&&chapter()?bossHint[chapter()]:room()===2?'金光亮起时弹反。看见「危」就闪过落刀点。':'本关获得的经验和物品已回滚。';
- dialog('death','FALLEN','败北',describeRoom()+'　·　'+msg,[['restart',boss?'再战':'从关卡起点再战',retry],['home','返回标题',()=>fade(showTitle)]])
+ let msg=boss&&chapter()?bossHint[chapter()]:room()===2?ggbT('金光亮起时弹反。看见「危」就闪过落刀点。'):ggbT('本关获得的经验和物品已回滚。');
+ dialog('death','FALLEN',ggbT('败北'),describeRoom()+'　·　'+msg,[['restart',boss?ggbT('再战'):ggbT('从关卡起点再战'),retry],['home',ggbT('返回标题'),()=>fade(showTitle)]])
 }
 function notify(t,d=127){toast=t;toastT=d}
 function burst(x,y,col,n=10,v=5,grav=.18){
@@ -1448,7 +1960,7 @@ function ring(x,y,col,r=48){fx.push({x,y,col,life:19,ttl:19,r})}
 function label(x,y,col,text,size=18){fx.push({x,y,col,life:46,ttl:46,text,size})}
 function energy(n){
  const scaled=n*rate('flow')+(hero.flowCarry||0);n=floor(scaled+1e-7);hero.flowCarry=scaled-n;
- if(hero.energy<100&&hero.energy+n>=100){chime();notify(touchMode?'刀意已满 · 点击闪电释放一闪':'刀意已满 · U 释放一闪',112)}
+ if(hero.energy<100&&hero.energy+n>=100){chime();notify(touchMode?ggbT('刀意已满 · 点击闪电释放一闪'):ggbT('刀意已满 · U 释放一闪'),112)}
  hero.energy=clamp(hero.energy+n,0,100)
 }
 function heal(n){let p=hero;let diff=min(run.maxhp-p.hp,n);p.hp+=diff;if(diff)label(p.x,p.y-79,'#94ffca','+'+diff)}
@@ -1463,7 +1975,7 @@ function strike(e,dmg,type='sword'){
  if(chapter()===3&&e.kind==='sword'&&(hero.x-e.x)*e.dir>0&&e.state!=='rest'&&type==='sword')dmg*=.35;
  if(type==='sword'){
   dmg*=1+.1*(run.ranks[run.weapon]||0);
-  if(p.counter){dmg*=2;p.counter=false;label(p.x,p.y-84,colors[1],'回刃')}
+  if(p.counter){dmg*=2;p.counter=false;label(p.x,p.y-84,colors[1],ggbT('回刃'))}
   if(qty('hawk')&&!p.ground)dmg*=1.3
  }
  if(type==='skill'||type==='relic')dmg*=1+qty('force')*.25;
@@ -1487,13 +1999,13 @@ function strike(e,dmg,type='sword'){
  }else run.scrap+=4;
  burst(x,y,'#eb3721',34,8);burst(x,y,'#171126',23,6);ring(x,y,'#ffbe76',65);impact(6,6);
  if(type!=='skill')energy(10);
- if(e===guardian){notify('守将已败 · 穿过右侧鸟居',185);chime(440)}
+ if(e===guardian){notify(ggbT('守将已败 · 穿过右侧鸟居'),185);chime(440)}
  if(e===boss){ending=96;bolts=[];traps=[];blink=15;impact(12,11);sfx('death')}
  return
  }
  if(e.seals||previous!==e.phase)return;
  if(e===boss&&chapter()!==4&&e.phase===1&&e.hp<=e.total*.5){
- e.phase=2;e.state='phase';e.t=85;e.turn=2;e.danger=false;shake=9;bolts=[];traps=[];e.follow=null;notify(awakenings[chapter()]+' · 二式',100);sfx('death');ring(e.x,e.y-60,'#ff4939',152);return
+ e.phase=2;e.state='phase';e.t=85;e.turn=2;e.danger=false;shake=9;bolts=[];traps=[];e.follow=null;notify(awakenings[chapter()]+ggbT(' · 二式'),100);sfx('death');ring(e.x,e.y-60,'#ff4939',152);return
  }
  if(type==='parry'||(type==='skill'&&e!==boss)||type==='arrow'||(p.combo===3&&e!==boss&&e!==guardian)){
  e.state='broken';e.t=type==='parry'?54:type==='skill'?47:26;e.danger=false;
@@ -1510,18 +2022,18 @@ function hurtHero(amount,dir,unblockable,source=null,projectile=null){
  if(p.guard>0&&!unblockable&&p.dash===0){
  let x=p.x+dir*20,y=p.y-39;run.parries++;p.dir=dir;p.inv=24;p.guardCd=8;p.guard=0;
  onParry(p);energy(36);heal(run.heal+6*qty('spring'));ring(x,y,'#fff5a6',85);burst(x,y,'#ffbf43',36,11);burst(x,y,'#fcffff',16,9);
- label(x,p.y-96,'#ffe599','弹反',23);blink=5;impact(7,7);sfx('parry');
+ label(x,p.y-96,'#ffe599',ggbT('弹反'),23);blink=5;impact(7,7);sfx('parry');
  if(projectile){projectile.friendly=true;projectile.vx*=-1.8;projectile.vy*=-1.8;projectile.life=105}
  else if(source)strike(source,41,'parry');return
  }
  if(p.inv>0||p.dash||p.special)return;
  if(qty('seal')){
-  run.bag.seal--;p.inv=48;ring(p.x,p.y-39,colors[0],72);label(p.x,p.y-92,colors[0],'替身');chime();return
+  run.bag.seal--;p.inv=48;ring(p.x,p.y-39,colors[0],72);label(p.x,p.y-92,colors[0],ggbT('替身'));chime();return
  }
- if(p.drinking){p.drinking=0;notify('饮药中断',55)}
+ if(p.drinking){p.drinking=0;notify(ggbT('饮药中断'),55)}
  p.hp=max(0,p.hp-round(amount*(1-reduction())));
  if(!p.hp&&qty('incense')){
-  run.bag.incense--;p.hp=round(run.maxhp*.35);ring(p.x,p.y-41,colors[0],117);label(p.x,p.y-123,colors[0],'返魂');chime(523)
+  run.bag.incense--;p.hp=round(run.maxhp*.35);ring(p.x,p.y-41,colors[0],117);label(p.x,p.y-123,colors[0],ggbT('返魂'));chime(523)
  }
 
  if(p.hp>0&&qty('thorns'))for(let e of mobs)if(abs(p.x-e.x)<148&&abs(p.y-e.y)<120)strike(e,35,'relic');
@@ -1592,7 +2104,7 @@ function heroStep(){
  if(p.ground&&abs(p.vx)>2&&!p.dash){p.step+=.29;if(frame%11===0){sfx('step');burst(p.x,p.y-4,'#ffb669',3,1.7)}}
  if(p.y>H+50){
  p.plunge=false;p.x=p.safeX;p.y=p.safeY;p.vx=p.vy=p.guard=p.inv=p.dash=0;p.ground=true;p.jumps=2;
- hurtHero(16,0,true);p.inv=90;notify('失足 · 空中可以再跳一次')
+ hurtHero(16,0,true);p.inv=90;notify(ggbT('失足 · 空中可以再跳一次'))
  }
  if(!p.hp||ending)return;
  if(atEntrance){
@@ -1730,25 +2242,25 @@ function step(){
 
 // Five chapters. A room is described by floor widths, height, the next gap, and encounters.
 // The original three rooms are retained as the first chapter.
-const acts=['残月','潮生','霜华','熔心','蚀日'];
+const acts=[ggbT('残月'),ggbT('潮生'),ggbT('霜华'),ggbT('熔心'),ggbT('蚀日')];
 const chapter=()=>floor(run.zone/3),room=()=>run.zone%3;
-const commanders=['断月将军 · 朔夜','怒涛枪 · 海津','霜弦 · 白鹭','锻山鬼 · 玄铁','蚀日双刃 · 无明'];
-const awakenings=['血月拔刀','潮返千重','寒星坠落','熔炉沸腾','黑日降临'];
-const names=['渡潮港','青岚瀑','鸣雷海','初雪村','寒髓洞','霜华阁','金叶寺','流焰谷','万锻炉','云上乡','彼岸川','天蚀城'];
+const commanders=[ggbT('断月将军 · 朔夜'),ggbT('怒涛枪 · 海津'),ggbT('霜弦 · 白鹭'),ggbT('锻山鬼 · 玄铁'),ggbT('蚀日双刃 · 无明')];
+const awakenings=[ggbT('血月拔刀'),ggbT('潮返千重'),ggbT('寒星坠落'),ggbT('熔炉沸腾'),ggbT('黑日降临')];
+const names=[ggbT('渡潮港'),ggbT('青岚瀑'),ggbT('鸣雷海'),ggbT('初雪村'),ggbT('寒髓洞'),ggbT('霜华阁'),ggbT('金叶寺'),ggbT('流焰谷'),ggbT('万锻炉'),ggbT('云上乡'),ggbT('彼岸川'),ggbT('天蚀城')];
 zoneNames.push(...names);
 const passage=[
  '','',
- '看准金光弹反，红色「危」请闪避。',
- '码头的木桶里也有东西，挥刀试试。','空中再跳一次，去找高处的宝箱。',
- '潮刃贴地而行，跳起或弹反。',
- '雪路多断崖，闪避也能用来赶路。','冰窟上层藏着补给。',
- '冰棱落下前，离开红色标记。',
- '绕到炉卫背后，避开重击。','熔谷的高台适合空中突袭。',
- '岩火从两侧升起，留意脚下的空隙。',
- '长距离跳跃可以接空中闪避。','穿过最后一座鸟居。',
- '无明会留下刀影，第一击过后别松懈。'
+ ggbT('看准金光弹反，红色「危」请闪避。'),
+ ggbT('码头的木桶里也有东西，挥刀试试。'),ggbT('空中再跳一次，去找高处的宝箱。'),
+ ggbT('潮刃贴地而行，跳起或弹反。'),
+ ggbT('雪路多断崖，闪避也能用来赶路。'),ggbT('冰窟上层藏着补给。'),
+ ggbT('冰棱落下前，离开红色标记。'),
+ ggbT('绕到炉卫背后，避开重击。'),ggbT('熔谷的高台适合空中突袭。'),
+ ggbT('岩火从两侧升起，留意脚下的空隙。'),
+ ggbT('长距离跳跃可以接空中闪避。'),ggbT('穿过最后一座鸟居。'),
+ ggbT('无明会留下刀影，第一击过后别松懈。')
 ];
-const chapterNumber=z=>'第'+'一二三四五'[floor(z/3)]+'章';
+const chapterNumber=z=>ggbT('第')+ggbT('一二三四五')[floor(z/3)]+ggbT('章');
 const stageName=z=>chapterNumber(z)+' · '+zoneNames[z];
 const describeRoom=()=> stageName(run.zone)+'　'+stageMark();
 const stageMark=()=> String(run.zone+1).padStart(2,'0')+' / 15';
@@ -1790,16 +2302,16 @@ arena();
 // Segment data: width, ground level, gap, occupants. The last plateau picks up
 // the width remainder so arena and total length never depend on the RNG.
 const itineraries={
- 0:['枫桥',[[970,413,80,'s'],[396,372,84,''],[397,330,94,'s'],[500,394,85,'b'],[0,413,102,'s']],0,1],
- 1:['竹海望台',[[512,397,108,'n'],[445,329,108,'b'],[1080,413,118,'s'],[336,344,121,''],[385,379,105,'p'],[0,413,98,'s']],2,-1],
- 3:['退潮栈桥',[[1020,415,99,'p'],[423,349,126,'b'],[537,391,138,'p'],[465,334,110,'n'],[612,397,103,'ps'],[0,413,115,'b']],0,1],
- 4:['逆瀑廊',[[384,392,124,'p'],[460,328,101,'n'],[460,281,132,'b'],[1100,413,133,'p'],[422,368,100,'s'],[368,311,138,'b'],[0,413,117,'p']],3,-1],
- 6:['雪松台',[[691,413,140,'ps'],[465,362,130,'b'],[1070,418,132,'n'],[340,344,124,''],[436,293,116,'p'],[486,365,142,'b'],[0,413,117,'s']],2,1],
- 7:['悬冰廊',[[1020,416,126,'n'],[387,378,147,'b'],[425,313,121,'p'],[464,385,142,'n'],[680,410,154,'bp'],[420,332,120,'n'],[0,413,134,'b']],0,-1],
- 9:['鸣钟殿',[[630,398,124,'sb'],[469,342,141,'p'],[487,380,117,'s'],[1100,413,146,'s'],[458,362,119,'b'],[534,314,142,'n'],[0,413,120,'s']],3,1],
- 10:['沉炉井',[[419,369,135,'b'],[1020,420,148,'s'],[459,355,120,'s'],[351,289,148,'b'],[477,373,144,'n'],[754,410,138,'sp'],[0,413,133,'b']],1,-1],
- 12:['飞花渡',[[1100,415,148,'n'],[394,342,158,'b'],[348,285,139,'n'],[419,354,179,'p'],[725,412,148,'nb'],[370,330,150,'n'],[0,413,115,'s']],0,-1],
- 13:['三途关',[[666,413,142,'nb'],[406,353,143,'p'],[455,284,142,'n'],[475,358,144,'b'],[1090,418,135,'n'],[458,339,148,'s'],[0,413,144,'p']],4,1]
+ 0:[ggbT('枫桥'),[[970,413,80,'s'],[396,372,84,''],[397,330,94,'s'],[500,394,85,'b'],[0,413,102,'s']],0,1],
+ 1:[ggbT('竹海望台'),[[512,397,108,'n'],[445,329,108,'b'],[1080,413,118,'s'],[336,344,121,''],[385,379,105,'p'],[0,413,98,'s']],2,-1],
+ 3:[ggbT('退潮栈桥'),[[1020,415,99,'p'],[423,349,126,'b'],[537,391,138,'p'],[465,334,110,'n'],[612,397,103,'ps'],[0,413,115,'b']],0,1],
+ 4:[ggbT('逆瀑廊'),[[384,392,124,'p'],[460,328,101,'n'],[460,281,132,'b'],[1100,413,133,'p'],[422,368,100,'s'],[368,311,138,'b'],[0,413,117,'p']],3,-1],
+ 6:[ggbT('雪松台'),[[691,413,140,'ps'],[465,362,130,'b'],[1070,418,132,'n'],[340,344,124,''],[436,293,116,'p'],[486,365,142,'b'],[0,413,117,'s']],2,1],
+ 7:[ggbT('悬冰廊'),[[1020,416,126,'n'],[387,378,147,'b'],[425,313,121,'p'],[464,385,142,'n'],[680,410,154,'bp'],[420,332,120,'n'],[0,413,134,'b']],0,-1],
+ 9:[ggbT('鸣钟殿'),[[630,398,124,'sb'],[469,342,141,'p'],[487,380,117,'s'],[1100,413,146,'s'],[458,362,119,'b'],[534,314,142,'n'],[0,413,120,'s']],3,1],
+ 10:[ggbT('沉炉井'),[[419,369,135,'b'],[1020,420,148,'s'],[459,355,120,'s'],[351,289,148,'b'],[477,373,144,'n'],[754,410,138,'sp'],[0,413,133,'b']],1,-1],
+ 12:[ggbT('飞花渡'),[[1100,415,148,'n'],[394,342,158,'b'],[348,285,139,'n'],[419,354,179,'p'],[725,412,148,'nb'],[370,330,150,'n'],[0,413,115,'s']],0,-1],
+ 13:[ggbT('三途关'),[[666,413,142,'nb'],[406,353,143,'p'],[455,284,142,'n'],[475,358,144,'b'],[1090,418,135,'n'],[458,339,148,'s'],[0,413,144,'p']],4,1]
 };
 const kindCode={s:'sword',b:'bow',p:'spear',n:'ninja'};
 function extendRoad(l,z){
@@ -1885,7 +2397,7 @@ function newEncounter(){
   mechanisms.push({f,owner,x:owner?.x??round(f.x+t*f.w),y:f.y,uses:2,cd:72,power:run.hard?22:15,hp:0,dir:-1,cleared:false})
  }
 }
-const pathsNew=['','','','蓝轮引潮 · 斩断或弹回浪刃','逆瀑有风 · 借空中闪避过桥','','击碎冰晶，或躲过两轮落冰','冰面惯性大 · 提前反向制动','','炉口只喷两次 · 斩碎炉芯可熄火','贴近炉芯出刀，避开红色裂缝','','击杀紫冠召影者，消除影袭','留影会追踪上一个落点，及时离开'];
+const pathsNew=['','','',ggbT('蓝轮引潮 · 斩断或弹回浪刃'),ggbT('逆瀑有风 · 借空中闪避过桥'),'',ggbT('击碎冰晶，或躲过两轮落冰'),ggbT('冰面惯性大 · 提前反向制动'),'',ggbT('炉口只喷两次 · 斩碎炉芯可熄火'),ggbT('贴近炉芯出刀，避开红色裂缝'),'',ggbT('击杀紫冠召影者，消除影袭'),ggbT('留影会追踪上一个落点，及时离开')];
 function retire(h,credit){
  if(h.cleared)return;
  h.cleared=true;h.uses=0;
@@ -1893,7 +2405,7 @@ function retire(h,credit){
   bolts=bolts.filter(b=>b.source!==h);
   traps=traps.filter(a=>a.e!==h);
   let x=h.owner?.x??h.x;
-  ring(x,h.y-38,'#9affe1',55);label(x,h.y-105,'#9affe1','已解除',16);energy(8);chime(329)
+  ring(x,h.y-38,'#9affe1',55);label(x,h.y-105,'#9affe1',ggbT('已解除'),16);energy(8);chime(329)
  }
 }
 function disableInReach(p,reach,behind){
@@ -1911,16 +2423,16 @@ function fieldStep(){
   courtEntered=true;
   bolts=bolts.filter(b=>b.source===guardian);
   traps=traps.filter(t=>t.e===guardian);
-  notify(captains[captIndex()][0]+' · 独战',84)
+  notify(captains[captIndex()][0]+ggbT(' · 独战'),84)
  }
  if(!sun.used&&abs(sun.x-p.x)<44&&abs(sun.y-(p.y-35))<53){
   if(!sun.guard?.hp){
-   sun.used=true;earn(100,sun.x,sun.y,'金烬');ring(sun.x,sun.y,gold,130);burst(sun.x,sun.y,gold,38,7);chime(660)
-  }else if(!sun.warned){sun.warned=true;notify('击败金烬卫，解开封印',100)}
+   sun.used=true;earn(100,sun.x,sun.y,ggbT('金烬'));ring(sun.x,sun.y,gold,130);burst(sun.x,sun.y,gold,38,7);chime(660)
+  }else if(!sun.warned){sun.warned=true;notify(ggbT('击败金烬卫，解开封印'),100)}
  }
  let a=route.ascent;
  if(!a.shown&&p.x>a.start-160&&p.x<a.end){
-  a.shown=true;notify(route.title+' · 登上悬台可得 100 经验',132)
+  a.shown=true;notify(route.title+ggbT(' · 登上悬台可得 100 经验'),132)
  }
  if(!chapter()||p.x>=route.court)return;
  if(z===4&&p.x>=a.start&&p.x<a.end&&p.y>300&&!p.ground&&!p.dash)p.x-=.46;
@@ -1963,7 +2475,7 @@ function drawRoad(){
    const y=a.y-110-j*14+sin(frame*.06)*3;
    line('#ffdc93',2,left-7,y+5,left,y,left+7,y+5)
   }
-  textAt('金烬台',left,a.y-76,16,'#ffd780');
+  textAt(ggbT('金烬台'),left,a.y-76,16,'#ffd780');
   for(const f of floors)if(f.tag==='stair'||f.tag==='summit'){
    let {x,y,w}=f;
    let cap=f.tag==='summit';
@@ -1983,7 +2495,7 @@ function drawRoad(){
    g.save();g.translate(x,y);g.rotate(frame*.013);
    for(let i=0;i<8;i++){g.rotate(PI/4);poly('#ffe584',-2,-19,0,-29,2,-19)}
    g.restore();poly(gold,x,y-19,x+11,y,x,y+19,x-11,y);poly('#fffcd4',x,y-13,x+5,y,x,y+10,x-4,y);
-   textAt(blocked?'封 · 金烬':'经验 +100',x,y-41,15,cream)
+   textAt(blocked?ggbT('封 · 金烬'):ggbT('经验 +100'),x,y-41,15,cream)
   }
  }
  if(run.zone===7)for(let f of floors)if(!f.thin&&f.x<cam+W&&f.x+f.w>cam)for(let i=f.x+2;i<f.x+f.w-17;i+=23)line('#afffff',2,i,f.y+2,i+15,f.y-2);
@@ -2004,7 +2516,7 @@ function drawRoad(){
   }else if(k===2)crystals(x,y+23,.62,seeded(x),true);
   else if(k===3){box(x-19,y-18,38,42,'#351824');box(x-22,y-20,44,5,'#ce7b4d');for(let j=-1;j<=1;j++)box(x+9*j-2,y-9,5,21,col)}
   else poly(col,x-19,y-12,x,y+2,x+19,y-12,x+14,y+5,x-14,y+5);
-  let t=h.uses?(h.cd<44?'警戒 ':['','潮轮','冰晶','炉芯','召影'][k]+' ')+'◆'.repeat(h.uses):'余势';
+  let t=h.uses?(h.cd<44?ggbT('警戒 '):['',ggbT('潮轮'),ggbT('冰晶'),ggbT('炉芯'),ggbT('召影')][k]+' ')+'◆'.repeat(h.uses):ggbT('余势');
   textAt(t,x,y-40,15,h.cd<44?'#ffad75':cream);
   if(h.uses&&h.cd<=72)meter(x-25,y-30,50,3,1-h.cd/72,col)
  }
@@ -2012,14 +2524,14 @@ function drawRoad(){
 // One permanent snapshot per completed room. In-room XP, items, and the draft
 // queue belong only to the running attempt, so a retry cannot duplicate rewards.
 const training={
- strength:['蛮力','所有伤害','力','#ff9671',10],
- iron:['铁骨','锻体减伤','骨','#9ed1f7',8],
- vigor:['健体','体力上限','体','#8bdfb8',8],
- speed:['迅刃','连斩速度','迅','#f5bf71',5],
- stride:['轻身','移动速度','轻','#78dee0',4],
- flow:['凝神','刀意获取','神','#ffe188',8],
- salve:['药理','饮药恢复','药','#a6dfa2',6],
- dodge:['灵巧','闪避冷却','闪','#cbb9ff',6]
+ strength:[ggbT('蛮力'),ggbT('所有伤害'),ggbT('力'),'#ff9671',10],
+ iron:[ggbT('铁骨'),ggbT('锻体减伤'),ggbT('骨'),'#9ed1f7',8],
+ vigor:[ggbT('健体'),ggbT('体力上限'),ggbT('体'),'#8bdfb8',8],
+ speed:[ggbT('迅刃'),ggbT('连斩速度'),ggbT('迅'),'#f5bf71',5],
+ stride:[ggbT('轻身'),ggbT('移动速度'),ggbT('轻'),'#78dee0',4],
+ flow:[ggbT('凝神'),ggbT('刀意获取'),ggbT('神'),'#ffe188',8],
+ salve:[ggbT('药理'),ggbT('饮药恢复'),ggbT('药'),'#a6dfa2',6],
+ dodge:[ggbT('灵巧'),ggbT('闪避冷却'),ggbT('闪'),'#cbb9ff',6]
 };
 const trained=k=>run.body?.[k]||0;
 const rate=k=>1+trained(k)*.05;
@@ -2028,23 +2540,23 @@ const armorCurve=[0,.12,.26,.42];
 const reduction=()=>min(.7,1-(1-armorCurve[qty('armor')])*(1-trained('iron')*.05));
 const dashDelay=()=>round((36-4*qty('swift'))*(1-.05*trained('dodge')));
 const potionYield=()=>round(run.maxhp*.38*rate('salve'));
-const avatarLabel=()=> 'Lv.'+run.level+'　'+run.xp+' / '+needXP()+' 经验';
+const avatarLabel=()=> 'Lv.'+run.level+'　'+run.xp+' / '+needXP()+ggbT(' 经验');
 function earn(n,x,y,source=''){
  run.xp+=n;
- label(x,y-58,gold,(source?source+'  ':'')+'+'+n+' 经验',source?18:14);
+ label(x,y-58,gold,(source?source+'  ':'')+'+'+n+ggbT(' 经验'),source?18:14);
  while(run.xp>=needXP()){
   run.xp-=needXP();run.level++;run.unspent++
  }
 }
 function killReward(e){
- if(e===boss){if(run.zone!==14)earn(100,e.x,e.y,'首领');return}
- if(e===guardian){earn(50,e.x,e.y,'守将');return}
+ if(e===boss){if(run.zone!==14)earn(100,e.x,e.y,ggbT('首领'));return}
+ if(e===guardian){earn(50,e.x,e.y,ggbT('守将'));return}
  const elite=e.tag==='warden'||e.tag==='caller'||e.tag==='veteran';
- earn(elite?30:10,e.x,e.y,elite?'精英':'');
+ earn(elite?30:10,e.x,e.y,elite?ggbT('精英'):'');
  for(const h of mechanisms)if(h.owner===e)retire(h,true);
  if(++roadKills===roadGoal){
   run.scrap+=4;earn(20,hero.x,hero.y-78);
-  notify('讨伐达成 · 经验 +20　废料 +4',135);chime(590)
+  notify(ggbT('讨伐达成 · 经验 +20　废料 +4'),135);chime(590)
  }
 }
 function raiseHealth(){
@@ -2061,19 +2573,19 @@ function trainingPrompt(){
   if(run.unspent){trainingPrompt();return}
   resume();notify(training[k][0]+' · '+training[k][1]+(k==='dodge'?' −5%':' +5%'),76)
  };
- dialog('training','TEMPER   /   '+String(rank).padStart(2,'0'),'锻体 · '+rank+' 级',
-  '三选一　·　随本局配装保留，战败回到入关状态',choices.map(k=>['',training[k][0],()=>take(k)]));
+ dialog('training','TEMPER   /   '+String(rank).padStart(2,'0'),ggbT('锻体 · ')+rank+ggbT(' 级'),
+  ggbT('三选一　·　随本局配装保留，战败回到入关状态'),choices.map(k=>['',training[k][0],()=>take(k)]));
  $('dialog').className='blessing training';
  $('options').className='draft';
  activeMenu.forEach((b,i)=>{
   let k=choices[i],[name,stat,rune,col,limit]=training[k],stacks=trained(k);
   b.className='choiceCard';b.style.setProperty('--hue',col);
   const effect=stat+(k==='dodge'?' −5%':' +5%');
-  b.innerHTML='<div class="rarity">锻体　'+(stacks+1)+' / '+limit+'</div><div class="crest"><i></i><b>'+rune+'</b></div><strong>'+name+'</strong><div class="effect">'+effect+'<br>累计 '+(stacks+1)*5+'%</div><div class="diamond"><i></i></div>';
+  b.innerHTML=ggbT('<div class="rarity">锻体　')+(stacks+1)+' / '+limit+'</div><div class="crest"><i></i><b>'+rune+'</b></div><strong>'+name+'</strong><div class="effect">'+effect+ggbT('<br>累计 ')+(stacks+1)*5+'%</div><div class="diamond"><i></i></div>';
   b.setAttribute('aria-label',name+'，'+effect)
  });
  highlight(0,false);draftTime=performance.now();chime(440);
- $('draftFoot').hidden=false;$('draftFoot').textContent=run.unspent>1?'还有 '+(run.unspent-1)+' 次锻体':(touchMode?'轻触选择':'数字键 1 / 2 / 3 选择')
+ $('draftFoot').hidden=false;$('draftFoot').textContent=run.unspent>1?ggbT('还有 ')+(run.unspent-1)+ggbT(' 次锻体'):(touchMode?ggbT('轻触选择'):ggbT('数字键 1 / 2 / 3 选择'))
 }
 function xpBar(){
  const level='Lv.'+run.level,frac=run.xp/needXP();
@@ -2084,13 +2596,13 @@ function xpBar(){
  meter(70,y-3,100,6,frac,'#ffc35c','#b3814e');
  if(!boss){
   const done=roadKills>=roadGoal;
-  textAt(done?'讨伐达成':'讨伐 '+roadKills+' / '+roadGoal,W/2,73,14,done?gold:'#f6e2bc')
+  textAt(done?ggbT('讨伐达成'):ggbT('讨伐 ')+roadKills+' / '+roadGoal,W/2,73,14,done?gold:'#f6e2bc')
  }
 }
 function statsPanel(){
  const traits=Object.entries(training).filter(([k])=>trained(k)).map(([k,t])=>t[0]+' ×'+trained(k));
- return '<section style="--hue:#ffd781"><h2>'+avatarLabel()+'</h2><p>总减伤 '+Number((reduction()*100).toFixed(1))+'%　·　药瓶 +'+potionYield()+' 体力　·　闪避 '+(dashDelay()/60).toFixed(2)+' 秒</p><p>'+(traits.join('　')||'击败敌人或登上金烬台，升级后选择锻体。')+'</p>'+
- (boss?'':'<p>本关讨伐 '+roadKills+' / '+roadGoal+'　·　达标奖励 20 经验和 4 废料</p>')+'</section>'
+ return '<section style="--hue:#ffd781"><h2>'+avatarLabel()+ggbT('</h2><p>总减伤 ')+Number((reduction()*100).toFixed(1))+ggbT('%　·　药瓶 +')+potionYield()+ggbT(' 体力　·　闪避 ')+(dashDelay()/60).toFixed(2)+ggbT(' 秒</p><p>')+(traits.join('　')||ggbT('击败敌人或登上金烬台，升级后选择锻体。'))+'</p>'+
+ (boss?'':ggbT('<p>本关讨伐 ')+roadKills+' / '+roadGoal+ggbT('　·　达标奖励 20 经验和 4 废料</p>'))+'</section>'
 }
 function prepareLoot(){
  boxes=[];drops=[];tricks=[];traps=[];
@@ -2123,16 +2635,16 @@ function prepareLoot(){
 }
 // name, coat, braid, edge, scale, horizontal build, motif, attack rotation
 const captains=[
- ['丹枫 · 枝丸','#4a1722','#df4529','#ffd089',1.43,1.00,'leaf',['cut','rush','slam']],
- ['竹笠 · 青蓑','#102d2d','#438577','#c6f3aa',1.39,.92,'reed',['rush','cut','stab']],
- ['断锚 · 潮牙','#193454','#2484ab','#a2f2ff',1.47,1.12,'anchor',['stab','wave','cut']],
- ['引渡 · 苍鹭','#21223b','#6388cf','#eeeebb',1.51,.91,'oar',['wave','stab','rush']],
- ['霜狼 · 千冬','#192537','#8ba7c8','#edfeff',1.45,1.06,'wolf',['rush','arrow','slam']],
- ['冰镜 · 玲','#213452','#8be3dd','#d0fffa',1.36,.96,'mirror',['arrow','cut','rush']],
- ['铜面 · 钟藏','#42221a','#bc7127','#fee783',1.55,1.16,'bell',['slam','cut','stab']],
- ['赤炉 · 炽牙','#381625','#d13828','#ffae4c',1.49,1.08,'axe',['cut','slam','rush']],
- ['云狩 · 玄鸦','#291d42','#9160a6','#ffd8f1',1.41,.95,'raven',['wave','rush','slam']],
- ['白骨 · 归客','#211426','#87324f','#f3d7ab',1.52,.99,'bone',['rush','stab','wave']]
+ [ggbT('丹枫 · 枝丸'),'#4a1722','#df4529','#ffd089',1.43,1.00,'leaf',['cut','rush','slam']],
+ [ggbT('竹笠 · 青蓑'),'#102d2d','#438577','#c6f3aa',1.39,.92,'reed',['rush','cut','stab']],
+ [ggbT('断锚 · 潮牙'),'#193454','#2484ab','#a2f2ff',1.47,1.12,'anchor',['stab','wave','cut']],
+ [ggbT('引渡 · 苍鹭'),'#21223b','#6388cf','#eeeebb',1.51,.91,'oar',['wave','stab','rush']],
+ [ggbT('霜狼 · 千冬'),'#192537','#8ba7c8','#edfeff',1.45,1.06,'wolf',['rush','arrow','slam']],
+ [ggbT('冰镜 · 玲'),'#213452','#8be3dd','#d0fffa',1.36,.96,'mirror',['arrow','cut','rush']],
+ [ggbT('铜面 · 钟藏'),'#42221a','#bc7127','#fee783',1.55,1.16,'bell',['slam','cut','stab']],
+ [ggbT('赤炉 · 炽牙'),'#381625','#d13828','#ffae4c',1.49,1.08,'axe',['cut','slam','rush']],
+ [ggbT('云狩 · 玄鸦'),'#291d42','#9160a6','#ffd8f1',1.41,.95,'raven',['wave','rush','slam']],
+ [ggbT('白骨 · 归客'),'#211426','#87324f','#f3d7ab',1.52,.99,'bone',['rush','stab','wave']]
 ];
 function helm(k,ink,t,c){
  const band=(y,w)=>{box(-w,y,w*2,4,ink);box(-w,y,w*2,1,c)};
@@ -2240,7 +2752,7 @@ function gather(a,q,len){
 function tell(a){
  const m=a.move,d=a.dir,x=a.x,y=a.y,s=a.scale,q=1-a.t/a.duration;
  const l=waveMove(m)?'#7deaff':m==='stab'?'#ffdc75':m==='hunt'||m==='rush'?'#ffac80':m==='cross'?'#d8adff':cream;
- let title={wave:'浪',tide:'双浪',shade:'影浪',stab:'刺',rush:'突进',fast:'快斩',cut:'斩',arrow:'射',forge:'地火',cross:'交错',hunt:'追斩 ×'+a.chainLeft,sundown:'危 · 日坠'}[m];
+ let title={wave:ggbT('浪'),tide:ggbT('双浪'),shade:ggbT('影浪'),stab:ggbT('刺'),rush:ggbT('突进'),fast:ggbT('快斩'),cut:ggbT('斩'),arrow:ggbT('射'),forge:ggbT('地火'),cross:ggbT('交错'),hunt:ggbT('追斩 ×')+a.chainLeft,sundown:ggbT('危 · 日坠')}[m];
  if(waveMove(m)){
   // A widening, rippled band at ankle height, never a straight attack line.
   box(x-155*(d<0),y-43,155,43,grad(y-43,43,'#00163b00','#002652e3'));
@@ -2293,11 +2805,11 @@ function breakPoint(e,n){
  e.move='';e.turn=0;e.freeze=0;e.shades=[];e.eclipse=true;e.next=92;
  bolts=[];traps=[];e.dir=sign(hero.x-e.x)||1;
  if(e.phase===2){
-  e.seals=[204,world-204];notify('日蚀 · 普攻斩断两端金印，避开刀影',191)
+  e.seals=[204,world-204];notify(ggbT('日蚀 · 普攻斩断两端金印，避开刀影'),191)
  }else{
   e.seals=null;e.x=555;
   ring(555,166,'#ffe3a8',324);burst(555,143,'#ffb264',72,12,.04);
-  notify('终式 · 残阳尽　　血色天幕下，到金光中躲避',185)
+  notify(ggbT('终式 · 残阳尽　　血色天幕下，到金光中躲避'),185)
  }
  impact(11,10);sfx('death');ring(e.x,e.y-55,'#ffab69',155);
  return e.hp-floorHP
@@ -2309,7 +2821,7 @@ function eclipseStep(e){
  if(!e.eclipse||e.hp<=0||e.state==='phase')return;
  if(e.seals&&!e.seals.length){
   e.seals=null;e.state='broken';e.t=80;traps=[];e.shades=[];e.next=175;
-  impact(9,8);chime(260);notify('双印已碎 · 追击本体',100)
+  impact(9,8);chime(260);notify(ggbT('双印已碎 · 追击本体'),100)
  }
  if(e.phase===2&&--e.next<=0){
   if(e.seals){
@@ -2389,11 +2901,11 @@ function lastWind(e,move,edge){
   e.t=e.duration=56;
   const x=clamp(hero.x,150,world-150),d=hero.x<world/2?1:-1;
   makeShade(e,x+d*168,-d,56,true);makeShade(e,x-d*168,d,86,true);
-  notify('交错 · 两侧刀影可跳、可弹反',70)
+  notify(ggbT('交错 · 两侧刀影可跳、可弹反'),70)
  }else{
   e.t=e.duration=99;e.halfGap=83;
   e.gap=clamp(hero.x+(hero.x>world/2?-188:188),104,world-104);
-  notify('日坠 · 进入金色光柱',93);note(150,.15,1.6,'triangle',53)
+  notify(ggbT('日坠 · 进入金色光柱'),93);note(150,.15,1.6,'triangle',53)
  }
 }
 function drawDuel(){
@@ -2412,7 +2924,7 @@ function drawDuel(){
   for(const side of [-1,1])line('#ff893374',2,discX+side*45,discY+r-8,discX+side*85,248,discX+side*74,261,discX+side*138,323)
  }
  for(let s of e.seals||[]){
-  glow(s,358,66,'#ffb11eaa');poly('#ffdd80',s,312,s+20,358,s,404,s-20,358);textAt('斩',s,359,18,cream)
+  glow(s,358,66,'#ffb11eaa');poly('#ffdd80',s,312,s+20,358,s,404,s-20,358);textAt(ggbT('斩'),s,359,18,cream)
  }
  for(const a of e.shades||[]){
   let x=a.x,y=413,d=a.dir,b=x+d*a.travel,charged=a.t<16;
@@ -2422,7 +2934,7 @@ function drawDuel(){
   if(a.t>0){
    line('#a27ad5',1,x,y-5,b,y-5);line(charged?'#ffcf72':'#eed1ff',3,x,y-6,mix(x,b,1-a.t/a.len),y-6);
    poly('#ddb0ff',b,y-6,b-11*d,y-12,b-11*d,y);
-   textAt(charged?'反':'影',x,y-160,19,charged?gold:'#f2d3ff')
+   textAt(charged?ggbT('反'):ggbT('影'),x,y-160,19,charged?gold:'#f2d3ff')
   }
  }
  if(e.move==='sundown'&&['wind','attack'].includes(e.state)){
@@ -2433,49 +2945,49 @@ function drawDuel(){
    for(let t=x+15;t<x+w;t+=38)line('#ffae8377',2,t,413,t,413-h*.8)
   }
   box(l,0,r-l,413,grad(0,413,'#f5c85505','#ffec8b66'));
-  line(gold,3,l,0,l,413,r,413,r,0);textAt('避',e.gap,296,24,'#fff4bd');
-  if(hero.x<l||hero.x>r)textAt(hero.x<l?'往右 →':'← 往左',hero.x,hero.y-119,18,gold)
+  line(gold,3,l,0,l,413,r,413,r,0);textAt(ggbT('避'),e.gap,296,24,'#fff4bd');
+  if(hero.x<l||hero.x>r)textAt(hero.x<l?ggbT('往右 →'):ggbT('← 往左'),hero.x,hero.y-119,18,gold)
  }
 }
 
-const grades=['绿 · 道具','蓝 · 被动','紫 · 强化','金 · 秘技'];
+const grades=[ggbT('绿 · 道具'),ggbT('蓝 · 被动'),ggbT('紫 · 强化'),ggbT('金 · 秘技')];
 const colors=['#87f1ad','#81ceff','#ce9bff','#ffd37a'];
 const items={
-  gourd:[0,'药葫芦','站定按 H 或药瓶，蓄力后恢复 38% 体力。上限 2 瓶。','药',2],
-  tea:[0,'浓茶','拾取时立即恢复 35 点刀意。','茶'],
-  seal:[0,'替身符','自动抵消一次受伤。可带 1 张。','符'],
-  incense:[0,'返魂香','遭受致命一击时，自动回复 35% 体力。','香'],
-  spring:[1,'回春','弹反成功时，回复 6 点体力。','春'],
-  hunter:[1,'噬魂','每击败一个敌人，回复 5 点体力。','魂'],
-  breath:[1,'借风','闪避穿过敌人时获得 13 点刀意。','风'],
-  fury:[1,'背水','体力不足四成时，伤害提高 25%。','怒'],
-  tempo:[1,'连心','每达成 6 连击，额外恢复 16 点刀意。','连'],
-  hawk:[1,'鹰击','在空中挥刀命中，伤害提高 30%。','鹰'],
-  counter:[1,'回刃','弹反后下一次普通斩击伤害翻倍。','返'],
-  dawn:[1,'晨钟','每关入场时恢复 35 点刀意。','晨'],
-  focus:[1,'破阵','对守将与首领额外造成 15% 伤害。','破'],
-  thorns:[1,'刺甲','受到伤害时，对附近敌人反击 35 点。','棘'],
-  luck:[1,'拾荒','砍破容器时，多获得 2 份废料。','拾'],
-  steel:[2,'淬火','所有伤害增加 12%。','刃',3],
-  life:[2,'长生','体力上限增加 20 点。','命',3],
-  block:[2,'明镜','弹反有效时间延长 2 帧。','镜',3],
-  swift:[2,'疾步','闪避冷却缩短 4 帧。','疾',3],
-  force:[2,'聚雷','一闪和秘技伤害增加 25%。','势',3],
-  flow:[2,'引气','每次斩击命中多获得 2 点刀意。','气',3],
-  armor:[2,'金刚','累计减伤 12% / 26% / 42%，与铁骨相乘。','甲',3],
-  step:[3,'踏影双闪','一次闪避后可立刻再闪一次，可改变方向。','影'],
-  pillar:[3,'地脉突刺','第三刀从脚下唤起石柱，额外造成 52 点伤害。','岩'],
-  echo:[3,'双月一闪','释放一闪后自动追斩一次，追加 95 点伤害。','月'],
-  bolt:[3,'惊雷引','弹反时落雷，劈中附近敌人，造成 65 点伤害。','雷'],
-  flame:[3,'流火步','闪避沿途留下火焰，灼烧经过的敌人。','炎'],
-  bird:[3,'飞燕斩','空中出刀时发出一道贯穿剑气，伤害 52 点。','燕'],
-  quake:[3,'千钧坠','二段跳后落地时震击周围敌人，造成 58 点伤害。','坠'],
-  lotus:[3,'护身莲','一闪后环绕三枚飞刃，触敌各造成 38 点伤害。','莲']
+  gourd:[0,ggbT('药葫芦'),ggbT('站定按 H 或药瓶，蓄力后恢复 38% 体力。上限 2 瓶。'),ggbT('药'),2],
+  tea:[0,ggbT('浓茶'),ggbT('拾取时立即恢复 35 点刀意。'),ggbT('茶')],
+  seal:[0,ggbT('替身符'),ggbT('自动抵消一次受伤。可带 1 张。'),ggbT('符')],
+  incense:[0,ggbT('返魂香'),ggbT('遭受致命一击时，自动回复 35% 体力。'),ggbT('香')],
+  spring:[1,ggbT('回春'),ggbT('弹反成功时，回复 6 点体力。'),ggbT('春')],
+  hunter:[1,ggbT('噬魂'),ggbT('每击败一个敌人，回复 5 点体力。'),ggbT('魂')],
+  breath:[1,ggbT('借风'),ggbT('闪避穿过敌人时获得 13 点刀意。'),ggbT('风')],
+  fury:[1,ggbT('背水'),ggbT('体力不足四成时，伤害提高 25%。'),ggbT('怒')],
+  tempo:[1,ggbT('连心'),ggbT('每达成 6 连击，额外恢复 16 点刀意。'),ggbT('连')],
+  hawk:[1,ggbT('鹰击'),ggbT('在空中挥刀命中，伤害提高 30%。'),ggbT('鹰')],
+  counter:[1,ggbT('回刃'),ggbT('弹反后下一次普通斩击伤害翻倍。'),ggbT('返')],
+  dawn:[1,ggbT('晨钟'),ggbT('每关入场时恢复 35 点刀意。'),ggbT('晨')],
+  focus:[1,ggbT('破阵'),ggbT('对守将与首领额外造成 15% 伤害。'),ggbT('破')],
+  thorns:[1,ggbT('刺甲'),ggbT('受到伤害时，对附近敌人反击 35 点。'),ggbT('棘')],
+  luck:[1,ggbT('拾荒'),ggbT('砍破容器时，多获得 2 份废料。'),ggbT('拾')],
+  steel:[2,ggbT('淬火'),ggbT('所有伤害增加 12%。'),ggbT('刃'),3],
+  life:[2,ggbT('长生'),ggbT('体力上限增加 20 点。'),ggbT('命'),3],
+  block:[2,ggbT('明镜'),ggbT('弹反有效时间延长 2 帧。'),ggbT('镜'),3],
+  swift:[2,ggbT('疾步'),ggbT('闪避冷却缩短 4 帧。'),ggbT('疾'),3],
+  force:[2,ggbT('聚雷'),ggbT('一闪和秘技伤害增加 25%。'),ggbT('势'),3],
+  flow:[2,ggbT('引气'),ggbT('每次斩击命中多获得 2 点刀意。'),ggbT('气'),3],
+  armor:[2,ggbT('金刚'),ggbT('累计减伤 12% / 26% / 42%，与铁骨相乘。'),ggbT('甲'),3],
+  step:[3,ggbT('踏影双闪'),ggbT('一次闪避后可立刻再闪一次，可改变方向。'),ggbT('影')],
+  pillar:[3,ggbT('地脉突刺'),ggbT('第三刀从脚下唤起石柱，额外造成 52 点伤害。'),ggbT('岩')],
+  echo:[3,ggbT('双月一闪'),ggbT('释放一闪后自动追斩一次，追加 95 点伤害。'),ggbT('月')],
+  bolt:[3,ggbT('惊雷引'),ggbT('弹反时落雷，劈中附近敌人，造成 65 点伤害。'),ggbT('雷')],
+  flame:[3,ggbT('流火步'),ggbT('闪避沿途留下火焰，灼烧经过的敌人。'),ggbT('炎')],
+  bird:[3,ggbT('飞燕斩'),ggbT('空中出刀时发出一道贯穿剑气，伤害 52 点。'),ggbT('燕')],
+  quake:[3,ggbT('千钧坠'),ggbT('二段跳后落地时震击周围敌人，造成 58 点伤害。'),ggbT('坠')],
+  lotus:[3,ggbT('护身莲'),ggbT('一闪后环绕三枚飞刃，触敌各造成 38 点伤害。'),ggbT('莲')]
 };
 const relics=Object.keys(items),idsBy=g=>relics.filter(k=>items[k][0]===g);
 const qty=k=>run.bag[k]||0;
 const available=k=>qty(k)<(items[k][4]||1);
-const stock=['锈钉','破瓦','断镞','废铁','旧锁'];
+const stock=[ggbT('锈钉'),ggbT('破瓦'),ggbT('断镞'),ggbT('废铁'),ggbT('旧锁')];
 function copyRun(o){return JSON.parse(JSON.stringify(o))}
 function migrate(o){
  const saved=!!o;
@@ -2489,7 +3001,7 @@ function grant(id){
  const [grade,name]=items[id];
  if(grade===0){
   if(id==='tea'){energy(35);return}
-  if(!available(id)){run.scrap+=2;label(hero.x,hero.y-99,'#f1d4ae','废料 +2',15);return}
+  if(!available(id)){run.scrap+=2;label(hero.x,hero.y-99,'#f1d4ae',ggbT('废料 +2'),15);return}
  }
  if(!available(id)){run.scrap+=3;return}
  run.bag[id]=qty(id)+1;
@@ -2567,7 +3079,7 @@ function take(a){
  let col=colors[grade];chime(grade?880:580);ring(hero.x,hero.y-36,col,46);burst(hero.x,hero.y-33,col,15,4);
  label(hero.x,hero.y-109,col,name,18);
  if(grade)notify(name+' · '+desc,154);
- else if(extra)notify({'seal':'替身符 · 自动抵挡一次伤害','tea':'浓茶 · 刀意 +35','gourd':'药葫芦 · 按 H 或药瓶主动恢复','incense':'返魂香 · 抵挡一次致命伤'}[id],90)
+ else if(extra)notify({'seal':ggbT('替身符 · 自动抵挡一次伤害'),'tea':ggbT('浓茶 · 刀意 +35'),'gourd':ggbT('药葫芦 · 按 H 或药瓶主动恢复'),'incense':ggbT('返魂香 · 抵挡一次致命伤')}[id],90)
 }
 function collectAll(){for(let d of drops)take(d);drops=[]}
 function lootStep(){
@@ -2658,7 +3170,7 @@ const bossPatterns=[
  [['forge','slam','cut'],['slam','forge','slam']],
  [['shade','rush','fast','shade'],['shade','fast','rush','shade','rush']]
 ];
-const bossHint=['','浪刃会折返 · 跳过或弹回','白鹭会移位 · 反射箭矢破招','玄铁重甲 · 重锤落地后追击','无明复制你的落点 · 日蚀时斩断双印'];
+const bossHint=['',ggbT('浪刃会折返 · 跳过或弹回'),ggbT('白鹭会移位 · 反射箭矢破招'),ggbT('玄铁重甲 · 重锤落地后追击'),ggbT('无明复制你的落点 · 日蚀时斩断双印')];
 function trap(e,x,width,delay,kind){
  traps.push({x:clamp(x,20,world-20),y:e.y,w:width,t:delay,len:delay,kind,hit:false,e})
 }
@@ -2678,7 +3190,7 @@ function startPattern(e){
    let x=hero.x+n*gap;
    if(x>=0&&x<=world)trap(e,x,ice?40:54,ice?40:48,e.move)
   }
-  notify(ice?'寒星 · 离开红色标记':'熔岩 · 站在裂隙之间',48)
+  notify(ice?ggbT('寒星 · 离开红色标记'):ggbT('熔岩 · 站在裂隙之间'),48)
  }
 }
 function patternStep(){
@@ -2897,11 +3409,11 @@ function drawBoxes(){
 function showTraps(){
  for(let a of traps){
   let {x,y,w,t}=a,ice=a.kind==='frost';
-  if(a.kind==='shadow'){glow(x,y-50,68,'#bb39ff99');line(t>0?'#e3afff':cream,t>0?2:10,x-w,y,x+w,y-140);if(t>0){textAt('影',x,y-148,21);box(x-w,y-4,2*w*(1-t/a.len),4,'#ef91ff')}continue}
+  if(a.kind==='shadow'){glow(x,y-50,68,'#bb39ff99');line(t>0?'#e3afff':cream,t>0?2:10,x-w,y,x+w,y-140);if(t>0){textAt(ggbT('影'),x,y-148,21);box(x-w,y-4,2*w*(1-t/a.len),4,'#ef91ff')}continue}
   if(t>0){
    let alpha=.32+.49*(1-t/a.len);g.save();g.globalAlpha=alpha;box(x-w,y-137,w*2,137,grad(y-137,137,'#e7162400','#ff162a'));g.restore();
    box(x-w,y-6,w*2,5,'#fa322a');box(x-w,y-6,w*2*(1-t/a.len),2,cream);
-   glow(x,y-169,28,'#fa0f0f');textAt('危',x,y-169,23,cream);
+   glow(x,y-169,28,'#fa0f0f');textAt(ggbT('危'),x,y-169,23,cream);
    if(ice)for(let j of [-1,0,1])poly('#9ef7ff',x+j*20-10,112,x+j*20+10,112,x+j*20,146-t*.4)
   }else{
    g.save();g.globalAlpha=min(1,1+t/20);let col=ice?'#a3fcff':'#ff791e';
@@ -2983,7 +3495,7 @@ function belt(p,w){
   poly('#181222',x-11,y,x,y-11,x+11,y,x,y+11);
   textAt(items[k][3],x,y,14,gold,'center','serif',0);x+=27
  }
- if(p.dashLink>0)textAt('再闪',p.x-cam,p.y+scrollUp-104,14,'#9ce9ff');
+ if(p.dashLink>0)textAt(ggbT('再闪'),p.x-cam,p.y+scrollUp-104,14,'#9ce9ff');
 }
 
 const crests={
@@ -3004,8 +3516,8 @@ function showOffer(){
  const {drawn,initial}=run.offer;
  let options=drawn.map(k=>['',items[k][1],()=>choose(k)]);
  const z=run.zone,boundary=!initial&&room()===2;
- dialog('blessing',initial?'FIRST ART':('STAGE  '+stageMark()),initial?stageName(z):boundary?chapterNumber(z)+'通关':'择一赐福',
-  initial?'选一门秘技，带入战斗'+(live?(playerName?' · 以「'+playerName+'」上榜':' · 匿名计入在线榜'):''):boundary?'承继一门秘技，前往'+stageName(z+1):zoneNames[z]+'已突破　·　下一关 '+zoneNames[z+1],options);
+ dialog('blessing',initial?'FIRST ART':('STAGE  '+stageMark()),initial?stageName(z):boundary?chapterNumber(z)+ggbT('通关'):ggbT('择一赐福'),
+  initial?ggbT('选一门秘技，带入战斗')+(live?(playerName?ggbT(' · 以「')+playerName+ggbT('」上榜'):ggbT(' · 匿名计入在线榜')):''):boundary?ggbT('承继一门秘技，前往')+stageName(z+1):zoneNames[z]+ggbT('已突破　·　下一关 ')+zoneNames[z+1],options);
  const wrap=$('options');wrap.className='draft';
  activeMenu.forEach((b,i)=>{
   const k=drawn[i],[tier,name,desc]=items[k];
@@ -3015,7 +3527,7 @@ function showOffer(){
  });
  highlight(0,false);
  $('draftFoot').hidden=false;
- $('draftFoot').innerHTML=initial?'<span>'+(touchMode?'轻触选择 · 不增加操作键':'方向键选择　·　回车确认')+'</span>':'<span>废料　<b>'+run.scrap+'</b></span><button id="refresh" '+(run.scrap<cost()?'disabled':'')+'>'+icon('restart')+' 刷新 · '+cost()+(touchMode?'':'  [R]')+'</button>';
+ $('draftFoot').innerHTML=initial?'<span>'+(touchMode?ggbT('轻触选择 · 不增加操作键'):ggbT('方向键选择　·　回车确认'))+'</span>':ggbT('<span>废料　<b>')+run.scrap+'</b></span><button id="refresh" '+(run.scrap<cost()?'disabled':'')+'>'+icon('restart')+ggbT(' 刷新 · ')+cost()+(touchMode?'':'  [R]')+'</button>';
  if(!initial)forgeButton();
  if(!initial)$('refresh').onclick=()=>{if(!locked)reroll()};
  draftTime=performance.now()
@@ -3023,9 +3535,9 @@ function showOffer(){
 let draftTime=0;
 function inventory(fromPlay=false){
  const ret=fromPlay?resume:()=>{mode='play';pause()};
- dialog('satchel','RELICS','本局行囊',describeRoom()+'　·　体力 '+hero.hp+' / '+run.maxhp+'　·　废料 '+run.scrap,[['book','返回',ret]],ret);
+ dialog('satchel','RELICS',ggbT('本局行囊'),describeRoom()+ggbT('　·　体力 ')+hero.hp+' / '+run.maxhp+ggbT('　·　废料 ')+run.scrap,[['book',ggbT('返回'),ret]],ret);
  let el=$('storage');el.style.maxHeight='';el.hidden=false;
- let html=statsPanel()+'<p>曲目　♪ '+scores[songIndex()][0]+'</p><p>'+kitLabel()+'　'+arts[run.art][1]+'</p>';
+ let html=statsPanel()+ggbT('<p>曲目　♪ ')+scores[songIndex()][0]+'</p><p>'+kitLabel()+'　'+arts[run.art][1]+'</p>';
  for(let j of [3,1,2,0]){
   let held=idsBy(j).filter(qty);
   if(!held.length)continue;
@@ -3036,7 +3548,7 @@ function inventory(fromPlay=false){
   }
   html+='</section>'
  }
- el.innerHTML=html+'<p>砍碎陶罐与木箱，掉落会自动拾取。废料用于强化或刷新。药瓶需主动使用，紫色强化最多叠三层。</p>';el.scrollTop=0
+ el.innerHTML=html+ggbT('<p>砍碎陶罐与木箱，掉落会自动拾取。废料用于强化或刷新。药瓶需主动使用，紫色强化最多叠三层。</p>');el.scrollTop=0
 }
 
 let held={},buffer={},pressed=new Map(),last=performance.now(),acc=0;
@@ -3061,7 +3573,7 @@ function resize(){
  let a=vw/vh;W=clamp(round(H*a),a<=1?650:740,run?.zone%3===2?1110:1350);
  let scale=min(vw/W,vh/H);$('frame').style.width=round(W*scale)+'px';$('frame').style.height=round(H*scale)+'px';
  screenC.width=W;screenC.height=H;$('leaves').width=vw;$('leaves').height=vh;
- if(hero){$('stats').textContent=clock(run.time)+'　 ·　斩敌 '+run.kills+'　 ·　弹反 '+run.parries;cam=clamp(hero.x-W*.36,0,max(0,world-W));render()}
+ if(hero){$('stats').textContent=clock(run.time)+ggbT('　 ·　斩敌 ')+run.kills+ggbT('　 ·　弹反 ')+run.parries;cam=clamp(hero.x-W*.36,0,max(0,world-W));render()}
 }
 function keydown(e){
  if(nameGate.open||e.isComposing||e.target===field)return;
@@ -3175,10 +3687,10 @@ for(let b of document.querySelectorAll('#touch button')){
  for(let event of ['lostpointercapture','pointerup','pointercancel'])b.addEventListener(event,e=>release(e.pointerId))
 }
 $('ranking').onclick=()=>{if(mode==='play'&&!locked)board(resume)};
-setButton('pause','pause','暂停');$('pause').onclick=pause;$('sound').onclick=toggleSound;$('full').onclick=toggleFull;
+setButton('pause','pause',ggbT('暂停'));$('pause').onclick=pause;$('sound').onclick=toggleSound;$('full').onclick=toggleFull;
 $('loadRun').onclick=()=>{if(atEntrance&&mode==='play'&&!locked)chooseSave(resume)};
 ink();$('emblem').src=$('logo').toDataURL();resize();firstChapter();if(['#board','#ranking'].includes(location.hash))board(resume);else if(playerName===null)openName();requestAnimationFrame(loop);
 
-</script>
-</body>
+});
+</script></body>
 </html>

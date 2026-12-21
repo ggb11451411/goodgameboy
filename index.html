@@ -2,6 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
+<script>document.documentElement.dataset.langPending=""</script>
+<script src="/ggb-lang.js?v=1"></script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1014">
 <meta name="description" content="Good Game Boy 网页游戏大厅。和好友在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。">
@@ -10,7 +14,7 @@
 <link rel="icon" href="ggb.svg">
 <link rel="preload" href="iron-vow/key.webp" as="image" fetchpriority="high">
 <link rel="preload" href="display.woff" as="font" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=orbit6">
+<link rel="stylesheet" href="arcade.css?v=lang1">
 </head>
 <body>
 <svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,6 +35,7 @@
 <a href="#saved" id="mine"><svg><use href="#bookmark"/></svg>我的收藏</a>
 </nav>
 <a class="ranks" aria-label="烬刃排行榜" href="/emberblade/#board"><svg><use href="#trophy"/></svg><span>烬刃<span class="extra">排行</span>榜</span><svg class="out"><use href="#go"/></svg></a>
+<button id="ggb-language" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span></button>
 </div></header>
 <main>
 <section class="shelf" aria-label="精选游戏" aria-roledescription="轮播" tabindex="0">
@@ -94,5 +99,64 @@
 <div id="note" role="status"></div>
 </section>
 </main>
-<script src="arcade.js?v=orbit6"></script>
+<script>
+GGB.start({
+ "刃契": "Iron Vow",
+ "看准刀路，用假动作和冲撞撕开防守。": "Read the blade. Feint, then charge through their guard.",
+ "好友约战": "Duel a friend",
+ "黑洞大作战": "Orbit Feast",
+ "从街角小物一路吞到整栋大楼，三分钟争夺榜首。": "Swallow street signs, cars and entire buildings. Take the lead in three minutes.",
+ "疾影": "Rushline",
+ "飞跃天台，冲刺撞开对手，抢先一步踩过终点线。": "Race over rooftops and dash into your rival to take the lead.",
+ "输码加入": "Join by code",
+ "极寒余火": "Frostfire",
+ "搜集物资，守住营火，在漫长极夜里等来破冰船。": "Gather supplies and keep the fire lit until the icebreaker arrives.",
+ "烬刃": "Emberblade",
+ "踏入红枫坂，弹开来刀，在五境中杀出一条路。": "Parry your way from Maple Pass through the Five Realms.",
+ "挑战榜单": "Leaderboard",
+ "我的收藏": "Saved",
+ "全部游戏": "All games",
+ "取消收藏": "Unsave ",
+ "收藏": "Save ",
+ "当前浏览器只允许临时收藏": "Bookmarks are only available for this session.",
+ "Good Game Boy 网页游戏大厅。和好友在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。": "Play Iron Vow, Orbit Feast, Rushline, Frostfire and Emberblade in the Good Game Boy browser arcade.",
+ "Good Game Boy · 游戏大厅": "Good Game Boy · Arcade",
+ "主导航": "Main navigation",
+ "游戏大厅": "Arcade",
+ "烬刃排行榜": "Emberblade leaderboard",
+ "排行": " Ranks",
+ "榜": "",
+ "精选游戏": "Featured games",
+ "轮播": "Carousel",
+ "本期精选": "FEATURED",
+ "开始游戏": "Play",
+ "展示刃契": "Show Iron Vow",
+ "展示黑洞大作战": "Show Orbit Feast",
+ "展示疾影": "Show Rushline",
+ "展示极寒余火": "Show Frostfire",
+ "展示烬刃": "Show Emberblade",
+ "上一个游戏": "Previous game",
+ "下一个游戏": "Next game",
+ "好友联机": "Online",
+ "3D 格斗": "3D combat",
+ "1 对 1 决斗": "1v1 duel",
+ "收藏刃契": "Save Iron Vow",
+ "吞噬竞技": "Arena",
+ "15 座城市": "15 cities",
+ "收藏黑洞大作战": "Save Orbit Feast",
+ "2D 跑酷": "Parkour",
+ "双人竞速": "2P race",
+ "收藏疾影": "Save Rushline",
+ "生存建造": "Survival",
+ "营地经营": "Camp sim",
+ "收藏极寒余火": "Save Frostfire",
+ "· 五境篇": "· Five Realms",
+ "横版动作": "Action",
+ "肉鸽闯关": "Roguelike",
+ "收藏烬刃": "Save Emberblade",
+ "还没有收藏的游戏": "No saved games yet",
+ "点封面上的书签，就能在这台设备上收藏游戏。": "Tap the bookmark on a game to save it on this device.",
+ "去游戏大厅": "Browse games"
+}, () => import('./arcade.js?v=lang1'));
+</script>
 </body></html>

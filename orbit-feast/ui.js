@@ -60,37 +60,37 @@ function lobby(){
 async function loadArena(k){
  if(mode==='load'&&GEO&&$('loading').hidden===false)return
  mode='load';$('loading').hidden=false;panel.hidden=true;$('lobby').hidden=true
- $('status').textContent='正在载入'+arenas[k].name
+ $('status').textContent=ggbT('正在载入')+arenas[k].name
  try{
   const spec=arenas[k]
   const [data,tex]=await Promise.all([readCity(spec.file),texture(localImages[spec.art])])
   GEO=data;arena=k;initScene(tex);lobby();save()
- }catch(e){console.error(e);$('status').innerHTML='地图载入失败　<button id="retry">重试</button>　<a href="/#games">返回大厅</a>';$('retry').onclick=()=>{mode='retry';loadArena(k)}}
+ }catch(e){console.error(e);$('status').innerHTML=ggbT('地图载入失败　<button id="retry">重试</button>　<a href="/#games">返回大厅</a>');$('retry').onclick=()=>{mode='retry';loadArena(k)}}
 }
 function pickMap(){
  mode='maps'
- showDialog('城市竞技场　/　15','切换地图',arenas.map((a,i)=>'<button data-map="'+i+'" class="mapCard '+(i===arena?'choice':'')+'" style="background-image:linear-gradient(90deg,#101535ed,#15143175 50%,#13133227),url('+localImages['board'+i]+')">'+a.name+'<span>'+a.area+'</span><span>本机最高　'+fmt(profile.records[i][0]?.score||0)+'</span></button>').join(''))
+ showDialog(ggbT('城市竞技场　/　15'),ggbT('切换地图'),arenas.map((a,i)=>'<button data-map="'+i+'" class="mapCard '+(i===arena?'choice':'')+'" style="background-image:linear-gradient(90deg,#101535ed,#15143175 50%,#13133227),url('+localImages['board'+i]+')">'+a.name+'<span>'+a.area+ggbT('</span><span>本机最高　')+fmt(profile.records[i][0]?.score||0)+'</span></button>').join(''))
 }
 function pickSkin(){
  mode='skins'
- showDialog('黑洞外观　/　08','切换皮肤','<div class="swatches">'+skins.map(([n],i)=>'<button data-skin="'+i+'" class="'+(i===skin?'choice':'')+'">'+skinOrb(i)+n+'</button>').join('')+'</div>')
+ showDialog(ggbT('黑洞外观　/　08'),ggbT('切换皮肤'),'<div class="swatches">'+skins.map(([n],i)=>'<button data-skin="'+i+'" class="'+(i===skin?'choice':'')+'">'+skinOrb(i)+n+'</button>').join('')+'</div>')
 }
 function records(){
  mode='records'
  let html=arenas.map((a,i)=>{
  let best=profile.records[i][0]
- return '<div class="record">'+a.name+'<strong>'+(best?fmt(best.score)+' 分':'待上榜')+'</strong><small>'+(best?'第 '+best.rank+' 名　·　击败 '+best.kos+' 次　·　'+best.date:a.area)+'</small></div>'
+ return '<div class="record">'+a.name+'<strong>'+(best?fmt(best.score)+ggbT(' 分'):ggbT('待上榜'))+'</strong><small>'+(best?ggbT('本局第 ')+best.rank+ggbT(' 名　·　击败 ')+best.kos+ggbT(' 次　·　')+best.date:a.area)+'</small></div>'
  }).join('')
- showDialog('本机战绩','各地图最高分',html+'<p>每局结束后，按得分记录这台设备上的最佳表现。</p>')
+ showDialog(ggbT('本机战绩'),ggbT('各地图最高分'),html+ggbT('<p>每局结束后，按得分记录这台设备上的最佳表现。</p>'))
 }
 function info(){
  mode='info'
- showDialog('都市竞技场','比赛规则','<p>拖动摇杆或屏幕移动，电脑上可用方向键或 WASD。你和 6 名人机同场竞技，180 秒后按总分排名。同分时依次比较击败次数和体型。</p><p>吞掉比自己小的物件可以增长直径。金圈代表榜首，领先期间免疫吞噬。攻方直径至少比对方大 30%，并让对方中心在黑洞内圈连续停留 0.34 秒才能吞噬。红圈表示正在被锁定，移出内圈即可脱身。绿色名字代表可吞噬，红色名字代表有危险。被吞后保留得分，缩小并在 2 秒后复活。复活保护持续 3 秒，期间双方无法互吞。树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>'+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+' 米').join('　')+'</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>')
+ showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动摇杆或屏幕移动，电脑上可用方向键或 WASD。你和 6 名人机同场竞技，180 秒后按总分排名。同分时依次比较击败次数和体型。</p><p>吞掉比自己小的物件可以增长直径。金圈代表榜首，领先期间免疫吞噬。攻方直径至少比对方大 30%，并让对方中心在黑洞内圈连续停留 0.34 秒才能吞噬。红圈表示正在被锁定，移出内圈即可脱身。绿色名字代表可吞噬，红色名字代表有危险。被吞后保留得分，缩小并在 2 秒后复活。复活保护持续 3 秒，期间双方无法互吞。树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
 }
 function rows(list,full=false){
  return list.map((a,i)=>{
  if(!full&&i>=3&&(a.i!==0||!list.slice(0,3).every(v=>v.i)))return ''
- return '<div class="row '+(!a.i?'me':'')+'"><b>'+(i+1)+'</b><i style="--c:'+cssColor(a.skin)+'"></i>'+a.name+(full?'<em>击败 '+a.kos+'</em>':'')+'<strong>'+fmt(a.score)+'</strong></div>'
+ return '<div class="row '+(!a.i?'me':'')+'"><b>'+(i+1)+'</b><i style="--c:'+cssColor(a.skin)+'"></i>'+a.name+(full?ggbT('<em>击败 ')+a.kos+'</em>':'')+'<strong>'+fmt(a.score)+'</strong></div>'
  }).join('')
 }
 function standings(end=false){
@@ -99,14 +99,14 @@ function standings(end=false){
  let list=ranking(),rank=list.indexOf(player)+1,best=profile.records[arena][0]?.score||0
  if(end){
   let table=profile.records[arena]
-  table.push({score:player.score,kos:player.kos,rank,date:new Date().toLocaleDateString('zh-CN')})
+  table.push({score:player.score,kos:player.kos,rank,date:new Date().toLocaleDateString(document.documentElement.lang)})
   table.sort((a,b)=>b.score-a.score||a.rank-b.rank||b.kos-a.kos);table.length=Math.min(5,table.length);save()
  }else mode='pause'
- let title=end?(rank===1?'你是冠军！':'本局第 '+rank+' 名'):'比赛暂停'
- let buttons='<div class="commands"><button id="home">游戏菜单</button><button class="primary" id="'+(end?'again':'resume')+'">'+(end?'再来一局':'继续比赛')+'</button></div>'
- let detail=(end&&player.score>best?'刷新本机纪录　':'')+'已吞 '+fmt(player.count)+' 个　·　击败 '+player.kos+' 次　·　被吞 '+player.deaths+' 次'
- showDialog(arenas[arena].name+'　/　'+(end?'终场排名':$('time').textContent),title,rows(list,true)+'<p>'+detail+'</p>'+buttons+(end?'':'<button id="back">重新开始</button>'),!end)
- $('content').insertAdjacentHTML('beforeend','<a class="ghome" href="/#games">返回 Good Game Boy</a>')
+ let title=end?(rank===1?ggbT('你是冠军！'):ggbT('本局第 ')+rank+ggbT(' 名')):ggbT('比赛暂停')
+ let buttons=ggbT('<div class="commands"><button id="home">游戏菜单</button><button class="primary" id="')+(end?'again':'resume')+'">'+(end?ggbT('再来一局'):ggbT('继续比赛'))+'</button></div>'
+ let detail=(end&&player.score>best?ggbT('刷新本机纪录　'):'')+ggbT('已吞 ')+fmt(player.count)+ggbT(' 个　·　击败 ')+player.kos+ggbT(' 次　·　被吞 ')+player.deaths+ggbT(' 次')
+ showDialog(arenas[arena].name+'　/　'+(end?ggbT('终场排名'):$('time').textContent),title,rows(list,true)+'<p>'+detail+'</p>'+buttons+(end?'':ggbT('<button id="back">重新开始</button>')),!end)
+ $('content').insertAdjacentHTML('beforeend',ggbT('<a class="ghome" href="/#games">返回 Good Game Boy</a>'))
  $('home').onclick=lobby
  if(end)$('again').onclick=startMatch
  else{$('resume').onclick=dismiss;$('back').onclick=startMatch}
@@ -132,13 +132,13 @@ function banner(msg,duration=2){
 }
 eventSink.emit=(type,a,b,points)=>{
  if(type==='eat'){
-  scoreUntil=clock+.53;scoreMsg=(chain>=3?'连吞 ×'+chain+'　':'')+'+'+b
+  scoreUntil=clock+.53;scoreMsg=(chain>=3?ggbT('连吞 ×')+chain+'　':'')+'+'+b
   if(clock-audioAt>.085){tone(142*2**((chain%9)/12),.145,.072,2.35);audioAt=clock}
  }else if(type==='bump')tone(89,.13,.046,.43,'triangle')
  else if(type==='duel'){
-  if(!a.i){banner('你吞掉了 '+b.name+'　+'+points,1.8);tone(325,.46,.11,2);tone(488,.4,.06,2.25)}
+  if(!a.i){banner(ggbT('你吞掉了 ')+b.name+'　+'+points,1.8);tone(325,.46,.11,2);tone(488,.4,.06,2.25)}
   else if(!b.i){tone(234,.62,.11,.2,'triangle');scoreUntil=0;bannerUntil=0}
-  else if(clock>bannerUntil&&alive(player))banner(a.name+' 吞掉了 '+b.name,1.28)
+  else if(clock>bannerUntil&&alive(player))banner(a.name+ggbT(' 吞掉了 ')+b.name,1.28)
  }else if(type==='life'&&!a.i){tone(227,.35,.085,2.8);bannerUntil=0}
  else if(type==='end'){tone(392,.95,.09,2);tone(587,.86,.053,2);standings(true)}
 }
@@ -228,15 +228,15 @@ function paintHUD(){
  lastLeader=board[0].i
  $('live').innerHTML=rows(board)
  $('score').textContent=fmt(player.score)
- $('place').textContent='排名  #'+(board.indexOf(player)+1)
- $('eaten').textContent='击败 '+player.kos+' 次'
- $('mass').textContent='直径 '+player.d.toFixed(1)+' m'+(board[0]===player?' · 免吞':'')
+ $('place').textContent=ggbT('排名  #')+(board.indexOf(player)+1)
+ $('eaten').textContent=ggbT('击败 ')+player.kos+ggbT(' 次')
+ $('mass').textContent=ggbT('直径 ')+player.d.toFixed(1)+' m'+(board[0]===player?ggbT(' · 免吞'):'')
  if(stickX||stickY||Object.values(keys).some(Boolean))firstMove=true
  $('hint').hidden=firstMove||clock>7
- $('hint').textContent=matchMedia('(pointer:fine)').matches?'WASD · 方向键':'拖动摇杆移动'
+ $('hint').textContent=matchMedia('(pointer:fine)').matches?ggbT('WASD · 方向键'):ggbT('拖动摇杆移动')
  if(clock>=bannerUntil)$('banner').textContent=''
- if(alive(player)&&clock<player.shield)$('banner').textContent='复活保护　'+Math.ceil(player.shield-clock)+' 秒'
- $('revive').innerHTML=alive(player)?'':'被 '+player.killer+' 吞掉了<small>'+Math.ceil(player.out-clock)+' 秒后复活</small>'
+ if(alive(player)&&clock<player.shield)$('banner').textContent=ggbT('复活保护　')+Math.ceil(player.shield-clock)+ggbT(' 秒')
+ $('revive').innerHTML=alive(player)?'':ggbT('被 ')+player.killer+ggbT(' 吞掉了<small>')+Math.ceil(player.out-clock)+ggbT(' 秒后复活</small>')
  minimap()
 }
 function labels(){
@@ -255,7 +255,7 @@ function labels(){
    el.classList.toggle('locked',actors.some(b=>b.locks[a.i]>0)&&a!==top)
    el.classList.toggle('edible',canHunt(player,a,top))
    el.classList.toggle('danger',canHunt(a,player,top))
-   const caption=a.name+' · '+a.d.toFixed(1)+' m'+(a===top?' · 榜首':'')
+   const caption=a.name+' · '+a.d.toFixed(1)+' m'+(a===top?ggbT(' · 榜首'):'')
    if(el.firstChild.textContent!==caption)el.firstChild.textContent=caption
    el.firstChild.hidden=!a.i||Math.hypot(x-W/2,y-H/2)<w*.3+14
   }

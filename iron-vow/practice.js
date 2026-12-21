@@ -1,16 +1,17 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 import {Duel,separation} from './duel.js'
 
 // The instructor only scripts distance and tells. Hits, blocks, dodges, feints
 // and parries are decided by the same simulation as regular duels.
 export const lessons=[
- ['靠近对手','按 W 向前，走到对手身边','左侧摇杆向前推，走到对手身边','stick'],
- ['换向出刀','鼠标向左划，再点左键出刀','从「出刀」向左划，松手后再点「出刀」','attack'],
- ['格挡','鼠标向右划，对准红色来刀，先别出刀','从「出刀」向右划，对准红色来刀，松手等格挡','right'],
- ['闪避','等对手抬刀，红光变金时按空格','等对手抬刀，红光变金时点「闪避」','dodge'],
- ['假动作','点左键出刀，起手时马上向右划鼠标','点「出刀」，起手时马上再向右划','attack'],
- ['弹反','向上划鼠标，红光变金的瞬间点左键','从「出刀」向上划，红光变金时点「出刀」','attack'],
- ['架势压制','等绿条恢复，连续左键出刀，打满对手的橙条','等绿条恢复，连续点「出刀」，打满对手的橙条','attack'],
- ['冲撞破防','按住 W 快按两次空格，撞开格挡。遇到出刀会被砍','摇杆向前推，快速点两次「闪避」。遇到出刀会被砍','dodge']
+ [ggbT('靠近对手'),ggbT('按 W 向前，走到对手身边'),ggbT('左侧摇杆向前推，走到对手身边'),'stick'],
+ [ggbT('换向出刀'),ggbT('鼠标向左划，再点左键出刀'),ggbT('从「出刀」向左划，松手后再点「出刀」'),'attack'],
+ [ggbT('格挡'),ggbT('鼠标向右划，对准红色来刀，先别出刀'),ggbT('从「出刀」向右划，对准红色来刀，松手等格挡'),'right'],
+ [ggbT('闪避'),ggbT('等对手抬刀，红光变金时按空格'),ggbT('等对手抬刀，红光变金时点「闪避」'),'dodge'],
+ [ggbT('假动作'),ggbT('点左键出刀，起手时马上向右划鼠标'),ggbT('点「出刀」，起手时马上再向右划'),'attack'],
+ [ggbT('弹反'),ggbT('向上划鼠标，红光变金的瞬间点左键'),ggbT('从「出刀」向上划，红光变金时点「出刀」'),'attack'],
+ [ggbT('架势压制'),ggbT('等绿条恢复，连续左键出刀，打满对手的橙条'),ggbT('等绿条恢复，连续点「出刀」，打满对手的橙条'),'attack'],
+ [ggbT('冲撞破防'),ggbT('按住 W 快按两次空格，撞开格挡。遇到出刀会被砍'),ggbT('摇杆向前推，快速点两次「闪避」。遇到出刀会被砍'),'dodge']
 ]
 export class Practice extends Duel{
  constructor(k,emit){
@@ -63,17 +64,17 @@ export class Practice extends Duel{
    const idx=this.lesson,dir=f.action.dir
    if(idx===6)g.dir=dir
    super.impact(f,g)
-   if(idx===6&&!this.done&&g.ai){g.brace=12;this.hint('继续出刀，打满橙条')}
+   if(idx===6&&!this.done&&g.ai){g.brace=12;this.hint(ggbT('继续出刀，打满橙条'))}
    if((idx===1&&!f.ai&&g.hp<100&&dir===0)||
       (idx===2&&f.ai&&g.action?.kind==='block')||
       (idx===3&&f.ai&&f.action?.missed&&g.action?.kind==='dodge')||
       (idx===5&&f.ai&&g.action?.kind==='parry'))this.finishLesson()
    else if(!this.done){
-     if(idx===1)this.hint('先把架势切到左边')
-     if(idx===2)this.hint('对准右侧，等对方的刀落下')
-     if(idx===3)this.hint('等红光变金再闪避')
-     if(idx===4)this.hint('出刀后立刻向右换向')
-     if(idx===5)this.hint(!f.ai?'出刀早了，等金光':g.dir!==1?'先切到上方':'对准上方，变金时出刀')
+     if(idx===1)this.hint(ggbT('先把架势切到左边'))
+     if(idx===2)this.hint(ggbT('对准右侧，等对方的刀落下'))
+     if(idx===3)this.hint(ggbT('等红光变金再闪避'))
+     if(idx===4)this.hint(ggbT('出刀后立刻向右换向'))
+     if(idx===5)this.hint(!f.ai?ggbT('出刀早了，等金光'):g.dir!==1?ggbT('先切到上方'):ggbT('对准上方，变金时出刀'))
    }
    f.hp=g.hp=100
  }
@@ -88,7 +89,7 @@ export class Practice extends Duel{
    }
    if((idx!==0&&idx!==7)||this.done)p.move=[0,0]
    if(idx===6){e.dir=p.dir;e.brace=12}
-   if(idx===7&&p.action?.kind==='dodge'&&p.action.t>.32)this.hint('向前连按两次，再快一点')
+   if(idx===7&&p.action?.kind==='dodge'&&p.action.t>.32)this.hint(ggbT('向前连按两次，再快一点'))
    if(idx!==0&&!this.done&&!e.action&&!p.action&&this.stop<=0){
      const d=separation(p,e)
      if((idx!==7||Math.hypot(...p.move)<.18)&&Math.abs(d-1.612)>.008){

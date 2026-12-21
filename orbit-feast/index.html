@@ -2,6 +2,10 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
+<style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
+<script>document.documentElement.dataset.langPending=""</script>
+<script src="/ggb-lang.js?v=1"></script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>黑洞大作战 · 都市竞技场 | Good Game Boy</title>
 <meta name="theme-color" content="#111632">
@@ -188,7 +192,132 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
 </section></div>
 <div id="loading"><i></i><b id="status">正在布置街区</b></div>
 <script src="./three.min.js"></script>
-<script src="./arena.js?v=6"></script>
-<script src="./render.js?v=6"></script>
-<script src="./ui.js?v=6"></script>
+<style>html:lang(en) h1{font-size:min(13vw,9.6vh,86px)}html:lang(en) .picks b{font-size:min(4vw,18px)}html:lang(en) .league{letter-spacing:1px}html:lang(en) .primary{letter-spacing:.02em}</style><script>
+GGB.start({
+ "蒙特利尔": "Montréal",
+ "雅克·卡蒂埃广场": "Place Jacques-Cartier",
+ "巴黎": "Paris",
+ "孚日广场": "Place des Vosges",
+ "纽约": "New York",
+ "布莱恩特公园": "Bryant Park",
+ "温哥华": "Vancouver",
+ "罗布森广场": "Robson Square",
+ "多伦多": "Toronto",
+ "内森·菲利普斯广场": "Nathan Phillips Square",
+ "卡尔加里": "Calgary",
+ "史蒂芬大道": "Stephen Avenue",
+ "维多利亚": "Victoria",
+ "堡垒广场": "Bastion Square",
+ "埃德蒙顿": "Edmonton",
+ "丘吉尔广场": "Churchill Square",
+ "里贾纳": "Regina",
+ "维多利亚公园": "Victoria Park",
+ "温尼伯": "Winnipeg",
+ "老集市广场": "Old Market Square",
+ "魁北克城": "Québec City",
+ "市政厅广场": "City Hall Square",
+ "弗雷德里克顿": "Fredericton",
+ "军官广场": "Officers’ Square",
+ "哈利法克斯": "Halifax",
+ "大游行广场": "Grand Parade",
+ "夏洛特敦": "Charlottetown",
+ "省议会大厦": "Province House",
+ "圣约翰斯": "St. John’s",
+ "水街": "Water Street",
+ "星云漩涡": "Nebula",
+ "熔岩日冕": "Solar Flare",
+ "深海电弧": "Deep Arc",
+ "翡翠星环": "Emerald Ring",
+ "樱花风暴": "Cherry Storm",
+ "黄金王冠": "Gold Crown",
+ "冰晶轨道": "Ice Orbit",
+ "绯红脉冲": "Crimson Pulse",
+ "你": "You",
+ "星芒": "Nova",
+ "赤狐": "Fox",
+ "海盐": "Salt",
+ "青柠": "Lime",
+ "闪电": "Bolt",
+ "桃子": "Peach",
+ "黑洞大作战 · 都市竞技场 | Good Game Boy": "Orbit Feast · City Arena | Good Game Boy",
+ "三维城市竞技场": "3D city arena",
+ "返回 Good Game Boy 大厅": "Return to the Good Game Boy arcade",
+ "大厅": "Home",
+ "战绩": "Records",
+ "玩法与地图信息": "Rules and map credits",
+ "都市竞技场 · GGB": "City Arena · GGB",
+ "黑洞": "Orbit ",
+ "大作战": "Feast",
+ "3 分钟　/　1 名玩家 ＋ 6 名人机": "3 min / 1 player + 6 bots",
+ "切换地图 · 15 城": "Maps · 15 cities",
+ "切换皮肤": "Skins",
+ "开始游戏": "Play",
+ "查看本局排行榜": "View live rankings",
+ "实时排名": "Live ranks",
+ "暂停": "Pause",
+ "音效": "Sound",
+ "关闭": "Close",
+ "正在布置街区": "Building the city",
+ "正在载入": "Loading",
+ "地图载入失败　<button id=\"retry\">重试<\/button>　<a href=\"/#games\">返回大厅<\/a>": "Map failed to load <button id=\"retry\">Retry<\/button> <a href=\"/#games\">Arcade<\/a>",
+ "城市竞技场　/　15": "City arenas / 15",
+ "切换地图": "Change map",
+ "<\/span><span>本机最高　": "<\/span><span>Best score ",
+ "黑洞外观　/　08": "Skins / 08",
+ " 分": " pts",
+ "待上榜": "Unranked",
+ "第 ": "Day ",
+ " 名　·　击败 ": " · KOs ",
+ " 次　·　": " · ",
+ "本机战绩": "Local records",
+ "各地图最高分": "Best by map",
+ "<p>每局结束后，按得分记录这台设备上的最佳表现。<\/p>": "<p>Your best scores on this device are recorded at the end of each match.<\/p>",
+ "都市竞技场": "City arena",
+ "比赛规则": "How to play",
+ "<p>拖动摇杆或屏幕移动，电脑上可用方向键或 WASD。你和 6 名人机同场竞技，180 秒后按总分排名。同分时依次比较击败次数和体型。<\/p><p>吞掉比自己小的物件可以增长直径。金圈代表榜首，领先期间免疫吞噬。攻方直径至少比对方大 30%，并让对方中心在黑洞内圈连续停留 0.34 秒才能吞噬。红圈表示正在被锁定，移出内圈即可脱身。绿色名字代表可吞噬，红色名字代表有危险。被吞后保留得分，缩小并在 2 秒后复活。复活保护持续 3 秒，期间双方无法互吞。树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。<\/p><small>地图与署名<\/small><p>道路、建筑轮廓取自 <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a>，按 <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。<\/p><p>": "<p>Drag the stick or anywhere on the screen to move. On desktop, use WASD or the arrows. Compete against six bots for 180 seconds. Score decides the winner, then knockouts and size break ties.<\/p><p>Eat smaller objects to grow. A gold ring marks the leader, who cannot be eaten while in first place. You must be at least 30% wider than your rival and keep their center inside your inner ring for 0.34 seconds to eat them. A red ring means you are targeted. Move out of the inner ring to escape. Green names are edible. Red names are a threat.<\/p><p>When eaten, you keep your score, shrink and return after 2 seconds. For 3 seconds after respawning, you cannot eat other players or be eaten. Buildings and trees never respawn. Traffic and pedestrians take at least 26 seconds, objects at least 46 seconds. Add 36 seconds near spawn.<\/p><small>Map credits<\/small><p>Roads and building outlines by <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a> under <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a>. Heights are estimated and compressed. Vehicles, people and props are simulated. Gold lines mark the arena. Download each city below as gzipped JSON.<\/p><p>",
+ " 米": " m",
+ "<\/p><p>GGB 城市版　·　基于 <a href=\"https://orbit-feast-6b1128.alivebroom4.chatgpt.site/\" rel=\"noopener\" target=\"_blank\">黑洞大作战 5.0<\/a> 改编<\/p><details><summary>Three.js 许可<\/summary><pre style=\"white-space:pre-wrap;font-size:12px\">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n<\/pre><\/details><p><\/p>": "<\/p><p>GGB City Edition · Adapted from <a href=\"https://orbit-feast-6b1128.alivebroom4.chatgpt.site/\" rel=\"noopener\" target=\"_blank\">Orbit Feast 5.0<\/a><\/p><details><summary>Three.js license<\/summary><pre style=\"white-space:pre-wrap;font-size:12px\">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n<\/pre><\/details><p><\/p>",
+ "<em>击败 ": "<em>KOs ",
+ "你是冠军！": "Champion!",
+ "本局第 ": "Rank #",
+ " 名": "",
+ "比赛暂停": "Paused",
+ "<div class=\"commands\"><button id=\"home\">游戏菜单<\/button><button class=\"primary\" id=\"": "<div class=\"commands\"><button id=\"home\">Main menu<\/button><button class=\"primary\" id=\"",
+ "再来一局": "Rematch",
+ "继续比赛": "Resume",
+ "刷新本机纪录　": "New best · ",
+ "已吞 ": "Eaten ",
+ " 个　·　击败 ": " · KOs ",
+ " 次　·　被吞 ": " · Deaths ",
+ " 次": "",
+ "终场排名": "Final ranks",
+ "<button id=\"back\">重新开始<\/button>": "<button id=\"back\">Restart<\/button>",
+ "<a class=\"ghome\" href=\"/#games\">返回 Good Game Boy<\/a>": "<a class=\"ghome\" href=\"/#games\">Back to Good Game Boy<\/a>",
+ "连吞 ×": "Combo ×",
+ "你吞掉了 ": "You ate ",
+ " 吞掉了 ": " ate ",
+ "排名  #": "Rank #",
+ "击败 ": "KOs ",
+ "直径 ": "Size ",
+ " · 免吞": " · Immune",
+ "WASD · 方向键": "WASD · Arrow keys",
+ "拖动摇杆移动": "Drag to move",
+ "复活保护　": "Shield ",
+ " 秒": "s",
+ "被 ": "Eaten by ",
+ " 吞掉了<small>": "<small>Respawn in ",
+ " 秒后复活<\/small>": "s<\/small>",
+ " · 榜首": " · Leader"
+}, async () => {
+  for(const file of ['arena','render','ui']){
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='./'+file+'.js?v=6-lang1';
+      script.onload=resolve;
+      script.onerror=reject;
+      document.head.append(script);
+    });
+  }
+});
+</script>
 </body></html>

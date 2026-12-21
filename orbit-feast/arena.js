@@ -1,28 +1,30 @@
-'use strict'
+'use strict';
+const ggbT = globalThis.GGB?.t ?? (text => text);
+
 const PI=Math.PI,TAU=2*PI,clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),mix=(a,b,t)=>a+(b-a)*t,sq=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2
 const arenas=[
- {name:'蒙特利尔',area:'雅克·卡蒂埃广场',file:'map4',art:'mtl5',center:[-31,-42],span:246,spawn:[0,0],accent:'#ffa957'},
- {name:'巴黎',area:'孚日广场',file:'paris',art:'paris5',center:[0,0],span:227,spawn:[0,0],accent:'#ff8eab'},
- {name:'纽约',area:'布莱恩特公园',file:'nyc',art:'nyc5',center:[-17,5],span:253,spawn:[0,0],accent:'#83ecff'},
- {"name": "温哥华", "area": "罗布森广场", "file": "vancouver", "art": "vancouver", "center": [0, 0], "span": 240, "spawn": [3.55, -2.05], "palette": 2},
- {"name": "多伦多", "area": "内森·菲利普斯广场", "file": "toronto", "art": "toronto", "center": [0, 0], "span": 240, "spawn": [4.15, 1.99], "palette": 2},
- {"name": "卡尔加里", "area": "史蒂芬大道", "file": "calgary", "art": "calgary", "center": [0, 0], "span": 240, "spawn": [8.03, -1.84], "palette": 2},
- {"name": "维多利亚", "area": "堡垒广场", "file": "victoria", "art": "victoria", "center": [0, 0], "span": 240, "spawn": [1.2, -2.72], "palette": 1},
- {"name": "埃德蒙顿", "area": "丘吉尔广场", "file": "edmonton", "art": "edmonton", "center": [0, 0], "span": 240, "spawn": [2.9, 0.58], "palette": 2},
- {"name": "里贾纳", "area": "维多利亚公园", "file": "regina", "art": "regina", "center": [0, 0], "span": 240, "spawn": [-7.96, 6.05], "palette": 0},
- {"name": "温尼伯", "area": "老集市广场", "file": "winnipeg", "art": "winnipeg", "center": [0, 0], "span": 240, "spawn": [1.69, 2.49], "palette": 0},
- {"name": "魁北克城", "area": "市政厅广场", "file": "quebec", "art": "quebec", "center": [0, 0], "span": 240, "spawn": [0.52, -4.59], "palette": 1},
- {"name": "弗雷德里克顿", "area": "军官广场", "file": "fredericton", "art": "fredericton", "center": [0, 0], "span": 240, "spawn": [5.75, -1.39], "palette": 0},
- {"name": "哈利法克斯", "area": "大游行广场", "file": "halifax", "art": "halifax", "center": [0, 0], "span": 240, "spawn": [-0.2, 5.27], "palette": 0},
- {"name": "夏洛特敦", "area": "省议会大厦", "file": "charlottetown", "art": "charlottetown", "center": [0, 0], "span": 240, "spawn": [5.85, -0.53], "palette": 1},
- {"name": "圣约翰斯", "area": "水街", "file": "stjohns", "art": "stjohns", "center": [0, 0], "span": 240, "spawn": [-3.33, 4.88], "palette": 1}
+ {name:ggbT('蒙特利尔'),area:ggbT('雅克·卡蒂埃广场'),file:'map4',art:'mtl5',center:[-31,-42],span:246,spawn:[0,0],accent:'#ffa957'},
+ {name:ggbT('巴黎'),area:ggbT('孚日广场'),file:'paris',art:'paris5',center:[0,0],span:227,spawn:[0,0],accent:'#ff8eab'},
+ {name:ggbT('纽约'),area:ggbT('布莱恩特公园'),file:'nyc',art:'nyc5',center:[-17,5],span:253,spawn:[0,0],accent:'#83ecff'},
+ {"name": ggbT("温哥华"), "area": ggbT("罗布森广场"), "file": "vancouver", "art": "vancouver", "center": [0, 0], "span": 240, "spawn": [3.55, -2.05], "palette": 2},
+ {"name": ggbT("多伦多"), "area": ggbT("内森·菲利普斯广场"), "file": "toronto", "art": "toronto", "center": [0, 0], "span": 240, "spawn": [4.15, 1.99], "palette": 2},
+ {"name": ggbT("卡尔加里"), "area": ggbT("史蒂芬大道"), "file": "calgary", "art": "calgary", "center": [0, 0], "span": 240, "spawn": [8.03, -1.84], "palette": 2},
+ {"name": ggbT("维多利亚"), "area": ggbT("堡垒广场"), "file": "victoria", "art": "victoria", "center": [0, 0], "span": 240, "spawn": [1.2, -2.72], "palette": 1},
+ {"name": ggbT("埃德蒙顿"), "area": ggbT("丘吉尔广场"), "file": "edmonton", "art": "edmonton", "center": [0, 0], "span": 240, "spawn": [2.9, 0.58], "palette": 2},
+ {"name": ggbT("里贾纳"), "area": ggbT("维多利亚公园"), "file": "regina", "art": "regina", "center": [0, 0], "span": 240, "spawn": [-7.96, 6.05], "palette": 0},
+ {"name": ggbT("温尼伯"), "area": ggbT("老集市广场"), "file": "winnipeg", "art": "winnipeg", "center": [0, 0], "span": 240, "spawn": [1.69, 2.49], "palette": 0},
+ {"name": ggbT("魁北克城"), "area": ggbT("市政厅广场"), "file": "quebec", "art": "quebec", "center": [0, 0], "span": 240, "spawn": [0.52, -4.59], "palette": 1},
+ {"name": ggbT("弗雷德里克顿"), "area": ggbT("军官广场"), "file": "fredericton", "art": "fredericton", "center": [0, 0], "span": 240, "spawn": [5.75, -1.39], "palette": 0},
+ {"name": ggbT("哈利法克斯"), "area": ggbT("大游行广场"), "file": "halifax", "art": "halifax", "center": [0, 0], "span": 240, "spawn": [-0.2, 5.27], "palette": 0},
+ {"name": ggbT("夏洛特敦"), "area": ggbT("省议会大厦"), "file": "charlottetown", "art": "charlottetown", "center": [0, 0], "span": 240, "spawn": [5.85, -0.53], "palette": 1},
+ {"name": ggbT("圣约翰斯"), "area": ggbT("水街"), "file": "stjohns", "art": "stjohns", "center": [0, 0], "span": 240, "spawn": [-3.33, 4.88], "palette": 1}
 ]
 const skins=[
- ['星云漩涡',0xae82ff,0xf3d5ff],['熔岩日冕',0xff582f,0xffdc41],['深海电弧',0x19aaff,0x8dfffb],
- ['翡翠星环',0x0de59b,0xeaff83],['樱花风暴',0xff52ac,0xffdeb2],['黄金王冠',0xffb11c,0xfff4b6],
- ['冰晶轨道',0x9cd8ff,0xffffff],['绯红脉冲',0xf8325e,0xffb5ce]
+ [ggbT('星云漩涡'),0xae82ff,0xf3d5ff],[ggbT('熔岩日冕'),0xff582f,0xffdc41],[ggbT('深海电弧'),0x19aaff,0x8dfffb],
+ [ggbT('翡翠星环'),0x0de59b,0xeaff83],[ggbT('樱花风暴'),0xff52ac,0xffdeb2],[ggbT('黄金王冠'),0xffb11c,0xfff4b6],
+ [ggbT('冰晶轨道'),0x9cd8ff,0xffffff],[ggbT('绯红脉冲'),0xf8325e,0xffb5ce]
 ]
-const pilots=['你','星芒','赤狐','海盐','青柠','闪电','桃子'],seconds=180
+const pilots=[ggbT('你'),ggbT('星芒'),ggbT('赤狐'),ggbT('海盐'),ggbT('青柠'),ggbT('闪电'),ggbT('桃子')],seconds=180
 let arena=0,skin=0,GEO,objects=[],searchable=[],dynamic=[],props=[],actors=[],player,clock=0,mode='load',falls=[],sparks=[],impacts=[],queue=[],nearby=[],nextScan=0,chain=0,comboAt=-9,duels=[],serial=0,seed=1,stickX=0,stickY=0,keys={},centerX=0,centerY=0,span=250
 const eventSink={emit(){}},rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
 const cssColor=i=>'#'+skins[i][1].toString(16).padStart(6,'0'),within=(x,y,m=0)=>Math.abs(x-centerX)<span-m&&Math.abs(y-centerY)<span-m

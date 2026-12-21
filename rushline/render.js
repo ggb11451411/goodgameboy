@@ -1,3 +1,4 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 import {clamp,colors,maps} from './engine.js';
 const canvas=document.getElementById('world'), c=canvas.getContext('2d',{alpha:false});
 const bg=new Image();bg.src=new URL('./city.webp',import.meta.url).href;
@@ -203,7 +204,7 @@ function runner(x,y,p,i,frame,ready=false){
  poly([0,-12,9,-9,16,-14,10,-5],gold?'#fff294':'#51ffff');
  line(-8,-2,1,1,C,3);c.restore();c.restore()
 }
-const legends={double:'二段跳',boost:'加速',hit:'碰撞',smash:'突破',fall:'失足',recover:'回到赛道',bump:'被撞减速',strike:'撞击命中',spring:'弹射'};
+const legends={double:ggbT('二段跳'),boost:ggbT('加速'),hit:ggbT('碰撞'),smash:ggbT('突破'),fall:ggbT('失足'),recover:ggbT('回到赛道'),bump:ggbT('被撞减速'),strike:ggbT('撞击命中'),spring:ggbT('弹射')};
 function particles(p,i,prior){
  let col=colors[i];
  const lost=p.fall&&!prior?.fall,hit=p.stun&&!prior?.stun,got=p.gems>prior?.gems,go=p.dash&&!prior?.dash;
@@ -247,7 +248,7 @@ export function draw(g,side,vs,frame,onCue){
    if(o.kind==='spring'||(!gap&&!h&&o.x>5500&&m.id>0))continue;
    if(gap&&o.w<300&&o.x>5400)continue;
    let y=o.y-(gate?204:gap&&o.w>300?255:h?223:183);
-   let msg=gate?'滑铲':gap&&o.w>300?'二段跳':h?'上层加速':'跳跃';
+   let msg=gate?ggbT('滑铲'):gap&&o.w>300?ggbT('二段跳'):h?ggbT('上层加速'):ggbT('跳跃');
    if(gap&&m.items.some(b=>b.kind==='spring'&&Math.abs(b.x-o.x)<120))continue;
    c.save();c.globalAlpha=clamp((W+37-x)/102,.15,1)*clamp((o.x-self.x+15)/80,0,1);
    let z=msg.length*10+15;
@@ -291,7 +292,7 @@ export function draw(g,side,vs,frame,onCue){
    let labelY=y-(p.slide?61:99)-(i===side?0:sep*19);
    if(vs||g.t<150){
      poly([x-22,labelY-14,x+22,labelY-14,x+19,labelY+4,x+5,labelY+4,x,labelY+10,x-5,labelY+4,x-25,labelY+4],colors[i],dark,1.4);
-     text(i===side?'你':'对手',x-1,labelY+1,14,dark);
+     text(i===side?ggbT('你'):ggbT('对手'),x-1,labelY+1,14,dark);
    }
    c.restore();
  }

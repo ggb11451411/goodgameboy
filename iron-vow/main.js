@@ -1,3 +1,4 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 import {heroes} from './roster.js'
 import {enter} from './link.js'
 import {Challenger,Referee,mirror} from './versus.js'
@@ -72,7 +73,7 @@ function mixAudio(){
  const audible=!muted&&(prefs.sounds||prefs.music)
  volume(audible,prefs.sounds,prefs.music)
  $('audio').querySelector('use').setAttribute('href',audible?'#sound':'#mute')
- $('audio').title=audible?'关闭声音':'开启声音'
+ $('audio').title=audible?ggbT('关闭声音'):ggbT('开启声音')
 }
 function highlight(id,i){
  buttons(id).forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',i===j)})
@@ -86,7 +87,7 @@ function set(id,i){
    $('warrior').textContent=name(demo)
    const w=h.weapon
    $('style').textContent=w.label+'　·　'+h.style
-   $('attributes').textContent=(w.range>2.3?'超长':w.range>2?'长距':'短距')+'　伤害 '+w.damage+'　压架势 '+w.posture+'　耗精 '+w.cost
+   $('attributes').textContent=(w.range>2.3?ggbT('超长'):w.range>2?ggbT('长距'):ggbT('短距'))+ggbT('　伤害 ')+w.damage+ggbT('　压架势 ')+w.posture+ggbT('　耗精 ')+w.cost
  }else if(id==='sounds'||id==='music'){
    muted=false;mixAudio()
  }else if(id==='quality')resolution(i)
@@ -95,7 +96,7 @@ function set(id,i){
 }
 function guide(i){
  highlight('devices',i)
- const table=[['移动','WASD','左摇杆'],['换向','鼠标划动 / 方向键','在出刀区左、上、右滑'],['出刀','左键 / J','点按出刀'],['闪避','空格','点按闪避']]
+ const table=[[ggbT('移动'),'WASD',ggbT('左摇杆')],[ggbT('换向'),ggbT('鼠标划动 / 方向键'),ggbT('在出刀区左、上、右滑')],[ggbT('出刀'),ggbT('左键 / J'),ggbT('点按出刀')],[ggbT('闪避'),ggbT('空格'),ggbT('点按闪避')]]
  $('guide').innerHTML=table.map(a=>'<div>'+a[0]+'<b>'+a[i+1]+'</b></div>').join('')
 }
 $('heroes').innerHTML=heroes.map(h=>'<button title="'+h.land+' · '+h.weapon.label+'"><svg><use href="#'+h.icon+'"/></svg>'+h.short+'</button>').join('')
@@ -116,8 +117,8 @@ $('full').onclick=async()=>{
   if(document.fullscreenElement)await document.exitFullscreen()
   else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()
   else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen()
-  else tip('请横屏游玩，或添加到主屏幕')
- }catch{tip('浏览器未允许全屏，请横屏游玩')}
+  else tip(ggbT('请横屏游玩，或添加到主屏幕'))
+ }catch{tip(ggbT('浏览器未允许全屏，请横屏游玩'))}
 }
 $('options').onclick=$('opts').onclick=()=>modal('settings')
 for(const b of document.querySelectorAll('.help'))b.onclick=()=>{guide(+body.classList.contains('touch'));modal('help')}
@@ -201,7 +202,7 @@ function signal(s,f,v){
  if(s==='lesson'){lesson(v);return}
  if(s==='learned'){
    $('progress').children[v].className='won'
-   msg(['距离合适','出刀命中','格挡成功','闪避成功','收刀成功','完美弹反','架势击破','冲撞成功'][v],'#ffe2a4',.97)
+   msg([ggbT('距离合适'),ggbT('出刀命中'),ggbT('格挡成功'),ggbT('闪避成功'),ggbT('收刀成功'),ggbT('完美弹反'),ggbT('架势击破'),ggbT('冲撞成功')][v],'#ffe2a4',.97)
    return
  }
  if(s==='coach'){msg(v,'#ffe1ad',1.23);return}
@@ -214,14 +215,14 @@ function signal(s,f,v){
    if(duel)refreshHud()
  }
  if(s==='begin'){body.classList.add('playing');a.textContent='';score('battle')}
- if(s==='rush')msg(f.ai?'冲撞 · 出刀拦截':'冲撞',f.ai?'#ff9c74':'#f2ce86',.38)
+ if(s==='rush')msg(f.ai?ggbT('冲撞 · 出刀拦截'):ggbT('冲撞'),f.ai?'#ff9c74':'#f2ce86',.38)
  if(s==='break'){
-   msg(f.ai?'破防 · 追击':'架势崩溃',f.ai?'#ffdc88':'#ff8a62',.87);shake=.134
+   msg(f.ai?ggbT('破防 · 追击'):ggbT('架势崩溃'),f.ai?'#ffdc88':'#ff8a62',.87);shake=.134
    clang({x:f.x,y:1.26,z:f.z},'parry')
  }
- if(s==='miss'&&!f.ai)msg('挥空 · 后摇','#ffc69b',.53)
- if(s==='evade')msg(f.ai?'闪避':'对手闪避')
- if(s==='feint')msg(f.ai?'对手变招':'收刀','#eee4cf',.41)
+ if(s==='miss'&&!f.ai)msg(ggbT('挥空 · 后摇'),'#ffc69b',.53)
+ if(s==='evade')msg(f.ai?ggbT('闪避'):ggbT('对手闪避'))
+ if(s==='feint')msg(f.ai?ggbT('对手变招'):ggbT('收刀'),'#eee4cf',.41)
  if(['hit','finish','parry','block','clash'].includes(s)){
    let p=duel.player,e=duel.enemy
    let target=f.ai?p:e
@@ -229,29 +230,29 @@ function signal(s,f,v){
      const d=s==='hit'?v:35
      shake=d*.004
      if(f.ai)hit=1
-     if(s==='hit')msg(f.ai?'受击  −'+v:'命中  '+v,f.ai?'#ff8864':'#ffedba')
+     if(s==='hit')msg(f.ai?ggbT('受击  −')+v:ggbT('命中  ')+v,f.ai?'#ff8864':'#ffedba')
      clang({x:target.x,y:s==='hit'?1.32:.87,z:target.z},s)
    }else{
      clang({x:(p.x+e.x)/2,y:1.38,z:(p.z+e.z)/2},s==='clash'?'block':s)
      shake=s==='parry'?.12:.043
-     const label={parry:'完美弹反',block:'格挡',clash:'拼刀'}[s]
-     msg((f.ai?'对手':'')+label,f.ai?'#ffc5ad':'#ffe1a3',s==='parry'?.84:.51)
+     const label={parry:ggbT('完美弹反'),block:ggbT('格挡'),clash:ggbT('拼刀')}[s]
+     msg((f.ai?ggbT('对手'):'')+label,f.ai?'#ffc5ad':'#ffe1a3',s==='parry'?.84:.51)
    }
    refreshHud()
  }
  if(s==='ko'){score('bow');body.classList.remove('playing');body.classList.add('finale');msg('');resetInput();refreshHud()}
  if(s==='choice'){
-   if(f.ai)a.textContent='等待好友选择…'
+   if(f.ai)a.textContent=ggbT('等待好友选择…')
    else $('choice').hidden=false
  }
  if(s==='execute'||s==='mercy'){$('choice').hidden=true;a.textContent='';msg('')}
- if(s==='result')a.textContent=f.ai?'此局落败':'此局胜利'
+ if(s==='result')a.textContent=f.ai?ggbT('此局落败'):ggbT('此局胜利')
  if(s==='summary'){
-   a.textContent='';$('verdict').textContent=f.ai?'败北':'胜利'
-   $('match').textContent=(room?'好友约战':['入门','普通','高手'][prefs.level])+'  ·  对决结束'
+   a.textContent='';$('verdict').textContent=f.ai?ggbT('败北'):ggbT('胜利')
+   $('match').textContent=(room?ggbT('好友约战'):[ggbT('入门'),ggbT('普通'),ggbT('高手')][prefs.level])+ggbT('  ·  对决结束')
    $('score').textContent=duel.wins.join('  :  ')
    let {hits,blocks,parries}=duel.stats
-   $('stats').innerHTML=[['命中',hits],['格挡',blocks],['弹反',parries]].map(([label,n])=>'<span><b>'+n+'</b>'+label+'</span>').join('')
+   $('stats').innerHTML=[[ggbT('命中'),hits],[ggbT('格挡'),blocks],[ggbT('弹反'),parries]].map(([label,n])=>'<span><b>'+n+'</b>'+label+'</span>').join('')
    if(room)room.active=false
    modal('summary')
  }
@@ -265,17 +266,17 @@ function markers(pos){
    const f=duel.list[i],el=$(i?'enemy':'player'),a=f.action
    const ready=a?.rule&&!a.resolved,dir=a?.rule?a.dir:f.dir
    let cl='reticle',label=''
-   if(a?.kind==='broken'){cl+=' locked';label='破防'}
-   else if(a?.kind==='rush'&&!a.resolved){cl+=' threat';label='冲撞'}
+   if(a?.kind==='broken'){cl+=' locked';label=ggbT('破防')}
+   else if(a?.kind==='rush'&&!a.resolved){cl+=' threat';label=ggbT('冲撞')}
    else if(ready&&i){
      const remaining=cueTime(a,!!visitor)
      const perfect=remaining<=parryWindow&&remaining>=0
      cl+=perfect?' perfect':' threat'
-     label=['左','上','右'][dir]
-     if(perfect&&duel.practice)label=duel.lesson===3?'闪避':duel.lesson===5?'出刀':label
+     label=[ggbT('左'),ggbT('上'),ggbT('右')][dir]
+     if(perfect&&duel.practice)label=duel.lesson===3?ggbT('闪避'):duel.lesson===5?ggbT('出刀'):label
    }else if(a?.missed||['recoil','hurt'].includes(a?.kind)){
-     cl+=' locked';label=a?.missed?'后摇':a?.kind==='hurt'?'':'失衡'
-   }else if(i===0&&ready&&a.t<fakeWindow(a)&&duel.practice&&duel.lesson===4)label='换向'
+     cl+=' locked';label=a?.missed?ggbT('后摇'):a?.kind==='hurt'?'':ggbT('失衡')
+   }else if(i===0&&ready&&a.t<fakeWindow(a)&&duel.practice&&duel.lesson===4)label=ggbT('换向')
    if(el.className!==cl)el.className=cl
    if(el.firstChild.textContent!==label)el.firstChild.textContent=label
    let xy=pos[i]
@@ -300,7 +301,7 @@ function cmd(k){
  const p=duel.player
  const rush=k==='dodge'&&canRush(p)
  const cost=k==='attack'?p.weapon.cost:rush?rushCost-dodgeCost:dodgeCost
- if((!p.action||rush)&&p.stamina<cost){msg('精力不足','#ffc584',.54);return}
+ if((!p.action||rush)&&p.stamina<cost){msg(ggbT('精力不足'),'#ffc584',.54);return}
  if(visitor){visitor.send(k,null,duel,room.ping/1000);room.flush()}else duel.command(k)
 }
 function movement(){
@@ -460,11 +461,11 @@ function frame(now){
    }
    if(duel.phase==='play'&&Math.floor(old/PI)!==Math.floor(duel.player.pace/PI))sound('step')
    if(duel.phase==='intro'){
-     if(room&&duel.elapsed>.61)$('announce').textContent=duel.elapsed>2.66?'拔刀':Math.ceil(3-duel.elapsed)
-     else if(!room&&duel.elapsed>1.169)$('announce').textContent='拔刀'
+     if(room&&duel.elapsed>.61)$('announce').textContent=duel.elapsed>2.66?ggbT('拔刀'):Math.ceil(3-duel.elapsed)
+     else if(!room&&duel.elapsed>1.169)$('announce').textContent=ggbT('拔刀')
    }
    if(duel.phase==='choice'&&duel.player===duel.winner){
-     const title=room?'对手已倒地　·　'+max(0,Math.ceil(8-duel.elapsed)):'对手已倒地'
+     const title=room?ggbT('对手已倒地　·　')+max(0,Math.ceil(8-duel.elapsed)):ggbT('对手已倒地')
      if($('downLabel').textContent!==title)$('downLabel').textContent=title
    }
    if((feedback-=dt)<=0&&$('event').textContent)$('event').textContent=''
@@ -485,7 +486,7 @@ function frame(now){
 requestAnimationFrame(animateFrame)
 
 function botLabel(){
- $('botHero').textContent='对手　'+(bot<0?'随机战士':heroes[bot].name)
+ $('botHero').textContent=ggbT('对手　')+(bot<0?ggbT('随机战士'):heroes[bot].name)
 }
 $('botHero').onclick=e=>{
  const b=e.currentTarget.getBoundingClientRect()
@@ -494,7 +495,7 @@ $('botHero').onclick=e=>{
 }
 function onlinePanel(code=''){
  modal('online');$('roomCode').value=code
- $('roomMsg').textContent=code?'收到挑战，点「加入房间」应战':''
+ $('roomMsg').textContent=code?ggbT('收到挑战，点「加入房间」应战'):''
  $('create').disabled=$('join').disabled=false
 }
 $('friends').onclick=()=>onlinePanel()
@@ -506,7 +507,7 @@ function restoreLobby(){
  $('digits').textContent=room.code
  $('digits').href=new URL('./',location.href).href+'#join='+room.code
  $('botConfig').hidden=true;$('private').hidden=false
- $('homeBtn').lastChild.textContent='退出房间'
+ $('homeBtn').lastChild.textContent=ggbT('退出房间')
  $('netStatus').hidden=$('lag').hidden=true
  rotation=.46;speed=0
  statusRoom()
@@ -515,11 +516,11 @@ function disconnect(){
  const closing=room;room=null;closing?.close()
  locked=false;remote=hostGame=visitor=null;series=0
  $('botConfig').hidden=false;$('private').hidden=true
- $('homeBtn').lastChild.textContent='返回'
+ $('homeBtn').lastChild.textContent=ggbT('返回')
  $('netStatus').hidden=$('lag').hidden=true
- $('pause').setAttribute('aria-label','暂停')
- $('pauseTitle').textContent='暂停'
- $('again').textContent='再战一场';$('reselect').hidden=false
+ $('pause').setAttribute('aria-label',ggbT('暂停'))
+ $('pauseTitle').textContent=ggbT('暂停')
+ $('again').textContent=ggbT('再战一场');$('reselect').hidden=false
  buttons('heroes').forEach(b=>b.disabled=false)
  $('ebar').querySelector('small').textContent='AI'
 }
@@ -527,22 +528,22 @@ function home(){disconnect();duel=null;highlightHome(0);screen('home')}
 function drop(text){home();onlinePanel();$('roomMsg').textContent=text}
 async function connect(code){
  const ticket=++joining
- $('roomMsg').textContent=code?'正在加入…':'正在创建…'
+ $('roomMsg').textContent=code?ggbT('正在加入…'):ggbT('正在创建…')
  $('create').disabled=$('join').disabled=true
  try{
    const link=await enter(code)
    if(ticket!==joining||panel!=='online'){link.close();return}
    build();room=link;series=0;remote=null;hostGame=visitor=null
-   $('pause').setAttribute('aria-label','对战菜单')
-   $('pauseTitle').textContent='对决继续中'
-   $('ebar').querySelector('small').textContent='好友'
-   $('again').textContent='回房间再战';$('reselect').hidden=true
+   $('pause').setAttribute('aria-label',ggbT('对战菜单'))
+   $('pauseTitle').textContent=ggbT('对决继续中')
+   $('ebar').querySelector('small').textContent=ggbT('好友')
+   $('again').textContent=ggbT('回房间再战');$('reselect').hidden=true
    restoreLobby()
    room.run(outgoing,incoming,drop,statusRoom)
  }catch(e){
    if(ticket!==joining||panel!=='online')return
    $('create').disabled=$('join').disabled=false
-   $('roomMsg').textContent=e.reason?e.message:'房间暂时连不上，请检查网络后重试'
+   $('roomMsg').textContent=e.reason?e.message:ggbT('房间暂时连不上，请检查网络后重试')
  }
 }
 $('digits').onclick=e=>{e.preventDefault();$('invite').click()}
@@ -551,12 +552,12 @@ $('invite').onclick=async()=>{
  const code=room.code,url=$('digits').href
  try{
    await navigator.clipboard.writeText(url)
-   tip('邀请链接已复制，发给好友即可')
+   tip(ggbT('邀请链接已复制，发给好友即可'))
  }catch{
    try{
      if(!navigator.share)throw Error()
-     await navigator.share({title:'刃契 · 好友约战',url})
-   }catch(e){if(e.name!=='AbortError')tip('请把房间号 '+code+' 发给好友')}
+     await navigator.share({title:ggbT('刃契 · 好友约战'),url})
+   }catch(e){if(e.name!=='AbortError')tip(ggbT('请把房间号 ')+code+ggbT(' 发给好友'))}
  }
 }
 $('prepared').onclick=()=>{
@@ -605,23 +606,23 @@ function frozen(){
 function statusRoom(){
  if(!room)return
  const {paired,ping,direct,stalled,away}=room
- const info=direct?'好友直连':paired?'房间转发 · 延迟较高':'房间等候时间 10 分钟'
+ const info=direct?ggbT('好友直连'):paired?ggbT('房间转发 · 延迟较高'):ggbT('房间等候时间 10 分钟')
  const net=info+(ping&&paired&&mode==='arena'?'　'+ping+' ms':'')
  function show(id,s){if($(id).textContent!==s)$(id).textContent=s}
  if(mode==='select'){
    show('qualityNet',net)
-   show('rival',!remote?(paired?'好友正在连接…':'等待好友加入…'):
-     '好友　'+heroes[remote.hero].name+'　'+(stalled?'连接中断':away?'暂离':remote.i!==series?'结算中':remote.ready?'已准备':'未准备'))
+   show('rival',!remote?(paired?ggbT('好友正在连接…'):ggbT('等待好友加入…')):
+     ggbT('好友　')+heroes[remote.hero].name+'　'+(stalled?ggbT('连接中断'):away?ggbT('暂离'):remote.i!==series?ggbT('结算中'):remote.ready?ggbT('已准备'):ggbT('未准备')))
    let on=remote?.ready?'yes':'no'
    if($('rival').dataset.on!==on)$('rival').dataset.on=on
    $('prepared').disabled=!remote||stalled||away
    $('prepared').classList.toggle('lock',locked)
-   show('prepared',locked?'已准备　·　点击取消':!remote?'等待好友':'准备')
+   show('prepared',locked?ggbT('已准备　·　点击取消'):!remote?ggbT('等待好友'):ggbT('准备'))
    for(const b of buttons('heroes'))if(b.disabled!==locked)b.disabled=locked
  }else if(mode==='arena'){
    show('netStatus',net)
    $('lag').hidden=!frozen()
-   show('lag',stalled?'连接不稳，等待恢复…':away?'好友暂离，等待返回…':'等待好友载入…')
+   show('lag',stalled?ggbT('连接不稳，等待恢复…'):away?ggbT('好友暂离，等待返回…'):ggbT('等待好友载入…'))
  }
 }
 function finish(execute){

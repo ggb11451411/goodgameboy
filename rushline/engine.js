@@ -1,6 +1,7 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 /* RUSHLINE. The same 60Hz simulation runs on each client and in the finish judge.
    Commands are [integer tick, jump | slide | dash]. Physics never uses wall time. */
-export const names=['落日天台','霓虹高架','云顶疾行'];
+export const names=[ggbT('落日天台'),ggbT('霓虹高架'),ggbT('云顶疾行')];
 export const colors=['#ffce27','#47f5ff'];
 export const Hz=60, DEADLINE=60*145, FRAME=1000/60;
 export const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));

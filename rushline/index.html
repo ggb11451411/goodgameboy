@@ -2,6 +2,10 @@
 <html lang="zh-Hans">
 <head>
 <meta charset="UTF-8">
+<style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
+<script>document.documentElement.dataset.langPending=""</script>
+<script src="/ggb-lang.js?v=1"></script>
+
 <meta name="race-server" content="https://rushline-ggb.glitteringlatch32.chatgpt.site">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#131127">
@@ -64,5 +68,136 @@ a.brand .mark{width:3.5em;height:1.2em}
  <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
  <div id="toast" role="status" hidden></div>
 </div>
-<script type="module" src="./game.js?v=ggb-home-1"></script>
+<script type="importmap">{"imports":{"./engine.js":"./engine.js?v=lang1","./render.js":"./render.js?v=lang1"}}</script>
+<style>
+html:lang(en) .strip b,html:lang(en) #panel h2,html:lang(en) #course,html:lang(en) #panel button{letter-spacing:.012em}
+html:lang(en) .strip{gap:.7em;padding-left:11%}
+html:lang(en) #panel p{line-height:1.45}
+html:lang(en) #hints b{letter-spacing:0}
+</style>
+<script>
+GGB.start({
+ "落日天台": "Sunset Roofs",
+ "霓虹高架": "Neon Heights",
+ "云顶疾行": "Sky Run",
+ "<button type=\"button\" class=\"close\" id=\"close\" aria-label=\"关闭\">": "<button type=\"button\" class=\"close\" id=\"close\" aria-label=\"Close\">",
+ "<a id=\"ggbExit\" href=\"/\" class=\"ggb-home\" aria-label=\"返回 GGB 首页\" title=\"返回 Good Game Boy 游戏大厅\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m3 10 9-7 9 7v10h-6v-7H9v7H3Z\"/><\/svg><span>GGB 首页<\/span><\/a>": "<a id=\"ggbExit\" href=\"/\" class=\"ggb-home\" aria-label=\"Back to GGB home\" title=\"Back to the Good Game Boy arcade\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"m3 10 9-7 9 7v10h-6v-7H9v7H3Z\"/><\/svg><span>GGB Home<\/span><\/a>",
+ "选择赛道": "Select track",
+ "入门": "Easy",
+ "进阶": "Medium",
+ "高手": "Expert",
+ "已选": "Selected",
+ "<\/div><p style=\"margin:1em 0 0\">联机时使用房主选择的赛道。<\/p>": "<\/div><p style=\"margin:1em 0 0\">The host selects the track for both players.<\/p>",
+ "抢先冲线": "Race to the finish",
+ "<p>角色自动向前跑。建房后把 6 位码发给好友，好友加入就会倒数起跑。<\/p><div class=\"lesson\">": "<p>You run automatically. Create a room and share its six-digit code. The countdown starts when your friend joins.<\/p><div class=\"lesson\">",
+ "空格": "Space",
+ "跳跃": "Jump",
+ "空中再按一次可二段跳，跨越红色路障与屋顶缺口。": "Jump again in midair to clear red barriers and rooftop gaps.",
+ "滑铲": "Slide",
+ "滑过红色横梁，躲开对手冲撞。在空中按可快速落地。": "Slide under beams or dodge a rival. Use in midair to drop fast.",
+ "冲刺": "Dash",
+ "撞碎路障，近身撞击能让对手减速。收集金晶可缩短冷却。": "Break barriers and ram your rival to slow them down. Gold crystals shorten cooldown.",
+ "赛道": "Track",
+ "抄近路": "Shortcuts",
+ "上层有青色加速带。紫色弹板会带你飞过长坑。": "Take the upper route for cyan boosts. Purple pads launch you over long gaps.",
+ "明白了": "Got it",
+ "关闭声音": "Mute",
+ "开启声音": "Unmute",
+ "退出全屏": "Exit fullscreen",
+ "全屏": "Fullscreen",
+ "浏览器未允许全屏，可横屏游玩": "Fullscreen unavailable. Rotate to landscape.",
+ "联机对局": "Online race",
+ "已暂停": "Paused",
+ "比赛仍在继续，离开将退出本局。": "The race is still live. Leaving ends your run.",
+ "个人最佳　": "Personal best ",
+ "暂无纪录": "No record yet",
+ "继续比赛": "Resume",
+ "重新开始": "Restart",
+ "退出对局": "Leave race",
+ "蓝方": "Blue",
+ "黄方": "Gold",
+ " · 试跑": " · Solo",
+ "两人同时到达终点": "Both runners finished together",
+ "两人相差不到 1 米": "Less than 1 m apart",
+ "领先 ": "Ahead by ",
+ "落后 ": "Behind by ",
+ " 米": " m",
+ "平局": "Draw",
+ "率先冲线": "You win",
+ "对手先到": "Rival wins",
+ "新纪录": "New record",
+ "试跑完成": "Run complete",
+ "金晶": "Crystals",
+ "失误": "Misses",
+ "冲撞命中": "Rams",
+ "路程": "Distance",
+ "再来一局": "Rematch",
+ "再跑一次": "Run again",
+ "返回主菜单": "Main menu",
+ "等待对手确认…": "Waiting for rival…",
+ "联机服务暂时不可用": "Online play unavailable",
+ "没有收到服务器时间": "No server time received",
+ "请复制": "Copy",
+ "联机码": "Room code",
+ "<button id=\"room\" aria-label=\"复制联机码\">": "<button id=\"room\" aria-label=\"Copy room code\">",
+ " · 正在等待好友加入<br>对方加入后自动倒数起跑。<\/p>": " · Waiting for friend<br>Countdown starts when they join.<\/p>",
+ "复制邀请链接": "Copy invite",
+ "取消房间": "Close room",
+ "联机码已复制": "Room code copied",
+ "邀请链接已复制": "Invite copied",
+ "输入联机码": "Join by code",
+ "<form id=\"entry\"><input id=\"code\" class=\"formbox\" aria-label=\"6 位联机码\" placeholder=\"000000\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\" autocomplete=\"one-time-code\" required><div id=\"hint\"><\/div>": "<form id=\"entry\"><input id=\"code\" class=\"formbox\" aria-label=\"Six-digit room code\" placeholder=\"000000\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\" autocomplete=\"one-time-code\" required><div id=\"hint\"><\/div>",
+ "加入房间": "Join room",
+ "请填写房主提供的 6 位数字": "Enter the six digits from the host",
+ "正在创建房间": "Creating room",
+ "正在连接房间": "Joining room",
+ "<p>连接联机服务器…<\/p>": "<p>Connecting to server…<\/p>",
+ "取消": "Cancel",
+ "未能连接服务器，请检查网络后重试": "Cannot connect. Check your network and retry.",
+ "连接失败": "Connection failed",
+ "重试": "Retry",
+ "<p>这场比赛已结束，可以重新建房。<\/p>": "<p>This race has ended. Create a new room.<\/p>",
+ "重连": "Reconnect",
+ " · 正在等待好友加入，对方加入后自动倒数起跑。": " · Waiting for friend. Countdown starts when they join.",
+ "对手已退出": "Rival left",
+ "对手连接已中断": "Rival disconnected",
+ "等待对手重连": "Waiting for rival to reconnect",
+ "对方想再来一局": "Rival wants a rematch",
+ "房间已失效": "Room expired",
+ "断线重连中": "Reconnecting",
+ "网络波动，正在重连…": "Connection lost. Reconnecting…",
+ "连接超时": "Connection timed out",
+ "并驾齐驱": "Neck and neck",
+ "剩余 ": "Left ",
+ "冲线判定中": "Checking finish",
+ "准备": "Ready",
+ "重返上局": "Rejoin race",
+ "<p>检测到上一次的联机房间。<\/p>": "<p>Found your previous room.<\/p>",
+ "尝试重连": "Try reconnecting",
+ "疾影 RUSHLINE，双人联机 2D 跑酷。和好友在日落下的天台竞速，二段跳、滑铲、冲刺撞击，争夺终点。": "Rushline, an online parkour race for two. Jump, slide and dash over the rooftops at sunset.",
+ "疾影 · RUSHLINE | Good Game Boy": "Rushline · Good Game Boy",
+ "游戏大厅": "Arcade",
+ "返回 GGB 首页": "Back to GGB home",
+ "返回 Good Game Boy 游戏大厅": "Back to the Good Game Boy arcade",
+ "首页": "Home",
+ "疾影 RUSHLINE": "Rushline",
+ "创建房间": "Create room",
+ "单人试跑": "Solo run",
+ "疾影赛道": "Rushline track",
+ "玩法说明": "How to play",
+ "游戏菜单": "Game menu",
+ "二段跳": "Double jump",
+ "加速": "Boost",
+ "碰撞": "Crash",
+ "突破": "Break",
+ "失足": "Fall",
+ "回到赛道": "Back on track",
+ "被撞减速": "Slowed",
+ "撞击命中": "Hit",
+ "弹射": "Launch",
+ "上层加速": "High boost",
+ "你": "You",
+ "对手": "Rival "
+}, () => import('./game.js?v=lang1'));
+</script>
 </body></html>

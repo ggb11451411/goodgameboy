@@ -1,10 +1,11 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const highlights=[
- ['刃契','IRON VOW','看准刀路，用假动作和冲撞撕开防守。','好友约战','/iron-vow/?mode=friends','pair'],
- ['黑洞大作战','ORBIT FEAST','从街角小物一路吞到整栋大楼，三分钟争夺榜首。'],
- ['疾影','RUSHLINE','飞跃天台，冲刺撞开对手，抢先一步踩过终点线。','输码加入','/rushline/?mode=join','pair'],
- ['极寒余火','FROSTFIRE','搜集物资，守住营火，在漫长极夜里等来破冰船。'],
- ['烬刃','EMBERBLADE','踏入红枫坂，弹开来刀，在五境中杀出一条路。','挑战榜单','/emberblade/#board','trophy']
+ [ggbT('刃契'),'IRON VOW',ggbT('看准刀路，用假动作和冲撞撕开防守。'),ggbT('好友约战'),'/iron-vow/?mode=friends','pair'],
+ [ggbT('黑洞大作战'),'ORBIT FEAST',ggbT('从街角小物一路吞到整栋大楼，三分钟争夺榜首。')],
+ [ggbT('疾影'),'RUSHLINE',ggbT('飞跃天台，冲刺撞开对手，抢先一步踩过终点线。'),ggbT('输码加入'),'/rushline/?mode=join','pair'],
+ [ggbT('极寒余火'),'FROSTFIRE',ggbT('搜集物资，守住营火，在漫长极夜里等来破冰船。')],
+ [ggbT('烬刃'),'EMBERBLADE',ggbT('踏入红枫坂，弹开来刀，在五境中杀出一条路。'),ggbT('挑战榜单'),'/emberblade/#board','trophy']
 ]
 const cards=all('article'),dots=all('.dots button'),cover=all('.art img'),shelf=$('.shelf')
 let index=0,x0,y0
@@ -40,7 +41,7 @@ function restore(){
 function render(){
  const fav=location.hash==='#saved'
  document.body.classList.toggle('fav',fav)
- $('#heading').textContent=fav?'我的收藏':'全部游戏'
+ $('#heading').textContent=fav?ggbT('我的收藏'):ggbT('全部游戏')
  shelf.hidden=fav
  $('#mine').removeAttribute('aria-current');$('#all').removeAttribute('aria-current')
  $(fav?'#mine':'#all').setAttribute('aria-current','page')
@@ -50,7 +51,7 @@ function render(){
    c.hidden=fav&&!yes
    if(!c.hidden)count++
    button.setAttribute('aria-pressed',yes)
-   button.setAttribute('aria-label',(yes?'取消收藏':'收藏')+c.querySelector('h3').firstChild.textContent.trim())
+   button.setAttribute('aria-label',(yes?ggbT('取消收藏'):ggbT('收藏'))+c.querySelector('h3').firstChild.textContent.trim())
  }
  $('#empty').hidden=!!count
  $('#total').textContent=String(count).padStart(2,'0')
@@ -58,7 +59,7 @@ function render(){
 for(const c of cards)c.querySelector('button').onclick=()=>{
  const id=c.dataset.id
  if(saved.has(id))saved.delete(id);else saved.add(id)
- try{localStorage.setItem('ggb.bookmarks.v1',JSON.stringify([...saved]))}catch{$('#note').textContent='当前浏览器只允许临时收藏'}
+ try{localStorage.setItem('ggb.bookmarks.v1',JSON.stringify([...saved]))}catch{$('#note').textContent=ggbT('当前浏览器只允许临时收藏')}
  render()
 }
 addEventListener('storage',restore)

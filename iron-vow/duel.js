@@ -1,6 +1,7 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 // All combat runs in 1/120 s steps. Directions are relative to the local player's view.
 const {sin,cos,atan2,hypot,min,max,PI}=Math
-export const titles=['第一局','第二局','第三局','第四局','决胜局']
+export const titles=[ggbT('第一局'),ggbT('第二局'),ggbT('第三局'),ggbT('第四局'),ggbT('决胜局')]
 import {heroes,idOf} from './roster.js'
 export const weapons=[1,0,2,3,4,5].map(i=>heroes[i].weapon)
 const stats=()=>({hits:0,parries:0,blocks:0,avoids:0,whiffs:0})
