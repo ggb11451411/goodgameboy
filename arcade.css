@@ -133,3 +133,13 @@ article:first-child button{margin-top:-6px}
 article[data-id="rushline"] .pic img{object-position:78% 47%}
 @media(min-width:741px) and (max-width:1050px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:740px){.art img[src="/rushline/duo.webp"]{object-position:86% center}}
+
+@media(min-width:1150px){.tiles:has([data-id="orbit-feast"]){grid-template-columns:repeat(5,minmax(0,1fr));gap:1.35vw}.tiles .text p{font-size:14px}.tiles .text p b{margin:0 2px}.tiles article a{grid-template-columns:auto 21px;gap:12px}.tiles .pic{aspect-ratio:1.7}}
+@media(min-width:1051px) and (max-width:1149px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.shelf:has(img.current[src="/orbit-feast/cover.jpg"]) h1{font-size:clamp(52px,5.6vw,90px)}
+article[data-id="orbit-feast"] .pic img{object-position:75% center}
+@media(max-width:740px){
+ .shelf:has(img.current[src="/orbit-feast/cover.jpg"]) h1{font-size:min(12.6vw,65px)}
+ .art img[src="/orbit-feast/cover.jpg"]:not(:first-child){object-position:62% 50%;transform:translateY(-15%)}
+ .shelf:has(img.current[src="/orbit-feast/cover.jpg"]) .art:after{background:linear-gradient(0deg,#080c13 15%,#080c13ad 45%,transparent 80%)}
+}

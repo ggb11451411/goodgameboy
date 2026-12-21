@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1014">
-<meta name="description" content="Good Game Boy 网页游戏大厅。和好友在《刃契》中交锋，在《疾影》中飞跃天台，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。">
+<meta name="description" content="Good Game Boy 网页游戏大厅。和好友在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。">
 <title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
 <link rel="icon" href="ggb.svg">
 <link rel="preload" href="iron-vow/key.webp" as="image" fetchpriority="high">
 <link rel="preload" href="display.woff" as="font" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=rushline1">
+<link rel="stylesheet" href="arcade.css?v=orbit6">
 </head>
 <body>
 <svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -36,6 +36,7 @@
 <section class="shelf" aria-label="精选游戏" aria-roledescription="轮播" tabindex="0">
 <div class="art">
 <img src="/iron-vow/key.webp" alt="" fetchpriority="high" class="current">
+<img src="/orbit-feast/cover.jpg" alt="" decoding="async">
 <img src="/rushline/duo.webp" alt="" decoding="async">
 <img src="/frostfire/cover.webp" alt="" decoding="async">
 <img src="/emberblade/cover.webp" alt="" decoding="async">
@@ -51,18 +52,24 @@
 </div>
 </div>
 <div class="steps">
-<div class="dots"><button aria-label="展示刃契" aria-pressed="true"></button><button aria-label="展示疾影" aria-pressed="false"></button><button aria-label="展示极寒余火" aria-pressed="false"></button><button aria-label="展示烬刃" aria-pressed="false"></button></div>
+<div class="dots"><button aria-label="展示刃契" aria-pressed="true"></button><button aria-label="展示黑洞大作战" aria-pressed="false"></button><button aria-label="展示疾影" aria-pressed="false"></button><button aria-label="展示极寒余火" aria-pressed="false"></button><button aria-label="展示烬刃" aria-pressed="false"></button></div>
 <div class="arrows"><button id="prev" aria-label="上一个游戏"><svg><use href="#right"/></svg></button><button id="next" aria-label="下一个游戏"><svg><use href="#right"/></svg></button></div>
 </div>
 </section>
 <section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total">04</span></div>
+<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total">05</span></div>
 <div class="tiles">
 <article data-id="iron-vow"><a href="/iron-vow/">
 <div class="pic"><img alt="" src="/iron-vow/key.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
 <div class="text"><h3>刃契</h3><p>3D 格斗 <b>·</b> 1 对 1 决斗</p></div>
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏刃契" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="orbit-feast"><a href="/orbit-feast/">
+<div class="pic"><img alt="" src="/orbit-feast/cover.jpg"></div>
+<div class="text"><h3>黑洞大作战</h3><p>吞噬竞技 <b>·</b> 15 座城市</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏黑洞大作战" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
 <article data-id="rushline"><a href="/rushline/">
 <div class="pic"><img alt="" src="/rushline/duo.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
@@ -87,5 +94,5 @@
 <div id="note" role="status"></div>
 </section>
 </main>
-<script src="arcade.js?v=rushline1"></script>
+<script src="arcade.js?v=orbit6"></script>
 </body></html>

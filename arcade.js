@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const highlights=[
  ['刃契','IRON VOW','看准刀路，用假动作和冲撞撕开防守。','好友约战','/iron-vow/?mode=friends','pair'],
+ ['黑洞大作战','ORBIT FEAST','从街角小物一路吞到整栋大楼，三分钟争夺榜首。'],
  ['疾影','RUSHLINE','飞跃天台，冲刺撞开对手，抢先一步踩过终点线。','输码加入','/rushline/?mode=join','pair'],
  ['极寒余火','FROSTFIRE','搜集物资，守住营火，在漫长极夜里等来破冰船。'],
  ['烬刃','EMBERBLADE','踏入红枫坂，弹开来刀，在五境中杀出一条路。','挑战榜单','/emberblade/#board','trophy']
