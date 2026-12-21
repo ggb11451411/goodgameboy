@@ -35,19 +35,262 @@ function addObject(o){
  if(o.path?.length>1){o.leg=o.dir=1;o.bx=o.x;o.by=o.y;dynamic.push(o)}
  return o
 }
+const streetCorners=[[-43.65, -16.65, 1.07], [-51.57, -41.78, 2.879], [-62.91, 75.43, 2.641], [-51.97, 58.26, -0.777], [40.6, 106.17, 1.863], [-30.68, 54.69, -1.62], [-59.86, 26.18, -1.742], [-52.81, -88.05, -3.037], [45.67, -42.86, -1.58], [-52.08, 69.12, -0.448], [1.08, -22.05, 1.006], [-23.86, 87.11, -2.115], [3.25, 78.39, 0.347], [-62.7, 80.47, 2.366], [-89.42, 2.19, -0.521]]
+// Rebuild scale and street frontage from the real blocks. Geometry is cached
+// once per city, so restarting a round cannot reshuffle any of its buildings.
+const blockPlans=new WeakMap()
+function pointInLoop(x,y,p){
+ let hit=false
+ for(let j=p.length-1,i=0;i<p.length;j=i++){
+  let u=p[i],v=p[j]
+  if((u[1]>y)!==(v[1]>y)&&x<(v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0])hit=!hit
+ }
+ return hit
+}
+function planLots(geo){
+ if(blockPlans.has(geo))return blockPlans.get(geo)
+ let lots=[]
+ for(let src of geo.buildings){
+  const path=src.p,name=src.name||''
+  if(path.length<3)continue
+  let major=0,dx=1,dy=0
+  for(let i=0;i<path.length;i++){
+   let [x,y]=path[i],[u,v]=path[(i+1)%path.length],len=Math.hypot(u-x,v-y)
+   if(len>major){dx=(u-x)/len;dy=(v-y)/len;major=len}
+  }
+  let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
+  for(let [x,y] of path){const a=x*dx+y*dy,h=y*dx-x*dy;l=Math.min(a,l);r=Math.max(a,r);t=Math.min(t,h);b=Math.max(b,h)}
+  if(Math.min(r-l,b-t)<1.55)continue
+  const landmark=/Toronto City Hall|Vancouver Law Courts|Province House|Calgary Tower|Edmonton City Hall|Basilique Notre-Dame|Empire State Building|Marché Bonsecours|Hôtel de Ville de Montréal|Louis XIII|Le Grand Chapiteau|Bank of America Tower|Chapelle Notre|4 Times Square|Bell Tower|Regina City Hall/.test(name)
+  const nx=landmark?1:clamp(Math.round((r-l)/20),1,6),ny=landmark?1:clamp(Math.round((b-t)/20),1,6)
+  const w=(r-l)/nx,d=(b-t)/ny
+  const inside=(x,y)=>pointInLoop(x,y,path)&&!(src.holes||[]).some(p=>pointInLoop(x,y,p))
+  const before=lots.length
+  function lot(x,y,W,D,idx,weight){
+   const bi=lots.length,key=Math.imul((src.id|0)^Math.imul(idx+17,33554393),2654435761)>>>0
+   let kind=key%12
+   const high=src.h>24
+   const round=/Calgary Tower|One Wall Centre|Bell Tower/.test(name)||(high&&key%13===2)
+   const clipped=round?0:kind===2||kind===7||high&&kind%3===0?.185:.042
+   const p=[],local=[],A=W*.5,B=D*.5,e=clipped*Math.min(W,D)
+   function corner(u,v){const a=u*dx-v*dy,b=u*dy+v*dx;p.push([x+a,y+b]);local.push([a,b])}
+   if(round)for(let j=0;j<16;j++)corner(A*Math.cos(j*TAU/16),B*Math.sin(j*TAU/16))
+   else for(const [u,v] of [[-A+e,-B],[A-e,-B],[A,-B+e],[A,B-e],[A-e,B],[-A+e,B],[-A,B-e],[-A,-B+e]])corner(u,v)
+   const extent=Math.max(...local.map(([a,b])=>Math.hypot(a,b)))
+   let highLimit=Math.min(62,Math.max(9,Math.min(W,D)*3.2+6))
+   let height=src.h<=18?src.h:18+Math.log1p((src.h-18)/24)*13
+   let variance=landmark?1:nx*ny>1?.62+.48*((key>>>13)%100)/100:.9+((key>>>9)%24)*.01
+   let h=clamp(3.75+Math.round((height*variance-3.75)/3.05)*3.05,4.15,highLimit)
+   if(/Calgary Tower|Empire State Building/.test(name))h=51
+   if(/Toronto City Hall/.test(name))h=9.8
+   const required=Math.max(3.65,extent*2+.12),s=clamp(.65*required,3.7,52)
+   lots.push({x,y,w:W,depth:D,dx,dy,h,p,local,extent,required,s,key,round,clipped,high:high&&h>15,weight,landmark,bi,name,id:src.id,type:'house',angle:0})
+  }
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   let a=l+(i+.5)*w,c=t+(j+.5)*d,x=a*dx-c*dy,y=a*dy+c*dx
+   if(!landmark&&!inside(x,y))continue
+   let fill=0
+   for(let f of [-.38,.38])for(let g of [-.38,.38])if(inside(x+f*w*dx-g*d*dy,y+f*w*dy+g*d*dx))fill++
+   if(!landmark&&fill<2)continue
+   const k=landmark?.89:fill===4?.844:fill===3?.76:.64
+   lot(x,y,Math.min(w*k,landmark?72:29),Math.min(d*k,landmark?72:29),i+j*nx,1/Math.sqrt(nx*ny))
+  }
+  if(before===lots.length&&inside(src.x,src.y)){
+   lot(src.x,src.y,Math.min((r-l)*.69,24),Math.min((b-t)*.69,24),0,1)
+  }
+ }
+ blockPlans.set(geo,lots)
+ return lots
+}
+// A building stays at model scale throughout. Simulate the line of
+// support under its footprint, then constrain its passing section at the rim.
+let loads=[]
+function onFooting(o,a,r){
+ const R=a.d*.5
+ if(r>R+o.extent||R<o.extent*.39)return
+ if(!o.body){
+  o.body={o,a,x:o.x,y:o.y,z:0,vx:0,vy:0,vz:0,angle:0,spin:0,nx:0,ny:1,
+   captured:false,age:0,seen:clock,base:0,inside:0,touch:0,contact:false}
+  loads.push(o.body)
+ }
+ if(!o.body.captured){o.body.a=a;o.body.seen=clock}
+}
+function grit(f,x,y,n,heavy){
+ if((x-player.x)**2+(y-player.y)**2>(player.d*5+54)**2)return
+ const size=clamp(f.o.extent*.067,.16,1.14)
+ for(let i=0;i<n;i++){
+  const u=TAU*i/n+rand()*.42,d=heavy?f.o.extent*(.65+rand()*.39):size*(1+rand()*3),v=size*(3+rand()*7),dust=i%3!==0
+  if(sparks.length>=160)sparks.shift()
+  sparks.push({x:x+d*Math.cos(u),y:y+d*Math.sin(u),z:.18+rand()*size,
+    vx:v*Math.cos(u),vy:v*Math.sin(u),vz:2+rand()*(heavy?6:3),t:.24+rand()*.32,
+    g:dust?8:22,w:(dust?1.28:.7)*size*(.5+rand()),dust,
+    color:dust?(i%2?0xf8dfbb:0xe7bba0):[0x494560,0xe9e4ee,0xffb46b,0x93c4e2][i%4]})
+ }
+}
+function footContacts(f,dt){
+ const o=f.o,a=f.a,active=clock-f.seen<.052&&alive(a)
+ let dx=a.x-o.x,dy=a.y-o.y,r=Math.hypot(dx,dy),R=a.d*.5
+ let nx=r>.025?dx/r:f.nx,ny=r>.025?dy/r:f.ny
+ let count=0,sx=0,sy=0
+ for(let [x,y] of o.local)if((x-dx)**2+(y-dy)**2<R*R){
+  sx+=x;sy+=y;count++
+ }
+ const fraction=count/o.local.length,canFit=a.d>o.required
+ // Occluded load-bearing corners pull the top in their direction. Grazing
+ // the block stores angular velocity but cannot by itself score a catch.
+ let leverage=active?clamp((R+o.extent-r)/(2*o.extent),0,1):0
+ if(count&&count<o.local.length){
+  const d=Math.hypot(sx,sy)
+  if(d>.0001){nx=nx*.62+sx/d*.38;ny=ny*.62+sy/d*.38}
+ }
+ if(f.angle<.004){f.nx=nx;f.ny=ny}
+ else {f.nx=mix(f.nx,nx,dt*5);f.ny=mix(f.ny,ny,dt*5)}
+ const len=Math.hypot(f.nx,f.ny)||1;f.nx/=len;f.ny/=len
+ const tall=o.h/o.extent
+ const tilt=canFit?Math.min(.36,.15+tall*.048,.89*Math.acos(o.extent/(R-.02))):.062
+ const aim=active?tilt*Math.max(.06,fraction)*Math.min(1,leverage*1.58):0
+ const k=clamp(25-o.h*.16,13,24)
+ f.spin+=dt*(k*k*(aim-f.angle)-1.65*k*f.spin)
+ f.angle=clamp(f.angle+dt*f.spin,0,.43)
+ // Height of the pivot line. Test all load-bearing corners still on land.
+ let pivot=-o.extent
+ for(let [x,y] of o.local)if((x-dx)**2+(y-dy)**2>=R*R)pivot=Math.max(pivot,x*f.nx+y*f.ny)
+ f.z=Math.max(-o.extent*.032,pivot*Math.sin(f.angle))
+ f.inside=fraction
+ if(!active&&f.angle<.002){o.body=null;return false}
+ if(!active||!canFit||r>R-o.extent*.42||fraction<.375)return true
+ // The centre has cleared the supporting edge. No second actor may claim it.
+ f.captured=true;o.gone=true
+ f.hx=a.x;f.hy=a.y;f.R=R;f.age=0
+ const lateral=(f.nx*a.vy-f.ny*a.vx)
+ f.spin+=clamp(1.68-.022*o.h+.011*Math.abs(lateral),.52,1.82)*clamp(r/R+.15,.2,1)
+ f.vx=dx*1.6;f.vy=dy*1.6
+ f.vz=-Math.min(3,Math.max(1,o.h*.12))
+ f.g=clamp(48+o.h*1.58,55,139)
+ f.entrySpeed=0;f.entered=false;f.weight=clamp(o.w*o.depth*o.h/4000,.25,3)
+ // Credit the irreversible catch, never the first graze.
+ award(a,o)
+ grit(f,o.x,o.y,22,true)
+ if(!a.i)eventSink.emit('crack',o)
+ return true
+}
+function sinkLoad(f,dt){
+ const o=f.o,a=f.a
+ f.age+=dt
+ // An eliminated captor cannot teleport a half-submerged tower on respawn.
+ if(!alive(a))f.detached=true
+ if(!f.detached){f.hx=a.x;f.hy=a.y;f.R=a.d*.5}
+ const R=f.R-.02,nx=f.nx,ny=f.ny
+ // With the base unsupported, gravity accelerates the drop. Lateral pull
+ // acts on the section at street height, leaving the roof free to swing.
+ const submerged=clamp(-f.z/(o.h+.1),0,1)
+ const limit=Math.min(.95,Math.acos(Math.min(.99999,o.extent/R))*.92)
+ const omega=clamp(5.6+25/(o.h+5),5,10)
+ const target=Math.min(limit*.85,.34+o.h*.007)*Math.max(0,1-1.55*submerged)
+ f.spin+=dt*(omega*omega*(target-f.angle)-omega*1.26*f.spin)
+ f.angle+=dt*f.spin
+ if(f.angle>limit){f.angle=limit;f.spin=-Math.abs(f.spin)*.29}
+ if(f.angle<0){f.angle=0;f.spin=Math.abs(f.spin)*.18}
+ let co=Math.cos(f.angle),sn=Math.sin(f.angle)
+ let reach=clamp(-f.z/co,0,o.h)*sn
+ const ax=f.hx-nx*reach,ay=f.hy-ny*reach
+ // A supported corner can still slide across the pavement. Only lock the
+ // cross-section to the opening once the base has actually cleared it.
+ const oldX=f.x,oldY=f.y,oldZ=f.z
+ const spring=clamp(12/Math.sqrt(f.weight),8,19)
+ f.vx+=(ax-f.x)*spring*spring*dt;f.vy+=(ay-f.y)*spring*spring*dt
+ const drag=Math.exp(-spring*1.23*dt)
+ f.vx*=drag;f.vy*=drag
+ const driftSpeed=Math.hypot(f.vx,f.vy)
+ if(driftSpeed>27){f.vx*=27/driftSpeed;f.vy*=27/driftSpeed}
+ f.x+=dt*f.vx;f.y+=dt*f.vy
+ f.vz-=f.g*dt;f.z+=dt*f.vz
+ reach=clamp(-f.z/co,0,o.h)*sn
+ let cx=f.hx,cy=f.hy,contact=0
+ const room=Math.max(.01,R-o.extent/co)
+ let ex=f.x+nx*reach-f.hx,ey=f.y+ny*reach-f.hy
+ const dist=Math.hypot(ex,ey)
+ if(dist>room){
+  ex/=dist;ey/=dist
+  // Find the outermost wall at street level and the last corner on land.
+  let pivot=-Infinity,edge=0
+  for(let [u,v] of o.local){
+   const along=nx*u+ny*v
+   const base=(co-1)*along
+   if((f.x-f.hx+u+nx*base)**2+(f.y-f.hy+v+ny*base)**2>R*R)
+     pivot=Math.max(pivot,along*sn)
+   const vertical=(along*sn-f.z)/co
+   if(vertical<0||vertical>o.h+3)continue
+   const shift=base+sn*vertical
+   const x=f.x-f.hx+u+nx*shift,y=f.y-f.hy+v+ny*shift,d=x*x+y*y
+   if(d>R*R&&d>edge){edge=d;cx=f.hx+x;cy=f.hy+y}
+  }
+  const pressure=dist-room
+  if(!f.entered&&pivot> -Infinity){
+   f.entrySpeed=Math.min(26,f.entrySpeed+dt*88)
+   const slip=Math.min(pressure,(f.entrySpeed+1.6)*dt)
+   f.x-=ex*slip;f.y-=ey*slip
+   if(f.z<pivot){
+    f.z=Math.max(f.z,Math.min(oldZ+dt*7,pivot))
+    f.vz=Math.max(-1.4,f.vz*.48)
+    contact=pressure
+    if(!edge){cx=f.hx+ex*R;cy=f.hy+ey*R}
+   }
+  }else{
+   // Sliding on the lip removes outward momentum. A wider hole allows
+   // more lateral play and a steeper lean before this constraint binds.
+   const slide=Math.min(pressure,dt*(f.entered?46:19))
+   f.x-=ex*slide;f.y-=ey*slide
+   const out=Math.max(0,ex*f.vx+ey*f.vy)
+   f.vx-=ex*out;f.vy-=ey*out
+   if(edge)contact=Math.sqrt(edge)-R
+   if(pressure>slide+.1&&!f.entered)f.vz*=.85
+  }
+ }
+ if(!f.entered&&dist<=room+.12)f.entered=true
+ // Resolve a moving lip continuously, even on a low-frame-rate device.
+ const step=Math.hypot(f.x-oldX,f.y-oldY),cap=dt*(f.entered?48:34)
+ if(step>cap){f.x=oldX+(f.x-oldX)*cap/step;f.y=oldY+(f.y-oldY)*cap/step}
+ if(contact>.012){
+  f.spin-=Math.max(0,f.spin)*Math.min(.78,contact*1.65)
+  if(!f.contact&&f.age<.66&&contact>.035){
+   f.vz*=.57
+   if(f.touch<2){
+    grit(f,cx,cy,8,false)
+    if(!a.i)eventSink.emit('scrape',o)
+   }
+   f.touch++
+  }
+ }
+ f.contact=contact>.012
+ const past=f.z+o.h*co+o.extent*sn
+ if(!f.splash&&past<1.3){
+  f.splash=true;grit(f,f.x+nx*reach,f.y+ny*reach,16,true)
+  if(!a.i)eventSink.emit('drop',o)
+ }
+ if(f.z+(o.h+o.crown)*co+o.extent*sn<-.18){
+  o.body=null;return false
+ }
+ return true
+}
+function stepLoads(dt){
+ // Two smaller solver steps keep high towers stable on slow mobile frames.
+ const steps=Math.max(1,Math.ceil(dt*90))
+ for(let i=loads.length-1;i>=0;i--){
+  const f=loads[i]
+  for(let j=0;j<steps;j++){
+   const keep=f.captured?sinkLoad(f,dt/steps):footContacts(f,dt/steps)
+   if(!keep){loads.splice(i,1);break}
+  }
+ }
+}
+
 function resetWorld(randomSeed=Date.now()){
  seed=randomSeed;objects=[];dynamic=[];sparks=[];falls=[];impacts=[];queue=[];nearby=[];duels=[];clock=serial=chain=nextScan=0;comboAt=-10
  ;[centerX,centerY]=arenas[arena].center;span=arenas[arena].span
- for(let [bi,b] of GEO.buildings.entries()){
- // Fixed arcade units for each footprint. Height never depends on the player's position.
- let s=clamp(1.5+b.s*.72,3.7,52),h=b.h<=15?b.h:15+Math.log1p((b.h-15)/16)*7.9
- let outer=0
- for(const [x,y] of b.p)outer=Math.max(outer,(x-b.x)**2+(y-b.y)**2)
- const extent=Math.sqrt(outer)
- // A long footprint cannot be mistaken for a kiosk. Keep its original
- // collision radius so a distant wing never bounces a hole on the street.
- addObject({...b,s,h,extent,required:Math.max(s,1.24*extent),bi,type:'house'})
- }
+ loads=[]
+ for(const lot of planLots(GEO))addObject({...lot,crown:lot.landmark?36:11})
+ const [startX,startY,startHeading]=streetCorners[arena]
  // Thin dense scenery consistently so replaying the same map is fair.
  const [sx,sy]=arenas[arena].spawn
  let tiles=new Map()
@@ -64,9 +307,9 @@ function resetWorld(randomSeed=Date.now()){
   addObject({...o,central})
  }
  // Give each spawn a nearby line of small objects on its own street.
- if(arena>=3){
+ {
+  const sx=startX,sy=startY,angle=startHeading
   const near=objects.filter(o=>!o.p&&o.s<2.9&&Math.hypot(o.x-sx,o.y-sy)<12)
-  const angle=near[0]?.angle||0
   for(const r of [2.7,-2.7,5.4,-5.4,8.1,-8.1]){
    if(near.length>=7)break
    let x=sx+Math.sin(angle)*r,y=sy+Math.cos(angle)*r
@@ -79,11 +322,11 @@ function resetWorld(randomSeed=Date.now()){
  actors=[]
  for(let [i,name] of pilots.entries()){
  let a={i,name,skin:i?(skin+[0,5,7,2,3,1,4][i])%8:skin,x:0,y:0,score:0,get d(){return diameterCm(this.score)/100},kos:0,deaths:0,count:0,streak:0,jumpAt:-10,best:0,vx:0,vy:0,out:0,shield:0,bounce:0,think:0,target:null,wander:0}
- if(!i)[a.x,a.y]=arenas[arena].spawn
+ if(!i)[a.x,a.y]=streetCorners[arena]
  else{
  let angle=TAU*(i-1)/6+rand()*.42,r=74+rand()*76
  let x=Math.cos(angle)*r,y=Math.sin(angle)*r
- let node=props.reduce((b,o)=>(o.x-x)**2+(o.y-y)**2<(b.x-x)**2+(b.y-y)**2?o:b)
+ let node=props.filter(o=>(o.x-startX)**2+(o.y-startY)**2>55**2&&actors.every(b=>sq(b,o)>32**2)).reduce((b,o)=>(o.x-x)**2+(o.y-y)**2<(b.x-x)**2+(b.y-y)**2?o:b)
  a.x=node.x;a.y=node.y
  }
  actors.push(a)
@@ -111,6 +354,7 @@ function ranking(){return [...actors].sort((a,b)=>b.score-a.score||b.kos-a.kos||
 function award(a,o){
  a.count++
  let f=Math.min(1,o.s/Math.max(1,a.d)),points=Math.round(2+14*f+Math.min(22,o.s*.83))
+ if(o.p)points=Math.max(7,Math.round(points*(.44+.56*o.weight)))
  if(o.type==='tree')points=Math.ceil(points*.55)
  if(o.central&&o.born>=0)points=Math.ceil(points*.75)
  credit(a,points)
@@ -264,14 +508,14 @@ function burst(a,o,n,speed){
 function contact(o,a){
  if(o.gone||!alive(a))return
  let r=Math.sqrt(sq(a,o)),nx=(o.x-a.x)/(r||1),ny=(o.y-a.y)/(r||1),speed=Math.max(0,(a.vx-o.vx)*nx+(a.vy-o.vy)*ny)
+ if(o.p){onFooting(o,a,r);return}
  if(o.required>=a.d){
  if(r<(a.d+o.s)*.47&&speed>1&&!o.hit){
- let j=speed*(o.p?.63:.4)
+ let j=speed*.4
  a.vx-=nx*j;a.vy-=ny*j
- if(!o.p){o.vx=nx*j;o.vy=ny*j}
+ o.vx=nx*j;o.vy=ny*j
  o.hit=.31;impacts.push(o)
- if(o.p)burst(a,{x:a.x+nx*a.d*.5,y:a.y+ny*a.d*.5,s:a.d*.4,type:'house'},5,speed)
- else burst(a,o,4,speed)
+ burst(a,o,4,speed)
  if(!a.i)eventSink.emit('bump')
  }
  return
@@ -280,7 +524,7 @@ function contact(o,a){
  // Support disappears when the object's centre of mass clears the lip.
  // Wide loads need a more central approach. A car tips more easily nose first.
  const along=vehicle?Math.abs(nx*Math.sin(o.angle)+ny*Math.cos(o.angle)):0
- const inset=o.p?.30:vehicle?.24-.14*along:fit>.7?.16:.045
+ const inset=vehicle?.24-.14*along:fit>.7?.16:.045
  const edge=a.d*.5-inset*o.required
  if(r>edge){
   if(!o.p){
@@ -301,15 +545,15 @@ function contact(o,a){
  // Credit on contact so a last-second catch counts even while debris settles.
  award(a,o)
  if(falls.length<100){
-  const duration=o.p?.53+.24*fit:vehicle?.35+.18*fit:.215+.135*fit
+  const duration=vehicle?.35+.18*fit:.215+.135*fit
   const sign=nx*a.vy-ny*a.vx>=0?1:-1
   // The leading end of the load falls first. Bulky objects carry momentum
   // and tumble less than loose litter. Their base vanishes under the rim.
-  falls.push({a,o,t:0,turn:sign*(o.p?.17:vehicle?.54:1.04),
+  falls.push({a,o,t:0,turn:sign*(vehicle?.54:1.04),
    rate:1/duration,z:0,rx:o.x-a.x,ry:o.y-a.y,
-   pitch:o.p?.42:vehicle?1.28:1.64,depth:o.p?o.h*.88+o.s*.28:o.s*.96,
-   axis:Math.atan2(-nx,-ny),rim:o.p?Math.min(1,.44*a.d/Math.max(.1,o.extent)):1})
-  if(o.p||vehicle||o.s>1.8)burst(a,o,o.p?13:5,Math.min(speed,10))
+   pitch:vehicle?1.28:1.64,depth:o.s*.96,
+   axis:Math.atan2(-nx,-ny)})
+  if(vehicle||o.s>1.8)burst(a,o,5,Math.min(speed,10))
  }
 }
 function tick(dt){
@@ -355,6 +599,7 @@ function tick(dt){
  }
  if(closest)contact(o,closest)
  }
+ if(loads.length)stepLoads(dt)
 }
 function advance(elapsed){
  if(mode!=='play'&&mode!=='lobby')return

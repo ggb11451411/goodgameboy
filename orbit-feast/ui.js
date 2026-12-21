@@ -85,7 +85,7 @@ function records(){
 }
 function info(){
  mode='info'
- showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。</p><small>吞得越多，长得越大</small><p>从 3 米开局。先找路锥和行人，再沿街卷走汽车，最后吞下整栋楼。每吃一样都能得分，攒够分数，洞口会一下子变大。同一档里的黑洞一样大，高分的黑洞不会更小。</p><small>瞄准对手的中心</small><p>同样大的黑洞相撞会弹开。大洞要罩住小洞的大部分才能吞掉它，大小越接近，越得对准中心。擦边可以逃走。绿名可以追，红名要躲。</p><p>被吞后保留分数和大小，2 秒后复活。复活后的 3 秒内双方无法互吞。</p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
+ showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。</p><small>吞得越多，长得越大</small><p>从 3 米开局。先找路锥和行人，再沿街卷走汽车，最后吞下整栋楼。每吃一样都能得分，攒够分数，洞口会一下子变大。同一档里的黑洞一样大，高分的黑洞不会更小。</p><small>从楼底下穿过去</small><p>黑洞要宽到能装下整片楼底。贴着墙角擦过，楼只会晃动。让洞口移到楼底中央，失去支撑的楼就会歪倒滑进洞里。大楼碰到洞沿会顿一下。</p><small>瞄准对手的中心</small><p>同样大的黑洞相撞会弹开。大洞要罩住小洞的大部分才能吞掉它，大小越接近，越得对准中心。擦边可以逃走。绿名可以追，红名要躲。</p><p>被吞后保留分数和大小，2 秒后复活。复活后的 3 秒内双方无法互吞。</p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，中心广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路和地块依据的建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。游戏将部分地块分成多栋楼，楼高经过估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
 }
 function rows(list,full=false){
  return list.map((a,i)=>{
@@ -119,6 +119,33 @@ function tone(f,duration=.105,gain=.06,ratio=1.45,kind='sine',delay=0){
  n.connect(v);v.connect(audio.destination);n.start();n.stop(t+duration+.02)
 }
 
+let noiseBed=null
+const lastRumble={}
+function impactSound(type,o){
+ if(!audio||!soundOn)return
+ const t=audio.currentTime
+ if(t-(lastRumble[type]??-1)<.125)return
+ lastRumble[type]=t
+ if(!noiseBed){
+  noiseBed=audio.createBuffer(1,Math.ceil(audio.sampleRate*.75),audio.sampleRate)
+  const samples=noiseBed.getChannelData(0)
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ }
+ const release=type==='crack',knock=type==='scrape'
+ const length=knock?.14:release?.31+Math.min(.21,o.h*.006):.34
+ const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),amp=audio.createGain()
+ src.buffer=noiseBed
+ filter.type='lowpass'
+ filter.frequency.setValueAtTime(release?1850:knock?2400:480,t)
+ filter.frequency.exponentialRampToValueAtTime(knock?580:95,t+length)
+ amp.gain.setValueAtTime(.0001,t);amp.gain.linearRampToValueAtTime(knock?.095:release?.185:.157,t+.012)
+ amp.gain.exponentialRampToValueAtTime(.0001,t+length)
+ src.connect(filter).connect(amp).connect(audio.destination)
+ src.start(t);src.stop(t+length)
+ if(release)tone(clamp(136-o.h,81,132),length,.108,.37,'triangle')
+ else if(knock)tone(151,.115,.062,.35,'triangle')
+ else tone(97,.31,.11,.39)
+}
 function enableAudio(){
  if(!soundOn)return
  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{soundOn=false;icon()}
@@ -131,6 +158,7 @@ function banner(msg,duration=2){
  $('banner').textContent=msg;bannerUntil=clock+duration
 }
 eventSink.emit=(type,a,b,points)=>{
+ if(type==='crack'||type==='scrape'||type==='drop'){impactSound(type,a);return}
  if(type==='growth'){
   const note=246.94*2**([0,3,7,10,12,10,7,3][(b-1)%8]/12)
   tone(162,.23,.135,.32,'sine')
@@ -139,9 +167,8 @@ eventSink.emit=(type,a,b,points)=>{
   audioAt=clock
  }else if(type==='eat'){
   scoreUntil=clock+.53;scoreMsg=(chain>=3?ggbT('连吞 ×')+chain+'　':'')+'+'+b
-  if(clock-audioAt>.065){
-   if(a.p){tone(128,.28,.112,.36,'triangle');tone(77,.36,.094,.48,'sine',.048)}
-   else if(a.type==='car'||a.type==='bus'){tone(155,.145,.085,.43,'triangle');tone(307,.085,.044,.48,'sine',.04)}
+  if(!a.p&&clock-audioAt>.065){
+   if(a.type==='car'||a.type==='bus'){tone(155,.145,.085,.43,'triangle');tone(307,.085,.044,.48,'sine',.04)}
    else tone(203*2**((Math.min(chain,10)-1)/12),.105,.071,1.96)
    audioAt=clock
   }
