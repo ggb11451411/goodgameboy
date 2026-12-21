@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hans" data-lang-pending>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="/ggb-touch.js?v=1" data-game></script>
+<script defer src="/ggb-stats.js" data-page="lastlight" data-label="守灯人"></script>
+<script src="/ggb-lang.js?v=2"></script>
+<title>守灯人 · Lastlight | Good Game Boy</title>
+<meta name="description" content="在《守灯人》里调度四种防御塔，亲手划出光墙，抵挡吞没灯塔的幽灵潮。30 张战役地图、5 位首领和无尽挑战，支持手机和电脑。">
+<meta property="og:title" content="守灯人 · Lastlight | Good Game Boy">
+<meta property="og:image" content="https://goodgameboy.com/lastlight/cover.webp">
+<link rel="canonical" href="https://goodgameboy.com/lastlight/">
+<meta name="theme-color" content="#061528">
+<link rel="icon" href="/ggb.svg">
+<link rel="preload" href="cover.webp" as="image" fetchpriority="high">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="app">
+ <div id="sea" aria-hidden="true"></div>
+ <div id="sparks" aria-hidden="true"></div>
+ <header id="nav">
+  <a href="/" id="arcade"><svg viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></svg>游戏大厅</a>
+  <button id="ggb-language" type="button"><span>English</span></button>
+  <button id="sound" class="square" type="button"></button>
+  <button id="book" class="square" type="button" aria-label="守灯手册"><svg viewBox="0 0 24 24"><path d="M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15"/></svg></button>
+ </header>
+ <div id="page"></div>
+ <section id="battle" hidden>
+  <div id="hud">
+   <button id="pause" aria-label="暂停"><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16M16 4v16"/></svg></button>
+   <span id="level"></span>
+   <div id="numbers"><span id="heart"><svg viewBox="0 0 17 15"><path fill="#ff7061" stroke="none" d="M2 0h5v2h3V0h5v2h2v6h-2v2h-2v2h-2v2H9v1H8v-1H6v-2H4v-2H2V8H0V2h2z"/><path stroke="#ffd6b7" d="M3 5V3h2"/></svg><b id="hp"></b></span>
+   <span id="cash"><i class="coin"></i><b id="gold"></b></span>
+   <span id="tide"><svg viewBox="0 0 24 24"><path d="M2 7q3-3 6 0t6 0t7 0M2 12q3-3 6 0t6 0t7 0M2 17q3-3 6 0t6 0t7 0"/></svg><b id="wave"></b></span></div>
+   <button id="speed" aria-label="切换速度">1×</button>
+  </div>
+  <div id="field"><canvas id="world" aria-label="防守地图"></canvas>
+   <div id="banner" role="status"></div>
+   <div id="boss" hidden><b></b><div><i></i></div></div>
+  </div>
+  <aside id="panel">
+   <div id="heading"></div>
+   <div id="tray"></div>
+   <div id="actions"><button id="wall"></button><button id="call" class="primary"></button></div>
+  </aside>
+ </section>
+</main>
+<dialog id="modal"><section id="content"></section></dialog>
+<div id="toast" role="status"></div>
+<noscript>请启用 JavaScript。Please enable JavaScript to play Lastlight.</noscript>
+</body>
+</html>
