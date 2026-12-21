@@ -1,5 +1,5 @@
 import * as T from '/eclipsefall/three.js'
-import {actor} from './actors.js'
+import {actor} from './actors.js?v=duel2'
 import {scenery} from './scenery.js'
 import {relics} from './relics.js'
 const {PI,sin,cos,hypot,max,min,abs,atan2,exp,random}=Math,tau=PI*2
@@ -105,14 +105,12 @@ function marks(scene){
    alpha=hit?.62:.065+u*u*.24
    band(x,h,z,inner,r,a,arc)
    alpha=hit?.78:.38+u*.59
-   if(w.low)col=[.12,1,.91]
    band(x,h+.018,z,max(inner,r-.08),r,a,arc,hit?.41:.02)
    if(inner>.1)band(x,h+.012,z,inner,inner+.063,a,arc)
    if(arc<6.27)for(const j of [a,a+arc-.023])band(x,h+.021,z,inner,r,j,.023)
    const sweep=inner+(r-inner)*min(1,u)
    if(!hit)band(x,h+.016,z,max(inner,sweep-.045),sweep,a,arc)
    sign(w,s.t)
-   if(w.low){col=w.red?[1,.008,.018]:[1,.64,.2];band(x,h+.024,z,max(inner,r-.15),r-.08,a,arc)}
   }
   for(const f of figures){
    const p=f?.pose
@@ -128,8 +126,12 @@ function marks(scene){
     band(x,y+1.04,z,.5,r,d,w,.17)
     alpha*=1.7;band(x,y+1.21,z,r-.07,r,d,w)
    }
-   if(p.action==='block'||p.action==='parry'){
-    col=[1,.83,.46];alpha=.45;band(x,y+.19,z,.76,.8,a-1,2,1.2)
+   if(p.action==='parry'){
+    col=[1,.83,.46];alpha=.74*sin(PI*p.u);band(x,y+1.05,z,.87,1.25,a-1.2+1.39*p.u,1.25,.18)
+   }
+   if(p.action==='backstab'&&p.u>.27&&p.u<.55){
+    col=[1,.82,.45];alpha=.74*sin(PI*(p.u-.27)/.28)
+    band(x,y+1.07,z,.61,1.77,a-.024,.048,.13)
    }
   }
   geo.setDrawRange(0,n)
@@ -242,16 +244,20 @@ export function viewport(canvas,opts){
    const q=dist(pos,e)>3.3||!f.root.visible?1:ease(dt,id===1?14:id===i?42:23)
    pos.lerp(dst.set(e.x,e.y,e.z),q);f.root.rotation.y=stepAngle(f.root.rotation.y,e.yaw,q)
    f.root.visible=true;f.pose=e
-   f.shadow.position.set(pos.x,e.y+.055,pos.z);f.shadow.visible=e.action!=='jump'
+   f.shadow.position.set(pos.x,e.y+.055,pos.z);f.shadow.visible=true
    f.update({...e,t:s.t})
   }
   const local=figures[id].root.position
   const {yaw,pitch}=aim
   if(!cp||cp.distanceTo(local)>5)cp=local.clone()
-  cp.x=local.x;cp.z=local.z;cp.y+=(local.y-cp.y)*ease(dt,p.action==='jump'?7:22)
+  cp.x=local.x;cp.z=local.z;cp.y+=(local.y-cp.y)*ease(dt,22)
   body.copy(cp);body.y+=1.25
-  const back=(aim.lock>=0?6.05:5.3)*(w/h<.84?1.15:1)
-  const sx=sin(yaw),sz=cos(yaw)
+  const stab=p.action==='backstab'?sin(PI*p.u)**2:0
+  const back=(aim.lock>=0?6.05:5.3)*(w/h<.84?1.15:1)-.85*stab
+  // Show the blade at contact without changing the player's aim or movement.
+  const turn=atan2(sin(yaw-p.yaw),cos(yaw-p.yaw))
+  const angle=yaw+stab*(turn<-.12?-1:1)*max(0,.82-abs(turn))
+  const sx=sin(angle),sz=cos(angle)
   up.set(-sx*cos(pitch),sin(pitch),-sz*cos(pitch))
   let desired=back
   for(let r=.7;r<back+.1;r+=.32){
@@ -262,7 +268,10 @@ export function viewport(canvas,opts){
   eye.copy(body).addScaledVector(up,range)
   eye.y+=.43+max(0,3.2-range)*.24
   if(recoil>0){eye.x+=recoil*opts.shake*(random()-.5);eye.y+=recoil*opts.shake*(random()-.5);recoil=max(0,recoil-dt*.95)}
-  camera.position.copy(eye);camera.lookAt(dst.copy(body).addScaledVector(up,-1.7));camera.updateMatrixWorld()
+  camera.position.copy(eye)
+  dst.copy(body).addScaledVector(up,-1.7)
+  if(stab)dst.lerp(tmp.copy(body).addScaledVector(v(sin(p.yaw),-.24,cos(p.yaw)),.6),stab)
+  camera.lookAt(dst);camera.updateMatrixWorld()
   land.update(s.t,p,camera);objects.update(s.t,s,p,camera);areas.update(s,figures);fx.update(dt)
   renderer.render(scene,camera)
  }

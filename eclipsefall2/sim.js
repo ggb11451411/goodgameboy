@@ -16,8 +16,7 @@ const moves=[
 const mobVital=[1,1.2,1.1,.78,.89,1.07,.84,1.34]
 const attacking=new Set(['attack','thrust','spin','slam'])
 const labels={fire:['休整与强化','Rest & strengthen'],revive:['援救同伴','Revive partner'],door:['开门','Open gate'],break:['击碎血陶','Break urn'],lever:['扳动机关','Pull lever'],chest:['打开宝匣','Open coffer'],lore:['读碑','Read tablet'],exit:['通往下一境','Cross over']}
-const weapons=[['打刀','Uchigatana'],['斩马巨刃','Horse Cleaver'],['薙刀','Naginata']]
-const cmds=['roll','heal','jump','attack','use','weapon']
+const cmds=['parry','roll','heal','attack']
 const base=()=>({zone:0,furthest:0,lv:[0,0,0],money:0,weapons:[0,0],worlds:[],lost:null,deaths:0,kills:0,parries:0,won:false})
 function body(o,kind,variant){
  return {...loc(o),yaw:o.yaw||0,hp:0,maxHp:0,kind,variant,action:'idle',u:0,speed:0,weapon:0,phase:1,flash:0}
@@ -46,8 +45,8 @@ export function create(save=null,duo=false){
   const o=w.anchor<0?M.start:M.bosses[w.anchor],p=body(o,'player',j)
   if(w.anchor>=0)p.yaw+=PI
   move(M,p,(j?1:-1)*1.05*cos(p.yaw)+1.1*sin(p.yaw),(j?-1:1)*1.05*sin(p.yaw)+1.1*cos(p.yaw),s.props)
-  Object.assign(p,{lock:-1,prompt:null,camp:false,target:'',rescue:0,weapon:S.weapons[j]||0})
-  state.set(p,{inv:1.13,regen:0,timer:0,repeat:0,queue:'',block:false,combo:0,end:0,parry:0,cool:0,acid:0,roll:0})
+  Object.assign(p,{lock:-1,rear:-1,prompt:null,camp:false,target:'',rescue:0,weapon:S.weapons[j]||0})
+  state.set(p,{inv:1.13,regen:0,timer:0,repeat:0,queue:'',intent:null,combo:0,end:0,parry:0,cool:0,acid:0,roll:0})
   setStats(p,true);return p
  }
  function spawnEnemy(o,boss=-1){
@@ -116,12 +115,29 @@ export function create(save=null,duo=false){
    enter(n,true)
   }
  }
+ // Project onto the full gate panel, including its ends on a sloping bridge.
+ // A closed door blocks line-of-sight to its own centre; use its floor instead.
+ const doorSide=(p,o)=>(p.x-o.x)*sin(o.yaw)+(p.z-o.z)*cos(o.yaw)
+ function doorRange(p,o){
+  const t=M.tiles[o.tile],x=p.x-o.x,z=p.z-o.z
+  if(abs(p.y-o.y-x*t.dx-z*t.dz)>.82)return Infinity
+  const edge=max(0,abs(x*cos(o.yaw)-z*sin(o.yaw))-o.width/2)
+  return hypot(doorSide(p,o),edge)
+ }
+ // Derive both the hint and permission directly from the authoritative world.
+ function locked(p,o){
+  if(o.need===-1)return doorSide(p,o)>0?null:['从此侧无法打开','Does not open from this side']
+  if(o.need>=0&&o.need<3)return s.bosses[o.need]?null:o.text
+  if(M.props.some((b,j)=>b.type==='lever'&&b.num===o.need&&s.props[j]))return null
+  return o.need===3?['赤印未解','Red seal intact']:['白印未解','White seal intact']
+ }
  function prompt(p){
   const a=state.get(p)
   let type='',idx=-1,best=Infinity
   function test(o,t,id,r){
-   let d=dist(p,o)
-   if(d>r||d>=best)return
+   const d=t==='door'?doorRange(p,o):dist(p,o)
+   const sticky=p.target===t&&a.interact===id
+   if(d>r+(sticky?.4:0)||d>=best)return
    if(t!=='door'&&!visible(p,o))return
    best=d;type=t;idx=id
   }
@@ -132,17 +148,12 @@ export function create(save=null,duo=false){
    M.bosses.forEach((o,j)=>{if(s.bosses[j])test(o,'fire',j,3.6)})
    for(let j=0;j<M.props.length;j++){
     const o=M.props[j]
-    if(o.type==='hazard'||s.props[j]&&o.type!=='lore'||abs(o.x-p.x)>6)continue
-    test(o,o.type,j,o.type==='door'?max(3.5,o.width*.52):3.06)
+    if(o.type==='hazard'||s.props[j]&&o.type!=='lore'||abs(o.x-p.x)>9)continue
+    test(o,o.type,j,o.type==='door'?3.7:3.18)
    }
   }
   p.target=type;p.prompt=labels[type]||null;a.interact=idx
-  if(type==='door'){
-   const o=M.props[idx]
-   if(o.need===-1&&(p.x-o.x)*sin(o.yaw)+(p.z-o.z)*cos(o.yaw)<0)p.prompt=['从此侧无法打开','Does not open from this side']
-   else if(o.need<3&&o.need>=0&&!s.bosses[o.need])p.prompt=o.text
-   else if(o.need>=3&&!M.props.some((b,j)=>b.type==='lever'&&b.num===o.need&&s.props[j]))p.prompt=o.need===3?['赤印未解','Red seal intact']:['白印未解','White seal intact']
-  }
+  if(type==='door')p.prompt=locked(p,M.props[idx])||labels.door
   if(type==='exit'&&s.zone===17)p.prompt=M.props[idx].text
   if(p.camp&&(type!=='fire'||!peaceful()))p.camp=false
  }
@@ -159,7 +170,11 @@ export function create(save=null,duo=false){
   }
   if(t==='lore')event('lore',o,p.variant,0,o.text)
   if(!fresh)return
-  if(t==='door'&&p.prompt!==labels.door){say(p,...p.prompt);return}
+  if(t==='door'){
+   if(doorRange(p,o)>4.1)return
+   const reason=locked(p,o)
+   if(reason){say(p,...reason);return}
+  }
   s.props[j]=1;persist();event(t==='break'?'break':'open',o)
   if(t==='door'){
    if(o.need<0)say(p,'门闩落地 · 捷径贯通','The latch falls. Shortcut unlocked.')
@@ -176,17 +191,33 @@ export function create(save=null,duo=false){
    say(p,'血钱入袋 · 补充一剂血药','Blood coins and one flask')
   }
  }
- function use(p){
+ // A press is independent of the combat buffer. Pin the intended prop so
+ // recovery, a relay tick or another press cannot consume it as a different action.
+ function requestUse(p,a){
   prompt(p)
-  if(!p.target)return
+  a.intent={target:p.target,idx:a.interact,until:clock+max(.22,a.timer+.33)}
+ }
+ function use(p,a){
+  const v=a.intent
+  if(!v)return false
+  if(v.until<clock){a.intent=null;return false}
+  prompt(p)
+  if(v.target&&(p.target!==v.target||a.interact!==v.idx)){
+   a.intent=null
+   if(v.target!=='door'||!s.props[v.idx])say(p,'请靠近后再试','Move closer to interact')
+   return false
+  }
+  if(!p.target)return false
+  a.intent=null;a.queue='';p.camp=false
   if(p.target==='revive'){act(p,'cast',1.4);p.rescue=.01}
-  else if(p.target==='fire')camp(p,state.get(p).interact)
-  else take(p,state.get(p).interact)
+  else if(p.target==='fire')camp(p,a.interact)
+  else take(p,a.interact)
+  return true
  }
  function kill(p,e){
   const b=state.get(e)
   e.hp=0;e.active=false;e.skill=null;e.broken=0;act(e,'dead',1.03)
-  b.cast=null;S.kills++
+  b.cast=null;b.captor=null;S.kills++
   pending=pending.filter(o=>o.e!==e)
   if(e.boss<0)award(e,55+s.zone*6+e.variant*2)
   else {
@@ -210,17 +241,64 @@ export function create(save=null,duo=false){
   a.cast=null;pending=pending.filter(o=>o.e!==e)
   act(e,'hurt',e.broken);event('break',e)
  }
+ // The host reserves one victim at attack start. No facing re-check at
+ // impact: a turning AI or a second player's strike cannot steal the stab.
+ const rearCost=16,rearTime=1.05,edgeScale=()=>1+S.lv[2]*.095+(s.clears+s.side)*.025
+ function rearTarget(p,press=false){
+  const a=state.get(p)
+  if(p.hp<=0||p.sp<rearCost||a.timer>0)return -1
+  let best=Infinity,id=-1
+  for(let i=0;i<s.enemies.length;i++){
+   if(p.lock>=0&&p.lock!==i)continue
+   const e=s.enemies[i]
+   if(e.boss>=0||e.hp<=0||e.broken>0||e.action==='pinned'||abs(e.x-p.x)>2.68||abs(e.y-p.y)>1.65)continue
+   const b=state.get(e),d=dist(e,p)
+   if(d>2.68||b.rearUntil>clock||b.stagger>0)continue
+   const behind=abs(delta(face(e,p),e.yaw))
+   if(behind<(d<1.6?1.97:2.09))continue
+   const aim=face(p,e),angle=min(abs(delta(aim,p.yaw)),abs(delta(aim,a.aim??p.yaw)))
+   if(!(press&&i===p.rear)&&angle>(d<1.6?1.78:1.42))continue
+   const score=d+angle*.24+(PI-behind)*.26
+   if(score<best&&visible(p,e)){id=i;best=score}
+  }
+  return id
+ }
+ function pin(p,a,e){
+  const b=state.get(e)
+  spend(p,rearCost)
+  p.yaw=face(p,e);p.rear=-1
+  a.victim=e;a.done=false;a.inv=max(a.inv,rearTime);a.roll=0;a.end=0
+  act(p,'backstab',rearTime)
+  b.cast=null;b.captor=p;b.rearUntil=clock+3.4;b.prey=p.variant;b.rage=3.2
+  e.active=true;e.skill=null;e.poise=0
+  act(e,'pinned',rearTime)
+  pending=pending.filter(h=>h.e!==e)
+ }
+ function backstab(p,a){
+  const e=a.victim
+  if(!e||e.hp<=0||state.get(e).captor!==p)return
+  if(p.u<.44){
+   // Slide on the real floor. Use a negative step at body contact to
+   // leave enough space for the weapon without moving the victim.
+   stride(p,p.yaw,clamp(xz(p,e)-1.2,-4*dt,5*dt))
+   e.yaw+=delta(p.yaw,e.yaw)*min(1,dt*15)
+  }else if(!a.done){
+   a.done=true
+   const val=round((96+blades[p.weapon][0]*1.55)*edgeScale())
+   e.hp-=val;e.flash=1
+   event('crit',e,p.variant,val,['背刺','Backstab'])
+   if(e.hp<=0)kill(p,e)
+  }
+ }
  function strike(p,a){
   const [power,reach,half,,,post]=blades[p.weapon]
   const thrust=p.action==='thrust',sweep=p.action==='spin'
   const range=reach+(thrust?.45:0)
   const inCone=(o,angle)=>abs(delta(face(p,o),p.yaw))<angle||xz(p,o)<.6
   for(const e of s.enemies){
-   if(e.hp<=0||dist(p,e)>range+(e.boss>=0?.44:0)||!inCone(e,sweep?2.96:thrust?.82:half)||!visible(p,e))continue
-   const b=state.get(e),back=e.boss<0&&abs(delta(face(e,p),e.yaw))>2.39&&xz(p,e)<2.56&&b.stagger<=0
-   const ex=e.broken>0
-   const crit=ex||back
-   const val=round(power*(1+S.lv[2]*.095+(s.clears+s.side)*.025)*a.mult*(ex?3.35:back?3.01:1))
+   if(e.hp<=0||e.action==='pinned'||dist(p,e)>range+(e.boss>=0?.44:0)||!inCone(e,sweep?2.96:thrust?.82:half)||!visible(p,e))continue
+   const b=state.get(e),crit=e.broken>0
+   const val=round(power*edgeScale()*a.mult*(crit?3.35:1))
    e.hp-=val;e.flash=1;e.active=true;b.prey=p.variant;b.rage=2.3
    event(crit?'crit':'hit',e,p.variant,val)
    if(e.hp<=0){kill(p,e);continue}
@@ -233,7 +311,8 @@ export function create(save=null,duo=false){
   M.props.forEach((o,j)=>{if(o.type==='break'&&!s.props[j]&&dist(p,o)<range&&inCone(o,half+.14)&&visible(p,o))take(p,j)})
  }
  function dead(p){
-  p.hp=0;p.camp=false;p.prompt=null;p.rescue=0;act(p,'dead',1.12);event('death',p,p.variant)
+  const a=state.get(p);a.queue='';a.intent=null
+  p.hp=0;p.rear=-1;p.camp=false;p.prompt=null;p.rescue=0;act(p,'dead',1.12);event('death',p,p.variant)
   if(s.players.some(q=>q.hp>0))return
   s.wipe=3.1;S.deaths++
   S.lost=S.money?{...loc(p),zone:s.zone,money:S.money}:null
@@ -241,36 +320,36 @@ export function create(save=null,duo=false){
  }
  function harm(p,e,value,red){
   const a=state.get(p)
-  if(a.inv>0||p.hp<=0||s.wipe)return
-  const guard=e&&!red&&(p.action==='block'||p.action==='parry')&&abs(delta(face(p,e),p.yaw))<1.86
-  if(guard&&p.action==='parry'&&a.parry>0){
-   S.parries++;persist();a.inv=.43
+  if(a.inv>0||p.action==='backstab'||p.hp<=0||s.wipe)return
+  if(e&&!red&&p.action==='parry'&&a.parry>0&&abs(delta(face(p,e),p.yaw))<1.86){
+   S.parries++;persist();a.inv=.43;a.parry=0
    p.sp=min(p.maxSp,p.sp+17);stagger(e,e.maxPoise*(e.boss<0?1:.61));event('parry',p,p.variant);return
   }
-  if(guard){
-   const n=round(16+value*.54)
-   if(p.sp>=n){p.sp-=n;a.regen=.36;a.inv=.26;event('block',p,p.variant);return}
-   p.sp=0;a.regen=.85
-  }
+  a.parry=0
   p.hp-=value;p.flash=1;p.camp=false;p.rescue=0;a.inv=e?.62:1.05
   event('hurt',p,p.variant,value)
   if(p.hp<=0)dead(p)
-  else act(p,'hurt',guard?.73:.298)
+  else act(p,'hurt',.298)
  }
  function tick(o,a){
   o.flash=max(0,o.flash-dt*7)
   if(a.timer<=0)return
   a.timer=max(0,a.timer-dt);o.u=1-a.timer/a.len
  }
- function action(p,a,c,input,angle,walk,running,b){
+ function action(p,a,c,angle,walk,running,b){
   a.queue=''
+  if(c==='parry'){
+   if(a.cool<=0){a.parry=.185;a.cool=.42}
+   return
+  }
+  a.parry=0
   if(c==='roll'&&spend(p,23)){
    p.yaw=walk?angle:(b?p.yaw+PI:p.yaw)
    act(p,'roll',.536);a.inv=.348;a.roll=.88
    event('roll',p,p.variant)
-  }else if(c==='jump'&&spend(p,14)){
-   act(p,'jump',.67);a.launch=loc(p);a.height=0;a.v=9.72;p.yaw=walk?angle:p.yaw
   }else if(c==='attack'){
+   const target=rearTarget(p,true)
+   if(target>=0){pin(p,a,s.enemies[target]);return}
    const [,,,len,cost]=blades[p.weapon]
    const roll=a.roll>0,sprint=running&&!roll
    if(!spend(p,cost+(roll?2:sprint?5:0)))return
@@ -293,9 +372,7 @@ export function create(save=null,duo=false){
    if(p.hp>=p.maxHp)say(p,'气血已满','Health is full')
    else if(!p.flasks)say(p,'血药已尽','Out of flasks')
    else{act(p,'heal',.88);a.done=false}
-  }else if(c==='weapon'){
-   S.weapons[p.variant]=p.weapon=(p.weapon+1)%3;persist();say(p,...weapons[p.weapon])
-  }else if(c==='use')use(p)
+  }
  }
  function player(p,input,one){
   const a=state.get(p)
@@ -305,11 +382,13 @@ export function create(save=null,duo=false){
   if(one&&input.cmd){command(p,input.cmd);if(p!==s.players[p.variant])return}
   const x=clamp(finite(input.x),-1,1),z=clamp(finite(input.z),-1,1),len=hypot(x,z)
   if(a.wind&&p.sp>=min(36,p.maxSp*.32))a.wind=false
-  const walk=len>.1,angle=atan2(x,z),running=walk&&input.run&&p.sp>4&&!a.wind&&!input.block
+  const walk=len>.1,angle=atan2(x,z),running=walk&&input.run&&p.sp>4&&!a.wind
   const b=Number.isInteger(input.lock)&&s.enemies[input.lock]?.hp>0&&dist(p,s.enemies[input.lock])<=25?s.enemies[input.lock]:null
   p.lock=b?input.lock:-1
+  a.aim=Number.isFinite(input.yaw)?input.yaw:p.yaw
   if(a.repeat<=0)a.queue=''
   if(one){
+   if(input.use)requestUse(p,a)
    const cmd=cmds.find(k=>input[k])
    if(cmd){a.queue=cmd;a.repeat=.295}
   }
@@ -318,27 +397,28 @@ export function create(save=null,duo=false){
   if(p.action==='roll'&&p.u>.78&&a.queue==='attack')a.timer=0
   if(attacking.has(p.action)&&a.done&&p.u>.73&&a.queue==='roll'&&p.sp>=23)a.timer=0
   if(a.timer<=0){
-   p.yaw=b?face(p,b):walk&&!input.block?angle:Number.isFinite(input.yaw)?input.yaw:p.yaw
-   p.action=input.block?'block':walk?running?'run':'walk':'idle'
-   if(a.queue){p.camp=false;action(p,a,a.queue,input,angle,walk,running,b);if(p!==s.players[p.variant])return}
-   else if(input.block&&!a.block&&a.cool<=0&&p.sp>=4){a.parry=.178;a.cool=.435}
-   if(input.block&&a.parry>0&&a.timer<=0)p.action='parry'
-   if(a.timer<=0){
-    p.speed=walk?(input.block?2.18:running?7.73:4.73)*min(1,len):0
+   a.victim=null
+   p.yaw=b?face(p,b):walk&&a.parry<=0&&!input.parry?angle:Number.isFinite(input.yaw)?input.yaw:p.yaw
+   p.action=walk?running?'run':'walk':'idle'
+   const used=a.intent&&use(p,a)
+   if(used){
+    if(p!==s.players[p.variant])return
+    p.speed=0
+    if(a.timer<=0)p.action='idle'
+   }else if(a.queue){p.camp=false;action(p,a,a.queue,angle,walk,running,b)}
+   if(a.parry>0&&a.timer<=0){p.action='parry';p.u=1-a.parry/.185}
+   if(a.timer<=0&&!used){
+    p.speed=walk?(running?7.73:4.73)*min(1,len):0
     if(running&&s.enemies.some(e=>e.active&&dist(p,e)<22)){
      p.sp=max(0,p.sp-dt*10.5);a.regen=.39
      if(p.sp<=4)a.wind=true
     }
     if(walk)stride(p,angle,p.speed*dt)
    }
+  }else if(p.action==='backstab'){
+   backstab(p,a)
   }else if(p.action==='roll'){
    stride(p,p.yaw,dt*(p.u<.67?9.76:3.43))
-  }else if(p.action==='jump'){
-   const speed=running?7.61:4.72
-   if(walk)move(M,p,x/max(1,len)*dt*speed,z/max(1,len)*dt*speed,s.props,true)
-   a.v-=dt*29.6;p.y+=a.v*dt;a.height=p.y-a.launch.y
-   const floor=ground(M,p.x,p.y,p.z)
-   if(a.v<0&&p.y<=floor+.07&&abs(a.launch.y-floor)<3.95){p.y=floor;a.timer=0;p.action='idle'}
   }else if(p.action==='heal'){
    if(!a.done&&p.u>=.64){p.flasks--;p.hp=min(p.maxHp,p.hp+round(p.maxHp*.48));event('heal',p,p.variant);a.done=true}
   }else if(p.action==='cast'){
@@ -349,13 +429,6 @@ export function create(save=null,duo=false){
    if(p.u<=.5)stride(p,p.yaw,a.lunge*2*dt/a.len)
    if(p.u>=.55&&!a.done){a.done=true;event('swing',p,p.variant);strike(p,a)}
   }
-  if(a.launch&&(p.action!=='jump'||a.timer===0)){
-   const floor=ground(M,p.x,p.y,p.z)
-   if(abs(floor-a.launch.y)>3.95||!visible(a.launch,{x:p.x,y:floor,z:p.z})){
-    Object.assign(p,a.launch);harm(p,null,round(.18*p.maxHp),true)
-   }else p.y=floor
-   a.launch=null
-  }
   if(p.rescue&&p.action!=='cast'){
    p.rescue=0
    let q=s.players[1-p.variant]
@@ -365,14 +438,13 @@ export function create(save=null,duo=false){
     event('revive',q,q.variant)
    }
   }
-  a.block=!!input.block
-  if(a.regen<=0&&a.timer<=0)p.sp=min(p.maxSp,p.sp+dt*(input.block?14:36))
+  if(a.regen<=0&&a.timer<=0)p.sp=min(p.maxSp,p.sp+dt*36)
   if(p.hp<=0)return
   if(s.lost&&dist(p,s.lost)<2.61&&visible(p,s.lost)){
    let n=s.lost.money;S.lost=null;award(p,n);say(p,'寻回血钱','Blood coins reclaimed')
   }
   for(const o of M.props){
-   if(o.type!=='hazard'||clock%(o.period||1)>=(o.on||1)||a.inv>0||p.action==='jump'||dist(p,o)>o.radius)continue
+   if(o.type!=='hazard'||clock%(o.period||1)>=(o.on||1)||a.inv>0||dist(p,o)>o.radius)continue
    harm(p,null,round(p.maxHp*(o.damage||.14)),true)
   }
   if(p.hp>0)prompt(p)
@@ -424,7 +496,7 @@ export function create(save=null,duo=false){
    w.hit=true
    if((state.get(e).fx||0)<=clock){event('impact',w);state.get(e).fx=clock+.14}
    for(const p of s.players){
-    if(p.hp<=0||abs(p.y-w.y)>max(3,w.r*.55)||w.low&&p.action==='jump'&&p.u>.11&&p.u<.87)continue
+    if(p.hp<=0||abs(p.y-w.y)>max(3,w.r*.55))continue
     const d=xz(w,p)
     if(d>w.r||d<w.inner||d>.15&&abs(delta(face(w,p),w.yaw))>w.arc/2||!visible(e,p))continue
     harm(p,e,damage,w.red)
@@ -434,6 +506,13 @@ export function create(save=null,duo=false){
  }
  function enemy(e,i){
   const a=state.get(e),big=e.boss>=0
+  if(e.action==='pinned'){
+   const owner=a.captor
+   if(owner?.action==='backstab'&&state.get(owner).victim===e){
+    e.u=owner.u;e.flash=max(0,e.flash-dt*7);return
+   }
+   a.captor=null;a.timer=0;a.wait=.36;e.action='idle'
+  }
   tick(e,a)
   if(e.hp<=0)return
   a.wait-=dt;a.cool-=dt;a.rage-=dt;a.stagger-=dt
@@ -469,7 +548,7 @@ export function create(save=null,duo=false){
    const len=dist(q,e)
    if(q.hp<=0||len>(e.active?22:big?13:10.8)||abs(q.y-e.y)>5||dist(q,a.home)>(big?17:21))continue
    if(!e.active&&(len>(big?12.45:9.35)||!visible(e,q)))continue
-   if(!e.active&&!big&&len>1.13&&abs(delta(face(e,q),e.yaw))>1.96)continue
+   if(!e.active&&!big&&abs(delta(face(e,q),e.yaw))>1.96)continue
    const rank=len-(a.prey===q.variant&&a.rage>0?4.5:0)
    if(rank<score){p=q;score=rank;d=len}
   }
@@ -503,7 +582,7 @@ export function create(save=null,duo=false){
  }
  function separate(){
   for(const p of s.players){
-   if(p.hp<=0||['roll','jump'].includes(p.action))continue
+   if(p.hp<=0||p.action==='roll'||p.action==='backstab')continue
    for(const e of s.enemies){
     if(e.hp<=0||abs(e.x-p.x)>1.7||abs(p.y-e.y)>1.6)continue
     const overlap=(e.boss>=0?1.24:.89)-xz(p,e)
@@ -527,6 +606,7 @@ export function create(save=null,duo=false){
   }
   s.enemies.forEach(enemy)
   resolve();separate()
+  for(const p of s.players)p.rear=rearTarget(p)
  }
  function step(delta,inputs=[]){
   const len=clamp(finite(delta),0,.25),n=max(1,ceil(len*65));dt=len/n

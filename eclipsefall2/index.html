@@ -12,7 +12,7 @@
 <script src="/ggb-touch.js?v=1" data-game></script>
 <script src="/ggb-lang.js?v=2"></script>
 <script defer src="/ggb-stats.js" data-page="eclipsefall2" data-label="葬日 II"></script>
-<link rel="stylesheet" href="ink.css">
+<link rel="stylesheet" href="ink.css?v=duel2">
 </head>
 <body>
 <canvas id="world"></canvas><div id="shade"></div><canvas id="hud"></canvas>
@@ -32,5 +32,5 @@
 <footer><small id="place"></small><span id="edition">XVIII &nbsp; / &nbsp; MMXXVI</span></footer>
 </main>
 <div id="modal" hidden><section id="card" tabindex="-1"></section></div><div id="notice" hidden role="status"></div>
-<script>GGB.start({},()=>import('./main.js?v=passage1').catch(err=>{console.error(err);const note=document.getElementById('notice');note.hidden=false;note.innerText=document.documentElement.lang=='en'?'Load failed. Tap to retry.':'资源未能载入，点此重试';note.onclick=()=>location.reload()}))</script>
+<script>GGB.start({},()=>import('./main.js?v=duel2').catch(err=>{console.error(err);const note=document.getElementById('notice');note.hidden=false;note.innerText=document.documentElement.lang=='en'?'Load failed. Tap to retry.':'资源未能载入，点此重试';note.onclick=()=>location.reload()}))</script>
 </body></html>

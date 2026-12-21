@@ -2,20 +2,40 @@ const sin=Math.sin,cos=Math.cos
 const delta=(a,b)=>Math.atan2(sin(a-b),cos(a-b))
 const touch=document.querySelector('#touch'),world=document.querySelector('#world')
 export function controls({T,playing,menu,settings}){
- const keys=new Set(),hands=new Map(),ptr=new Map()
+ const keys=new Set(),holds=new Map(),ptr=new Map(),holdTime=215
  const input={yaw:Math.PI,pitch:.195,lock:-1,mobile:matchMedia('(any-pointer:coarse)').matches}
- let impulses={},sx=0,sz=0,space=0,prevWheel=0,cycle=0
+ let impulses={},sx=0,sz=0,prevWheel=0,cycle=0
  const buttons=[
- ['attack','斩','Cut',.16,.95],['roll','滚','Roll',1.67,.01],['block','架','Guard',1.69,1.63],
- ['jump','跃','Leap',.07,2.62],['lock','锁','Lock',1.29,2.92],['use','取','Act',2.88,1.09],
- ['heal','药','Heal',-1,3.4],['weapon','换','Arm',-2.25,3.4]]
- touch.innerHTML='<div id="stick"><i></i></div>'+buttons.map(([key,zh,en,x,y])=>'<button data-k="'+key+'" style="'+(x>=0?'right:calc(var(--r) + '+x+' * var(--u))':'left:calc(var(--l) + '+(-x-1)+' * var(--u))')+';bottom:calc(var(--b) + '+y+' * var(--u))">'+T(zh,en)+'</button>').join('')
+ ['attack','斩','Cut',.16,.95],['roll','滚','Roll',1.67,.01],['parry','弹','Parry',1.69,1.63],
+ ['lock','锁','Lock',1.29,2.92],['use','取','Act',2.88,1.09],
+ ['heal','药','Heal',-1,3.4]]
+ touch.innerHTML='<button id="interact" hidden></button><div id="stick"><i></i></div>'+buttons.map(([key,zh,en,x,y])=>'<button data-k="'+key+'" style="'+(x>=0?'right:calc(var(--r) + '+x+' * var(--u))':'left:calc(var(--l) + '+(-x-1)+' * var(--u))')+';bottom:calc(var(--b) + '+y+' * var(--u))">'+T(zh,en)+'</button>').join('')
  const stick=touch.querySelector('#stick'),thumb=stick.firstChild,use=touch.querySelector('[data-k=use]')
+ const cut=touch.querySelector('[data-k=attack]')
+ const hint=touch.querySelector('#interact'),roll=touch.querySelector('[data-k=roll]')
+ use.hidden=true
  document.body.classList.toggle('mobile',input.mobile)
- const bind={KeyJ:'attack',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyC:'weapon',KeyK:'roll',KeyX:'jump',KeyL:'jump'}
+ // A single threshold separates roll and sprint. Cancelling a touch never rolls.
+ function down(id,at){holds.set(id,{at,since:performance.now()})}
+ function up(id,at,cancelled=false){
+  const start=holds.get(id)
+  holds.delete(id)
+  if(start!=null&&!cancelled&&!start.sprinting&&at-start.at<holdTime&&playing())trigger('roll')
+  if(!holds.size)roll.classList.remove('sprint')
+ }
+ const bind={KeyJ:'attack',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyF:'parry'}
  function trigger(k){
   if(k==='lock')cycle=input.lock>=0?-1:1
-  else impulses[k]=true
+  else {
+   impulses[k]=true
+   if(k==='use'&&input.mobile){
+    for(const node of [hint,use]){
+     node.classList.remove('respond')
+     void node.offsetWidth
+     node.classList.add('respond')
+    }
+   }
+  }
  }
  function move(e){
   const entry=ptr.get(e.pointerId)
@@ -35,19 +55,19 @@ export function controls({T,playing,menu,settings}){
   if(!playing())return
   if(e.pointerType==='touch'&&!input.mobile){input.mobile=true;document.body.classList.add('mobile')}
   const node=e.target.closest('button,#stick')||world
-  let id=node.dataset.k||node.id
+  let id=node===hint?'use':node.dataset.k||node.id
   if(node===world){
    id='aim'
    if(e.pointerType==='mouse'){
     if(e.button===1)trigger('lock')
-    else if(e.button===2)hands.set(e.pointerId,'block')
+    else if(e.button===2)trigger('parry')
     else if(e.button===0){
      if(!document.pointerLockElement&&world.requestPointerLock&&!input.mobile)try{world.requestPointerLock()?.catch(()=>{})}catch{}
      trigger('attack')
     }
    }
   }else if(id!=='stick'){
-   if(id==='block')hands.set(e.pointerId,id)
+   if(id==='roll')down(e.pointerId,e.timeStamp)
    else trigger(id)
    node.classList.add('pressed')
   }
@@ -59,14 +79,19 @@ export function controls({T,playing,menu,settings}){
  function release(e){
   const p=ptr.get(e.pointerId)
   if(p?.id==='stick'){sx=sz=0;thumb.style.transform=''}
-  p?.node.classList.remove('pressed');ptr.delete(e.pointerId);hands.delete(e.pointerId)
+  if(p?.id==='roll')up(e.pointerId,e.timeStamp,e.type!=='pointerup')
+  p?.node.classList.remove('pressed');ptr.delete(e.pointerId)
  }
  world.oncontextmenu=e=>e.preventDefault()
  world.onpointerdown=touch.onpointerdown=press
+ // VoiceOver and keyboard activation can deliver click without a pointer.
+ for(const node of [use,hint])node.onclick=e=>{
+  if(!e.detail&&!e.pointerType&&playing()&&!node.hidden)trigger('use')
+ }
  addEventListener('pointermove',move)
  for(let ev of ['pointerup','pointercancel','lostpointercapture'])addEventListener(ev,release)
  world.addEventListener('wheel',e=>{if(playing()&&performance.now()-prevWheel>190){
-  if(input.lock>=0)cycle=2;else trigger('weapon')
+  if(input.lock>=0)cycle=2
   prevWheel=performance.now()
  }},{passive:true})
  addEventListener('keydown',e=>{
@@ -76,18 +101,17 @@ export function controls({T,playing,menu,settings}){
   if(!playing())return
   if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(k))e.preventDefault()
   keys.add(k)
-  if(k==='Space')space=performance.now()
+  if(k==='Space'||k==='KeyK')down(k,e.timeStamp)
   if(bind[k])trigger(bind[k])
  })
  addEventListener('keyup',e=>{
   keys.delete(e.code)
-  if(e.code==='Space'){
-   if(space&&performance.now()-space<230&&playing())trigger('roll')
-   space=0
-  }
+  if(e.code==='Space'||e.code==='KeyK')up(e.code,e.timeStamp)
  })
  function clear(){
-  space=sx=sz=cycle=0;impulses={};keys.clear();hands.clear();ptr.clear()
+  sx=sz=cycle=0;impulses={};keys.clear();holds.clear();ptr.clear()
+  roll.classList.remove('sprint')
+  use.hidden=hint.hidden=true
   thumb.style.transform=''
   touch.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))
   if(document.pointerLockElement)document.exitPointerLock?.()
@@ -123,11 +147,21 @@ export function controls({T,playing,menu,settings}){
   if(len<.13)f=r=0
   else if(len>1){f/=len;r/=len}
   const {yaw,lock}=input
-  const run=!!(key('ShiftLeft')||key('ShiftRight')||space&&performance.now()-space>215||Math.hypot(sx,sz)>.93)
-  const block=!!(key('KeyF')||hands.size)
-  use.hidden=!p.prompt
-  if(p.prompt){let title=p.target==='revive'?T('救','Aid'):p.target==='fire'?T('息','Rest'):T('用','Act');if(use.textContent!==title)use.textContent=title}
-  return {x:sin(yaw)*f-cos(yaw)*r,z:cos(yaw)*f+sin(yaw)*r,yaw,lock,block,run}
+  let run=!!(key('ShiftLeft')||key('ShiftRight'))
+  for(const start of holds.values())if(performance.now()-start.since>=holdTime){run=true;start.sprinting=true}
+  roll.classList.toggle('sprint',run&&len>=.13)
+  const ready=p.rear>=0&&p.hp>0
+  const label=ready?T('背刺','Stab'):T('斩','Cut')
+  if(cut.textContent!==label){cut.textContent=label;cut.classList.toggle('rear',ready)}
+  const available=!!(p.prompt&&p.hp>0)
+  if(use.hidden===available)use.hidden=hint.hidden=!available
+  if(available){
+   const title=p.target==='revive'?T('救','Aid'):p.target==='fire'?T('息','Rest'):T('用','Act')
+   const caption=Array.isArray(p.prompt)?T(...p.prompt):p.prompt
+   if(use.textContent!==title)use.textContent=title
+   if(hint.textContent!==caption){hint.textContent=caption;use.setAttribute('aria-label',caption)}
+  }
+  return {x:sin(yaw)*f-cos(yaw)*r,z:cos(yaw)*f+sin(yaw)*r,yaw,lock,run}
  }
  input.take=()=>{const a=impulses;impulses={};return a}
  return input

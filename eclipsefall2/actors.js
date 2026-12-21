@@ -702,7 +702,7 @@ export function actor(kind,variant=0){
    flask.visible=true;flask.position.set(0,-.074,.041)
    flask.scale.setScalar(min(1,u*4));flask.rotation.z=.37*u
  }
- let stride=.2+variant*.15,last=0,prevX,prevZ,forward=1,strafe=0
+ let stride=.2+variant*.15,last=0,prevX,prevZ,forward=1,strafe=0,wasPinned=false
  function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0}={}){
    let w=isPlayer?weapon:style.weapon
    armament(w)
@@ -720,21 +720,34 @@ export function actor(kind,variant=0){
    stride+=dt*min(15.6,4.25+1.63*abs(speed)/s)*moving
    let step=sin(stride)*moving,lift=cos(stride),breath=sin(t*2.6+variant),fury=phase===2?1:0
    let dead=action==='dead'?ease(u):0,rolling=action==='roll',roll=rolling?sin(PI*u):0
-   let flinch=action==='hurt'?sin(PI*u):0,drink=action==='heal'?sin(PI*u):0,jump=action==='jump'?sin(PI*u):0
+   let flinch=action==='hurt'?sin(PI*u):0,drink=action==='heal'?sin(PI*u):0
+   // 1.05 s execution. Plant the front foot, drive through at .44, hold,
+   // then tear the blade free at .72. The victim keeps this pose into death.
+   const stabbing=action==='backstab',pinned=action==='pinned'
+   if(!dead&&action!=='dead')wasPinned=pinned
+   const stab=stabbing?ease(u/.245)*(1-ease((u-.795)/.205)):0
+   const drive=stabbing?ease((u-.391)/.112)*(1-ease((u-.653)/.117)):0
+   const wrench=stabbing?ease((u-.553)/.106)*(1-ease((u-.731)/.133)):0
+   const recoil=stabbing?ease((u-.701)/.108)*(1-ease((u-.809)/.191)):0
+   const pin=pinned?ease(u/.268)*(1-ease((u-.792)/.208)):wasPinned?1-ease(u/.32):0
+   const jolt=pin*(pinned?ease((u-.428)/.049)*(1-ease((u-.492)/.156)):1-ease(u/.198))
+   const fold=pin*(pinned?ease((u-.435)/.164):ease(u/.16))
+   const parrying=action==='parry'
+   const flick=parrying?ease(u/.186)*(1-ease((u-.689)/.311)):0,sweep=parrying?ease((u-.101)/.583):0
    let slash=action==='attack'||action==='spin',thrust=action==='thrust',slam=action==='slam',cast=action==='cast',spin=action==='spin'
    const kneel=isPlayer&&cast?ease(u/.225)*(1-ease((u-.79)/.21)):0
    if(isPlayer)cast=false
-   let block=action==='block'||action==='parry'?1:0,release=ease((u-.377)/.337)
+   let release=ease((u-.377)/.337)
    let attack=slash||thrust||slam||cast,wind=attack?ease(u/.295)*(1-ease((u-.731)/.269)):0
    let strike=wind*release,charge=wind-strike,lunging=wind*sin(release*PI),liftArm=(cast||slam)?charge:0
    let kick=(.44+.22*run)*step*forward,cut=slash?wind*(release*2-1):0
    let bob=abs(lift)*(.029+.032*run)*moving
-   pelvis.position.set(.032*step,hipY-.018+bob-.039*moving-.316*kneel-.072*roll-.727*dead-.063*wind-.068*flinch,0)
+   pelvis.position.set(.032*step,hipY-.018+bob-.039*moving-.316*kneel-.072*roll-.727*dead-.063*wind-.068*flinch-.082*stab-.109*fold-.044*flick,.076*drive-.085*recoil+.047*jolt)
    pelvis.rotation.set((rolling?TAU*ease(u):0)+dead*1.527,spin?TAU*ease((u-.132)/.41):.16*step+.246*cut,.057*step)
-   chest.rotation.set(.079+run*.209+.017*breath+.38*flinch-.131*charge+.155*strike+.831*roll-.111*drink+.424*kneel,
-     -.214*step+.473*cut-.348*(thrust?charge:0)+.421*(thrust?strike:0)+.22*block,
-     -.076*step-.102*wind-.197*flinch-.126*roll)
-   neck.rotation.set(-.08-.13*run-.023*breath+.223*flinch+.516*roll-.414*drink+.218*kneel,-chest.rotation.y*.8+.033*sin(t*1.38),.055*step)
+   chest.rotation.set(.079+run*.209+.017*breath+.38*flinch-.131*charge+.155*strike+.831*roll-.111*drink+.424*kneel+.153*drive-.119*recoil+.174*pin-.236*jolt+.405*fold,
+     -.214*step+.473*cut-.348*(thrust?charge:0)+.421*(thrust?strike:0)+flick*(.426-.916*sweep)-.41*stab+.579*drive-.246*recoil+.113*pin,
+     -.076*step-.102*wind-.197*flinch-.126*roll+.116*stab-.164*wrench+.171*jolt-.13*fold)
+   neck.rotation.set(-.08-.13*run-.023*breath+.223*flinch+.516*roll-.414*drink+.218*kneel+.124*stab-.381*jolt+.186*fold,-chest.rotation.y*.8+.033*sin(t*1.38),.055*step)
    if(style.serpent||style.beast){
      const lunge=style.serpent?.218:.549,flex=sin(2.1*t+variant)
      pelvis.position.y=hipY-(style.serpent?.035:.191)-.033*step-.51*dead
@@ -759,14 +772,14 @@ export function actor(kind,variant=0){
      chest.scale.set(.937,1.104,.917)
      neck.rotation.z+=.209*sin(t+variant)
    }
-   hair.rotation.set(.135+.115*moving+.271*run+.068*sin(t*5)+.221*roll,.109*breath,.122*step-.111*cut)
-   cape.rotation.set(.094+.245*moving+.278*run+.034*sin(t*4.1)+.338*roll+.179*jump,.139*sin(t*2.1)+.331*cut,.095*step-.163*cut)
-   apron.rotation.set(-.11-.171*abs(step)-.153*run-.491*roll-.21*jump-.145*wind,.137*step,.138*step)
+   hair.rotation.set(.135+.115*moving+.271*run+.068*sin(t*5)+.221*roll+.313*drive+.22*jolt,.109*breath,.122*step-.111*cut)
+   cape.rotation.set(.094+.245*moving+.278*run+.034*sin(t*4.1)+.338*roll+.274*drive+.18*jolt,.139*sin(t*2.1)+.331*cut,.095*step-.163*cut)
+   apron.rotation.set(-.11-.171*abs(step)-.153*run-.491*roll-.185*stab-.145*wind,.137*step,.138*step)
    for(let j=0;j<2;j++){
      let side=j*2-1,i=12+3*j
-     let bend=.46+max(0,-lift*side)*moving*(.651+.58*run)+kneel*(j?1.211:1.488)+.316*wind+.843*roll+jump*(j?.861:.43)
+     let bend=.46+max(0,-lift*side)*moving*(.651+.58*run)+kneel*(j?1.211:1.488)+.316*wind+.843*roll+.308*stab+.488*fold+.172*flick
      if(style.beast||style.face===11)bend+=.81
-     let lean=side*kick-bend*.49+side*wind*.355-1.139*roll+dead*.511+side*jump*.234+side*.391*kneel
+     let lean=side*kick-bend*.49+side*wind*.355-1.139*roll+dead*.511+side*(.34*stab+.102*flick+.181*pin)+side*.391*kneel
      rig[i].rotation.set(lean,side*.146,side*(.122+.105*wind+.051*roll-.382*strafe*step))
      rig[i+1].rotation.x=bend
      rig[i+2].rotation.x=-(lean+bend)*.69+.118*run
@@ -791,20 +804,43 @@ export function actor(kind,variant=0){
      z=lerp(z,.233+.344*release,wind)
      yaw=lerp(yaw,cast?-.313:.042,wind);pitch=lerp(pitch,-2.08+2.68*(slam?ease((u-.325)/.324):release),wind)
    }
-   if(block){
-     x=lerp(x,-.332,block);y=lerp(y,1.221,block);z=lerp(z,.516,block)
-     pitch=lerp(pitch,-.463,block);yaw=lerp(yaw,1.493,block)
+   if(flick){
+     // The cutting edge turns outward during a short cross-body beat.
+     x=lerp(x,.028-.529*sweep,flick);y=lerp(y,1.151+.361*sweep,flick);z=lerp(z,.525+.124*sin(PI*sweep),flick)
+     pitch=lerp(pitch,-.846+.602*sweep,flick);yaw=lerp(yaw,1.084-1.875*sweep,flick);bank+=1.49*flick
    }
+   if(pin){
+     x=lerp(x,-.493-.235*jolt,pin);y=lerp(y,1.077+.341*jolt-.132*fold,pin);z=lerp(z,.208-.338*jolt,pin)
+     pitch=lerp(pitch,.31-.56*jolt,pin);yaw=lerp(yaw,-1.164-.594*jolt,pin)
+   }
+   if(stab){
+     // Resolve the grip in actor space so the lateral torso twist never
+     // redirects the point away from the spine. Choke up on the polearm.
+     const back=w===1?.266:w===2?.117:0
+     v.set(-.341+.207*drive-.119*recoil,1.072+.106*drive+.043*wrench,-.252-back+.791*drive-.068*recoil)
+     v.sub(pelvis.position).applyQuaternion(q.copy(pelvis.quaternion).invert())
+     v.sub(chest.position).applyQuaternion(q.copy(chest.quaternion).invert())
+     x=lerp(x,v.x,stab);y=lerp(y,v.y+hipY+.045,stab);z=lerp(z,v.z,stab)
+     pitch=lerp(pitch,-.198-.202*drive+.155*wrench,stab)
+     yaw=lerp(yaw,.692-.643*drive-.638*recoil,stab)
+     bank+=stab*.451+wrench*.91
+   }
+   if(isPlayer)bladeMesh.position.z=w===2?-.321*stab:0
    if(rolling){x-=.118*roll;y+=.132*roll;z+=.047*roll;pitch-=.217*roll;yaw-=1.074*roll}
    if(style.beast){x=lerp(-.29,x,wind);y=lerp(.891+.099*step,y,wind);z=lerp(.277-.243*step,z,wind)}
    if(kneel){x=lerp(x,-.476,kneel);y=lerp(y,1.159,kneel);yaw=lerp(yaw,-1.865,kneel)}
    hand(0,x,y,z)
    rig[18].rotation.set(pitch,yaw,bank,'YXZ')
    let X=.311+.067*run,Y=.941+.173*run+.063*breath+.101*step,Z=.268+.327*step
-   if(w===1||w===2||w===8||w===9||block){
-      v.set(0,0,block?.474:-.188).applyQuaternion(rig[18].quaternion).add(rig[18].position)
+   if(w===1||w===2||w===8||w===9){
+      v.set(0,0,w===2&&stab?.033+.147*stab:-.188).applyQuaternion(rig[18].quaternion).add(rig[18].position)
       X=v.x;Y=v.y+hipY+.045;Z=v.z
    }else if(attack){X=lerp(X,cast?.594:.479,wind);Y=lerp(Y,1.269+.48*liftArm,wind);Z=lerp(Z,cast?.252:.117-.171*release,wind)}
+   if(stab){
+     X=lerp(X,.154,stab);Y=lerp(Y,1.427+.129*drive-.169*recoil,stab);Z=lerp(Z,.631-.391*recoil,stab)
+   }
+   if(pin){X=lerp(X,.458+.211*jolt,pin);Y=lerp(Y,.877+.544*jolt,pin);Z=lerp(Z,.111-.171*jolt+.241*fold,pin)}
+   if(flick&&w===0){X=lerp(X,.392,flick);Y=lerp(Y,1.391,flick);Z=lerp(Z,.209-.431*sweep,flick)}
    if(drink){raiseFlask(drink);X=lerp(X,.047,drink);Y=lerp(Y,1.686,drink);Z=lerp(Z,.171,drink)}
    else if(flask)flask.visible=false
    if(kneel){X=lerp(X,.114,kneel);Y=lerp(Y,.919,kneel);Z=lerp(Z,.459,kneel)}

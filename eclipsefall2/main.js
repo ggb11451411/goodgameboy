@@ -1,9 +1,9 @@
-import {create} from './sim.js'
+import {create} from './sim.js?v=duel2'
 import {titles,level} from './levels.js'
-import {controls} from './controls.js'
-import {viewport} from './view.js'
+import {controls} from './controls.js?v=duel2'
+import {viewport} from './view.js?v=duel2'
 import {sound} from './sound.js'
-import {interface2D,mapDraw} from './hud.js'
+import {interface2D,mapDraw} from './hud.js?v=duel2'
 import {remembered,connect} from './net.js'
 import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
@@ -88,21 +88,21 @@ function epilogue(){
 function guide(){
  const touch=aim.mobile
  const help=touch?[
- ['左侧摇杆推满疾跑，右侧拖动转向','Push the stick fully to sprint. Drag the right side to turn.'],
- ['斩 · 连击 / 背刺　 架 · 格挡 / 瞬间弹反','Cut for combos or a backstab. Hold Guard to block, tap just before impact to parry.'],
- ['滚 · 翻滚　跃 · 跳跃　锁 · 锁定　药 · 喝药','Roll to evade, Leap over low attacks. Lock faces your target. Heal uses a flask.'],
- ['换 · 切换武器　靠近物品按「用」互动','Arm cycles weapons. Tap Act to interact, Aid to revive, Rest at a fire.']
+ ['左摇杆走路，推满也不耗精。右侧拖动转向。','Move with the stick. Even at full tilt, walking costs no stamina. Drag to turn.'],
+ ['斩 · 连击和背刺　弹 · 迎击瞬间轻点弹反','Cut for combos or a backstab. Tap Parry just before impact.'],
+ ['轻点「滚」翻滚，按住并移动疾跑。锁 · 锁定　药 · 喝药','Tap Roll to evade, hold it while moving to sprint. Lock faces your target. Heal uses a flask.'],
+ ['点屏幕中央的提示或「用」互动。点「息」休整，点「救」救援。','Tap the on-screen prompt or Act to interact, Aid to revive, Rest at a fire.']
  ]:[
  ['移动 / 视角','Move / Camera','WASD  /  '+T('鼠标或拖动','Mouse or drag')],
- ['斩击 / 弹反格挡','Cut / Parry & block',T('左键 J  /  右键 F','LMB J  /  RMB F')],
- ['翻滚 / 疾跑','Roll / Sprint',T('轻点空格或 K  /  长按空格或 Shift','Tap Space or K  /  Hold Space or Shift')],
+ ['斩击 / 弹反','Cut / Parry',T('左键 J  /  右键 F','LMB J  /  RMB F')],
+ ['翻滚 / 疾跑','Roll / Sprint',T('轻点空格或 K  /  长按空格、K 或 Shift','Tap Space or K  /  Hold Space, K or Shift')],
  ['锁定 / 换目标','Lock / Cycle',T('Q  /  滚轮','Q  /  Wheel')],
- ['喝药 / 切换武器 / 跳跃','Heal / Weapon / Jump','R   /   C   /   X'],
+ ['喝药','Heal','R'],
  ['互动 · 救援 / 地图 / 菜单','Interact & revive / Map / Menu','E   /   M   /   P']
  ]
  dialog('guide','THE EXECUTIONER',guideLabel,(touch?help.map(a=>p(tr(a))).join(''):'<div class="keys">'+help.map(a=>'<span>'+tr(a)+'</span><b>'+a[2]+'</b>').join('')+'</div>')+
- p(T('从背后近身斩击可背刺。疾跑或翻滚后立刻斩击，招式会变。迎击瞬间按下格挡能弹反，打满敌人的金色架势条后近身处决。','Cut from behind to backstab. Attack out of a sprint or roll for a different strike. Time a block to parry. Fill enemy posture, then cut up close to execute.'))+
- p(T('金色可挡，红色不可挡，青边可跳过。看准收圈瞬间翻滚。药瓶有限，慎入血池。','Guard gold strikes. Roll clear of red ones. Jump over teal edges. Time your dodge for the closing ring. Avoid pools of blood.'))+
+ p(T('靠近小怪背后，出现「背刺」时按斩击。疾跑和翻滚后接斩可变招。打满敌人金色架势条后，近身斩击处决。','Approach a lesser enemy from behind. Attack at the Backstab prompt. Attack out of a sprint or roll for a different strike. Break enemy posture, then cut up close to execute.'))+
+ p(T('金色可弹反，长按不会持续防御。红色攻击不能弹，收圈时翻滚避开。','Parry gold strikes with a single tap. Holding gives no extra protection. Roll through red strikes as the ring closes.'))+
  p(T('追踪赤白印，绕到门背后开捷径。每狱有两位主线和一位隐藏狱主。击败后场内生火，休整会复活杂兵。死亡后回到遗落处取回血钱。','Seek the seals. Open shortcuts from behind. Each court holds two wardens and a hidden hunt. Victory lights a fire. Resting brings mobs back. Return to the site of death to reclaim coins.'))+
  p(T('双人须一起休整、过境。靠近倒下的同伴互动，留在身边直到救起。进度存于房主当前浏览器，单人另存。','Rest and travel together. Interact near a fallen ally and stay close to revive. Co-op progress stays in the host browser, separate from solo.'))+rows(goBack()),true)
 }
@@ -205,16 +205,17 @@ function solo(fresh=false){
 }
 // Clients send held directions plus a short reliable queue for edge actions.
 // The host acknowledges only commands already consumed by a simulation tick.
-const idle=()=>({x:0,z:0,yaw:Math.PI,run:false,block:false,lock:-1})
+const idle=()=>({x:0,z:0,yaw:Math.PI,run:false,lock:-1})
 let remote=idle(),local=idle(),received=0,ack=0,serial=0,q=[],peerEpoch=0
-const keys=['attack','heal','jump','roll','weapon','use']
+const keys=['attack','heal','parry','roll','use']
 function held(a){
  const clamp=n=>Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0
- return {x:clamp(a.x),z:clamp(a.z),yaw:Number.isFinite(a.yaw)?a.yaw:Math.PI,block:!!a.block,run:!!a.run,lock:Number.isInteger(a.lock)&&a.lock>=0&&a.lock<g.s.enemies.length?a.lock:-1}
+ return {x:clamp(a.x),z:clamp(a.z),yaw:Number.isFinite(a.yaw)?a.yaw:Math.PI,run:!!a.run,lock:Number.isInteger(a.lock)&&a.lock>=0&&a.lock<g.s.enemies.length?a.lock:-1}
 }
 function command(a){
  let obj={}
  for(const k of keys)if(a[k]===true)obj[k]=true
+ if((obj.roll||obj.parry||obj.attack)&&a.dir&&typeof a.dir==='object')Object.assign(obj,held(a.dir))
  if(typeof a.cmd==='string'&&/^(up|warp):[0-9]{1,2}$/.test(a.cmd))obj.cmd=a.cmd
  return obj
 }
@@ -315,11 +316,16 @@ function tick(now){
  if(net?.blocked&&!wasBlocked){aim.clear();remote=idle();q=[]}
  wasBlocked=frozen
  const a=running()?aim.frame(s,p,dt):{...idle(),yaw:p.yaw}
- if(id&&local&&(a.block!==local.block||a.run!==local.run||Math.abs(a.x-local.x)+Math.abs(a.z-local.z)>.55)){local=a;net.flush()}
  const press=aim.take()
  if(id){
+  // Submit movement and the tap together, including its original direction.
+  let urgent=a.run!==local.run||Math.abs(a.x-local.x)+Math.abs(a.z-local.z)>.55
   local=a
-  if(!frozen&&Object.keys(press).length&&q.length<12){q.push({...press,n:++serial});net.flush()}
+  if(!frozen&&Object.keys(press).length&&q.length<12){
+   q.push({...press,dir:press.roll||press.parry||press.attack?a:undefined,n:++serial})
+   urgent=true
+  }
+  if(urgent)net.flush()
  }else if(!frozen){
   Object.assign(pending,press)
   clock+=dt

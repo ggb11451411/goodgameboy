@@ -51,6 +51,14 @@ export function interface2D(canvas,T,en){
    const e=s.enemies[i];if(e.hp<=0)continue
    const d=hypot(p.x-e.x,p.y-e.y,p.z-e.z),locked=i===aim.lock
    if(e.boss>=0&&e.active&&d<closest){boss=e;closest=d}
+   if(i===p.rear){
+    const pt=label(e,2.38)
+    if(pt){
+     const y=max(45,pt[1]-26)
+     diamond(pt[0],y+13,4,gold)
+     text(mob?T('背刺','BACKSTAB'):T('背刺 · 斩击','BACKSTAB · Cut'),pt[0],y,16,'#ffdb94')
+    }
+   }
    if(d>20||!locked&&!e.active&&e.hp>=e.maxHp)continue
    let pt=label(e,e.boss>=0?3.6:2.42)
    if(pt&&e.boss<0){
@@ -67,10 +75,10 @@ export function interface2D(canvas,T,en){
   for(const n of nums){
    n.life-=dt*1.18
    if(n.life<=0)continue
-   const point=label(n,1.48+(1-n.life)*1.6)
+   const point=label(n,(n.type==='gain'?2.32:1.48)+(1-n.life)*1.6)
    if(!point)continue
    c.globalAlpha=min(1,n.life*3)
-   text((n.type==='gain'?'+':'')+n.value,point[0],point[1],n.type==='crit'?30:18,n.type==='hurt'?'#ff7964':n.type==='hit'?paper:gold)
+   text((n.type==='crit'&&n.text?txt(n.text,en)+'  ':n.type==='gain'?'+':'')+n.value,point[0],point[1]-(n.type==='gain'?12:0),n.type==='crit'?(small?24:30):18,n.type==='hurt'?'#ff7964':n.type==='hit'?paper:gold)
    c.globalAlpha=1
   }
   nums=nums.filter(n=>n.life>0)
@@ -106,10 +114,10 @@ export function interface2D(canvas,T,en){
    bar(bx,by,len,small?6:10,boss.hp/boss.maxHp,'#92211c','#ff8961')
    bar(bx,by+(small?12:17),len,3,boss.poise/boss.maxPoise,'#c88a48','#ffe6a1')
   }
-  if(aim.lock<0&&!mob&&!boss&&w>800)text(T('WASD  移动     空格  滚 / 疾跑     J  斩击     F  弹反     Q  锁定     X  跳     R  药     E  互动     C  换武器     M  地图','WASD  Move     Space  Roll / Sprint     J  Cut     F  Parry     Q  Lock     X  Jump     R  Heal     E  Interact     C  Weapon     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
-  if(p.prompt&&p.hp>0){
-   const y=h*(portrait?.65:small?.79:.82),b=min(440,w*(mob?.51:.86))
-   band(y,b,34);text((mob?'':'[ E ]    ')+txt(p.prompt,en),w/2,y+5,small?14:16,gold,'center',b*.92)
+  if(aim.lock<0&&!mob&&!boss&&w>800)text(T('WASD  移动     空格  滚 / 疾跑     J  斩击     F  弹反     Q  锁定     R  药     E  互动     M  地图','WASD  Move     Space  Roll / Sprint     J  Cut     F  Parry     Q  Lock     R  Heal     E  Interact     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
+  if(!mob&&p.prompt&&p.hp>0){
+   const y=h*(portrait?.65:small?.79:.82),b=min(440,w*.86)
+   band(y,b,34);text('[ E ]    '+txt(p.prompt,en),w/2,y+5,small?14:16,gold,'center',b*.92)
   }
   if(boss&&chapter&&!chapter.red)chapter=null
   if(chapter){
