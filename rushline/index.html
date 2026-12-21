@@ -10,14 +10,27 @@
 <link rel="icon" href="./favicon.svg">
 <link rel="stylesheet" href="./game.css">
 <link rel="preload" href="./duo.webp" as="image">
+<style>
+.ggb-home{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 13px;pointer-events:auto;touch-action:manipulation;white-space:nowrap;font:700 14px/1.2 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;text-decoration:none;background:#11131edb;border:1px solid #ffffff66;box-shadow:0 2px 8px #0002;cursor:pointer;letter-spacing:.02em}
+.ggb-home svg{width:18px;height:18px;flex:none}
+.ggb-home:hover,.ggb-home:focus-visible{border-color:currentColor;filter:brightness(1.15)}
+.ggb-home:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-height:500px),(max-width:500px){.ggb-home{min-height:36px;padding:0 10px;gap:5px;font-size:13px}.ggb-home svg{width:16px;height:16px}}
+a.brand.ggb-home{border-radius:30px;background:#110f26dc;border:1px solid #fff6;gap:8px;font-size:14px;padding:0 12px;color:#fff;letter-spacing:.04em}
+a.brand .home-icon{color:#ffcf28;width:18px;height:18px}
+a.brand .mark{width:3.5em;height:1.2em}
+#panel #ggbExit{display:inline-flex;align-items:center;color:#ffcf28;background:transparent;border-color:transparent;box-shadow:none;margin-top:.55em;min-height:38px;touch-action:manipulation}
+@media(max-width:370px){a.brand.ggb-home{gap:5px;font-size:13px;padding-inline:8px}}
+@media(orientation:landscape) and (max-height:490px){a.brand.ggb-home{min-height:34px}#panel #ggbExit{margin-top:.25em;min-height:33px}}
+</style>
 </head>
 <body>
 <div id="app">
  <section id="lobby" aria-label="游戏大厅">
   <div id="art"></div><div id="shade"></div><div id="drift"></div>
-  <a class="brand" href="/" aria-label="返回 Good Game Boy 游戏大厅"><svg viewBox="0 0 126 37" aria-label="Good Game Boy" role="img"><g transform="translate(10) skewX(-15)" fill="currentColor" stroke="none">
+  <a class="brand ggb-home" href="/" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg class="home-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><svg class="mark" viewBox="0 0 126 37" aria-label="Good Game Boy" role="img"><g transform="translate(10) skewX(-15)" fill="currentColor" stroke="none">
     <path id="gg" d="M7 0H36V9H12V27H25V22H17V15H36V36H6L0 30V7Z"/><use href="#gg" x="40"/><path fill="#ffcd27" fill-rule="evenodd" d="M80 0H111L117 6V14L113 18L117 22V30L111 36H80ZM92 8V14H105V8ZM92 21V28H105V21Z"/>
-   </g></svg><i></i><span>双人联机跑酷</span></a>
+   </g></svg><span>首页</span></a>
   <main id="start">
    <h1><img src="./rush.svg" alt="疾影 RUSHLINE" draggable="false"></h1>
    <nav id="actions">
@@ -51,5 +64,5 @@
  <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true" aria-labelledby="heading"></div></section>
  <div id="toast" role="status" hidden></div>
 </div>
-<script type="module" src="./game.js"></script>
+<script type="module" src="./game.js?v=ggb-home-1"></script>
 </body></html>

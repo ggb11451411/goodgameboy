@@ -272,6 +272,17 @@ kbd{display:flex;justify-content:center;align-items:center;border:1px solid #f5d
 #rename{max-width:11em;overflow:hidden}
 @media(max-height:470px){#naming{padding:14px 23px 4px}#nameTitle{font-size:23px;margin:0 0 5px}#naming .sign{display:none}#nameHelp{margin-bottom:10px}#nameHint{margin:4px 0 9px}#nickname{padding:7px 0}#naming #nameSave{min-height:39px}#naming .minor{margin:0}}
 @media(max-width:480px){#contact{gap:8px;padding:0 9px}#contact button:after{margin-left:8px}}
+.ggb-home{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 13px;pointer-events:auto;touch-action:manipulation;white-space:nowrap;font:700 14px/1.2 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;text-decoration:none;background:#11131edb;border:1px solid #ffffff66;box-shadow:0 2px 8px #0002;cursor:pointer;letter-spacing:.02em}
+.ggb-home svg{width:18px;height:18px;flex:none}
+.ggb-home:hover,.ggb-home:focus-visible{border-color:currentColor;filter:brightness(1.15)}
+.ggb-home:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-height:500px),(max-width:500px){.ggb-home{min-height:36px;padding:0 10px;gap:5px;font-size:13px}.ggb-home svg{width:16px;height:16px}}
+.ggb-home{color:#ffdfa3;background:#100e1bea;border-radius:5px;border-color:#e9c78d94}
+#naming .minor{gap:clamp(10px,4vw,24px);flex-wrap:wrap}
+#naming .ggb-home{background:none;border:0;box-shadow:none;padding:0}
+#naming:has(#nameCancel:not([hidden])) .ggb-home{display:none}
+#gateHome{position:absolute;top:max(2.5dvh,env(safe-area-inset-top),10px);left:max(3vw,env(safe-area-inset-left),10px);z-index:6}
+@media(max-width:400px){#tools{gap:5px}#tools .ggb-home{padding:0 7px}#loadRun{padding:0 .4em}}
 </style>
 </head>
 <body>
@@ -283,7 +294,7 @@ kbd{display:flex;justify-content:center;align-items:center;border:1px solid #f5d
   <label class="entry"><input id="nickname" aria-label="玩家名号" aria-describedby="nameHint" type="text" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" enterkeyhint="done" placeholder="输入名号"><span id="lengthMark">0 / 12</span></label>
   <div id="nameHint" aria-live="polite"></div>
   <button id="nameSave" type="submit">确认名号</button>
-  <div class="minor"><button id="anonymous" type="button">匿名出发</button><button id="nameCancel" type="button" hidden>取消</button></div>
+  <div class="minor"><button id="anonymous" type="button">匿名出发</button><button id="nameCancel" type="button" hidden>取消</button><a href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a></div>
  </form>
 </dialog>
 
@@ -310,7 +321,9 @@ kbd{display:flex;justify-content:center;align-items:center;border:1px solid #f5d
   <button class="art" data-k="art" aria-label="副技"></button><button class="potion" data-k="potion" aria-label="喝药"></button><button class="jump" data-k="jump" aria-label="二段跳"></button><button class="slash" data-k="slash" aria-label="斩击"></button>
   <button class="dash" data-k="dash" aria-label="闪避"></button><button class="guard" data-k="guard" aria-label="弹反"></button><button class="skill" data-k="skill" aria-label="一闪"></button>
  </div>
+ <a hidden id="gateHome" href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a>
  <div id="tools">
+  <a hidden id="lobbyHome" href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a>
   <div id="contact" hidden><button id="rename" aria-label="更改名号">起名</button><button type="button" id="ranking">排行榜</button><a title="ggbwonanshen@gmail.com" href="mailto:ggbwonanshen@gmail.com?subject=烬刃%20问题反馈">问题反馈</a></div>
   <button id="loadRun" hidden>读取存档</button>
   <button id="sound" class="round"></button><button id="full" class="round"></button><button id="pause" class="round" hidden></button>
@@ -838,6 +851,8 @@ function tools(){
  setButton('full',full?'window':'full',full?'退出全屏':'全屏');
  $('full').hidden=!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen);
  $('pause').hidden=mode!=='play';$('touch').hidden=!(touchMode&&mode==='play');$('tools').hidden=mode!=='title'&&mode!=='play'&&mode!=='pause';
+ $('lobbyHome').hidden=!(mode==='title'||mode==='pause'||(mode==='play'&&atEntrance));
+ $('gateHome').hidden=!(mode==='death'||mode==='victory'||(mode==='satchel'&&location.hash.match(/^#(board|ranking)$/)));
  $('contact').hidden=!(mode==='title'||mode==='pause'||(mode==='play'&&atEntrance));
  $('ranking').hidden=mode!=='play';
  $('introScene').hidden=!atEntrance||mode!=='play';
@@ -3052,7 +3067,7 @@ function keydown(e){
  if(nameGate.open||e.isComposing||e.target===field)return;
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  let k=e.code;
- if(k==='Tab'||(k==='Enter'&&e.target.closest?.('#contact')))return;
+ if(k==='Tab'||(k==='Enter'&&e.target.closest?.('#contact,.ggb-home')))return;
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Escape'].includes(k))e.preventDefault();
  if(e.repeat||locked)return;unlock();
  if(k==='KeyM'){toggleSound();return}

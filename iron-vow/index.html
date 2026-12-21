@@ -8,6 +8,17 @@
 <link rel="preload" as="font" href="type.woff2" crossorigin>
 <link rel="preload" as="image" href="key.webp">
 <link rel="stylesheet" href="style.css?v=a6265ee3c6">
+<style>
+.ggb-home{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 13px;pointer-events:auto;touch-action:manipulation;white-space:nowrap;font:700 14px/1.2 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;text-decoration:none;background:#11131edb;border:1px solid #ffffff66;box-shadow:0 2px 8px #0002;cursor:pointer;letter-spacing:.02em}
+.ggb-home svg{width:18px;height:18px;flex:none}
+.ggb-home:hover,.ggb-home:focus-visible{border-color:currentColor;filter:brightness(1.15)}
+.ggb-home:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-height:500px),(max-width:500px){.ggb-home{min-height:36px;padding:0 10px;gap:5px;font-size:13px}.ggb-home svg{width:16px;height:16px}}
+#toHall{position:absolute;left:var(--pad);top:max(3.6vh,env(safe-area-inset-top),15px);z-index:3;color:#f7ecd3;background:#111310c9;border-color:#ecd09988}
+body[data-mode=home] #tools{left:auto;right:var(--pad)}
+#panel .ggb-home{width:min(100%,var(--b));color:#f4d697;border-color:#dfbe8066;touch-action:manipulation}
+@media(max-height:500px){#toHall{top:max(9px,env(safe-area-inset-top))}#panel .ggb-home{min-height:34px}}
+</style>
 </head>
 <body data-mode="home">
 <svg id="lib" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -35,7 +46,7 @@
 <main id="game">
 <div id="cover"></div><canvas id="world"></canvas><div id="shade"></div><canvas id="weather"></canvas><div id="hurt"></div>
 <nav id="tools"><button id="audio" aria-label="声音" title="声音"><svg><use href="#sound"/></svg></button><button id="full" aria-label="全屏" title="全屏"><svg><use href="#expand"/></svg></button><button id="opts" aria-label="设置" title="设置"><svg><use href="#gear"/></svg></button></nav>
-<section id="home"><a id="toHall" href="/" style="position:absolute;top:max(3vh,env(safe-area-inset-top),12px);left:var(--pad);display:flex;align-items:center;gap:7px;height:33px;pointer-events:auto;text-decoration:none;color:#ece9db;letter-spacing:.1em;font:600 14px system-ui,sans-serif"><svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"><path d="M15 9H3m6 6L3 9l6-6"/></svg>游戏大厅</a>
+<section id="home"><a id="toHall" href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a>
 <div class="lobby">
 <h1 aria-label="刃契 IRON VOW"><span>IRON</span><svg viewBox="0 0 38 164"><path fill="currentColor" d="M19 0 24 6 22 10 22 34 36 38 37 44 26 42 25 129 19 164 13 129 12 42 1 44 2 38 16 34 16 10 14 6zm-1 44v87l1 11 1-11V44z" fill-rule="evenodd"/></svg><span>VOW</span></h1>
 <div class="cname">刃契</div>
@@ -107,8 +118,9 @@
 <button class="dark" type="submit" id="join">加入房间</button></form>
 <div id="roomMsg" role="status"></div>
 <p class="notice">把邀请链接或房间号发给一位好友。直连时双方可能看到彼此的网络地址，请只邀请信任的人。</p>
+<a href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a>
 </div>
-<div id="pausePanel" hidden><h2 id="pauseTitle">暂停</h2><button class="primary" id="resume">继续对决</button><button class="dark help">操作指南</button><button class="dark settings">游戏设置</button><button class="sub leave">退出对决</button></div>
+<div id="pausePanel" hidden><h2 id="pauseTitle">暂停</h2><button class="primary" id="resume">继续对决</button><button class="dark help">操作指南</button><button class="dark settings">游戏设置</button><button class="sub leave">退出对决</button><a href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a></div>
 <div id="helpPanel" hidden><h2>操作指南</h2>
 <div class="tabs" id="devices"><button>键鼠</button><button>触屏</button></div>
 <div id="guide"></div>
@@ -122,8 +134,8 @@
 <div class="option">镜头震动<div id="shakes" class="tabs"><button>关</button><button>开</button></div></div>
 <div class="option">触屏按键<div id="controls" class="tabs"><button>隐藏</button><button>自动</button><button>显示</button></div></div>
 <button class="primary" id="ok">完成</button></div>
-<div id="trainedPanel" hidden><div class="rule caption">八项训练通过</div><h2>训练完成</h2><p>试试长枪控距离，或用弯刀侧闪抢攻。去打一场五局三胜的决斗吧。</p><button id="ready" class="primary">选择战士</button><button class="dark" id="repeat">再练一次</button><button class="sub" id="leavePractice">返回主界面</button></div>
-<div id="summaryPanel" hidden><div class="rule caption" id="match"></div><h2 id="verdict"></h2><div id="score"></div><div id="stats"></div><button class="primary" id="again">再战一场</button><button id="reselect" class="dark leave">重选战士</button><button id="exit" class="sub">返回主界面</button></div>
+<div id="trainedPanel" hidden><div class="rule caption">八项训练通过</div><h2>训练完成</h2><p>试试长枪控距离，或用弯刀侧闪抢攻。去打一场五局三胜的决斗吧。</p><button id="ready" class="primary">选择战士</button><button class="dark" id="repeat">再练一次</button><button class="sub" id="leavePractice">返回主界面</button><a href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a></div>
+<div id="summaryPanel" hidden><div class="rule caption" id="match"></div><h2 id="verdict"></h2><div id="score"></div><div id="stats"></div><button class="primary" id="again">再战一场</button><button id="reselect" class="dark leave">重选战士</button><button id="exit" class="sub">返回主界面</button><a href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a></div>
 </div></div>
 <div id="toast" hidden></div>
 </main>

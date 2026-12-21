@@ -50,6 +50,13 @@ function show(id,cap,title,body,x=true){
  if(overlay.hidden)returnFocus=document.activeElement;
  overlay.hidden=false;dialog=id;panel.innerHTML=(x?'<button type="button" class="close" id="close" aria-label="关闭">'+icon('close')+'</button>':'')+
  '<div class="cap">'+cap+'</div><h2 id="heading">'+title+'</h2>'+body;
+ if(['menu','score','ended','room','join','restore'].includes(id)){
+   panel.insertAdjacentHTML('beforeend','<a id="ggbExit" href="/" class="ggb-home" aria-label="返回 GGB 首页" title="返回 Good Game Boy 游戏大厅"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></a>');
+   $('ggbExit').onclick=e=>{
+     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+     e.preventDefault();home();location.assign('/');
+   };
+ }
  panel.scrollTop=0;
  if(x)$('close').onclick=cancelDialog;
  const first=panel.querySelector('input,.go:not(:disabled),.route.selected,.back,.close');
@@ -92,7 +99,7 @@ function gameMenu(){
  if(state!=='play'||dialog)return;
  if(!online){paused=1;pauseAt=performance.now()}
  show('menu',online?'ROOM '+net.code:'PRACTICE',online?'联机对局':'已暂停',
- '<p>'+names[game.track]+' · '+maps[game.track].meters+' m<br>'+(online?'比赛仍在继续，返回大厅将退出本局。':'个人最佳　'+(best(game.track)?format(best(game.track)):'暂无纪录'))+'</p>'+
+ '<p>'+names[game.track]+' · '+maps[game.track].meters+' m<br>'+(online?'比赛仍在继续，离开将退出本局。':'个人最佳　'+(best(game.track)?format(best(game.track)):'暂无纪录'))+'</p>'+
  action('back','继续比赛')+(online?'':action('restart','重新开始',true))+action('exit','退出对局',true));
  $('back').onclick=resume;$('exit').onclick=home;if($('restart'))$('restart').onclick=solo;
 }
@@ -124,7 +131,7 @@ function finish(r){
  show('score',online?'FINISH  /  '+net.code:'TIME TRIAL',title,
  '<div class="big">'+format(r.end)+'</div><p>'+names[game.track]+' · '+explain+'</p><div class="stats">'+
  [[stats[1],'金晶'],[stats[2],'失误'],online?[stats[3],'冲撞命中']:[stats[0]+' m','路程']].map(a=>'<section><b>'+a[0]+'</b>'+a[1]+'</section>').join('')+
- '</div><div id="againInfo"></div>'+action('again',online?'再来一局':'再跑一次')+action('exit','返回大厅',true),false);
+ '</div><div id="againInfo"></div>'+action('again',online?'再来一局':'再跑一次')+action('exit','返回主菜单',true),false);
  $('again').onclick=()=>{
    if(!online)solo();
    else{rematch=true;$('again').textContent='等待对手确认…';$('again').disabled=true;schedule(net,0)}
@@ -186,13 +193,13 @@ async function connect(op,code='',prior=null){
    net=null;if(e.status&&e.status<500)session(null);
    let msg=e.status?e.message:'未能连接服务器，请检查网络后重试';
    if(op==='join'&&!prior)join(code,msg);
-   else{show('ended','RUSHLINE','连接失败','<p id="errorMsg"></p>'+action('retry','重试')+action('exit','返回大厅',true),false);$('errorMsg').textContent=msg;$('retry').onclick=()=>connect(op,code,prior);$('exit').onclick=home}
+   else{show('ended','RUSHLINE','连接失败','<p id="errorMsg"></p>'+action('retry','重试')+action('exit','返回主菜单',true),false);$('errorMsg').textContent=msg;$('retry').onclick=()=>connect(op,code,prior);$('exit').onclick=home}
  }
 }
 function lost(text){
  const n=net;net=null;seq++;session(null);clearTimeout(n?.timer);
  if(state==='score'){$('againInfo').textContent='';$('again').disabled=true;$('again').textContent=text;return}
- state='ended';show('ended','RUSHLINE',text,'<p>这场比赛已结束，可以重新建房。</p>'+action('exit','返回大厅'),false);$('exit').onclick=home
+ state='ended';show('ended','RUSHLINE',text,'<p>这场比赛已结束，可以重新建房。</p>'+action('exit','返回主菜单'),false);$('exit').onclick=home
 }
 function syncLogs(n,server){
  let earliest=Infinity;
@@ -322,7 +329,7 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Escape'){e.preventDefault();if(dialog)cancelDialog();else if(state==='play')gameMenu();return}
  if(dialog){
    if(e.code==='Tab'){
-    const el=[...panel.querySelectorAll('button:not([disabled]),input')];let idx=el.indexOf(document.activeElement);
+    const el=[...panel.querySelectorAll('button:not([disabled]),input,a[href]')];let idx=el.indexOf(document.activeElement);
     e.preventDefault();el[(idx+(e.shiftKey?-1:1)+el.length)%el.length]?.focus()
    }
    return
@@ -354,7 +361,7 @@ if(/^\d{6}$/.test(params.get('room')||''))join(params.get('room'));
 else if(params.get('mode')==='join')join();
 else if(params.get('mode')==='solo')solo();
 else if(prior?.key&&prior.code){
- show('restore','RECONNECT','重返上局','<p>检测到上一次的联机房间。</p>'+action('resumeRoom','尝试重连')+action('leaveRoom','返回大厅',true),false);
+ show('restore','RECONNECT','重返上局','<p>检测到上一次的联机房间。</p>'+action('resumeRoom','尝试重连')+action('leaveRoom','返回主菜单',true),false);
  $('resumeRoom').onclick=()=>connect('join',prior.code,prior);$('leaveRoom').onclick=home
 }
 requestAnimationFrame(animate);

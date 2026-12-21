@@ -8,9 +8,20 @@
 #toast{max-width:92%;width:max-content;white-space:normal}
 @media(max-width:390px){#goods .pill{font-size:12px;min-width:0;padding:6px 3px;gap:3px}#cash svg{width:17px;height:17px}#cash{font-size:11px}.tile>div{min-width:0}}
 @media(max-height:540px) and (orientation:landscape){#dialog{padding:10px 14px}#cash{margin:2px}.set{margin:4px 0}#toast{max-width:53%;font-size:12px}}
+.ggb-home{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 13px;pointer-events:auto;touch-action:manipulation;white-space:nowrap;font:700 14px/1.2 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;text-decoration:none;background:#11131edb;border:1px solid #ffffff66;box-shadow:0 2px 8px #0002;cursor:pointer;letter-spacing:.02em}
+.ggb-home svg{width:18px;height:18px;flex:none}
+.ggb-home:hover,.ggb-home:focus-visible{border-color:currentColor;filter:brightness(1.15)}
+.ggb-home:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-height:500px),(max-width:500px){.ggb-home{min-height:36px;padding:0 10px;gap:5px;font-size:13px}.ggb-home svg{width:16px;height:16px}}
+#top .ggb-home{background:linear-gradient(#213f53f5,#122c3ef7);color:#ffdf9d;border:1px solid #7896a7;border-radius:24px;min-height:44px}
+@media(min-width:761px) and (max-width:1020px){#goods{left:50%}#top .ggb-home{padding:0 9px}#top .bar{gap:5px}}
+@media(max-width:760px){#top .ggb-home{min-height:36px}}
+@media(max-width:415px),(max-height:540px) and (max-width:720px){#top .ggb-home span{font-size:0}#top .ggb-home span:after{content:"首页";font-size:13px}#top .ggb-home{padding:0 7px;gap:4px}#top{gap:4px}#time{gap:4px;padding-inline:7px}}
+@media(max-width:350px){#time .line,#top .ggb-home svg{display:none}#time{font-size:12px}#time svg{width:16px}}
+@media(max-height:540px) and (orientation:landscape){#top{gap:4px}#top .ggb-home{min-height:32px;font-size:13px}#time{white-space:nowrap}}
 </style>
 <body><noscript>请用开启 JavaScript 的浏览器游玩《极寒余火》。</noscript><canvas id="world"></canvas><div id="ui">
-<div id="top"><div class="pill" id="time"></div><div id="goods" class="bar"></div><div class="bar"><button class="ctrl" id="audio" aria-label="声音"></button><button class="ctrl" id="pause" aria-label="暂停与存档"></button></div></div>
+<div id="top"><div class="pill" id="time"></div><div id="goods" class="bar"></div><div class="bar"><button id="ggbHome" class="ggb-home" aria-label="保存并返回 GGB 首页" title="保存并返回 GGB 首页"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="m3 10 9-7 9 7v10h-6v-7H9v7H3Z"/></svg><span>GGB 首页</span></button><button class="ctrl" id="audio" aria-label="声音"></button><button class="ctrl" id="pause" aria-label="暂停与存档"></button></div></div>
 <button id="goal" class="panel"></button><div class="pill" id="weather"></div><div id="toast"></div><div id="hint"></div><button class="panel act" id="dash"></button>
 <div id="foot"><button id="fire" class="panel"></button><div id="actions" class="bar"><button class="panel act" id="home"></button><button class="panel act" id="mapBtn"></button><button class="panel act hot" id="camp"></button></div></div></div>
 <div id="shade" hidden><section class="panel" id="dialog"><div class="row"><h2 id="heading"></h2><button id="close" class="ctrl" aria-label="关闭"></button></div><div id="cash"></div><div id="tabs"></div><div id="content"></div></section></div>
@@ -754,13 +765,13 @@ function openPanel(k,stay=false){
  save();confirmReset=false;
  h='<p>FROSTFIRE　 /　 第 '+day()+' 天　 ·　 '+(persist?'已保存到本机':'当前环境无法自动存档，请导出')+'</p>';
  h+=tile('flag','七境远征　'+s.lit.length+' / 7','救出 '+s.people.length+' / 21 人　·　开启 '+s.chests.length+' / 19 箱<br>采集 '+s.bytes+' 份　·　击退 '+s.slain+' 狼　·　守住 '+s.wave+' 波');
- h+=btn('继续游戏',closePanel)+'<div class="set">'+btn('操作指南',()=>openPanel('help'),'tab')+btn('重新开始',()=>openPanel('reset'),'tab')+'</div><div class="set">'+btn('导出存档',exportGame,'tab')+btn('导入存档',()=>openPanel('import'),'tab')+'</div>'+btn('保存并返回游戏大厅',()=>{save();location.href='/'},'tab')
+ h+=btn('继续游戏',closePanel)+'<div class="set">'+btn('操作指南',()=>openPanel('help'),'tab')+btn('重新开始',()=>openPanel('reset'),'tab')+'</div><div class="set">'+btn('导出存档',exportGame,'tab')+btn('导入存档',()=>openPanel('import'),'tab')+'</div>'+btn('保存并返回 GGB 首页',backToGGB,'tab')
  }else if(k==='reset'){h='<p>会覆盖当前营地，建议先导出存档。</p><div class="set">'+btn('取消',()=>openPanel('pause'),'tab')+btn('重新开局',()=>{restore(initState());selection=1;playing=false;save();closePanel()},'btn danger')+'</div>'}
  else if(k==='import'||k==='export'){
  $('heading').textContent=k==='import'?'导入存档':'导出存档';
  h='<p>'+(k==='import'?'粘贴存档码，确认后替换当前营地。':'复制并妥善保存，下次可以在暂停菜单导入。')+'</p><textarea id="code" style="user-select:text;-webkit-user-select:text;width:100%;height:120px;font-size:16px;touch-action:auto" '+(k==='export'?'readonly':'')+'></textarea>'+btn(k==='export'?'选中存档码':'确认导入',k==='export'?()=>$('code').select():loadCode)+'<div class="set">'+(k==='export'?btn('下载 TXT 存档',downloadSave,'tab'):btn('读取 TXT 存档',chooseSave,'tab'))+'</div><p id="result"></p>'
  }else if(k==='end'){
- h='<p>第 '+day()+' 天，浓雾里亮起了回航的灯。七座火炉连成一道航线，营地终于等到了补给船。</p>'+tile('flag','余火不熄','获救 '+s.people.length+' 人 · 清除 6 个狼巢 · 找回 '+s.chests.length+' 个补给箱')+btn('继续经营 · 重建港口与无尽狼潮',closePanel)
+ h='<p>第 '+day()+' 天，浓雾里亮起了回航的灯。七座火炉连成一道航线，营地终于等到了补给船。</p>'+tile('flag','余火不熄','获救 '+s.people.length+' 人 · 清除 6 个狼巢 · 找回 '+s.chests.length+' 个补给箱')+btn('继续经营 · 重建港口与无尽狼潮',closePanel)+btn('保存并返回 GGB 首页',backToGGB,'tab')
  }else if(k==='help'){
  h='<p>拖动任意空地使用摇杆，轻点地面自动行走。电脑也可用 WASD 或方向键移动，空格冲刺，E 营地，M 地图，R 回炉，Esc 暂停。</p>'+tile('axe','采集与搬运','靠近松树、红果、铁矿或蓝晶自动采集。背满后回到火炉卸货。点击库存图标或任务自动寻路。每次间隔不超过 12 秒，连采 5 次后，接下来 9 秒每次采集额外送一份到仓库。')+tile('people','探索与救援','靠近冻住的人救援，远方的人需要分炉和口粮。点亮分炉后增产。地图可定位宝箱和狼巢。')+tile('snow','御寒与战斗','蓝条耗尽会被送回营地并丢失部分背包物资。有口粮会自动喝汤。冲刺加速采集并击伤附近狼群。猎弩自动瞄准。')+btn('出发',closePanel)
  }
@@ -839,6 +850,12 @@ function updateUI(){
 $('goods').innerHTML=rn.map((v,j)=>'<button title="寻找'+v+'" aria-label="寻找'+v+'" class="pill" id="item'+j+'">'+items[j]+'<span id="r'+j+'"></span></button>').join('');
 for(let j=0;j<4;j++)id('item'+j,()=>forage(j));
 for(let [k,i,t] of [['camp','camp','营地'],['home','house','回炉'],['mapBtn','map','地图'],['pause','pause',''],['close','close','']])$(k).innerHTML=icon(i)+t;
+function backToGGB(){
+ save();
+ if(!persist&&!confirm('暂时无法保存到本机，离开可能丢失进度。仍要返回 GGB 首页吗？'))return;
+ location.assign('/');
+}
+$('ggbHome').onclick=backToGGB;
 id('home',home);id('pause',()=>openPanel('pause'));id('mapBtn',()=>{selection=min(6,s.lvl-1);openPanel('map')});id('camp',()=>openPanel('build'));id('fire',()=>openPanel('fire'));id('close',closePanel);id('dash',charge);id('goal',()=>{playing=true;goal()[2]()});
 id('audio',()=>{muted=!muted;if(!muted){audioStart();bell(587)}if(ac)out.gain.setTargetAtTime(muted?0:.57,ac.currentTime,.018);save();updateUI()});
 $('shade').onpointerdown=e=>{if(e.target===$('shade'))closePanel()};
