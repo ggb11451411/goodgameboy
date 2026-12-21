@@ -7,7 +7,8 @@ const highlights=[
  [ggbT('黑洞大作战'),'ORBIT FEAST',ggbT('从街角小物一路吞到整栋大楼，三分钟争夺榜首。')],
  [ggbT('疾影'),'RUSHLINE',ggbT('飞跃天台，冲刺撞开对手，抢先一步踩过终点线。'),ggbT('输码加入'),'/rushline/?mode=join','pair'],
  [ggbT('极寒余火'),'FROSTFIRE',ggbT('搜集物资，守住营火，在漫长极夜里等来破冰船。')],
- [ggbT('烬刃'),'EMBERBLADE',ggbT('踏入红枫坂，弹开来刀，在五境中杀出一条路。'),ggbT('挑战榜单'),'/emberblade/#board','trophy']
+ [ggbT('烬刃'),'EMBERBLADE',ggbT('踏入红枫坂，弹开来刀，在五境中杀出一条路。'),ggbT('挑战榜单'),'/emberblade/#board','trophy'],
+ [ggbT('憋不住了！'),'PANIC FLUSH',ggbT('稳住水柱，躲开水管，趁马桶盖合上前接满！')]
 ]
 const cards=all('article'),dots=all('.dots button'),cover=all('.art img'),shelf=$('.shelf')
 let index=0,x0,y0
@@ -83,6 +84,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
    const w=shelf.clientWidth,h=shelf.clientHeight
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    ctx.clearRect(0,0,w,h)
+   if(cards[index].dataset.id==='panic-flush')return
    for(const [a,b,c] of particles){
     const rain=cards[index].dataset.id==='iron-vow',snow=cards[index].dataset.id==='frostfire'
     const t=time*.001*(c+.48)*(rain?.93:snow?.106:-.144)+b
