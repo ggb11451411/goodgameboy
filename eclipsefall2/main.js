@@ -64,7 +64,26 @@ for(let i=0;i<54;i++){
 function title(){
  const save=read('solo')
  splash.hidden=false
- home.innerHTML=btn('solo',save?T('继续独行','Continue'):T('独自入狱','Play solo'),save?worldName(save):T('单人','Solo'))+btn('coop',T('双人同行','Play together'),T('六位房间码','Room code'))+btn('guide',guideLabel,'?')+(save?btn('restart',T('新的旅程','New journey')):'')
+ home.innerHTML=btn('solo',save?T('继续独行','Continue'):T('独自入狱','Play solo'),save?worldName(save):T('单机','Solo'))+btn('coop',T('双人联机','Online co-op'),T('六位房间码','Room code'))+btn('guide',guideLabel,'?')+(save?btn('restart',T('新的旅程','New journey')):'')
+}
+// Arriving from the final choice in Eclipsefall I. Only read its result.
+function epilogue(){
+ if(location.hash!=='#after-eclipsefall')return
+ history.replaceState(history.state,'',location.pathname+location.search)
+ let run
+ try{run=JSON.parse(localStorage.getItem('ggb.eclipsefall.1'))}catch{return}
+ if(![1,2].includes(run?.ending))return
+ const dawn=run.ending===1,soloSave=read('solo')
+ const outcome=dawn?T('黎明无王','Dawn Without a King'):T('长夜加冕','Crown of Night')
+ const story=dawn?
+  T('你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。','You pull the last burial nail. Twelve years late, the morning bell rings across the capital. Dust settles in your empty helm.'):
+  T('你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人在地牢里醒来。','You take the throne. The last glimmer in your palm goes out. Far away, someone wakes in the old gaol.')
+ dialog('epilogue',T('葬日 I  /  ','ECLIPSEFALL I  /  ')+outcome,T('葬日 II · 十八狱','Eclipsefall II'),p(story)+
+  line([Math.floor((run.seconds||0)/60)+T(' 分钟',' min'),T('击杀 ','Kills ')+(run.kills||0),T('弹反 ','Parries ')+(run.parries||0),T('死亡 ','Deaths ')+(run.deaths||0),T('遗物 ','Relics ')+(run.found?.length||0)+'/12'])+
+  rows(btn('solo',soloSave?T('继续二代单机','Continue solo'):T('单机 · 独自入狱','Play solo'),worldName(soloSave)||T('血幡古寺','Blood Banners'),'hot'),
+       btn('coop',T('双人联机','Online co-op'),T('建房 / 输入六位码','Host / Join')),
+       btn('firstEnding',T('一代结局与新周目','Eclipsefall I · New Game+'),'‹'),
+       btn('continue',T('二代标题画面','Eclipsefall II title'),'→')))
 }
 function guide(){
  const touch=aim.mobile
@@ -235,6 +254,7 @@ async function online(code='',recover=false){
  }catch(e){if(token===request){if(!view)visualError(e);else fault(e.message)}}
 }
 const actions={
+ firstEnding:()=>location.replace('/eclipsefall/?ggbLang='+(en?'en':'zh')+'#ending'),
  solo:()=>solo(),restart:()=>dialog('restart','NEW JOURNEY',T('重新开始独行？','Start over?'),p(T('新旅程会覆盖此浏览器的单人进度。双人存档不受影响。','Replace this browser’s solo save? Co-op progress is separate.'))+rows(btn('fresh',T('覆盖并开始','Replace and begin'),'','hot'),goBack())),
  fresh:()=>solo(true),guide,options,coop:cooperate,host:()=>online(),resume:()=>online('',true),join,
  pair:()=>{let c=$('#code').value;if(!/^\d{6}$/.test(c)){notice(T('请输入六位数字','Enter six digits.'));return}online(c)},
@@ -328,4 +348,4 @@ function frame(t){
  try{tick(t)}catch(e){visualError(e)}
  requestAnimationFrame(frame)
 }
-title();requestAnimationFrame(frame)
+title();epilogue();requestAnimationFrame(frame)

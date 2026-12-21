@@ -44,7 +44,7 @@ function close(){
 function home(){
  if(g){save();V.dispose();V=null;g=null}
  mode='home';close();document.body.classList.remove('play');show('hud',false);show('opening')
- show('resume',!!S);txt('resume',S?.ending?ggbT('结局与新周目'):ggbT('继续旅程'));txt('start',S?ggbT('新的旅程'):ggbT('开始游戏'))
+ show('resume',!!S);txt('resume',S?.ending?ggbT('结局与续作'):ggbT('继续旅程'));txt('start',S?ggbT('新的旅程'):ggbT('开始游戏'))
  txt('summary',S?lands[S.zone][0]+ggbT('　·　等级 ')+level()+ggbT('　·　第 ')+(S.ng+1)+ggbT(' 周目'):'')
  show('pauseBtn',false);show('atlas',false)
 }
@@ -121,16 +121,28 @@ function rest(){
 }
 function atlas(cancel=close){drawAtlas(g,modal,cancel,names,lands)}
 $('atlas').onclick=()=>{if(!g.down)atlas()}
+function sequel(){
+ const lang=document.documentElement.lang==='en'?'en':'zh'
+ location.assign('/eclipsefall2/?ggbLang='+lang+'#after-eclipsefall')
+}
 function credits(){
  const end=S.ending===1
- modal(end?ggbT('黎明无王'):ggbT('长夜加冕'),'<p>'+(end?ggbT('你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。'):ggbT('你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人在地牢里醒来。'))+ggbT('</p><p class="desc">第 ')+(S.ng+1)+ggbT(' 周目　·　十二誓尽破　·　')+Math.floor(S.seconds/60)+ggbT(' 分钟<br>击败 ')+S.kills+ggbT('　弹反 ')+S.parries+ggbT('　死亡 ')+S.deaths+ggbT('　遗物 ')+S.found.length+'/12</p>',[[ggbT('继承等级与遗物 · 开启下一周目'),()=>{S={...fresh(),ng:S.ng+1,level:S.level,weapon:S.weapon,found:S.found,equipped:S.equipped,xp:S.xp,crowns:S.crowns||Array.from({length:12},(_,i)=>i+1)};start()},'primary'],[ggbT('返回标题'),home]],home)
+ modal(end?ggbT('黎明无王'):ggbT('长夜加冕'),'<p>'+(end?ggbT('你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。'):ggbT('你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人在地牢里醒来。'))+ggbT('</p><p class="desc">第 ')+(S.ng+1)+ggbT(' 周目　·　十二誓尽破　·　')+Math.floor(S.seconds/60)+ggbT(' 分钟<br>击败 ')+S.kills+ggbT('　弹反 ')+S.parries+ggbT('　死亡 ')+S.deaths+ggbT('　遗物 ')+S.found.length+'/12</p>',[
+ [tr('进入《葬日 II》','Play Eclipsefall II')+'<small>'+tr('单机 / 双人联机','Solo / Online co-op')+'</small>',sequel,'primary'],
+ [ggbT('继承等级与遗物 · 开启下一周目'),()=>{S={...fresh(),ng:S.ng+1,level:S.level,weapon:S.weapon,found:S.found,equipped:S.equipped,xp:S.xp,crowns:S.crowns||Array.from({length:12},(_,i)=>i+1)};start()}],[ggbT('返回标题'),home]],home)
 }
 function next(){
  if(S.zone<5){
    S.zone++;S.stage=0;S.anchor=null;S.keys=[];S.lost=null;S.checkpoint=0;save()
    modal(lands[S.zone][0],'<p>'+lands[S.zone][2]+'</p>',[[ggbT('踏入下一境'),start,'primary']],start)
  }else{
-   const finish=id=>()=>{S.ending=id;save();credits()}
+   const finish=id=>()=>{
+     S.ending=id
+     save()
+     // Keep the epilogue available on Back, or if storage is unavailable.
+     credits()
+     if(!volatile&&load(key)?.ending===id)sequel()
+   }
    modal(ggbT('最后一枚葬钉'),ggbT('<p>黑日之下，王座已经空了。你握住胸口那枚刻着自己名字的钉子。</p>'),[[ggbT('拔出葬钉，放太阳归去'),finish(1)],[ggbT('继承王座，守住永夜'),finish(2)]])
  }
 }
@@ -355,4 +367,9 @@ function loop(now){
 addEventListener('blur',()=>{clear();if(g?.active&&!g.down)pause()})
 addEventListener('pagehide',()=>{if(g)save()})
 addEventListener('resize',resize)
-resize();prefs();home();requestAnimationFrame(loop)
+resize();prefs();home()
+if(location.hash==='#ending'){
+ history.replaceState(history.state,'',location.pathname+location.search)
+ if(S?.ending)credits()
+}
+requestAnimationFrame(loop)

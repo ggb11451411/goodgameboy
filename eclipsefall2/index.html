@@ -32,5 +32,5 @@
 <footer><small id="place"></small><span id="edition">XVIII &nbsp; / &nbsp; MMXXVI</span></footer>
 </main>
 <div id="modal" hidden><section id="card" tabindex="-1"></section></div><div id="notice" hidden role="status"></div>
-<script>GGB.start({},()=>import('./main.js').catch(err=>{console.error(err);const note=document.getElementById('notice');note.hidden=false;note.innerText=document.documentElement.lang=='en'?'Load failed. Tap to retry.':'资源未能载入，点此重试';note.onclick=()=>location.reload()}))</script>
+<script>GGB.start({},()=>import('./main.js?v=passage1').catch(err=>{console.error(err);const note=document.getElementById('notice');note.hidden=false;note.innerText=document.documentElement.lang=='en'?'Load failed. Tap to retry.':'资源未能载入，点此重试';note.onclick=()=>location.reload()}))</script>
 </body></html>
