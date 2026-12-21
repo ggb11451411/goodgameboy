@@ -1,7 +1,7 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
-import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=ramp4'
-import {view} from './view.js?v=ramp4'
-import {score,sound,sfx} from './sound.js'
+import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=steel6'
+import {view} from './view.js?v=steel6'
+import {score,sound,sfx} from './sound.js?v=steel6'
 const $=id=>document.getElementById(id),show=(id,v=true)=>$(id).hidden=!v,txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches
 let volatile=false
@@ -15,8 +15,14 @@ const level=()=>1+S.level.reduce((a,b)=>a+b,0),cost=()=>62+level()*23
 const toast=(s,d=2)=>{txt('toast',s);$('toast').style.opacity=1;toastEnd=performance.now()+d*1000}
 const banner=(a,b,d=2.45)=>{$('banner').innerHTML=a+'<small>'+b+'</small>';$('banner').style.opacity=1;bannerEnd=performance.now()+d*1000}
 const pressed=new Set()
+let rollDown=null
+const mainButton=document.querySelector('[data-key=attack]')
+function releaseRoll(cancel=false){
+ const held=rollDown;rollDown=null
+ if(held&&!cancel&&!held.sprinted&&g?.active&&!g.down&&!held.spent)g.queue('dodge')
+}
 let stick=[0,0],drag=null,padId=null,padKey={},padAngle=0,padStrength=0
-function clear(){if(document.pointerLockElement)document.exitPointerLock();pressed.clear();stick=[0,0];padId=null;drag=null;padStrength=0;padKey={};$('pad').firstElementChild.style.transform='';if(g){g.queued='';g.guard=false}}
+function clear(){releaseRoll(true);if(document.pointerLockElement)document.exitPointerLock();pressed.clear();stick=[0,0];padId=null;drag=null;padStrength=0;padKey={};$('pad').firstElementChild.style.transform='';if(g){g.queued='';g.followRoll=g.guard=false}}
 function modal(title,body,buttons,cancel){
  clear();if(g)g.active=false
  show('modal');menu.innerHTML='<h2>'+title+'</h2>'+body;back=cancel
@@ -40,7 +46,7 @@ function home(){
  show('pauseBtn',false);show('atlas',false)
 }
 function help(cancel){
- modal(ggbT('操作指南'),ggbT('<p>向北击败标有金色 ◆ 的执印者。雾门开启后，靠近火台会自动记录复活点。支路的紫色遗物可装备两枚。</p><dl><dt>移动 / 加速</dt><dd>WASD / Shift</dd><dt>视角 / 锁定</dt><dd>鼠标或拖动 / Q</dd><dt>斩击 / 重击</dt><dd>左键 J / K</dd><dt>格挡与弹反</dt><dd>右键 / F</dd><dt>翻滚 / 喝药</dt><dd>空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc / P</dd></dl><p>金圈合拢前瞬间按下防御可弹反，长按格挡。红招无法格挡，翻滚有短暂无敌。打满敌人的金色架势条，近身斩击可处决。</p><p>触屏左手移动，右手拖动视角或点击招式。建议横屏。手柄用双摇杆、RB / RT 攻击，LB 防御，B 翻滚，Y 喝药，A 互动，按下右摇杆锁定。</p><p class="desc">死亡后未花费的余烬留在原地。再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
+ modal(ggbT('操作指南'),ggbT('<p>击败标有 ◆ 的执印者解开雾门。绕过反锁的铁门，从背后拉闸。金瓮中藏有余烬，斩击或翻滚都能击碎。</p><dl><dt>移动 / 疾跑</dt><dd>WASD / 长按空格或 Shift</dd><dt>视角 / 锁定</dt><dd>鼠标或拖动 / Q</dd><dt>斩击 / 背刺</dt><dd>左键或 J</dd><dt>格挡与弹反</dt><dd>右键或 F</dd><dt>翻滚 / 喝药</dt><dd>轻点空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc 或 P</dd></dl><p>走近敌人身后，出现提示时斩击可背刺。疾跑会惊动敌人。首领需先打满金色架势条，再近身斩击处决。</p><p>轻点翻滚，起手无敌 0.4 秒。翻滚时按斩击接起身攻击。长按翻滚并移动可疾跑，途中按斩击发动跑攻。</p><p>金圈合拢前按防御可弹反，长按格挡。红招必须躲避。触屏右侧拖动视角，疾跑时可滑向斩击。手柄用双摇杆、RB 或 RT 斩击、LB 防御、B 翻滚或疾跑、Y 喝药、A 互动，按右摇杆锁定。</p><p class="desc">死亡后余烬遗落原地，再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
 }
 function settings(cancel){
  const set=(field)=>()=>{cfg[field]=field==='quality'?(cfg.quality+1)%3:!cfg[field];prefs();sound(cfg.sound);V?.resize();settings(cancel)}
@@ -115,6 +121,8 @@ function atlas(cancel=close){
    c.fillStyle=col;c.beginPath();c.arc(X(o.x),Y(o.z),5,0,Math.PI*2);c.fill()
    if(desc){c.font='16px serif';c.fillText(desc,X(o.x)+14,Y(o.z)+5)}
  }
+ const bell=g.M.bell
+ if(S.stage<=bell.stage)mark(bell,bell.lit?'#70d38e':'#e68c55',bell.lit?ggbT('钟堂捷径'):ggbT('失落钟堂'))
  for(const o of g.M.treasures)if(!S.found.includes(o.id))mark(o,'#e9acf9')
  for(const o of g.M.marks)if(!S.read.includes(o.id))mark(o,'#89c9f4')
  for(const o of g.enemies)if(o.hp>0&&(o.key||o.boss))mark(o,o.stage===S.stage?'#ffc96f':'#b68271',o.boss?names[o.kind-1]:'')
@@ -146,7 +154,7 @@ function onEvent(type,d){
  }
  if(type==='save'){save();return}
  if(type==='say'){toast(d);return}
- V?.effect(type,d);sfx(type)
+ V?.effect(type,d);sfx(type,S.weapon)
  if(type==='boss'){bannerEnd=0;toast(ggbT('金色可弹反 · 红色需躲避'),2.3)}
  if(type==='phase')toast(d.kind===12?ggbT('击碎三枚日核，截断光束'):ggbT('誓约破裂 · 退开'),2.35)
  if(type==='break')toast(ggbT('架势崩溃 · 靠近斩击处决'),1.35)
@@ -159,6 +167,10 @@ function onEvent(type,d){
 }
 function updateHUD(){
  const {p,boss:b,interact:o}=g
+ const backstab=!!g.backTarget(),running=p.action==='sprint'
+ const caption=backstab?'背刺':p.rollUntil>g.t?'滚攻':running?'跑攻':'斩击'
+ txt('attackText',ggbT(caption));mainButton.classList.toggle('ready',backstab)
+ txt('rollText',ggbT(running?'疾跑':'翻滚'))
  const fill=(n,r)=>$(n).style.width=(clamp(r,0,1)*100).toFixed(1)+'%'
  fill('health',p.hp/p.maxhp);fill('stamina',p.sp/p.maxsp)
  txt('hand',weapons[S.weapon][0]+'　'+Math.max(0,p.hp)+' / '+p.maxhp);txt('ash',S.xp+ggbT(' 余烬'));txt('bottle',p.flasks)
@@ -178,17 +190,22 @@ function updateHUD(){
  if(performance.now()>bannerEnd)$('banner').style.opacity=0
  if(performance.now()>toastEnd)$('toast').style.opacity=0
 }
-const codes={KeyJ:'attack',KeyK:'heavy',KeyF:'guard',KeyL:'guard',Space:'dodge',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyM:'map',KeyP:'pause',Escape:'pause'}
+const codes={KeyJ:'attack',KeyF:'guard',KeyL:'guard',Space:'dodge',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyM:'map',KeyP:'pause',Escape:'pause'}
 let manual=0
 function press(k){
  if(!g?.active||g.down)return
  if(k==='pause'){pause();return}
  if(k==="map"){atlas();return}
  if(g.ride)return
+ if(k==='dodge'){rollDown??={at:performance.now(),sprinted:false,spent:false};return}
+ if(k==='attack'&&rollDown){
+   if(!rollDown.sprinted&&!rollDown.spent)releaseRoll()
+   else rollDown.spent=true
+ }
  if(k==='guard'){
   const p=g.p
   pressed.add('guard')
-  if(g.t>(g.guardTime||0)&&(!['attack','execute','heavy','dodge','heal','hit'].includes(p.action))){
+  if(g.t>(g.guardTime||0)&&['idle','run','guard','sprint'].includes(p.action)){
    p.action='parry';p.dur=.4;p.time=0;g.guardTime=g.t+.41
    const near=g.lock||g.target(8,V.yaw);p.yaw=near?angle(p,near):V.yaw
   }
@@ -206,7 +223,7 @@ window.addEventListener('keydown',e=>{
  pressed.add(e.code)
  if(codes[e.code])press(codes[e.code])
 })
-window.addEventListener('keyup',e=>{pressed.delete(e.code);if(codes[e.code]==='guard')pressed.delete('guard')})
+window.addEventListener('keyup',e=>{pressed.delete(e.code);if(e.code==='Space')releaseRoll();if(codes[e.code]==='guard')pressed.delete('guard')})
 document.oncontextmenu=e=>e.preventDefault()
 const world=$('world')
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===world&&g?.active&&!g.lock)V.look(e.movementX*.0028,e.movementY*.0022)})
@@ -236,7 +253,22 @@ window.addEventListener('pointerup',e=>{if(e.button===2)pressed.delete('guard')}
 world.onpointercancel=()=>{drag=null;pressed.delete('guard')}
 for(const b of document.querySelectorAll('#touch button')){
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(b.dataset.key)}
- b.onlostpointercapture=()=>{if(b.dataset.key==='guard')pressed.delete('guard')}
+ b.onpointerup=e=>{
+   if(b.dataset.key==='dodge')releaseRoll()
+   if(b.dataset.key==='guard')pressed.delete('guard')
+ }
+ b.onpointercancel=b.onlostpointercapture=()=>{
+   if(b.dataset.key==='dodge')releaseRoll(true)
+   if(b.dataset.key==='guard')pressed.delete('guard')
+ }
+ if(b.dataset.key==='dodge')b.onpointermove=e=>{
+    if(!rollDown||rollDown.spent||!b.hasPointerCapture(e.pointerId))return
+    const box=mainButton.getBoundingClientRect()
+    if(Math.hypot(e.clientX-box.x-box.width*.5,e.clientY-box.y-box.height*.5)<box.width*.49){
+      if(!rollDown.sprinted)releaseRoll()
+      press('attack')
+    }
+ }
 }
 const pad=$('pad')
 pad.onpointerdown=e=>{padId=e.pointerId;pad.setPointerCapture(padId);pad.onpointermove(e)}
@@ -255,17 +287,20 @@ function input(dt){
    const [a,b,rx,ry]=gamepad.axes
    if(Math.hypot(a,b)>.2){x+=a;y+=b}
    if(!g.lock&&Math.hypot(rx,ry)>.2)V.look(rx*dt*2.65,ry*dt)
-   for(const [i,k] of [[0,'use'],[1,'dodge'],[3,'heal'],[4,'guard'],[5,'attack'],[7,'heavy'],[9,'pause'],[11,'lock']]){
+   for(const [i,k] of [[0,'use'],[1,'dodge'],[3,'heal'],[4,'guard'],[5,'attack'],[7,'attack'],[9,'pause'],[11,'lock']]){
      let down=gamepad.buttons[i]?.pressed
      if(down&&!padKey[i])press(k)
+     if(!down&&padKey[i]&&k==='dodge')releaseRoll()
      if(!down&&padKey[i]&&k==='guard')pressed.delete(k)
      padKey[i]=down
    }
  }
+ if(!gamepad&&padKey[1]){releaseRoll(true);padKey={}}
  if(cfg.assist&&!g.ride&&!g.lock&&g.t>manual&&!g.down){
    let e=g.target(6.8,V.yaw);if(e&&Math.abs(diff(angle(g.p,e),V.yaw))<1.25)g.lock=e
  }
- return {mag:Math.min(1,Math.hypot(x,y)),angle:V.yaw+Math.atan2(x,-y),guard:pressed.has('guard'),yaw:V.yaw,sprint:pressed.has('ShiftLeft')||pressed.has('ShiftRight')||padId!==null&&Math.hypot(x,y)>.94&&!g.lock}
+ if(rollDown&&!rollDown.spent&&performance.now()-rollDown.at>=185&&Math.hypot(x,y)>.12)rollDown.sprinted=true
+ return {mag:Math.min(1,Math.hypot(x,y)),angle:V.yaw+Math.atan2(x,-y),guard:pressed.has('guard'),yaw:V.yaw,sprint:pressed.has('ShiftLeft')||pressed.has('ShiftRight')||!!rollDown?.sprinted}
 }
 function resize(){
  V?.resize();$('sparks').width=innerWidth;$('sparks').height=innerHeight
@@ -289,8 +324,13 @@ function loop(now){
  const n=Math.ceil(dt*90)
  for(let j=0;j<n&&g.active;j++)g.step(dt/n,io)
  if(!g.active)return
+ if(!S.zone&&!S.stage&&!g.down&&S.checkpoint===24){
+   if(!g.rollTip&&g.t>2.6&&g.p.z>14){g.rollTip=true;toast(ggbT('轻点翻滚 · 长按疾跑 · 滚动中斩击'),2.55)}
+   if(!g.stabTip&&g.p.z<13&&g.p.z>6&&!S.kills){g.stabTip=true;toast(ggbT('步行靠近背后 · 斩击背刺'),2.1)}
+ }
  if(S.zone===0&&!g.emerged&&g.p.z<-7&&S.checkpoint>0){g.emerged=true;banner(lands[0][0],lands[0][1],1.88)}
- if(g.p.action==='run'&&g.t-lastStep>.28){sfx('step');lastStep=g.t}
+ const sprint=g.p.action==='sprint'
+ if((sprint||g.p.action==='run')&&g.t-lastStep>(sprint?.192:.277)){sfx(sprint?'sprint':'step',S.weapon);lastStep=g.t}
  score(g.boss?.kind||0,S.zone);updateHUD();V.draw(dt)
  if(g.down&&(deadTime-=dt)<=0)modal(ggbT('身殒'),'<p class="desc">'+(S.lost?S.lost.xp+ggbT(' 余烬遗落在死亡地点'):ggbT('重整旗鼓，再向前一步'))+'</p>',[[ggbT('在余火重生'),start,'primary'],[ggbT('返回标题'),home]])
  if(g.t-saving>22){save();saving=g.t}

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#090909"><title>葬日 · ECLIPSEFALL — Good Game Boy</title>
 <meta name="description" content="穿过六境，挑战十二位守誓者。在黑日下以钢铁、弹反与翻滚夺回黎明。Good Game Boy 原创 3D 动作角色扮演游戏。">
 <link rel="preload" href="dusk.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="game.css?v=ramp4">
+<link rel="stylesheet" href="game.css?v=steel6">
 </head>
 <body>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -43,15 +43,15 @@
 <div id="objective"></div>
 <div id="bossBar" hidden><span id="enemyName"></span><span id="enemyNum"></span><div class="bar"><i id="bossHp"></i></div><div class="bar small"><i id="poise"></i></div></div>
 <div id="bottomLeft"><svg><use href="#flask"/></svg><b id="bottle"></b><span id="ash"></span></div>
-<div id="help">WASD 移动　J 斩击　K 重击　F 防御 / 弹反　空格 翻滚　Q 锁定　R 回血　M 地图</div>
+<div id="help">WASD 移动　J 斩击　F 弹反　空格 轻点翻滚 / 长按疾跑　Q 锁定　R 回血　M 地图</div>
 <div id="toast"></div><div id="banner"></div>
 <button id="use" hidden></button>
 <div id="touch">
 <div id="pad"><i></i></div>
-<button data-key="heal"><svg><use href="#flask"/></svg></button><button data-key="lock"><svg><use href="#aim"/></svg></button>
-<button data-key="dodge"><svg><use href="#dash"/></svg><small>翻滚</small></button>
+<button data-key="heal" aria-label="喝药"><svg><use href="#flask"/></svg></button><button data-key="lock" aria-label="锁定"><svg><use href="#aim"/></svg></button>
+<button data-key="dodge"><svg><use href="#dash"/></svg><small id="rollText">翻滚</small></button>
 <button data-key="guard"><svg><use href="#shield"/></svg><small>弹反</small></button>
-<button data-key="heavy">重击</button><button data-key="attack"><svg><use href="#sword"/></svg><small>斩击</small></button>
+<button data-key="attack"><svg><use href="#sword"/></svg><small id="attackText">斩击</small></button>
 </div>
 </section>
 <header>
@@ -66,9 +66,30 @@ html:lang(en) #choices button,html:lang(en) #card *,html:lang(en) #banner,html:l
 html:lang(en) #touch button{letter-spacing:0}
 @media(max-aspect-ratio:1/1){html:lang(en) #opening h1{font-size:min(11vw,10vh)}}
 </style>
-<script type="importmap">{"imports":{"./world.js":"./world.js?v=lang1","./view.js":"./view.js?v=lang1"}}</script>
+<script type="importmap">{"imports":{"./world.js":"./world.js?v=steel6","./view.js":"./view.js?v=steel6"}}</script>
 <script>
 GGB.start({
+ "锁定":"Lock on","喝药":"Heal",
+
+ "守钟人苏醒 · 离开钟堂将重置挑战": "The bell warden wakes · Leaving resets the trial",
+ "鸣钟 · 挑战守钟人": "Ring the bell · Challenge the warden",
+ "钟声消散 · 可再次鸣钟": "Trial reset · Ring the bell to retry",
+ "失落钟堂": "Lost belfry",
+ "守钟人": "Bell warden",
+ "钟堂捷径": "Belfry shortcut",
+ "钟堂通路已开 · 本境血瓶上限 +1": "Belfry open · +1 flask in this realm"
+,
+
+ "<p>击败标有 ◆ 的执印者解开雾门。绕过反锁的铁门，从背后拉闸。金瓮中藏有余烬，斩击或翻滚都能击碎。</p><dl><dt>移动 / 疾跑</dt><dd>WASD / 长按空格或 Shift</dd><dt>视角 / 锁定</dt><dd>鼠标或拖动 / Q</dd><dt>斩击 / 背刺</dt><dd>左键或 J</dd><dt>格挡与弹反</dt><dd>右键或 F</dd><dt>翻滚 / 喝药</dt><dd>轻点空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc 或 P</dd></dl><p>走近敌人身后，出现提示时斩击可背刺。疾跑会惊动敌人。首领需先打满金色架势条，再近身斩击处决。</p><p>轻点翻滚，起手无敌 0.4 秒。翻滚时按斩击接起身攻击。长按翻滚并移动可疾跑，途中按斩击发动跑攻。</p><p>金圈合拢前按防御可弹反，长按格挡。红招必须躲避。触屏右侧拖动视角，疾跑时可滑向斩击。手柄用双摇杆、RB 或 RT 斩击、LB 防御、B 翻滚或疾跑、Y 喝药、A 互动，按右摇杆锁定。</p><p class=\"desc\">死亡后余烬遗落原地，再次死亡前将其取回。</p>": "<p>Defeat the ◆ seal bearers to break the fog seal. Circle behind the locked gate and pull its lever. Smash gilded urns with a roll or attack for embers.</p><dl><dt>Move / Sprint</dt><dd>WASD / Hold Space or Shift</dd><dt>Look / Lock</dt><dd>Mouse or drag / Q</dd><dt>Attack / Backstab</dt><dd>Left click or J</dd><dt>Guard / Parry</dt><dd>Right click or F</dd><dt>Roll / Heal</dt><dd>Tap Space / R</dd><dt>Use / Map</dt><dd>E / M</dd><dt>Pause / Gear</dt><dd>Esc or P</dd></dl><p>Walk up behind an enemy and attack at the prompt to backstab. Sprinting alerts enemies. Break a boss’s gold posture bar, then attack up close to execute.</p><p>Tap roll to evade with 0.4 s of invincibility. Attack while rolling for a rising strike. Hold roll and move to sprint, then attack for a running strike.</p><p>Guard just before the gold ring closes to parry. Evade red attacks. On touch, drag to look and slide from Sprint to Attack. Gamepad uses both sticks, RB or RT to attack, LB to guard, B to roll or sprint, Y to heal, A to interact and R3 to lock on.</p><p class=\"desc\">Recover dropped embers before you die again.</p>",
+ "背刺": "Stab",
+ "背刺 · 斩击": "Attack to backstab",
+ "滚攻": "Rise",
+ "疾跑": "Sprint",
+ "跑攻": "Rush",
+ "金瓮碎片": "Gilded shards",
+ "轻点翻滚 · 长按疾跑 · 滚动中斩击": "Tap to roll · Hold to sprint · Attack mid-roll",
+ "步行靠近背后 · 斩击背刺": "Walk behind the guard · Attack to backstab"
+,
 "从背面开启":"Opens from behind","中庭捷径":"Courtyard shortcut","绞盘":"Hoist","下层墓廊":"Undercroft","上层钟楼":"Belfry","铁门反锁 · 沿侧翼绕行":"Locked · circle around","蓝 · 下层　金 · 上层　红线 · 反锁门　□ · 绞盘":"Blue · Lower     Gold · Upper     Red · Locked     □ · Hoist","中庭铁门已开启 · 死亡后保留":"Courtyard shortcut permanently unlocked","门闩在另一侧 · 从两翼绕行":"Barred on the other side · take a flank","拉闸 · 开启中庭捷径":"Open courtyard shortcut","附近仍有追兵":"Enemies nearby","乘索降至下层":"Lower the lift","升至上层钟楼":"Ascend to the belfry","需从上层放下吊索":"Release the hoist from above",
 
  "烛骨礼拜堂": "Chapel of Wicks",
@@ -81,7 +102,6 @@ GGB.start({
  "　·　第 ": " · Cycle ",
  " 周目": "",
  "操作指南": "Controls",
- "<p>向北击败标有金色 ◆ 的执印者。雾门开启后，靠近火台会自动记录复活点。支路的紫色遗物可装备两枚。<\/p><dl><dt>移动 / 加速<\/dt><dd>WASD / Shift<\/dd><dt>视角 / 锁定<\/dt><dd>鼠标或拖动 / Q<\/dd><dt>斩击 / 重击<\/dt><dd>左键 J / K<\/dd><dt>格挡与弹反<\/dt><dd>右键 / F<\/dd><dt>翻滚 / 喝药<\/dt><dd>空格 / R<\/dd><dt>互动 / 地图<\/dt><dd>E / M<\/dd><dt>暂停与整备<\/dt><dd>Esc / P<\/dd><\/dl><p>金圈合拢前瞬间按下防御可弹反，长按格挡。红招无法格挡，翻滚有短暂无敌。打满敌人的金色架势条，近身斩击可处决。<\/p><p>触屏左手移动，右手拖动视角或点击招式。建议横屏。手柄用双摇杆、RB / RT 攻击，LB 防御，B 翻滚，Y 喝药，A 互动，按下右摇杆锁定。<\/p><p class=\"desc\">死亡后未花费的余烬留在原地。再次死亡前将其取回。<\/p>": "<p>Head north and defeat the seal bearers marked with a gold ◆. Once the fog gate opens, approach the brazier to set your checkpoint. Find purple relics on side paths. Equip up to two.<\/p><dl><dt>Move / sprint<\/dt><dd>WASD / Shift<\/dd><dt>Camera / lock on<\/dt><dd>Mouse or drag / Q<\/dd><dt>Slash / heavy<\/dt><dd>Click or J / K<\/dd><dt>Guard or parry<\/dt><dd>Right click / F<\/dd><dt>Roll / heal<\/dt><dd>Space / R<\/dd><dt>Interact / map<\/dt><dd>E / M<\/dd><dt>Pause & gear<\/dt><dd>Esc / P<\/dd><\/dl><p>Guard just before the gold ring closes to parry, or hold to block. Roll through unblockable red attacks. Fill the gold posture bar, then slash at close range to execute.<\/p><p>On touchscreens, move on the left and drag or attack on the right. Landscape works best. On a controller use both sticks, RB / RT to attack, LB to guard, B to roll, Y to heal and A to interact. Press the right stick to lock on.<\/p><p class=\"desc\">Death leaves unspent embers where you fell. Recover them before dying again.<\/p>",
  "返回": "Back",
  "开": "On",
  "关": "Off",
@@ -175,10 +195,9 @@ GGB.start({
  "葬日 · ECLIPSEFALL — Good Game Boy": "Eclipsefall — Good Game Boy",
  "穿过六境，挑战十二位守誓者。在黑日下以钢铁、弹反与翻滚夺回黎明。Good Game Boy 原创 3D 动作角色扮演游戏。": "Explore six realms and challenge twelve oathkeepers. Parry and roll to reclaim dawn in this original 3D action RPG.",
  "葬日": "Eclipsefall",
- "WASD 移动　J 斩击　K 重击　F 防御 / 弹反　空格 翻滚　Q 锁定　R 回血　M 地图": "WASD Move · J Slash · K Heavy · F Guard / Parry · Space Roll · Q Lock · R Heal · M Map",
+ "WASD 移动　J 斩击　F 弹反　空格 轻点翻滚 / 长按疾跑　Q 锁定　R 回血　M 地图": "WASD Move · J Attack · F Parry · Space Tap to roll / Hold to sprint · Q Lock · R Heal · M Map",
  "翻滚": "Roll",
  "弹反": "Parry",
- "重击": "Heavy",
  "斩击": "Attack",
  "返回 Good Game Boy 大厅": "Return to the Good Game Boy arcade",
  "游戏大厅": "Arcade",
@@ -228,7 +247,7 @@ GGB.start({
  "守梦骨": "Dream Bone",
  "生命上限 +50": "Max HP +50",
  "炉心": "Forge Heart",
- "重击伤害 +30%": "Heavy damage +30%",
+ "滚攻与跑攻伤害 +30%": "Rolling and running attacks +30%",
  "锈锁环": "Rusty Link",
  "削韧 +35%": "Posture damage +35%",
  "王之瞳": "King’s Eye",
@@ -282,7 +301,7 @@ GGB.start({
  "触碰残日": "Touch the sun",
  "前往": "Go",
  "寻回 ": "Recover "
-}, () => import('./game.js?v=ramp5'));
+}, () => import('./game.js?v=steel6'));
 </script>
 </body>
 </html>

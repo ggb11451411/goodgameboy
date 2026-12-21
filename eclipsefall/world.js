@@ -1,3 +1,4 @@
+import {cutPath,strikes} from './combat.js?v=steel6'
 const ggbT = globalThis.GGB?.t ?? (text => text);
 export const lands=[
  [ggbT('断钟王城'),'CITADEL OF BELLS',ggbT('城门开启的那夜，守门人亲手拔了钟舌。')],
@@ -8,14 +9,14 @@ export const lands=[
  [ggbT('蚀天王座'),'THE LAST MERIDIAN',ggbT('你终于知道，谁在用手掌遮住最后一束光。')]
 ]
 export const weapons=[
- [ggbT('誓卫直剑'),ggbT('均衡连斩，弹反后迅速接处决。'),31,2.52,.45,15,24],
- [ggbT('断钟巨刃'),ggbT('挥刀较慢，破势和单击伤害最高。'),51,3.05,.76,29,42],
+ [ggbT('誓卫直剑'),ggbT('均衡连斩，弹反后迅速接处决。'),31,2.64,.45,15,24],
+ [ggbT('断钟巨刃'),ggbT('挥刀较慢，破势和单击伤害最高。'),51,3.16,.76,29,42],
  [ggbT('逐日长枪'),ggbT('出手快，突刺远，横向判定窄。'),26,3.62,.44,14,17]
 ]
 export const rings=[
  [ggbT('旧钟舌'),ggbT('弹反回 10 点生命')],[ggbT('引灯芯'),ggbT('血瓶上限 +1')],[ggbT('狼牙'),ggbT('精力上限 +30')],[ggbT('霜铁'),ggbT('格挡精力消耗减半')],
  [ggbT('赤绳'),ggbT('第三击回复 7 点生命')],[ggbT('落英'),ggbT('翻滚消耗减少 8 点')],[ggbT('紫晶簇'),ggbT('处决伤害 +60%')],[ggbT('守梦骨'),ggbT('生命上限 +50')],
- [ggbT('炉心'),ggbT('重击伤害 +30%')],[ggbT('锈锁环'),ggbT('削韧 +35%')],[ggbT('王之瞳'),ggbT('满血时伤害 +30%')],[ggbT('残日'),ggbT('濒死时伤害 +65%')]
+ [ggbT('炉心'),ggbT('滚攻与跑攻伤害 +30%')],[ggbT('锈锁环'),ggbT('削韧 +35%')],[ggbT('王之瞳'),ggbT('满血时伤害 +30%')],[ggbT('残日'),ggbT('濒死时伤害 +65%')]
 ]
 export const names=[ggbT('无声守门人 · 铎'),ggbT('引灯主教 · 维兰'),ggbT('雪原猎王 · 戈尔'),ggbT('白夜剑圣 · 伊蕾'),ggbT('刽子手 · 赤官'),ggbT('祠主 · 绯羽'),ggbT('深眠祭司 · 索拉'),ggbT('幽晶猎手 · 镜'),ggbT('熔铁巨匠 · 雷沃'),ggbT('锁刑公 · 荆'),ggbT('负日者 · 弥迦'),ggbT('蚀日君王 · 奥兰'),ggbT('失誓卫兵'),ggbT('弃甲斧手'),ggbT('巡城枪卫'),ggbT('盲眼祭司')]
 // Damage, range, anticipation, recovery, stamina damage. Boss decks change after half health.
@@ -57,7 +58,9 @@ export function mapFor(zone){
   [38,36,8,15,35,29,-1],[30,43,14,8,29,34,1],
   [42,38,6,14,32,28,1],[37,43,15,7,28,35,-1]
  ]
- const doors=[],links=[],extras=[]
+ const doors=[],links=[],extras=[],urns=[],watch=[]
+ function urn(x,z,rich=false){urns.push({x,z,rich,id:zone*100+urns.length,broken:false})}
+ if(!zone){urn(2.27,21.36,true);urn(2.94,21.12);urn(-1.11,14.4);urn(-3.25,2.3);urn(-4,2.45,true)}
  for(let i=0;i<2;i++){
    const k=zone*2+i,b=i?66:0,Z=d=>-b-d,[west,east,w0,e0,w1,e1,primary]=paths[k]
    function path(points,w=5){
@@ -87,6 +90,11 @@ export function mapFor(zone){
        path([[x,entry],[outer,entry],[outer,22],[x,22]],4)
      }
      rect(x,Z(21),11,10);rect(outer,Z(22),8,8)
+     urn(elbow+s*.65,Z(entry+1.35));urn(elbow+s*1.33,Z(entry+1.15))
+     urn(outer+s*2.4,Z(20.4),true);urn(outer+s*1.7,Z(20.25))
+     urn(x+s*2.48,Z(exit+1.27));urn(x+s*2.83,Z(exit+2.01))
+     // Watchmen look down the aisle. The rear gallery bypasses their line of sight.
+     if(s!==primary||k>0)watch.push([k%3===0?13:k%3===1?15:14,elbow,Z(entry),i,s*Math.PI/2])
      if(s===primary){
        marks.push({x:outer,z:Z(23),id:k})
        extras.push([k%3===1?15:13,x,Z(entry),i])
@@ -115,33 +123,50 @@ export function mapFor(zone){
  rect(0,-132,13,13)
  if(zone===0)mob(13,.8,1.2,0)
  for(const args of extras)mob(...args)
- return {rects,spawns,treasures,marks,shrines,gates,doors,links}
+ for(const [kind,x,z,stage,face] of watch){mob(kind,x,z,stage);spawns.at(-1).face=face}
+ const stage=[0,1,0,0,1,1][zone],x=[-1,1,1,-1,1,-1][zone]*8.7,z=-22-stage*66
+ const bell={stage,x,z,active:false,lit:false}
+ rect(x,z,9.4,10);rect(x,z,3.2,20)
+ mob([14,15,13,16,14,15][zone],x,z-3.55,stage);spawns.at(-1).warden=true
+ return {rects,spawns,treasures,marks,shrines,gates,doors,links,urns,bell}
 }
 export function fresh(){return {zone:0,stage:0,checkpoint:24,xp:0,level:[0,0,0],weapon:0,found:[],equipped:[],read:[],keys:[],lost:null,ng:0,deaths:0,kills:0,parries:0,seconds:0,ending:0}}
 export function init(save,fx=()=>{}){
  const S=save, M=mapFor(S.zone),has=id=>S.equipped.includes(id)
- S.open??=[];S.hoists??=[]
+ S.open??=[];S.hoists??=[];S.urns??=[]
+ S.bells??=[]
+ const bell=M.bell
+ bell.lit=S.bells.includes(S.zone)
+ for(const o of M.urns)o.broken=S.urns.includes(o.id)
  if(S.lost&&!M.rects.some(([x,z,w,d])=>Math.abs(x-S.lost.x)<w/2-.28&&Math.abs(z-S.lost.z)<d/2-.28)){
     S.lost.x=0;S.lost.z=S.checkpoint-1
  }
  const spawn=(v)=>({...v,hp:1,maxhp:1,post:0,maxpost:100,action:'idle',time:0,dur:1,wait:0,yaw:0,idx:0,speed:0,variant:0,inv:0,phase:0,poise:0,alert:false})
  const p=spawn({x:0,z:S.checkpoint,kind:0})
  const enemies=M.spawns.map(v=>{
-   const e=spawn(v);e.boss=e.kind<=12;e.yaw=Math.PI;e.home={x:e.x,z:e.z}
+   const e=spawn(v);e.boss=e.kind<=12;e.yaw=v.face??(e.z===1.2?0:Math.PI);e.home={x:e.x,z:e.z}
    e.hp=e.maxhp=Math.round((e.boss?635+e.kind*142:87+S.zone*24+(e.kind===14?22:0))*(1+S.ng*.34))
    e.maxpost=e.boss?161+e.kind*9:78+S.zone*5
    if(v.key){e.maxhp=Math.round(e.maxhp*1.32);e.hp=e.maxhp;e.maxpost*=1.26}
+   if(v.warden){
+     e.maxhp=Math.round(e.hp*2.45);e.maxpost*=1.32
+     e.hp=0;e.gone=true
+   }
    if(v.stage<S.stage||v.key&&S.keys.includes(v.id)){e.hp=0;e.gone=true}
    return e
  })
+ const warden=enemies.find(e=>e.warden)
+ const trials=['axe cut sweep','stab rush stab sweep','flash cut flash rush','fire rain fan nova','smash axe line cut','stab flash sweep shade'].map(s=>s.split(' '))
  const g={S,M,p,enemies,fx,lock:null,boss:null,events:[],hazards:[],down:false,t:0,freeze:0,guard:false,queued:'',qtime:0,combo:0,comboEnd:0,interact:null,grace:0,active:true}
  g.refill=()=>{
-   p.hp=p.maxhp=125+S.level[0]*18+(has(7)?50:0);p.sp=p.maxsp=100+S.level[1]*11+(has(2)?30:0);p.flasks=3+(has(1)?1:0);p.regen=0
+   p.hp=p.maxhp=125+S.level[0]*18+(has(7)?50:0);p.sp=p.maxsp=100+S.level[1]*11+(has(2)?30:0);p.flasks=3+(has(1)?1:0)+Number(bell.lit);p.regen=0
  }
  g.refill()
  const say=(msg)=>fx('say',msg), saveNow=()=>fx('save')
  const remaining=i=>enemies.filter(e=>e.key&&e.stage===i&&e.hp>0)
  function valid(e,x,z){
+   if(!bell.lit&&Math.abs(x-bell.x)<1.94&&Math.abs(z-bell.z+5.75)<.4)return false
+   if(e.warden&&(Math.abs(z-bell.z)>4.5||Math.abs(x-bell.x)>4.1))return false
    if(Math.abs(x)<3.1&&M.doors.some(o=>!S.open.includes(o.id)&&Math.abs(o.z-z)<.48))return false
    if(S.zone===0&&Math.abs(x)<8.2&&((Math.abs(z+6.75)<.74&&Math.abs(x)>2.79)||(Math.min(Math.abs(z-7.5),Math.abs(z-18))<.58&&Math.abs(x)>1.55)))return false
    if(g.boss&&(z> M.gates[g.boss.stage].z-.6||z<M.gates[g.boss.stage].z-23.5))return false
@@ -154,12 +179,12 @@ export function init(save,fx=()=>{}){
    if(valid(e,e.x,z))e.z=z
  }
  function act(e,s,d=1){e.action=s;e.time=0;e.dur=d;e.hit=false}
- const busy=e=>!['idle','guard','run'].includes(e.action)
+ const busy=e=>!['idle','guard','run','sprint'].includes(e.action)
  function closest(r=13,face=p.yaw){
    let choice=null,w=r+4
-   for(const e of enemies)if(e.hp>0&&(!e.boss||e===g.boss)&&(!g.boss||e===g.boss)){
+   for(const e of enemies)if(live(e)){
      let d=dist(e,p),score=d+Math.abs(diff(angle(p,e),face))*1.23
-     if(d<=r&&score<w){w=score;choice=e}
+     if(d<=r&&score<w&&clearPath(p,e)){w=score;choice=e}
    }
    return choice
  }
@@ -168,11 +193,20 @@ export function init(save,fx=()=>{}){
    if(g.down||g.ride)return
    if(k==='lock'){g.lock=g.lock?null:closest(18);if(!g.lock)say(ggbT('自由视角'));return}
    if(k==='use'){interact();return}
-   g.queued=k;g.qtime=g.t+.28
+   if(!['dodge','attack','heal'].includes(k))return
+   if(g.queued==='dodge'&&g.qtime>=g.t&&k==='attack'){g.followRoll=true;return}
+   g.followRoll=false
+   g.queued=k;g.qtime=g.t+(k==='attack'&&p.action==='dodge'?.55:.3)
  }
  function interact(){
    let o=g.interact
    if(!o||g.down||busy(p))return
+   if(o.type==='bell'){
+     bell.active=true;g.interact=null
+     Object.assign(warden,{...warden.home,hp:warden.maxhp,gone:false,post:0,idx:0,wait:1.15,alert:true,yaw:angle(warden.home,p),move:null})
+     act(warden,'idle');g.lock=warden;fx('toll',warden)
+     say(ggbT('守钟人苏醒 · 离开钟堂将重置挑战'));return
+   }
    if(o.type==='door'){
      if(!S.open.includes(o.id))S.open.push(o.id)
      saveNow();fx('gate');say(ggbT('中庭铁门已开启 · 死亡后保留'));g.interact=null;return
@@ -201,8 +235,14 @@ export function init(save,fx=()=>{}){
    if(g.lock===e)g.lock=null
    const award=e.boss?280+e.kind*54:42+S.zone*15+(e.key?25:0)
    S.kills++;S.xp+=award;fx('xp',award)
+   if(e.warden){
+     bell.lit=true;bell.active=false;S.bells.push(S.zone);p.flasks++
+     S.xp+=100+S.zone*25;fx('toll',bell)
+     say(ggbT('钟堂通路已开 · 本境血瓶上限 +1'));saveNow()
+   }
    if(e.key){S.keys.push(e.id);say(remaining(e.stage).length?ggbT('封印已破 · 尚余一名执印者'):ggbT('封印解除 · 雾门已开'));saveNow()}
    if(e.boss){
+     bell.active=false
      S.stage=e.stage+1;S.checkpoint=M.gates[e.stage].z-20;g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
      enemies.filter(a=>a.stage===e.stage&&a.hp>0).forEach(a=>{a.hp=0;a.gone=true})
      saveNow();fx('victory',e)
@@ -212,18 +252,22 @@ export function init(save,fx=()=>{}){
  function hitEnemy(e,raw,post,ex=false){
    if(e.hp<=0)return
    const damage=Math.round(raw*(1+.105*S.level[2])*(has(10)&&p.hp>=p.maxhp?1.3:1)*(has(11)&&p.hp<p.maxhp*.33?1.65:1))
-   e.hp-=damage;fx('hit',{e,damage,ex});g.freeze=ex?.107:.045
+   e.alert=true;e.hp-=damage;fx('hit',{e,damage,ex});g.freeze=ex?.107:.045
    if(e.hp<=0){die(e);return}
    if(ex){act(e,'hit',.65);e.post=0;e.wait=.75;return}
    if(e.action==='broken')return
    // Windups brace against small hits. Parries and recovery punishes retain full poise damage.
-   const braced=e.boss&&e.move&&!e.hit&&['attack','heavy','cast'].includes(e.action)
+   const braced=(e.boss||e.warden)&&e.move&&!e.hit&&['attack','heavy','cast'].includes(e.action)
    e.post+=post*(has(9)?1.35:1)*(braced?.48:1);e.poise=2.75
    if(e.post>=e.maxpost)breakPoise(e)
-   else if(!e.boss&&e.kind!==14&&(!busy(e)||post>35)){act(e,'hit',.29);e.wait=.15}
+   else if(!e.boss&&!e.warden&&e.kind!==14&&(!busy(e)||post>35)){act(e,'hit',.29);e.wait=.15}
  }
  function hurt(e,m,physical=false){
-   if(p.inv>0||g.down||g.grace>0||e.hp<=0)return
+   if(g.down||g.grace>0||e.hp<=0)return
+   if(p.inv>1e-7){
+     if(p.action==='dodge'&&!p.evaded){p.evaded=true;fx('evade',p)}
+     return
+   }
    const blockable=!unblock.has(m),front=Math.abs(diff(angle(p,e),p.yaw))<1.55
    if(blockable&&front&&p.action==='parry'&&p.time<=.245){
      p.sp=Math.min(p.maxsp,p.sp+28);p.inv=.27;S.parries++
@@ -243,62 +287,127 @@ export function init(save,fx=()=>{}){
    }
    p.hp-=Math.round(damage);p.inv=.55;fx('hurt',p)
    if(p.hp<=0){die(p);return}
-   if(p.action!=='heavy'||p.time<p.dur*.25){act(p,'hit',.31);g.combo=0}
+   act(p,'hit',.31);g.combo=0;g.comboEnd=0;p.rollUntil=p.sprintUntil=0
    move(p,angle(e,p),.23)
  }
- function spend(n){p.sp-=n;p.regen=.47}
+ function spend(n){p.sp=Math.max(0,p.sp-n);p.regen=.47}
+ function clearPath(a,b){
+   const n=Math.ceil(dist(a,b)/.32)
+   for(let j=1;j<n;j++)if(!valid(a,a.x+(b.x-a.x)*j/n,a.z+(b.z-a.z)*j/n))return false
+   return true
+ }
+ const live=e=>e.hp>0&&e.stage===S.stage&&(g.boss?e===g.boss:!e.boss)
+ g.backTarget=()=>{
+   if(g.boss||g.down||g.ride||busy(p)||p.rollUntil>g.t||p.sprintUntil>g.t)return null
+   let best=2.38,victim=null
+   for(const e of enemies){
+     if(!live(e)||e.boss||e.action==='broken'||e.action==='pinned'||e.rearUntil>g.t)continue
+     const d=dist(p,e)
+     if(d>best||Math.abs(diff(angle(e,p),e.yaw))<2.24||Math.abs(diff(angle(p,e),p.yaw))>1.25||!clearPath(p,e))continue
+     victim=e;best=d
+   }
+   return victim
+ }
+ function shatter(o){
+   o.broken=true;fx('pot',o)
+   if(o.rich&&!S.urns.includes(o.id)){
+     const reward=22+S.zone*9
+     S.urns.push(o.id);S.xp+=reward;saveNow()
+     say(ggbT('金瓮碎片')+'  +'+reward+ggbT(' 余烬'))
+   }
+ }
  function player(dt,io){
-   if(g.lock&&(g.lock.hp<=0||dist(g.lock,p)>21))g.lock=null
-   const w=weapons[S.weapon],locked=g.lock, walking=io.mag>.07
-   const a=io.angle
+   if(g.lock&&(!live(g.lock)||dist(g.lock,p)>21))g.lock=null
+   const w=weapons[S.weapon],locked=g.lock,walking=io.mag>.07,a=io.angle
    p.regen-=dt
-   if(p.regen<=0&&!['dodge','attack','heavy'].includes(p.action))p.sp=Math.min(p.maxsp,p.sp+dt*(p.action==='guard'?15:35))
-   if(g.t>g.qtime)g.queued=''
-   if(busy(p)&&p.time>=p.dur)act(p,'idle')
+   if(g.t>g.qtime){g.queued='';g.followRoll=false}
    let key=g.queued
-   if(key==='dodge'&&(p.action==='attack'||p.action==='heavy')&&p.time>p.dur*.72)act(p,'idle')
+   const sprinting=walking&&io.sprint&&!io.guard&&p.sp>0&&!(p.exhausted>g.t)
+   if(busy(p)&&p.time>=p.dur)act(p,'idle')
+   if(key==='attack'&&p.action==='dodge'&&p.time>=.435)act(p,'idle')
+   if(key==='dodge'&&strikes.has(p.action)&&p.time>=p.dur*.74)act(p,'idle')
    if(!busy(p)){
      if(locked)p.yaw=angle(p,locked)
      else if(walking)p.yaw+=diff(a,p.yaw)*Math.min(1,dt*20)
      else if(io.guard)p.yaw=io.yaw
      if(key){
        g.queued=''
-       const cost=key==='dodge'?(has(5)?16:24):key==='attack'?w[5]:key==='heavy'?w[5]*1.58:0
-       let target=locked||closest(w[3]+1,io.yaw)
-       if((key==='attack'||key==='heavy')&&target?.action==='broken'&&dist(p,target)<3.35){
+       const attack=key==='attack',rolling=attack&&p.rollUntil>g.t,running=attack&&!rolling&&(p.sprintUntil>g.t||sprinting)
+       let target=locked||closest(w[3]+(running?2.7:1),io.yaw)
+       if(!locked&&target&&Math.abs(diff(angle(p,target),walking?a:io.yaw))>1.48&&!rolling)target=null
+       const execute=attack&&target?.action==='broken'&&dist(p,target)<3.35&&clearPath(p,target)
+       const rear=attack&&!rolling&&!running&&!execute&&g.backTarget()
+       const cost=key==='dodge'?(has(5)?16:24):attack?rear?16:w[5]+(running?6:rolling?3:0):0
+       if(execute){
          act(p,'execute',.89);p.inv=1.02;p.target=target;p.yaw=angle(p,target);target.time=0;fx('execute',target)
        }else if(p.sp<cost)say(ggbT('精力不足'))
        else if(key==='dodge'){
-         p.roll=walking?a:locked?p.yaw+Math.PI:io.yaw;p.yaw=p.roll;act(p,'dodge',.52);p.inv=.335;spend(cost);fx('dodge')
+         p.roll=walking?a:locked?p.yaw+Math.PI:io.yaw;p.yaw=p.roll
+         act(p,'dodge',.53);p.inv=Math.max(p.inv,.4);p.rollUntil=g.t+.81;p.evaded=false
+         g.comboEnd=0;spend(cost);fx('dodge')
+         if(g.followRoll){g.queued='attack';g.qtime=g.t+.55;g.followRoll=false}
        }else if(key==='heal'){
          if(p.flasks&&p.hp<p.maxhp)act(p,'heal',1.18);else say(p.flasks?ggbT('生命已满'):ggbT('血瓶已空'))
-       }else if(key==='attack'||key==='heavy'){
-         p.yaw=target?angle(p,target):walking?a:io.yaw
-         g.combo=key==='attack'&&g.t<g.comboEnd?(g.combo+1)%3:0;p.variant=g.combo
-         act(p,key,w[4]*(key==='heavy'?1.65:g.combo===2?1.2:1));g.comboEnd=g.t+p.dur+.43;spend(cost);fx('swing',key)
+       }else if(rear){
+         act(p,'backstab',1.14);p.inv=1.14;p.target=rear;p.yaw=angle(p,rear);p.variant=0;g.comboEnd=0
+         rear.yaw=p.yaw;rear.alert=true;rear.move=null;rear.chain=null;rear.rearUntil=g.t+3.2
+         act(rear,'pinned',1.14);spend(cost);fx('backstab',rear)
+       }else if(attack){
+         p.yaw=target?angle(p,target):walking?a:rolling?p.roll:io.yaw
+         g.combo=!rolling&&!running&&g.t<g.comboEnd?(g.combo+1)%3:0;p.variant=g.combo
+         act(p,rolling?'rollAttack':running?'runAttack':'attack',w[4]*(rolling?.86:running?1.12:g.combo===2?1.22:1))
+         g.comboEnd=g.t+p.dur+.4;p.targets=new Set();p.rollUntil=0;p.sprintUntil=0;p.whiff=false;p.sounded=false
+         spend(cost)
        }
      }
      if(!busy(p)){
-       p.action=io.guard?'guard':walking?'run':'idle'
+       p.action=io.guard?'guard':sprinting?'sprint':walking?'run':'idle'
        p.speed=walking?io.mag*(io.guard?.48:1):0
-       if(walking)move(p,a,p.speed*(io.sprint&&!locked?7.1:5.25)*dt)
+       p.strafe=walking?diff(a,p.yaw):0
+       if(sprinting){
+         p.sp=Math.max(0,p.sp-dt*12);p.regen=.38;p.sprintUntil=g.t+.15
+         if(!p.sp)p.exhausted=g.t+1.5
+       }
+       if(walking)move(p,a,p.speed*(sprinting?8.3:5.08)*dt)
      }
    }
-   const f=p.time/p.dur
-   if(p.action==='dodge')move(p,p.roll,(1-f)*dt*13)
+   const f=p.time/p.dur,roll=p.action==='rollAttack',run=p.action==='runAttack'
+   if(p.regen<=0&&!busy(p)&&p.action!=='sprint')p.sp=Math.min(p.maxsp,p.sp+dt*(p.action==='guard'?15:36))
+   if(p.action==='dodge'){
+     move(p,p.roll,(1-f)*dt*13.3)
+     for(const o of M.urns)if(!o.broken&&dist(o,p)<.93)shatter(o)
+   }
    if(p.action==='heal'&&f>.69&&!p.hit){p.hit=true;p.flasks--;p.hp=Math.min(p.maxhp,p.hp+Math.ceil(p.maxhp*.45));fx('heal',p)}
-   if(['attack','heavy','execute'].includes(p.action)){
-     const ex=p.action==='execute',h=p.action==='heavy'
-     if(f>.15&&f<.5)move(p,p.yaw,dt*(ex?3:h?2.45:2.15))
+   if(p.action==='backstab'||p.action==='execute'){
+     const back=p.action==='backstab',victim=p.target
+     if(f<.48)move(p,p.yaw,Math.min(dt*5.6,Math.max(0,dist(p,victim)-(back?1.17:1.52))))
      if(!p.hit&&f>=.48){
        p.hit=true
-       if(ex){if(p.target.hp>0)hitEnemy(p.target,155*(has(6)?1.6:1),0,true);return}
-       let hit=false
-       for(const e of enemies)if(e.hp>0&&(!e.boss||e===g.boss)&&dist(e,p)<w[3]+(e.boss?.55:0)&&Math.abs(diff(angle(p,e),p.yaw))<(S.weapon===2?.55:h?1.46:1.19)){
-         hitEnemy(e,w[2]*(h?1.86*(has(8)?1.3:1):g.combo===2?1.48:1),w[6]*(h?2.05:1));hit=true
-       }
-       if(hit&&has(4)&&g.combo===2)p.hp=Math.min(p.maxhp,p.hp+7)
+       if(back)fx('stabHit',victim)
+       hitEnemy(victim,(back?98+w[2]*1.6:155)*(has(6)?1.6:1),0,true)
      }
+     return
+   }
+   if(!strikes.has(p.action))return
+   if(!p.sounded&&f>=.255){p.sounded=true;fx(roll?'rollStrike':run?'runStrike':'swing')}
+   if(f>(run?0:.13)&&f<.52)move(p,p.yaw,dt*(run?3.75:roll?2.4:1.17)/p.dur)
+   if(f>.69&&!p.whiff){p.whiff=true;if(!p.hit)fx('miss')}
+   if(f<.31||f>.69)return
+   const path=cutPath(p.action,S.weapon,p.variant,f)
+   const touches=(e,r)=>{
+     const d=dist(p,e),da=Math.abs(diff(angle(p,e),p.yaw+path.yaw))
+     return d<w[3]+r+(run?.28:0)&&da<(path.thrust?.21:.30)+Math.atan2(.47+r,Math.max(.45,d))&&
+       (!path.thrust||f>=.435&&f<=.565)&&(!path.down||f>=.425)&&clearPath(p,e)
+   }
+   for(const o of M.urns)if(!o.broken&&touches(o,0)){shatter(o);p.hit=true}
+   for(const e of enemies)if(live(e)&&!p.targets.has(e)&&touches(e,e.boss?.54:0)){
+     if(!p.targets.size&&has(4)&&g.combo===2)p.hp=Math.min(p.maxhp,p.hp+7)
+     p.hit=true;p.targets.add(e)
+     const mult=roll||run?(roll?1.09:1.32)*(has(8)?1.3:1):g.combo===2?1.48:1
+     hitEnemy(e,w[2]*mult,w[6]*(run?1.53:roll?1.14:g.combo===2?1.38:1))
+   }
+   if(g.boss)for(const sun of g.suns||[])if(sun.live&&touches(sun,.1)){
+     sun.live=false;p.hit=true;fx('burst',{...sun,r:2});say(ggbT('日核破碎'));hitEnemy(g.boss,75,18);if(!g.boss)break
    }
  }
  function danger(e,m,x,z,r,delay,a=0,len=0){
@@ -338,7 +447,14 @@ export function init(save,fx=()=>{}){
    const d=dist(p,e),a=angle(e,p),k=e.kind
    if(e.boss&&e!==g.boss||g.boss&&g.boss!==e||e.stage!==S.stage||!e.boss&&d>22||e.stage===1&&p.z>-68)return
    if(!e.boss&&M.doors.some(o=>!S.open.includes(o.id)&&Math.abs(p.x)<3.8&&Math.abs(e.x)<3.8&&(o.z-p.z)*(o.z-e.z)<0))return
-   if(!e.alert&&d>(e.boss?24:k===16?12:8.5))return
+   if(!e.alert&&!e.boss){
+     const hearing=p.action==='sprint'?7.5:strikes.has(p.action)||p.action==='dodge'?4.8:1.22
+     if(d>(k===16?12:9.1)||d>hearing&&Math.abs(diff(a,e.yaw))>1.64||!clearPath(e,p)){e.notice=0;return}
+     if(hearing===1.22&&Math.abs(diff(a,e.yaw))>2.24){
+       e.notice=(e.notice||0)+dt
+       if(e.notice<.36)return
+     }
+   }
    e.alert=true;e.wait-=dt;e.poise-=dt;e.speed=0
    if(e.action==='broken'){
      if(e.time>=e.dur){e.post=0;act(e,'idle');e.wait=.4}
@@ -363,8 +479,10 @@ export function init(save,fx=()=>{}){
      else danger(e,'nova',e.x,e.z,4,1.45)
      return
    }
-   e.yaw=a
-   const deck=decks[k-1][e.phase], next=deck[e.idx%deck.length]
+   const turn=(e.boss?7.2:k===14?2.75:4.05)*dt
+   e.yaw+=clamp(diff(a,e.yaw),-turn,turn)
+   if(Math.abs(diff(a,e.yaw))>.46){e.action='idle';return}
+   const deck=e.warden?trials[S.zone]:decks[k-1][e.phase], next=deck[e.idx%deck.length]
    // Commit to a visible counter-swing if the player stays close. At range,
    // punish repeated retreats with a telegraphed charge instead of walking forever.
    if(d>4.25)e.follow=null
@@ -398,7 +516,6 @@ export function init(save,fx=()=>{}){
    g.interact=null;let i=S.stage
    if(g.boss){
      if(g.suns?.some(o=>o.live)){
-       for(const sun of g.suns)if(sun.live&&dist(p,sun)<2.5&&['attack','heavy'].includes(p.action)&&p.hit){sun.live=false;fx('burst',{...sun,r:2});say(ggbT('日核破碎'));hitEnemy(g.boss,75,18);if(!g.boss)return}
        if(g.t>=g.eclipse){g.eclipse=g.t+4.6;for(const o of g.suns)if(o.live)danger(g.boss,'line',o.x,o.z,1,1.32,angle(o,p),27)}
      }
    }else{
@@ -413,6 +530,15 @@ export function init(save,fx=()=>{}){
        }
      }
      const near=(o,type,label,r=2.55)=>{if(dist(o,p)<=r)g.interact={...o,type,label}}
+     if(!bell.lit&&bell.stage===i){
+       if(!bell.active)near(bell,'bell',ggbT('鸣钟 · 挑战守钟人'),2.5)
+       else if(dist(bell,p)>7.6){
+         bell.active=false;warden.hp=0;warden.gone=true
+         if(g.lock===warden)g.lock=null
+         g.hazards=g.hazards.filter(h=>h.e!==warden)
+         say(ggbT('钟声消散 · 可再次鸣钟'))
+       }
+     }
      for(const o of M.doors)if(!S.open.includes(o.id)&&dist(o,p)<3.6){
        if(p.z<o.z)near(o,'door',ggbT('拉闸 · 开启中庭捷径'),3.6)
        else if((g.doorTip||0)<g.t){g.doorTip=g.t+4;say(ggbT('门闩在另一侧 · 从两翼绕行'))}
@@ -451,7 +577,8 @@ export function init(save,fx=()=>{}){
      if(e.boss&&g.boss!==e||e.stage!==S.stage||g.boss&&g.boss!==e)continue
      let gap=(e.boss?1.44:1.03)-dist(p,e)
      if(gap>0&&p.action!=='dodge'){
-       move(e,angle(p,e),gap*.48);move(p,angle(e,p),gap*.52)
+       const push=e.alert?.48:0
+       move(e,angle(p,e),gap*push);move(p,angle(e,p),gap*(1-push))
      }
      for(const b of enemies)if(e.id>b.id&&b.hp>0&&!b.boss&&b.stage===e.stage&&dist(b,e)<1)move(e,angle(b,e),dt*1.7)
    }

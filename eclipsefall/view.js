@@ -1,10 +1,13 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 import {ground} from './grade.js'
 import * as T from './three.js'
-import {realm} from './realm.js?v=ramp4'
-import {knight} from './knight.js'
-import {Soft} from './soft.js?v=ramp4'
-import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=ramp4'
+import {realm} from './realm.js?v=steel6'
+import {belfry} from './belfry.js?v=steel6'
+import {scenery} from './scenery.js?v=steel6'
+import {reliquaries} from './reliquary.js?v=steel6'
+import {knight} from './knight.js?v=steel6'
+import {Soft} from './soft.js?v=steel6'
+import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=steel6'
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos
 let renderer,gl
 export function view(g,cfg){
@@ -13,11 +16,16 @@ export function view(g,cfg){
  if(!gl)renderer=new Soft(canvas,S.zone)
  else if(!renderer)renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.07,420),weather=realm(scene,S.zone,M.rects)
- let w,h,scale,tilt=.186,yaw=0,shake=0,flash=0,hurt=0,clock=0,lag=0,heat=[],fly=[],adaptive=1,frame=0
+ const chamber=belfry(scene,S.zone,M.bell),dress=scenery(scene,S.zone,M),urns=reliquaries(scene,S.zone,M)
+ let w,h,scale,shoulder=0,tilt=.186,yaw=0,shake=0,flash=0,hurt=0,clock=0,lag=0,heat=[],fly=[],adaptive=1,frame=0
  const v={soft:!gl,look:(x,y)=>{yaw+=x;tilt=clamp(tilt+y,.05,.71)},get yaw(){return yaw}}
  v.resize=()=>{
    w=innerWidth;h=innerHeight;scale=Math.min(devicePixelRatio,1.75)
    overlay.width=w*scale;overlay.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0)
+   if(gl){
+     renderer.shadowMap.enabled=cfg.quality>0&&adaptive>.72
+     renderer.shadowMap.type=T.PCFShadowMap
+   }
    if(gl)renderer.setPixelRatio(Math.min(devicePixelRatio,cfg.quality===0?1:cfg.quality===1?1.4:2,Math.sqrt((cfg.quality===0?8e5:cfg.quality===1?18e5:38e5)/w/h))*adaptive)
    renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.87?69:57;cam.updateProjectionMatrix()
  }
@@ -26,8 +34,16 @@ export function view(g,cfg){
    const m=new (lit?T.MeshStandardMaterial:T.MeshBasicMaterial)({color,transparent:opacity<1,opacity,depthWrite:opacity===1,side:T.DoubleSide})
    const o=new T.Mesh(geometry,m);parent.add(o);o.position.set(x,y,z);return o
  }
+ const b=M.bell,grate=new T.Group()
+ scene.add(grate);grate.position.set(b.x,b.lit?4.25:0,b.z-5.75)
+ for(let j=-4;j<=4;j++){
+   add(new T.CylinderGeometry(.041,.071,3.84,6),0x342725,j*.36,1.94,0,grate,true)
+   add(new T.ConeGeometry(.12,.45,5),0xbd8a48,j*.36,.25,0,grate,true).rotation.z=Math.PI
+ }
+ for(const y of [.47,2.65,3.48])add(new T.BoxGeometry(3.4,.159,.15),0x604136,0,y,0,grate,true)
+ add(new T.TorusGeometry(.44,.048,6,26),0xb98b56,0,1.55,.087,grate,true)
  const actors=[p,...g.enemies].map(e=>{
-   const char=knight(e.kind,e.kind?0:S.weapon),r=e.boss?1.48+(e.kind%3===0?.2:0):e.kind===14?1.2:1
+   const char=knight(e.kind,e.kind?0:S.weapon),r=e.warden?1.25:e.boss?1.48+(e.kind%3===0?.2:0):e.kind===14?1.2:1
    scene.add(char.root);char.root.scale.setScalar(r)
    const shade=add(new T.CircleGeometry(.58*r,18),0x130910,0,.018,0,scene,false,.48)
    shade.rotation.x=-Math.PI/2;shade.scale.y=1.28
@@ -127,6 +143,9 @@ export function view(g,cfg){
    for(let i=0;i<n;i++)heat.push({x:o.x,z:o.z,y,dy:Math.random()*5,dx:Math.random()*8-4,dz:Math.random()*8-4,color,life:.18+Math.random()*.42})
  }
  v.effect=(type,d)=>{
+   if(type==='toll'){shake=.13;shower(d,40,'#ffe5a4',2)}
+   if(type==='evade')shower(p,11,'#adf6ff',.58)
+   if(type==='stabHit'){fly.push({x:d.x,z:d.z,y:2.07,life:.83,ex:true,txt:ggbT('背刺')});flash=.14;shower(d,20,'#fc531b',1.04)}
    if(type==='hit'){
      const {e,damage,ex}=d;shake=ex?.23:.075;e.flare=.14
      shower(e,ex?50:17,'#ffb15f',e.boss?1.7:1)
@@ -196,6 +215,8 @@ export function view(g,cfg){
      if(a.m==='fan'||a.m==='fire'){glow(project(a,1),clamp(h*1.15/(3+dist(a,p)),18,108),'#ff6b36');glow(project(a,1),14,'#fff2cd')}
      else{ring(a,a.r,'#ff5632',a.m==='wave'?.04:.1+.34*a.t/a.delay,a.len,a.a);if(a.m!=='wave'&&!a.len)ring(a,a.r*a.t/a.delay,'#ffbb61',.04)}
    }
+   if(!g.boss&&b.stage===S.stage&&!b.active&&dist(b,p)<15)label(project(b,2.72),b.lit?ggbT('钟堂捷径'):ggbT('失落钟堂'),'#efcc89')
+   const rear=g.backTarget()
    for(const {e,r} of actors){
      if(!e.kind||e.hp<=0||dist(e,p)>19||g.boss&&e!==g.boss)continue
      const pt=project(e,r*2.4),aim=project(e,1.12*r)
@@ -205,6 +226,7 @@ export function view(g,cfg){
      if(!pt)continue
      let [x,y]=pt
      if(!e.boss){
+       if(e.warden)label([x,y-22],ggbT('守钟人'),'#fcbd81',14)
        if(e.key)label([x,y-22],ggbT('◆ 执印者'),'#ffcf74',14)
        if(e.alert||e.key||e.hp<e.maxhp){
          ctx.fillStyle='#100f0cdb';ctx.fillRect(x-33,y-10,66,8)
@@ -212,11 +234,14 @@ export function view(g,cfg){
          ctx.fillStyle='#f4c66a';ctx.fillRect(x-32,y-4,64*e.post/e.maxpost,2)
        }
      }
-     if(e.action==='broken')label([x,Math.max(48,y-8)],ggbT('破势 · 近身斩击处决'),'#fff099',16)
+     if(e===rear){
+       label([x,Math.max(50,y-(e.key||e.warden?49:24))],ggbT('背刺 · 斩击'),'#ffd787',17)
+       if(aim){ctx.strokeStyle='#ffd17d';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(...aim,10+sin(clock*6)*1.8,0,TAU);ctx.stroke()}
+     }else if(e.action==='broken')label([x,Math.max(48,y-8)],ggbT('破势 · 近身斩击处决'),'#fff099',16)
      else if(e.move&&!e.hit&&['heavy','attack','cast'].includes(e.action)){
        const f=e.time/e.wind,col=unblock.has(e.move)?'#ff533a':'#ffcf71',q=project(e,r*1.78)
        if(q){glow(q,(14+f*33),col,.42+f*.52);ctx.beginPath();ctx.arc(...q,17,-1.57,TAU*f-1.57);ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.stroke()}
-       label([x,Math.max(64,y-(e.key?44:17))],moves[e.move][0]+(unblock.has(e.move)?ggbT(' · 躲避'):''),col,15)
+       label([x,Math.max(64,y-(e.key||e.warden?44:17))],moves[e.move][0]+(unblock.has(e.move)?ggbT(' · 躲避'):''),col,15)
      }
    }
    heat=heat.filter(q=>{
@@ -231,6 +256,7 @@ export function view(g,cfg){
  }
  v.draw=dt=>{
    clock+=dt;shake*=Math.exp(-dt*14)
+   if(!gl&&++frame===55&&clock>2.9){renderer.limit=183000;v.resize()}
    if(gl&&cfg.quality===1&&++frame>45&&frame<360){
      lag+=dt>.03?1:-.25;lag=Math.max(0,lag)
      if(lag>40&&adaptive>.69){adaptive*=.82;lag=0;v.resize()}
@@ -239,15 +265,25 @@ export function view(g,cfg){
    carriage.visible=!!g.ride
    if(g.ride){yaw+=diff(p.yaw,yaw)*(1-Math.exp(-dt*4.5));carriage.position.set(p.x,ground(p.x)+p.lift,p.z)}
    if(target)yaw+=diff(angle(p,target),yaw)*(1-Math.exp(-dt*9))
-   const pitch=target?clamp(.48-dist(p,target)*.024,.225,.45):tilt
+   const critical=p.action==='backstab'||p.action==='execute',rear=g.backTarget()
+   const focus=critical?p.target:rear||target
+   // Slide the camera to the sword side so the helmet cannot hide a close victim.
+   const close=critical?1:focus?clamp((4.8-dist(p,focus))*.36,0,.77):0
+   shoulder+=(close-shoulder)*(1-Math.exp(-dt*9))
+   const shot=yaw-shoulder*.43,offset=shoulder*(w/h<.85?.34:.53)
+   const cx=p.x+offset*cos(shot),cz=p.z+offset*sin(shot)
+   const pitch=focus?clamp(.48-dist(p,focus)*.024,.225,.45):tilt
    const inside=!S.zone&&p.z>-8&&Math.abs(p.x)<8
    let radius=(w/h<.9?5.45:inside?5.02:4.55)+(target?.boss?.68:0)
-   if(inside){for(let q=.1;q<radius;q+=.14){const x=Math.abs(p.x-sin(yaw)*q),z=p.z+cos(yaw)*q; if(z>29.5||x>(z>17.57?5.14:z>7.08?1.7:7.0)||(x>1.48&&Math.min(Math.abs(z-18),Math.abs(z-7.5))<.63)||(x>2.84&&Math.abs(z+6.75)<.64)){radius=Math.max(.45,q-.23);break}}}
+   if(critical)radius-=.85*sin(Math.PI*clamp(p.time/p.dur,0,1))
+   if(inside){for(let q=.1;q<radius;q+=.14){const x=Math.abs(cx-sin(shot)*q),z=cz+cos(shot)*q; if(z>29.5||x>(z>17.57?5.14:z>7.08?1.7:7.0)||(x>1.48&&Math.min(Math.abs(z-18),Math.abs(z-7.5))<.63)||(x>2.84&&Math.abs(z+6.75)<.64)){radius=Math.max(.45,q-.23);break}}}
    const kick=cfg.shake?shake:0
-   cam.position.set(p.x-sin(yaw)*radius+(Math.random()-.5)*kick,2.54+(pitch-.186)*4.35+(Math.random()-.5)*kick,p.z+cos(yaw)*radius)
+   cam.position.set(cx-sin(shot)*radius+(Math.random()-.5)*kick,2.54+(pitch-.186)*4.35+(Math.random()-.5)*kick,cz+cos(shot)*radius)
    cam.position.y=Math.min(cam.position.y,1.63+radius*.37)+ground(p.x)*.62+ground(cam.position.x)*.38+(p.lift||0)
-   cam.rotation.set(-pitch-.36*Math.atan2(ground(cam.position.x)-ground(p.x),radius),-yaw,0,'YXZ');cam.updateMatrixWorld()
-   weather(clock,p.x,p.z)
+   cam.rotation.set(-pitch-.36*Math.atan2(ground(cam.position.x)-ground(p.x),radius),-shot,0,'YXZ');cam.updateMatrixWorld()
+   chamber(g.t,p.x,p.z,cam)
+   if(b.lit)grate.position.y=Math.min(4.25,grate.position.y+dt*3.2)
+   weather(clock,p.x,p.z);dress(clock,p.x,p.z,cam);urns(g.t,p.x,p.z)
    for(const {o,group,type,core,y} of props){
      group.visible=dist(o,p)<40&&(type==='lost'?!!S.lost:type==='item'?!S.found.includes(o.id):type==='read'?!S.read.includes(o.id):type==='next'?S.stage===2:true)
      if(group.visible){core.position.y=y+sin(clock*3)*.082;core.rotation.y=type==='next'?0:clock*1.8}
@@ -257,17 +293,19 @@ export function view(g,cfg){
    for(const {e,root,pose,body,shade} of actors){
      root.visible=shade.visible=(e.kind||radius>1.36)&&!e.gone&&dist(e,p)<(gl?42:23)&&(!g.boss||!e.kind||e===g.boss)
      if(!root.visible)continue
+     shade.visible=!e.lift;shade.material.opacity=gl&&renderer.shadowMap.enabled&&!inside?.23:.45
      const f=e.move&&e.wind&&['cast','attack','heavy'].includes(e.action)?(e.time<e.wind?.5*e.time/e.wind:.5+.5*(e.time-e.wind)/(e.dur-e.wind)):e.time/e.dur
      root.position.set(e.x,ground(e.x)+(e.lift||0)-(e.hp<=0?Math.max(0,f-.77)*2:0),e.z);root.rotation.y=-e.yaw
-     shade.rotation.set(-Math.PI/2,0,Math.abs(e.x)>10&&Math.abs(e.x)<28?Math.atan(4.8/18):0,'ZXY');shade.position.set(e.x,ground(e.x)+.022,e.z);pose(g.t,e.action==='broken'?'hit':e.action,e.action==='broken'?.53:f,e.action==='run'?e.speed:0,e.variant)
+     shade.rotation.set(-Math.PI/2,0,Math.abs(e.x)>10&&Math.abs(e.x)<28?Math.atan(4.8/18):0,'ZXY');shade.position.set(e.x,ground(e.x)+.022,e.z);pose(g.t,e.action==='broken'?'hit':e.action,e.action==='broken'?.53:f,e.action==='run'||e.action==='sprint'?e.speed:0,e.variant,e.strafe||0,e.move)
      e.flare=Math.max(0,(e.flare||0)-dt)
-     body.material.emissive.setHex(e.flare?0xff8138:e.phase?0x421006:0)
-     body.material.emissiveIntensity=e.flare?e.flare*4:.65
+     const evade=e===p&&p.action==='dodge'&&p.inv>0
+     body.material.emissive.setHex(e.flare?0xff8138:evade?0x406075:e.phase?0x421006:0)
+     body.material.emissiveIntensity=e.flare?e.flare*4:evade?.21+.55*sin(Math.PI*p.time/.4):.65
    }
    renderer.render(scene,cam);effects(dt)
  }
  v.dispose=()=>{
-   scene.traverse(o=>{o.geometry?.dispose();o.skeleton?.dispose();if(o.material){o.material.uniforms?.n?.value?.dispose();o.material.map?.dispose();o.material.normalMap?.dispose();o.material.dispose()}})
+   scene.traverse(o=>{o.shadow?.dispose();o.geometry?.dispose();o.skeleton?.dispose();if(o.material){o.material.uniforms?.n?.value?.dispose();o.material.map?.dispose();o.material.normalMap?.dispose();o.material.dispose()}})
    if(!gl)renderer.dispose?.()
    ctx.clearRect(0,0,w,h)
  }

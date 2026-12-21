@@ -84,12 +84,14 @@ em{font-size:.7em;font-style:normal;color:var(--gold);margin:0 8px}
  #pad{bottom:10%;left:calc(var(--left) + 3%);width:clamp(94px,25vmin,148px);aspect-ratio:1}
  #pad i{width:44%;border:1px solid #ece3c07a;background:#eed9a438;aspect-ratio:1;border-radius:50%}
  :root{--size:clamp(45px,12.1vmin,68px)}
- [data-key=attack]{right:var(--right);bottom:9%;transform:scale(1.12)}
- [data-key=heavy]{bottom:calc(9% + var(--size)*1.3);right:calc(var(--right) + var(--size)*.12)}
- [data-key=guard]{bottom:calc(9% + var(--size)*1.05);right:calc(var(--right) + var(--size)*1.32)}
- [data-key=dodge]{bottom:4.5%;right:calc(var(--right) + var(--size)*1.35)}
- [data-key=heal]{bottom:calc(9% + var(--size)*2.6);right:var(--right)}
- [data-key=lock]{bottom:calc(9% + var(--size)*2.2);right:calc(var(--right) + var(--size)*1.24)}
+ #touch [data-key=attack]{right:var(--right);bottom:calc(7% + var(--size)*.42);width:calc(var(--size)*1.52);height:calc(var(--size)*1.52);border-color:#f5d5949c;background:radial-gradient(#53351896,#1a100ab3);box-shadow:inset 0 0 0 3px #25160888,inset 0 0 0 4px #dfb77055,0 3px 12px #0005}
+ #touch [data-key=attack].ready{background:#922909be;border-color:#fff0b8;box-shadow:0 0 17px #ff951c70,inset 0 0 18px #f5832255}
+ #touch [data-key=attack] svg{width:43%;height:43%;color:#ffe9b7}
+ #attackText{font-weight:bold;letter-spacing:.09em}
+ #touch [data-key=dodge]{width:calc(var(--size)*1.16);height:calc(var(--size)*1.16);bottom:5%;right:calc(var(--right) + var(--size)*1.6)}
+ [data-key=guard]{bottom:calc(5% + var(--size)*1.31);right:calc(var(--right) + var(--size)*1.74)}
+ [data-key=heal]{bottom:calc(7% + var(--size)*2.14);right:calc(var(--right) + var(--size)*.27)}
+ [data-key=lock]{bottom:calc(5% + var(--size)*2.49);right:calc(var(--right) + var(--size)*1.58)}
  #bottomLeft{bottom:1%;font-size:13px;padding:0 12px 0 4px}
  #bottomLeft svg{width:20px}#bottomLeft b{font-size:16px}
  #bossBar{width:49%;bottom:5%;font-size:15px}#enemyNum{font-size:13px;margin-top:3px}
@@ -109,7 +111,7 @@ em{font-size:.7em;font-style:normal;color:var(--gold);margin:0 8px}
  #bossBar{width:88%;bottom:36%}
  #toast{top:23%;font-size:15px}
  #use{bottom:32%}
- [data-key=lock]{bottom:calc(9% + var(--size)*2.45)}
+ #touch small{font-size:11px}
  #pad{left:var(--left)}
  #bottomLeft{bottom:3%}
 }

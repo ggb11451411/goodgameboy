@@ -22,7 +22,7 @@ export class Soft {
   }
  }
  setSize(width,height){
-  const s=Math.min(1,Math.sqrt(291000/(width*height)))
+  const s=Math.min(1,Math.sqrt((this.limit||291000)/(width*height)))
   const W=this.w=this.canvas.width=Math.round(width*s),H=this.h=this.canvas.height=Math.round(height*s)
   this.frame=this.ctx.createImageData(W,H);this.pix=new Uint32Array(this.frame.data.buffer)
   this.z=new Float32Array(W*H)
@@ -172,6 +172,7 @@ export class Soft {
   const g=o.geometry,m=o.material,skin=o.isSkinnedMesh,attr=g.attributes,arr=attr.position.array,si=attr.skinIndex?.array
   const normal=attr.normal?.array,col=m.vertexColors&&attr.color?.array,idx=g.index?.array
   if(!normal||!m.color||m.opacity<.015)return
+  if(o.frustumCulled&&!skin&&!this.frustum.intersectsObject(o))return
   this.brick=!!(this.dark&&m.normalMap)
   const base=o.matrixWorld.elements,cam=this.cam
   const d2=(base[12]-cam.x)**2+(base[14]-cam.z)**2
@@ -184,13 +185,14 @@ export class Soft {
     for(let i=0;i<arr.length;i+=432)chunks.push({box:new T.Box3().setFromArray(arr.subarray(i,i+432))})
     this.bounds.set(g,chunks)
    }
-   for(const c of chunks)c.hide=!this.frustum.intersectsBox(c.box)||c.box.distanceToPoint(cam)>(this.dark?68:125)
+   for(const c of chunks)c.hide=!this.frustum.intersectsBox(c.box)||c.box.distanceToPoint(cam)>(this.dark&&cam.z>11?36:this.dark?59:118)
   }
   if(skin)o.skeleton.update()
   const mat=skin?o.skeleton.boneMatrices:base
   if(!this.b||this.b.length<arr.length)this.b=new Float32Array(arr.length)
   const b=this.b,{w,h,fx,fy,view:v}=this
-  for(let i=0,j=0;i<arr.length;i+=3,j+=4){
+  const end=idx?arr.length:Math.min(g.drawRange.count*3,arr.length)
+  for(let i=0,j=0;i<end;i+=3,j+=4){
    if(chunks&&i%432===0&&chunks[i/432].hide){i+=429;continue}
    let k=skin?si[j]<<4:0
    const x=arr[i],y=arr[i+1],z=arr[i+2]
@@ -202,7 +204,7 @@ export class Soft {
    b[i+1]=h*.5-fy*p*(v[4]*X+v[5]*Y+v[6]*Z)
    b[i+2]=f
   }
-  const count=idx?idx.length:arr.length/3
+  const count=Math.min(g.drawRange.count,idx?idx.length:arr.length/3)
   for(let i=0;i<count;i+=3){
    if(chunks&&i%144===0&&chunks[i/144].hide){i+=141;continue}
    const A=(idx?idx[i]:i)*3,B=(idx?idx[i+1]:i+1)*3,C=(idx?idx[i+2]:i+2)*3

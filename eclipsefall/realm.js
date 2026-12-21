@@ -24,7 +24,11 @@ export function realm(scene, zone, rects){
  const key=new T.DirectionalLight(sun.clone().lerp(new T.Color(0xfff6e3),.66),2.72)
  key.position.set(6,6,-10)
  const rim=new T.DirectionalLight(0xbcd9ff,.86);rim.position.set(-5,3,5)
- scene.add(key,rim)
+ key.castShadow=true
+ Object.assign(key.shadow.camera,{left:-14,right:14,bottom:-14,top:14,near:1,far:68})
+ key.shadow.camera.updateProjectionMatrix();key.shadow.mapSize.set(1024,1024)
+ key.shadow.normalBias=.035;key.shadow.bias=-.00032;key.shadow.radius=2
+ scene.add(key,rim,key.target)
  const noise=new T.DataTexture(Uint8Array.from({length:256*256},()=>rnd()*256),256,256,T.RedFormat)
  noise.wrapS=noise.wrapT=T.RepeatWrapping;noise.minFilter=noise.magFilter=T.LinearFilter;noise.needsUpdate=true
  const sky=new T.Mesh(new T.SphereGeometry(300,40,20),new T.ShaderMaterial({
@@ -120,7 +124,9 @@ export function realm(scene, zone, rects){
   shape.setAttribute('color',new T.Float32BufferAttribute(data.c,3))
   if(uv)shape.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   shape.computeVertexNormals()
-  scene.add(new T.Mesh(shape,new mat.type({vertexColors:true,side:T.DoubleSide,...mat.params})))
+  const mesh=new T.Mesh(shape,new mat.type({vertexColors:true,side:T.DoubleSide,...mat.params}))
+  mesh.receiveShadow=!!uv
+  scene.add(mesh)
  }
  function spire(x,y,z,r,h,R,col,n=6,dx=0,dz=0,target=stone){
   function v(i,top){
@@ -277,7 +283,10 @@ export function realm(scene, zone, rects){
   dust.position.y=ground(x);sky.material.uniforms.clock.value=t
   room(t,x,z)
   const day=zone===0&&Math.abs(x)<9?T.MathUtils.smoothstep(-z,2.6,10.5):1
-  key.intensity=.085+day*2.36;rim.intensity=.44+day*.38;hemi.intensity=.32+day*1.03
+  const cx=Math.round(x*8)/8,cz=Math.round(z*8)/8,cy=ground(cx)
+  key.target.position.set(cx,cy,cz)
+  key.position.set(cx+14,cy+17,cz-22)
+  key.intensity=.24+day*2.21;rim.intensity=.44+day*.38;hemi.intensity=.32+day*1.03
   scene.fog.color.copy(haze).lerp(new T.Color(0x151327),1-day)
   const p=motes.attributes.position.array
   for(let i=0;i<p.length;i+=3){
