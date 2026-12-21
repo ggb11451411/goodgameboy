@@ -1,3 +1,4 @@
+import {beyond,charters,stores} from './campaign.js?v=270'
 // A card is its atlas index. The forged version lives at index +48.
 // Rules and text are built from the same rank so previews never roll a new result.
 export const heroes=[
@@ -85,3 +86,6 @@ export const relics=[
  ['夜枭','Night Owl','每回合触发双倍时抽 1 张牌。','Draw 1 after each echo.',29],
  ['不沉钟','Lifebell','濒死时恢复至 25 生命，随后损毁。','Return to 25 HP on death. Breaks on use.',31]
 ]
+
+waters.push(...beyond.map(x=>x[0]))
+relics.push(...charters,...stores)

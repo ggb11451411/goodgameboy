@@ -1,4 +1,4 @@
-@font-face{font-family:SC;src:url(ming.woff);font-weight:700;font-display:swap}
+@font-face{font-family:SC;src:url(ming.woff?v=270);font-weight:700;font-display:swap}
 @font-face{font-family:CG;src:url(garamond.woff);font-weight:700;font-display:swap}
 :root{--ink:#061218;--pale:#ffebbf;--gold:#e4bb73;--edge:#9f8656;--line:#be995661;--mist:#bcd0c8;--aqua:#91f3e5;--red:#ff8970;--display:CG,SC,"Songti SC",Georgia,serif;--ui:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;--pad:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--safe:max(8px,env(safe-area-inset-bottom));color-scheme:dark;color:#f7eed9;background:var(--ink);font:16px var(--ui);user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}
@@ -23,7 +23,7 @@ button small,.logline small{display:block;font:500 13px/1.45 var(--ui)}
 #game[data-act="2"]{--seay:100%;--tint:#211318}
 #scenery,#scenery:after,#mist,#fx{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 #scenery{background:var(--tint);overflow:hidden;z-index:-3}
-#horizon{position:absolute;width:max(100%,350vh);height:81%;left:50%;top:0;transform:translateX(-50%);background:url(waters.webp) center var(--seay)/100% 304%;opacity:.65}
+#horizon{position:absolute;width:max(100%,350vh);height:81%;left:50%;top:0;transform:translateX(-50%);background:var(--water,url(waters.webp)) center var(--seay)/100% 304%;opacity:.65}
 #scenery:after{content:"";background:linear-gradient(180deg,#030f14b0 0%,#081d2180 32%,var(--tint) 86%,#020b10),radial-gradient(ellipse,#08121400 20%,#020d12b0 86%)}
 #mist{z-index:-2;opacity:.65}
 #game[data-view=title] #horizon{height:100%;width:100%;background:url(cover.webp) center/cover;opacity:1}
@@ -522,4 +522,74 @@ dialog.wide{width:min(95vw,1000px)}
  .hand.len7 .illustration{height:36%}
  .hand.len7 .paper>span{padding-bottom:2px;line-height:1.15}
  .battle .life b{font-size:11px}
+}
+
+/* The extended chart and the nine new volumes */
+.wardens1{--pic:url(wardens1.webp)}
+.wardens2{--pic:url(wardens2.webp)}
+.wardens3{--pic:url(wardens3.webp)}
+.outriders{--pic:url(outriders.webp)}
+#game[data-mood="1"] #horizon{filter:contrast(1.13) saturate(.83);transform:translateX(-50%) scaleX(-1)}
+#game[data-mood="2"] #horizon{filter:contrast(1.15) saturate(1.26) brightness(.84)}
+#game[data-form="2"] .foe .frame{box-shadow:0 0 46px #76c4dca8,0 0 0 2px #8de3e9}
+#game[data-form="2"] .foe .sprite{filter:hue-rotate(173deg)}
+#game[data-form="3"] .foe .frame{box-shadow:0 0 56px #ff5120c4,0 0 0 3px #ffdb8a}
+#game[data-form="3"] .foe .sprite{filter:saturate(1.65) brightness(1.17)}
+#game[data-form="3"] #horizon{filter:saturate(1.9) brightness(1.33)}
+.previewBoss{width:min(28vh,195px);margin:2px auto 13px;border-radius:50% 50% 5px 5px;border:2px solid var(--gold)}
+.worldRow{display:flex;align-items:center;gap:12px;background:#03101770;border:1px solid var(--line);padding:9px 12px;text-align:left}
+.worldRow.past{border-color:#578678}
+.worldRow.here{border-color:var(--gold);background:#254441}
+.worldRow>span:nth-child(2){flex:1}
+.worldRow .tiny{width:52px;border:1px solid var(--edge)}
+.worldRow strong{font-size:17px}
+.worldRow small{display:block;font-size:12px;color:var(--mist);line-height:1.4;margin-top:4px}
+.worldRow b{font-size:13px;color:var(--gold)}
+.atlas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.regional{display:flex;align-items:center;justify-content:center;background:#051a20ac;padding:10px 12px;color:var(--aqua);font-size:14px;line-height:1.5;gap:9px;border-block:1px solid #5ba49e52}
+.regional .ico{font-size:20px}
+.charter{gap:min(2.5vh,20px)}
+.charter .hint,.chart .hint{line-height:1.45;text-align:center;text-wrap:balance}
+.long small{line-height:1.1;margin-top:4px}
+.chapter b{font-variant-numeric:tabular-nums;font-size:.92em}
+.round{white-space:nowrap}
+@media(max-width:880px){
+ .atlas{grid-template-columns:1fr}
+ .worldRow small{font-size:11px}
+ .worldRow .tiny{width:45px}
+ .worldRow{gap:9px;padding:7px 9px}
+}
+@media(max-width:470px){
+ .heading .eyebrow{letter-spacing:.09em}
+ .charter .hint,.chart .hint,.regional{font-size:13px}
+ .charter{gap:12px}
+ .charter .heading p{font-size:14px}
+ .chapter b{font-size:11px}
+ .fighter .life b{font-size:11px}
+ .fighter strong:lang(en){font-size:clamp(12px,3.55vw,17px)}
+ .long{letter-spacing:.03em;padding-inline:12px}
+ .long small{font-size:11px}
+ #bar{gap:clamp(4px,1.4vw,9px)}
+ #bar .coin,#bar .pack{gap:2px}
+}
+@media(max-width:374px){
+ .chapter b{font-size:10px}
+ #bar{padding-inline:7px;gap:4px}
+ #bar .flex{display:none}
+ #bar{justify-content:space-between}
+ #bar .flat{font-size:11px}
+ .long small{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:505px){
+ .charter{gap:7px}
+ .charter .heading p,.charter .hint{font-size:12px;line-height:1.32}
+ .charter .heading p{margin-top:5px}
+ .charter .regional{font-size:12px;padding:3px 8px}
+ .charter .relicList{gap:6px}
+ .charter .relicArt{width:38px}
+ .charter .relic strong{font-size:16px}
+ .charter .relic small{margin:0}
+ .charter .relic{padding:4px 9px;gap:9px}
+ .chart .hint{font-size:12px}
+ .round{letter-spacing:.07em}
 }

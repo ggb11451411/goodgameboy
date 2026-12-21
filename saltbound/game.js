@@ -1,17 +1,21 @@
-import {heroes,waters,cards,relics,suit,suits,ranks} from './cards.js'
-import {foes,tales,has,heal,intent,playCard,endTurn} from './battle.js'
-import {voyage,locations,options,enter,finishNode,resolve,collect,events,rest,buy,take,score,eventEffect} from './voyage.js'
-import {icon as I,rose} from './symbols.js'
-import {unlock,soundSetting,scene,fx} from './sound.js'
+import {TOTAL,volumes,beyond,volume,isBoss,bossId,trialText,finale} from './campaign.js?v=270'
+import {heroes,waters,cards,relics,suit,suits,ranks} from './cards.js?v=270'
+import {foes,tales,has,heal,intent,playCard,endTurn} from './battle.js?v=270'
+import {voyage,locations,options,enter,finishNode,resolve,collect,events,rest,buy,take,score,eventEffect,migrate,restartSea,enlist,pending} from './voyage.js?v=270'
+import {icon as I,rose} from './symbols.js?v=270'
+import {unlock,soundSetting,scene,fx} from './sound.js?v=270'
 
 const $=q=>document.querySelector(q),bar=$('#bar'),stage=$('#stage'),sheet=$('#sheet'),content=$('#content'),game=$('#game')
-const key='ggb.saltbound.v1', cn=['一','二','三'],roman=['I','II','III']
+const key='ggb.saltbound.v2',roman=['I','II','III','IV','V','VI','VII','VIII','IX','X']
 let lang=0,s=null,user={log:[],best:0,wins:0,muted:false,music:true,seen:[],how:false},local=true
 let title=true,setup=false,hero=0,mode=1,daily='',selected=-1,locked=false,picking=null,filter=0,book='cards',forgeView=false
 let toastTimer,hover=-1,down=null,drag=null,lastInput=0
 const t=(zh,en)=>lang?en:zh, name=x=>x[lang],desc=x=>x[lang+2],n2=n=>String(n).padStart(2,'0')
 const money=v=>`<span class="coin">${I('gold')}${v}</span>`
 const act=()=>s?.act||0, ongoing=()=>s&&!['won','lost'].includes(s.screen)
+const resumable=()=>ongoing()||s?.screen==='lost'&&!!s.checkpoint
+const region=()=>volumes[volume(s)]
+const trail=()=>t('第 '+(volume(s)+1)+' 卷','VOL. '+roman[volume(s)])+' · '+name(region())+'  /  '+n2(Math.min(s.step+1,TOTAL))+' / '+TOTAL
 const view=()=>setup?'setup':title?'title':s.screen
 // The common GGB consent script samples this only when allowed and in focus.
 window.ggbIsPlaying=()=>!!(ongoing()&&!title&&!setup&&!sheet.open&&lastInput&&performance.now()-lastInput<90000)
@@ -23,8 +27,8 @@ function save(){
 }
 function restore(){
  try{
-  const prev=JSON.parse(localStorage.getItem(key))
-  if(prev){Object.assign(user,prev.user);if(prev.s?.v===1)s=prev.s}
+  const prev=JSON.parse(localStorage.getItem(key)||localStorage.getItem('ggb.saltbound.v1'))
+  if(prev){Object.assign(user,prev.user);s=migrate(prev.s)}
  }catch{local=false}
 }
 function notify(msg){
@@ -40,24 +44,30 @@ function close(){if(sheet.open)sheet.close();picking=null}
 function ending(){
  if(!s||!['won','lost'].includes(s.screen)||s.recorded)return
  s.recorded=true
- user.log.unshift({hero:s.hero,mode:s.mode,score:score(s),won:s.screen==='won',daily:s.daily,steps:s.step,enemy:s.b?.id,seed:s.seed})
+ user.log.unshift({hero:s.hero,mode:s.mode,score:score(s),won:s.screen==='won',daily:s.daily,steps:s.step,total:TOTAL,enemy:s.b?.id,seed:s.seed})
  user.log=user.log.slice(0,18);user.best=Math.max(score(s),user.best);if(s.screen==='won')user.wins++
 }
 function paint(keep=false){
  ending();save();selected=hover=-1
  const old=stage.scrollTop,v=view(),main=title||setup
- game.dataset.view=v;game.dataset.act=main?0:act()
- game.classList.toggle('bossFight',v==='battle'&&s.b.id>=15)
- scene(v==='battle'&&s.b.id>=15?'boss':v)
+ game.dataset.view=v;game.dataset.act=main?0:act()%3
+ const vol=main?0:volume(s)
+ game.style.setProperty('--seay',vol?((vol-1)%3)*50+'%':main?'0%':(act()%3)*50+'%')
+ game.style.setProperty('--water',vol?'url(charts'+Math.ceil(vol/3)+'.webp)':'url(waters.webp)')
+ if(vol)game.style.setProperty('--tint',volumes[vol][4]);else game.style.removeProperty('--tint')
+ game.dataset.mood=vol?(act()%3):0
+ game.dataset.form=v==='battle'&&s.b.id===44?s.b.form+1:0
+ game.classList.toggle('bossFight',v==='battle'&&isBoss(s.b.id))
+ scene(v==='battle'&&isBoss(s.b.id)?'boss':v,vol,Number(game.dataset.form))
  bar.innerHTML=`${main?(setup?btn('title',I('home')+t('返回','Back'),'flat'):`<a href="/#games" class="flat lobby">${I('home')}<b>GGB</b><span>${t('游戏大厅','Arcade')}</span></a>`):
- `${small('pause','menu',t('菜单','Menu'))}<button data-a="route" class="flat chapter">${I('chart')}<b>${roman[act()]} · ${n2(Math.min(26,s.step)%9+1)}</b><span>${name(waters[act()])}</span></button>
+ `${small('pause','menu',t('菜单','Menu'))}<button data-a="route" class="flat chapter">${I('chart')}<b>${n2(Math.min(TOTAL,s.step+1))} / ${TOTAL}</b><span>${name(waters[act()])}</span></button>
  <span class="flex"></span><span class="health">${I('hp')}${s.hp}<small>/${s.max}</small></span>${money(s.gold)}
- ${btn('deck',I('deck')+s.deck.length,'flat pack')}${btn('relics',I('chest')+s.relics.length,'flat pack')}`}
+ ${btn('deck',I('deck')+s.deck.length,'flat pack')}${btn('relics',I('chest')+(s.relics.length+pending(s)),'flat pack')}`}
  ${main?'<span class="flex"></span>':''}
  ${main?btn('lang',t('EN','中文'),'ib language'):''}
  ${small('mute',user.muted?'mute':'sound',t('切换声音','Toggle audio'))}
  ${small('help','help',t('航海手册','How to play'))}`
- const pages={title:home,setup:choose,map:chartPage,battle:combat,reward:rewardPage,port:market,haven:haven,event:eventPage,chest:treasure,landfall:landfall,lost:result,won:result}
+ const pages={title:home,setup:choose,map:chartPage,battle:combat,reward:rewardPage,port:market,haven:haven,event:eventPage,chest:treasure,landfall:landfall,charter:charter,lost:result,won:result}
  stage.innerHTML=pages[v]();stage.scrollTop=keep?old:0
  if(v==='battle'){fitBadges();updatePreview()}
 }
@@ -67,7 +77,7 @@ function sprite(set,id,size,cl=''){
 }
 const portrait=(id,cl='')=>sprite('captains',id,3,cl)
 const sea=(id,cl='')=>sprite('sea',id,4,cl)
-const foeArt=(id,cl='')=>id<12?sea(id,cl):portrait(id>=15?id-12:id-6,cl)
+const foeArt=(id,cl='')=>id<12?sea(id,cl):id<18?portrait(id>=15?id-12:id-6,cl):id<45?sprite('wardens'+(1+Math.floor((id-18)/9)),(id-18)%9,3,cl):sprite('outriders',id-45,4,cl)
 const suitArt=(id,cl='')=>sprite('deck'+(1+Math.floor(id%48/16)),id%16,4,cl)
 function card(id,action='',cl='',dis=false){
  const c=cards[id],rare=c.rare,u=id>=48
@@ -77,24 +87,24 @@ function card(id,action='',cl='',dis=false){
  <i class="grade"></i></button>`
 }
 function home(){
- const cont=ongoing()
+ const cont=resumable()
  return `<section class="splash">
  <div class="overline"><i></i>${I('compass')}<i></i></div>
  <h1>${t('雾海牌局','Saltbound')}</h1>
  <div class="subtitle">${t('S A L T B O U N D','A VOYAGE IN CARDS')}</div>
  <div class="motif"><i></i><b></b><i></i></div>
  <div class="homeMenu">
- ${cont?btn('resume',I('ship')+`<span>${t('继续航行','Continue')}<small>${name(heroes[s.hero])} · ${name(waters[s.act])} ${s.step+1}/27</small></span>`+I('next'),'primary long'):''}
+ ${cont?btn('resume',I('ship')+`<span>${s.screen==='lost'?t('重返海域','Retry sea'):t('继续航行','Continue')}<small>${name(heroes[s.hero])} · ${name(waters[s.act])} ${(s.screen==='lost'?s.checkpoint.state.step:s.step)+1}/${TOTAL}</small></span>`+I('next'),'primary long'):''}
  ${btn('new',I(cont?'plus':'ship')+`<span>${t(cont?'新航程':'开始航行',cont?'New voyage':'Set sail')}</span>`+I('next'),(cont?'secondary':'primary')+' long')}
  <div class="pair">${btn('daily',I('sun')+t('每日航线','Daily sail'))}${btn('book',I('book')+t('航海日志','Logbook'))}</div>
  </div></section>
- <div class="folio"><span>${t('卡牌构筑  ·  海上冒险','ROGUELIKE  ·  DECKBUILDER')}</span><i></i><span>GGB &nbsp; / &nbsp; I</span></div>`
+ <div class="folio"><span>${t('十卷远航  ·  270 个航点','10 VOLUMES  ·  270 STOPS')}</span><i></i><span>GGB &nbsp; / &nbsp; II</span></div>`
 }
 const heading=(k,h,small='')=>`<div class="heading"><div class="eyebrow">${k}</div><h2>${h}</h2>${small?'<p>'+small+'</p>':''}</div>`
 function choose(){
  const presets=[t('额外 12 生命，每战后恢复 3 生命，适合初航。','+12 HP, heal 3 after battles. A forgiving first trip.'),t('标准航程。每过 3 回合，敌人增加 2 火力。','Standard voyage. Enemies gain 2 power every 3 turns.'),t('敌人生命和伤害更高，每 3 回合增加 3 火力。','Stronger enemies with +3 power every 3 turns.')]
  return `<section class="page embark">
- ${heading(daily?t('每日航线','DAILY VOYAGE')+' · '+daily:'S A L T B O U N D',daily?t('今日掌舵者','Captain of the day'):t('选择船长','Choose your captain'))}
+ ${heading(daily?t('每日航线','DAILY VOYAGE')+' · '+daily:t('10 卷  ·  30 片海域  ·  270 站','10 VOLUMES  ·  30 SEAS  ·  270 STOPS'),daily?t('今日掌舵者','Captain of the day'):t('选择船长','Choose your captain'))}
  <div class="heroGrid">${heroes.map((h,i)=>btn('captain:'+i,portrait(i)+`<div><h3>${name(h)}<small>${I('hp')}${h[4]+(mode===0?12:0)}</small></h3><p>${desc(h)}</p></div><i>${I('check')}</i>`,'hero '+(i===hero?'chosen':''),!!daily&&i!==hero)).join('')}</div>
  <div class="segments">${ranks.map((r,i)=>btn('mode:'+i,name(r),mode===i?'active':'',!!daily&&mode!==i)).join('')}</div>
  <p class="hint">${daily?t('全球同日使用相同船长、难度和种子。','Same captain, difficulty and seed worldwide today.'):presets[mode]}</p>
@@ -129,15 +139,20 @@ const hints=()=>({fight:t('胜利后选牌、拿金币','Cards and coin'),elite:
 function chartPage(){
  const choices=options(s),first=s.step===0
  return `<section class="page chart">
- ${heading(t('第'+cn[s.act]+'海域','SEA '+roman[s.act])+'  ·  '+n2(s.step+1)+' / 27',name(waters[s.act]))}
+ ${heading(trail(),name(waters[s.act]))}
  ${mapDrawing()}
- <p class="hint">${first?t('点亮的航点可以前往。赢下第一场海战，航线就会分岔。','Sail to a lit port. Your route splits after the first battle.'):t('选择下一站，同一列只能前往一处。','Choose one stop in the next column.')}</p>
+ <p class="hint">${first?t('点亮的航点可以前往。赢下第一场海战，航线就会分岔。','Sail to a lit port. Your route splits after the first battle.'):volume(s)?desc(region()):t('选择下一站，同一列只能前往一处。','Choose one stop in the next column.')}</p>
  <div class="choices">${choices.map(n=>btn('enter:'+n.lane,`${I(n.kind)}<span><strong>${nodeName(n)}</strong><small>${hints()[n.kind]}</small></span>${I('next')}`,'choice '+n.kind)).join('')}</div>
  </section>`
 }
 
 function rule(m){
  let b=s.b
+ if(m.task){
+  const left=m.task==='damage'?Math.max(0,m.n-b.before+b.hp):m.task==='hits'?Math.max(0,m.n-(b.hits||0)):0
+  let tip=m.task==='damage'?t('再打掉 '+left+' 生命','Deal '+left+' more HP'):m.task==='hits'?t('再命中 '+left+' 次',left+' more hits'):name(trialText(m))
+  return m.canceled?'✓ '+name(trialText(m)):tip+t('打断',' to stop')
+ }
  if(m.canceled)return t('已打断！','Interrupted!')
  if(m.stop)return t('再打掉 '+Math.max(0,m.stop-b.before+b.hp)+' 生命打断','Deal '+Math.max(0,m.stop-b.before+b.hp)+' more HP to stop')
  if(m.echo)return t('本回合双倍可打断','Echo now to stop')
@@ -168,9 +183,9 @@ function fighter(rival){
  const b=s.b,hp=rival?b.hp:s.hp,max=rival?b.max:s.max,guard=rival?b.guard:b.block,attrs=statuses(rival)
  return `<button class="fighter ${rival?'foe':'self'}" data-a="${rival?'enemy':'player'}">
  <span class="frame">${rival?foeArt(b.id):portrait(s.hero)}<i></i><span class="armor">${I('block')}<b>${guard}</b></span></span>
- <strong>${rival?name(foes[b.id]):name(heroes[s.hero])}${rival&&b.phase?' II':''}</strong>
+ <strong>${rival?name(foes[b.id]):name(heroes[s.hero])}${rival&&b.id===44?' '+roman[b.form]:rival&&b.phase?' II':''}</strong>
  <span class="life"><i style="width:${100*hp/max}%"></i><b>${hp} / ${max}</b></span>
- <span class="badges">${attrs.slice(0,3).map(([k,z,e])=>`<span class="${k}">${t(z,e)} ${b[k]}</span>`).join('')}<i></i></span>
+ <span class="badges">${attrs.slice(0,3).map(([k,z,e])=>`<span class="${k}">${t(z,e)} ${k==='poison'&&b.venomLimit&&b.poison>b.venomLimit?b.venomLimit+'↑':b[k]}</span>`).join('')}<i></i></span>
  </button>`
 }
 function combat(){
@@ -179,7 +194,7 @@ function combat(){
  <div class="duel">
  ${fighter(false)}
  <div class="face">
- <div class="round">${t('回合','TURN')} &nbsp; ${n2(b.turn)}</div>
+ <div class="round">${b.id===44?(b.form+1)+'/3 · ':''}${t('回合','TURN')} ${n2(b.turn)}</div>
  <button class="intent ${m.d?'attack':''}" data-a="enemy">
  <span>${t('敌方意图','INTENT')}</span>
  <strong>${name(m.name)}</strong>
@@ -192,18 +207,19 @@ function combat(){
  <div class="console">
  <span class="energy">${I('en')}<b>${b.en}</b><small>${t('能量','Energy')}</small></span>
  <button data-a="tide" class="tide ${ready?'high':''}">${I('wave')}<span>${[0,1,2,3,4].map(i=>`<i class="${i<b.tide?'full':i===b.tide?'on':''}"></i>`).join('')}</span><b>${ready?t('本张双倍','ECHO NOW'):t('第 5 张双倍','5th echoes')}</b></button>
- ${btn('end',t('结束回合','End turn')+I('next'),'end '+(!b.hand.some(id=>cards[id].cost<=b.en)?'primary':''))}
+ ${btn('end',t('结束回合','End turn')+I('next'),'end '+(b.played>=12||!b.hand.some(id=>cards[id].cost<=b.en)?'primary':''))}
  </div>
- <div class="hand len${b.hand.length}">${b.hand.map((id,i)=>card(id,'play:'+i,'held '+(cards[id].cost>b.en?'expensive':''))).join('')||`<p class="hint">${t('手牌已空，请结束回合。','No cards left. End your turn.')}</p>`}</div>
+ <div class="hand len${b.hand.length}">${b.hand.map((id,i)=>card(id,'play:'+i,'held '+(cards[id].cost>b.en||b.played>=12?'expensive':''))).join('')||`<p class="hint">${t('手牌已空，请结束回合。','No cards left. End your turn.')}</p>`}</div>
  <div class="tools">${btn('draw',I('deck')+t('抽牌堆','Draw')+' '+b.draw.length,'flat')}<span class="prompt"></span>${btn('discard',t('弃牌堆','Discard')+' '+b.discard.length+I('deck'),'flat')}</div>
  </section>`
 }
 function updatePreview(){
  if(view()!=='battle')return
- const b=s.b,i=selected>=0?selected:hover,m=intent(s),pred=Math.max(0,m.total-b.block),lethal=b.poison>=b.hp
+ const b=s.b,i=selected>=0?selected:hover,m=intent(s),pred=Math.max(0,m.total-b.block),lethal=Math.min(b.poison,b.venomLimit??999)>=b.hp
  const line=$('.prompt'),report=$('.forecast')
  report.innerHTML=lethal?t('毒发致命','Lethal poison'):m.d?`<span class="${pred?'warn':'good'}">${pred?t('预计失血 ','Lose ')+pred+(lang?' HP':''):t('完全格挡','Blocked')}</span>`:''
  stage.querySelectorAll('.held').forEach((el,j)=>el.classList.toggle('selected',selected===j))
+ if(b.played>=12){line.textContent=t('本回合已出 12 张，请结束回合','12 cards played. End turn.');return}
  if(i>=0&&b.hand[i]!=null){
   const id=b.hand[i],c=cards[id]
   if(c.cost>b.en){line.textContent=t('能量不足','Not enough energy');return}
@@ -230,7 +246,8 @@ function trinket(id){
  return suitArt(r[4],'relicArt')+`<span><strong>${name(r)}</strong><small>${desc(r)}</small></span>`
 }
 function treasure(){
- return `<section class="page narrow">${heading(t('打捞上岸','SALVAGE'),t('选择一件遗物','Choose a relic'),t('效果持续到本次航程结束。','Lasts for the rest of this voyage.'))}
+ const supplies=s.items.some(x=>x>=47)
+ return `<section class="page narrow">${heading(t('打捞上岸','SALVAGE'),supplies?t('选择战利品','Choose your spoils'):t('选择一件遗物','Choose a relic'),supplies?t('补给在下一场战斗自动使用，同类每战消耗一份。','Supplies are used automatically, one of each per battle.'):t('效果持续到本次航程结束。','Lasts for the rest of this voyage.'))}
  <div class="relicList">${s.items.map((id,i)=>btn('collect:'+i,trinket(id)+I('next'),'relic')).join('')||btn('collect:0',t('收下 45 金币','Take 45 gold'),'primary')}</div></section>`
 }
 const taskName=k=>({cut:t('移除一张牌','Remove a card'),forge:t('强化一张牌','Forge a card'),copy:t('复制一张牌','Copy a card'),heal:t('恢复 18 生命','Heal 18 HP')})[k]
@@ -251,20 +268,37 @@ function haven(){
  btn('rest',I('hp')+t('恢复生命','Rest')+`<small>+${Math.min(s.max-s.hp,rest(s))} HP</small>`,'secondary',s.hp>=s.max)+btn('forge',I('plus')+taskName('forge'),'primary',!possible('forge'))+btn('leave',t('继续航行','Sail on'),'flat'))
 }
 function eventLine(f){
- return [f.heal?t('生命 +','HP +')+f.heal:'',f.hurt?t('生命 −','HP −')+f.hurt:'',f.pay?money('−'+f.pay):'',f.gold?money('+'+f.gold):'',f.relic?t('遗物','Relic'):'',f.rare?t('稀有牌三选一','Rare draft'):'',f.max?t('生命上限 +','Max HP +')+f.max:'',f.forge?taskName('forge'):''].filter(Boolean).join(' · ')
+ return [f.supply?name(relics[f.supply]):'',f.heal?t('生命 +','HP +')+f.heal:'',f.hurt?t('生命 −','HP −')+f.hurt:'',f.pay?money('−'+f.pay):'',f.gold?money('+'+f.gold):'',f.relic?t('遗物','Relic'):'',f.rare?t('稀有牌三选一','Rare draft'):'',f.max?t('生命上限 +','Max HP +')+f.max:'',f.forge?taskName('forge'):''].filter(Boolean).join(' · ')
 }
 function eventPage(){
  const e=events[s.event]
- return illustrated(sea(e[4]),t('海上奇遇','ENCOUNTER'),name(e),desc(e),e[5].map(([z,en,f],i)=>btn('event:'+i,t(z,en)+'<small>'+eventLine(f)+'</small>','secondary',f.hurt>=s.hp||f.pay>s.gold||!possible(Object.keys(f)[0]))).join('')+btn('leave',t('不作停留','Pass by'),'flat'))
+ return illustrated(e[4]<0?foeArt(-e[4]):sea(e[4]),t('海上奇遇','ENCOUNTER'),name(e),desc(e),e[5].map(([z,en,f],i)=>btn('event:'+i,t(z,en)+'<small>'+eventLine(f)+'</small>','secondary',f.hurt>=s.hp||f.pay>s.gold||(!f.gold&&!possible(Object.keys(f)[0])))).join('')+btn('leave',t('不作停留','Pass by'),'flat'))
+}
+function charter(){
+ const v=volume(s),base=20+(v-1)*3
+ return `<section class="page narrow charter">
+ ${heading(t('第 '+(v+1)+' 卷  ·  远航特权','VOL. '+roman[v]+'  ·  CHARTER'),name(region()),name(beyond[s.act-3][2]))}
+ <div class="regional">${I('compass')}${desc(region())}</div>
+ <p class="hint">${(s.hero===1?t('完全格挡额外反伤 '+(2*v+4)+'。','Block a hit fully to reflect '+(2*v+4)+'. '):'')+t('选择一项特权，持续至第 270 站。','Choose one permanent bonus for the rest of your journey.')}</p>
+ <div class="relicList">${[0,1,2].map(n=>btn('enlist:'+n,trinket(base+n)+I('next'),'relic')).join('')}</div></section>`
 }
 function landfall(){
  const lines=[null,t('灯盏在身后熄灭。沉船间，早已死去的舰队正在升帆。','The lantern fades. Between half-sunken hulls a dead fleet raises sail.'),t('沉冠落海，血月升起。你终于听清鲸歌里藏着的求救声。','A crown sinks, a red moon rises. Inside the whale song you hear a cry for help.')]
- return illustrated(sea(s.act===1?6:15),t('海域 ','SEA ')+roman[s.act],name(waters[s.act]),lines[s.act],`<p>${t('已经休整，恢复至 ','Rested. Health now ')}${s.hp} / ${s.max}</p>`+btn('leave',t('驶入雾海','Sail onward')+I('next'),'primary'))
+ const story=act()>=3?name(beyond[act()-3][2]):lines[act()]
+ return illustrated(act()>=3?foeArt(bossId(act())):sea(s.act===1?6:15),trail(),name(waters[s.act]),story,`<p>${t('已抵达存档点。生命 ','Checkpoint reached. HP ')}${s.hp} / ${s.max}</p>`+btn('leave',t('继续航行','Sail onward')+I('next'),'primary'))
+}
+function atlas(){
+ let v=volume(s)
+ const pages=volumes.map((x,i)=>{
+  const n=Math.min(27,Math.max(0,s.step-i*27))
+  return `<div class="worldRow ${i===v?'here':''} ${n===27?'past':''}">${foeArt(17+3*i,'tiny')}<span><strong>${roman[i]} · ${name(x)}</strong><small>${waters.slice(i*3,i*3+3).map(name).join(' · ')}</small></span><b>${n}/27</b></div>`
+ })
+ modal(t('十卷海图','World chart')+' · '+s.step+'/'+TOTAL,`<div class="atlas">${pages.join('')}</div>`+btn('route',I('chart')+t('当前海域','Local chart'),'secondary'),'wide')
 }
 function result(){
- const won=s.screen==='won',last=won?[t('你斩断鲸背上的铁索。古鲸潜入深海，几百盏渔火在远处亮起。','You sever the chains. As the whale dives, a hundred fishing lights appear.'),t('你打开潜钟，放走被困的灵魂。海底第一次有了日出。','You open the bell. With the spirits free, dawn reaches the seabed.'),t('你向海唱出最后一节歌。古鲸闭上眼睛，雾终于散了。','You sing the missing verse. The whale closes its eyes and the fog lifts.')][s.hero]:t('止步于','Lost to ')+' '+name(foes[s.b.id])+' · '+name(waters[s.act])
- return illustrated(won?portrait(s.hero):foeArt(s.b.id),name(ranks[s.mode])+'  ·  '+(s.daily||'SALTBOUND'),won?t('归航','Homeward'):t('长眠深海','Lost at sea'),last,
- `<div class="records"><span><b>${s.step}/27</b>${t('航点','Stops')}</span><span><b>${s.echoes}</b>${t('双倍','Echoes')}</span><span><b>${score(s)}</b>${t('得分','Score')}</span></div>`+btn('retry',t('再试此航线','Retry route'),'primary')+btn('title',t('回到标题','Main menu'),'secondary'))
+ const won=s.screen==='won',last=won?[t('日冕落海。你砍断最后一根金线，失踪的船队跟着红帆穿过晨雾。','The crown sinks. You cut the final thread. The lost fleet follows your red sail through the dawn.'),t('你在王座下敲响潜钟。三十片海域的船钟同时回应。每个亡魂都找到了回家的船。','You ring the bell beneath the throne. Thirty seas answer. Every lost soul has a ship home.'),t('你唱完古鲸遗失的最后一节歌。王座在潮声中瓦解，十卷海图上第一次出现了陆地。','You sing the whale’s last verse. The throne dissolves in the surf and land appears on all ten charts.')][s.hero]:t('止步于','Lost to ')+' '+name(foes[s.b.id])+' · '+name(waters[s.act])
+ return illustrated(won?portrait(s.hero):foeArt(s.b.id),name(ranks[s.mode])+'  ·  '+(s.daily||name(region())),won?t('十卷归航','Homeward'):t('长眠深海','Lost at sea'),last,
+ `<div class="records"><span><b>${s.step}/${TOTAL}</b>${t('航点','Stops')}</span><span><b>${s.echoes}</b>${t('双倍','Echoes')}</span><span><b>${score(s)}</b>${t('得分','Score')}</span></div>`+(!won&&s.checkpoint?btn('restart',t('从第 '+(s.checkpoint.state.step+1)+' 站重试','Retry from stop '+(s.checkpoint.state.step+1)),'primary'):'')+btn('retry',t('从第 1 站重开','Restart at stop 1'),won?'primary':'secondary')+btn('title',t('回到标题','Main menu'),'flat'))
 }
 
 function details(rows){
@@ -272,12 +306,15 @@ function details(rows){
 }
 function help(){
  modal(t('航海手册','Sailing guide'),details([
- [t('越过三片海域','Cross three seas'),t('每站沿虚线选择相邻航点。第 9、18、27 站迎战首领。生命跨战斗保留，转入下一片海域时恢复 28%。','Choose a connected stop. Defeat bosses at 9, 18 and 27. HP carries over. Heal 28% on entering a new sea.')],
+ [t('十卷远航','Ten volumes'),t('10 卷共 30 片海域、270 个航点。每 9 站迎战首领，换海域时恢复 28% 生命。点上方航点数字查看海图。','10 volumes, 30 seas, 270 stops. A boss every 9 stops. Heal 28% on entering a new sea. Tap the stop counter for your charts.')],
+ [t('海域存档点','Checkpoints'),t('战败可以从本海域起点重试。牌组、金币、遗物会恢复到刚进入海域时的状态。','After defeat, retry from the start of this sea with your previous deck, gold and relics.')],
+ [t('特权与补给','Charters and supplies'),t('从第 2 卷起，每卷选择一项长期特权。普通遗物收集完后可领补给，每战自动消耗每类各一份。点头像查看本卷规则。','From volume 2, choose a lasting bonus each volume. After the relic pool runs out, supplies are used once per type per fight. Tap a portrait to see local rules.')],
+ [t('打断与终局','Interrupts and the finale'),t('结束回合时满足招式下方条件可打断它。第 2 卷起，未打断会让敌人清除一半毒。最终首领有三条独立血条，换阶段时你恢复 12 生命、重新抽牌，敌人毒层减半。','Meet the shown condition at turn end to interrupt. From volume 2, missed interrupts halve poison. The final foe has three life bars. Each transition heals you 12, redraws your hand and halves enemy poison.')],
  [t('先看敌方意图','Read intent first'),t('中间是本回合敌人要做的事。每回合基础抽 5 张、3 能量，左上角数字是费用。打空敌人生命即可获胜。','The center shows the enemy’s next action. Start turns with 5 cards and 3 energy. Pay the top-left cost. Reduce enemy HP to zero.')],
  [t('第 5 张双倍','Every 5th card echoes'),t('进度跨回合保留。打出第 5 张只付一次能量，所有效果执行两次，包括失去生命。每场重新计数。','Tide carries between turns. Every fifth card resolves twice for one energy cost, including HP loss. Resets each battle.')],
  [t('护甲与伤害','Armor and damage'),t('护甲先吸收伤害，己方剩余护甲在回合交替时清空，敌甲保留至下次敌人行动前。火力增加每击伤害，反伤在每次挨打时直接扣敌人生命。','Armor absorbs damage and expires after the opponent acts. Power adds damage per hit. Thorns hurt the attacker on each hit, even when blocked.')],
- [t('毒、标记、虚弱','Poison, mark, weaken'),t('敌人行动前损失等于毒层的生命，再减 1 层毒。标记让攻击增伤 50%，虚弱让敌人攻击降低 30%（四舍五入，最低 1）。持续回合包括当前回合。','Poison bypasses armor before the enemy acts, then drops by 1. Mark boosts hits by 50%. Weak reduces attacks by 30% (rounded, minimum 1). Counts include this turn.')],
- [t('抽牌、弃牌和限用','Draw, discard and one-use'),t('结束回合弃掉手牌。抽空牌库会洗回弃牌。手牌上限 7 张。带「限」的牌每战用一次，带 + 的牌已经强化。','Discard your hand at turn end. An empty deck reshuffles discards. Hand limit 7. A 1× card is spent for this fight. A + card is forged.')],
+ [t('毒、标记、虚弱','Poison, mark, weaken'),t('敌人行动前损失等于毒层的生命，再减 1 层毒。第 2 卷起首领单次毒发上限为该阶段最大生命的 25%（向上取整）。标记让攻击增伤 50%，虚弱让敌人攻击降低 30%（四舍五入，最低 1）。持续回合包括当前回合。','Poison bypasses armor before the enemy acts, then drops by 1. From volume 2 each boss takes up to 25% of phase HP per tick (rounded up). Mark boosts hits by 50%. Weak reduces attacks by 30% (rounded, minimum 1). Counts include this turn.')],
+ [t('抽牌、弃牌和限用','Draw, discard and one-use'),t('结束回合弃掉手牌。抽空牌库会洗回弃牌。手牌上限 7 张，每回合至多打 12 张。带「限」的牌每战用一次，带 + 的牌已经强化。','Discard your hand at turn end. An empty deck reshuffles discards. Hold up to 7 cards. Play up to 12 per turn. A 1× card is spent for this fight. A + card is forged.')],
  [t('操作与存档','Controls and saves'),t('触屏点选后再点一次或上拖。鼠标点击直接出牌。键盘 1–7 出牌，空格结束回合。点击双方头像查看状态。进度保存在本浏览器。','Tap a card twice or drag it up. Click or use 1–7 to play, Space to end turn. Inspect portraits for statuses. This browser holds one autosave.')],
  [t('航海得分','Voyage score'),t('航点 30，胜场 50，精英额外 100，每次双倍 5，通关 1000，另加剩余生命。','30 per stop, 50 per victory, 100 extra per elite, 5 per echo, 1000 for clearing plus remaining HP.')]
  ])+btn('close',t('知道了','Got it'),'primary'))
@@ -289,6 +326,13 @@ function info(who){
   rows.push([name(m.name),[m.d?m.d+' × '+m.h+' HP':'',rule(m)].filter(Boolean).join(' · ')])
   if(s.mode)rows.push([name(ranks[s.mode]),t('每 3 回合，敌人增加 ','Every 3 turns, enemy power increases by ')+(s.mode+1)])
  }
+ if(volume(s)){
+  rows.push([name(region()),desc(region())])
+  if(!isEnemy&&s.hero===1)rows.push([t('深潜反震','Hull shock'),t('额外保留 '+volume(s)+' 甲。完全格挡每击额外反伤 ','Keep '+volume(s)+' extra armor. Each fully blocked hit reflects ')+(4+2*volume(s))])
+  if(isEnemy&&b.venomLimit)rows.push([t('毒伤上限','Poison damage cap'),t('每回合最多 ','At most ')+b.venomLimit+t(' 点，毒层仍可累积。',' each turn. Stacks still accrue.')])
+  if(isEnemy&&m.task)rows.push([t('失手惩罚','Missed interrupt'),t('清除敌人一半毒层。','Half of the enemy’s poison is removed.')])
+ }
+ if(isEnemy&&isBoss(b.id)&&b.id>=18)rows.push([t('打断条件','Interrupts'),(b.id===44?finale.flat():a[3]).filter(m=>m.task).map(m=>name(m.name)+' · '+name(trialText(m))).join(' / ')])
  rows.push(...statuses(isEnemy).map(([k,z,e])=>[t(z,e),b[k]]))
  modal(name(a),details(rows)+btn('help',I('help')+t('状态说明','Rules'),'secondary'))
 }
@@ -311,7 +355,7 @@ function journal(){
  if(book==='cards')body+=`<div class="filter">${suits.map((x,i)=>btn('filter:'+i,name(x),filter===i?'highlight':'flat')).join('')+btn('plus',t('强化','Forged')+' +',forgeView?'highlight':'flat')}</div>`+gallery(Array.from({length:12},(_,i)=>Math.floor(i/4)*16+filter*4+i%4+(forgeView?48:0)))
  if(book==='items')body+=`<div class="collection">${relics.map((_,i)=>`<div class="relic">${trinket(i)}</div>`).join('')}</div>`
  if(book==='foes')body+=`<div class="collection">${foes.map((x,i)=>`<div class="relic">${foeArt(i,'relicArt')}<span><strong>${name(x)}</strong><small>${name(tales[i])}</small></span></div>`).join('')}</div>`
- if(book==='log')body+=`<p>${t('通关次数 ','Victories ')}${user.wins} &nbsp; · &nbsp; ${t('最高分 ','Best ')}${user.best}</p>`+user.log.map(x=>`<div class="logline">${portrait(x.hero,'tiny')}<span>${name(heroes[x.hero])} · ${name(ranks[x.mode])}<small>${x.daily||('#'+x.seed)} · ${x.steps}/27</small></span><b>${x.won?I('medal'):''} ${x.score}</b></div>`).join('')
+ if(book==='log')body+=`<p>${t('通关次数 ','Victories ')}${user.wins} &nbsp; · &nbsp; ${t('最高分 ','Best ')}${user.best}</p>`+user.log.map(x=>`<div class="logline">${portrait(x.hero,'tiny')}<span>${name(heroes[x.hero])} · ${name(ranks[x.mode])}<small>${x.daily||('#'+x.seed)} · ${x.steps}/${x.total||27}</small></span><b>${x.won?I('medal'):''} ${x.score}</b></div>`).join('')
  modal(t('航海日志','Logbook'),body,'wide')
 }
 function selectCard(type,src,index){
@@ -371,12 +415,13 @@ function fly(i,rival,echo){
  }
 }
 function afterBeat(report,enemy=false){
- const b=s.b,won=b.hp<=0&&s.hp>0,lost=!s.hp
+ const b=s.b,won=b.hp<=0&&s.hp>0,lost=!s.hp,form=b.form
  resolve(s);ending();save()
  if(won||lost||enemy){
   locked=true
   setTimeout(()=>{
    locked=false;paint()
+   if(b.form!==form){fx('boss');notify([null,t('锁链苏醒 · 第二阶段','Chains awaken · Phase II'),t('击碎日冕 · 最终阶段','Break the crown · Final phase')][b.form]);return}
    if(lost||won){fx(lost?'lost':'win');return}
    fx('deal')
    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)stage.querySelectorAll('.held').forEach((el,i)=>el.animate?.([{opacity:.05,transform:'translate(12px,22px) rotate(4deg)'},{opacity:1,transform:'none'}],{duration:165,delay:26*i,easing:'ease-out',fill:'backwards'}))
@@ -387,6 +432,7 @@ function afterBeat(report,enemy=false){
 function cast(i){
  if(locked||view()!=='battle')return
  const b=s.b,id=b.hand[i],c=cards[id]
+ if(b.played>=12){notify(t('本回合已达 12 张上限','12-card turn limit'));return}
  if(!c||c.cost>b.en){notify(t('能量不足','Not enough energy'));return}
  const initial=b.hp,{hits,echo,block,heal:delta,tox}=playCard(s,i)
  fly(i,!!(hits.length||tox||c.weak||c.mark),echo)
@@ -420,7 +466,12 @@ function handle(action,e){
  case 'close':close();return
  case 'title':close();setup=false;title=true;break
  case 'pause':settings();return
- case 'resume':close();title=setup=false;break
+ case 'resume':
+  if(s.screen==='lost'&&s.checkpoint)s=restartSea(s)
+  close();title=setup=false;break
+ case 'restart':s=restartSea(s);close();title=setup=false;fx('start');break
+ case 'enlist':enlist(s,i);fx('start');break
+ case 'atlas':atlas();return
  case 'help':help();return
  case 'book':journal();return
  case 'tab':book=arg;journal();return
@@ -436,19 +487,25 @@ function handle(action,e){
  case 'mode':mode=i;paint(true);return
  case 'captain':hero=i;paint(true);return
  case 'start':
-  if(ongoing()){
+  if(resumable()){
    modal(t('开始新航程？','Replace your save?'),`<p>${t('这会覆盖当前航程，航海日志仍会保留。','Your current voyage will be replaced. Logbook records stay.')}</p><div class="pair">${btn('close',t('返回','Back'))}${btn('begin',t('确认启航','Set sail'),'primary')}</div>`);return
   }
   // fall through
  case 'begin':begin(daily?Number(daily.replaceAll('-','')):undefined);return
- case 'retry':hero=s.hero;mode=s.mode;daily=s.daily;begin(s.seed);return
- case 'route':modal(name(waters[s.act]),mapDrawing(true)+`<div class="legend">${Object.entries(locations).map(([k,v])=>'<span>'+I(k)+name(v)+'</span>').join('')}</div>`,'wide');return
- case 'relics':modal(t('随身遗物','Relics'),`<div class="relicList">${s.relics.map(id=>`<div class="relic">${trinket(id)}</div>`).join('')||t('在遗宝、精英战和黑市中寻找遗物。','Find relics in caches, elite battles and markets.')}</div>`);return
+ case 'retry':
+  hero=s.hero;mode=s.mode;daily=s.daily
+  if(s.screen==='lost'&&s.checkpoint){
+   modal(t('重新开始整条航线？','Restart the full journey?'),'<p>'+t('这将覆盖本海域存档点。','This replaces your current checkpoint.')+'</p><div class="pair">'+btn('close',t('返回','Back'))+btn('fullRetry',t('从头开始','Restart'),'primary')+'</div>');return
+  }
+  begin(s.seed);return
+ case 'fullRetry':begin(s.seed);return
+ case 'route':modal(name(waters[s.act]),mapDrawing(true)+`<div class="legend">${Object.entries(locations).map(([k,v])=>'<span>'+I(k)+name(v)+'</span>').join('')}</div><p>${desc(region())}</p>`+btn('atlas',I('compass')+t('十卷海图','World chart'),'primary'),'wide');return
+ case 'relics':modal(t('随身遗物','Relics'),`<div class="relicList">${s.stores.map((n,i)=>n?`<div class="relic">${trinket(47+i)}<b>×${n}</b></div>`:'').join('')+s.relics.slice().reverse().map(id=>`<div class="relic">${trinket(id)}</div>`).join('')||t('在遗宝、精英战和黑市中寻找遗物。','Find relics in caches, elite battles and markets.')}</div>`);return
  case 'enter':{
   enter(s,i)
   if(s.screen==='battle'){
    const id=s.b.id
-   fx(id>=15?'boss':'fight');paint()
+   fx(isBoss(id)?'boss':'fight');paint()
    if(!user.how){
     user.how=true;save()
     modal(t('第一场海战','Your first battle'),details([
@@ -456,8 +513,8 @@ function handle(action,e){
      [t('每回合 3 能量','3 energy per turn'),t('左上角数字是费用。手机点选后再点或上拖，电脑单击。','Cost is at top left. Tap twice or drag up on mobile. Click on desktop.')],
      [t('第 5 张牌效果双倍','Every fifth card echoes'),t('进度可以留到下回合。双倍时只扣一次能量。','Charges carry into the next turn. You pay only once.')]
     ])+btn('close',t('开战','Fight'),'primary'))
-   }else if(id>=15&&!user.seen.includes(id)){
-    user.seen.push(id);save();modal(name(foes[id]),`<p>${name(tales[id])}</p>`+btn('close',t('迎战','Fight'),'primary'))
+   }else if(isBoss(id)&&!user.seen.includes(id)){
+    user.seen.push(id);save();modal(name(foes[id]),(id<18?`<p>${name(tales[id])}</p>`:`${foeArt(id,'previewBoss')}<p>${id===44?t('共有三条血。每破一条，恢复 12 生命并重抽手牌。','Three lives. Break one to heal 12 and redraw.'):t('满足条件可打断对应招式，失手时敌人会清除一半毒。','Meet these conditions to interrupt. A missed interrupt halves poison.')}</p>`+details((id===44?finale.flat():foes[id][3]).filter(m=>m.task).map(m=>[name(m.name),name(trialText(m))])))+btn('close',t('迎战','Fight'),'primary'))
    }
    return
   }
@@ -565,7 +622,7 @@ function motes(){
  }
  requestAnimationFrame(loop)
 }
-GGB.start({'雾海牌局 · Saltbound | Good Game Boy':'Saltbound | Good Game Boy','在 GGB 免费玩航海卡牌肉鸽《雾海牌局》。每第五张牌触发双倍，率领三位船长穿越迷雾，挑战负月古鲸。支持手机和电脑。':'Play Saltbound, a nautical roguelike deckbuilder on GGB. Every fifth card echoes. Guide three captains across the mist and face the Moonbearer.'},()=>{
+GGB.start({'雾海牌局 · Saltbound | Good Game Boy':'Saltbound | Good Game Boy','在 GGB 免费玩《雾海牌局》。穿越 10 卷、30 片海域、270 个航点，用每第五张牌的双倍效果挑战无潮之王。支持手机和电脑。':'Play Saltbound, a nautical roguelike deckbuilder on GGB. Every fifth card echoes. Sail 270 stops across 30 seas and face the Tide Tyrant.'},()=>{
  lang=Number(document.documentElement.lang==='en')
  restore();soundSetting(user.muted,user.music);paint();motes()
  for(const k of ['captains','waters','deck1','sea','deck2','deck3']){const img=new Image();img.src=k+'.webp'}

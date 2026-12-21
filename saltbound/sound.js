@@ -19,13 +19,24 @@ function wash(hz,end,dur,amp,delay=0,attack=.015,sharp=1){
  g.gain.exponentialRampToValueAtTime(.0001,t+dur)
  o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.01)
 }
+// Each volume has a harmonic cycle and a short answering figure. The final
+// crown shares its pulse with the battle, tightening as the life bars break.
+let seaIndex=0,crown=0
+const modes=[
+ [0,-4,3,-2,0,-7,-4,-5],[2,-3,-1,2,-5,-1,-3,-5],
+ [-2,-2,1,0,-2,3,1,-4],[0,5,3,0,-5,0,-2,-5],
+ [-3,0,-3,0,-5,-2,-5,-4],[0,1,5,1,0,-4,-5,1],
+ [-5,-2,-4,-7,-5,-4,-7,-9],[0,-2,0,3,5,3,0,-2],
+ [2,5,-2,2,-5,2,5,0],[0,-1,-5,-4,0,1,-4,-5]
+]
+const answers=[[7,12,3],[12,10,7],[3,0,7],[7,5,3],[0,7,12],[1,7,5],[3,2,0],[12,7,10],[7,14,12],[0,3,1]]
 function score(){
  if(!ctx||ctx.state!=='running'||off||!music||document.hidden)return
- const boss=active==='boss',fight=active==='battle'||boss,dt=boss?.33:fight?.435:.64
+ const boss=active==='boss',fight=active==='battle'||boss,dt=(boss?.33:fight?.435:.64)*[1,1.07,.92,1.04,.96,.99,1.13,.94,1.08,1][seaIndex]-.022*crown
  if(nextBeat<ctx.currentTime)nextBeat=ctx.currentTime+.025
  while(nextBeat<ctx.currentTime+.24){
   let d=nextBeat-ctx.currentTime,i=scoreBeat++,j=i%8,k=Math.floor(i/8)%8
-  const bass=(boss?[73.42,69.3,58.27,55,73.42,77.78,65.4,55]:[73.42,58.27,87.31,65.41,73.42,49,58.27,55])[k]
+  const bass=73.42*2**((boss&&!seaIndex?modes[9]:modes[seaIndex])[k]/12)
   if(!j){
    note(bass,dt*10,.093,'triangle',d,0,.35)
    note(bass*1.501,dt*9,.052,'sine',d+.13,0,.42)
@@ -40,6 +51,12 @@ function score(){
    note(104,.5,.14,'sine',d,40);wash(420,75,.35,.1,d)
   }
   if(boss&&j===7)wash(3400,920,.32,.035,d)
+  if(seaIndex&&k%2===1&&[1,4,7].includes(j)){
+   const n=bass*4*2**(answers[seaIndex][(j-1)/3]/12)
+   note(n,dt*3,.023,seaIndex===4?'triangle':'sine',d,0,.04)
+  }
+  if(crown>=2&&j%2===1)wash(1770,190,.24,.038,d,.02)
+  if(crown===3&&j===0)note(bass/2,dt*7,.11,'triangle',d,0,.1)
   nextBeat+=dt
  }
 }
@@ -58,7 +75,12 @@ export function unlock(){
  if(ctx?.state==='suspended')ctx.resume().catch(()=>{})
 }
 export function soundSetting(muted,play){off=muted;music=play;if(master)master.gain.setTargetAtTime(off?0:.74,ctx.currentTime,.02)}
-export function scene(name){if(name!==active){active=name;scoreBeat=0;nextBeat=0}}
+export function scene(name,vol=0,form=0){
+ const type=['battle','boss','won','lost'].includes(name)?name:'sea'
+ if(type!==active||seaIndex!==vol||crown!==form){
+  active=type;seaIndex=vol;crown=form;scoreBeat=0;nextBeat=0
+ }
+}
 export function fx(name){
  if(!ctx||off)return
  const bell=(f,t=0,v=.075)=>{note(f,1.45,v,'sine',t);note(f*2.02,.64,v*.52,'sine',t);note(f*3.37,.32,v*.24,'sine',t)}
