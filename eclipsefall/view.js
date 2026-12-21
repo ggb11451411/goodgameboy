@@ -1,9 +1,10 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
+import {ground} from './grade.js'
 import * as T from './three.js'
-import {realm} from './realm.js?v=candle3'
+import {realm} from './realm.js?v=ramp4'
 import {knight} from './knight.js'
-import {Soft} from './soft.js?v=candle3'
-import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=candle3'
+import {Soft} from './soft.js?v=ramp4'
+import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=ramp4'
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos
 let renderer,gl
 export function view(g,cfg){
@@ -34,7 +35,7 @@ export function view(g,cfg){
  })
  const props=[]
  function pillar(o,type,color){
-   const group=new T.Group();group.position.set(o.x,0,o.z);scene.add(group)
+   const group=new T.Group();group.position.set(o.x,ground(o.x),o.z);scene.add(group)
    const gem=type==='item'||type==='lost', end=type==='next', grave=type==='read'
    if(grave)add(new T.BoxGeometry(1,1.62,.4),0x4c4542,0,.81,0,group,true)
    for(let j=0;j<3;j++)add(new T.CylinderGeometry(.61-j*.1,.67-j*.1,.14,8),j===1?0x88623a:0x564739,0,.07+j*.14,0,group,true)
@@ -52,6 +53,43 @@ export function view(g,cfg){
  for(let o of M.treasures)pillar(o,'item',0xcc97ff)
  if(S.lost)pillar(S.lost,'lost',0xa8ffbf)
  pillar({x:0,z:-133},'next',0xffdd88)
+ const doors=M.doors.map(o=>{
+    const bars=new T.Group();bars.position.set(0,0,o.z);scene.add(bars)
+    for(const s of [-1,1]){
+      add(new T.BoxGeometry(.56,5,.84),0x352c26,s*2.54,2.5,o.z,scene,true)
+      add(new T.OctahedronGeometry(.27),0xffbd51,s*2.53,4.56,o.z+.43)
+    }
+    add(new T.BoxGeometry(5.85,.47,1.08),0x695141,0,4.2,o.z,scene,true)
+    for(let j=-5;j<=5;j++){
+      add(new T.CylinderGeometry(.069,.066,4.2,5),0x231e1c,j*.44,2.23,0,bars,true)
+      add(new T.ConeGeometry(.126,.39,5),0xa78954,j*.44,.19,0,bars,true).rotation.z=Math.PI
+    }
+    for(let h of [.51,1.7,3.68])add(new T.BoxGeometry(4.95,.14,.22),0x514137,0,h,0,bars,true)
+    add(new T.TorusGeometry(.45,.053,6,30),0xb7894e,0,1.79,.153,bars,true)
+    add(new T.BoxGeometry(.17,.86,.24),0xf4b95a,0,1.82,-.17,bars,true).rotation.x=.58
+    if(S.open.includes(o.id))bars.position.y=4
+    return {o,bars}
+ })
+ for(const o of M.links){
+    const stand=new T.Group()
+    scene.add(stand);stand.position.set(o.x,ground(o.x),o.z)
+    add(new T.CylinderGeometry(1.32,1.34,.13,12),0x694b36,0,.06,0,stand,true)
+    add(new T.TorusGeometry(1.24,.032,5,32),0xf8ca7c,0,.14,0,stand).rotation.x=-Math.PI/2
+    for(const s of [-1,1])add(new T.CylinderGeometry(.09,.14,4,6),0x352e2b,s*1.29,2,0,stand,true)
+    add(new T.BoxGeometry(3,.17,.38),0x725333,0,3.9,0,stand,true)
+    add(new T.TorusGeometry(.39,.08,8,20),0xcca368,0,3.55,0,stand,true)
+ }
+ const carriage=new T.Group()
+ scene.add(carriage)
+ add(new T.CylinderGeometry(1.27,1.19,.19,12),0x5e442a,0,-.02,0,carriage,true)
+ for(const j of [-1,1])add(new T.CylinderGeometry(.035,.04,3.7,6),0xedbc68,0,1.83,1.1*j,carriage,true)
+ for(const o of M.links.filter(v=>v.high)){
+   const curve=new T.CatmullRomCurve3(Array.from({length:25},(_,i)=>{
+     const u=i/24,x=o.x*(1-u)+o.to*u
+     return new T.Vector3(x,ground(x)+3.7+7.8*Math.sin(u*Math.PI),o.z*(1-u)+o.tz*u)
+   }))
+   add(new T.TubeGeometry(curve,48,.048,5,false),0x765536,0,0,0,scene,true)
+ }
  const barriers=M.gates.map(o=>{
    const bar=add(new T.PlaneGeometry(12,4.8),0xc34e32,0,2.4,o.z,scene,false,.32)
    for(let s of [-1,1]){
@@ -62,7 +100,7 @@ export function view(g,cfg){
  })
  const vector=new T.Vector3()
  function project(o,y=0){
-   vector.set(o.x,y,o.z).project(cam)
+   vector.set(o.x,y+ground(o.x),o.z).project(cam)
    if(vector.z>1||vector.z< -1)return null
    return [w*(.5+vector.x*.5),h*(.5-vector.y*.5)]
  }
@@ -145,6 +183,11 @@ export function view(g,cfg){
      }ctx.globalAlpha=1
      if(d<13)label(project(o,y+.7),({rest:ggbT('余火'),item:ggbT('遗物'),next:ggbT('残日之门'),lost:ggbT('失落的余烬'),read:ggbT('碑文')})[type],col,14)
    }
+   for(const {o,bars} of doors){
+     let near=dist(o,p)<13
+     if(near&&!S.open.includes(o.id))label(project(o,3.05),p.z>o.z?ggbT('从背面开启'):ggbT('中庭捷径'),'#fedd96',14)
+   }
+   for(const o of M.links)if(dist(o,p)<14)label(project(o,2.86),ggbT('绞盘'),'#f6d299')
    for(const {o,bar} of barriers)if(bar.visible&&dist(o,p)<16&&!g.boss)label(project(o,2.3),ggbT('封印未解  ·  寻找 ◆'), '#ffd194',16)
    for(const o of g.suns||[])if(o.live&&g.boss){
      glow(project(o,1.3),48,'#ff9948');ring(o,1.15,'#ffd875',.3);label(project(o,2),ggbT('日核 · 击碎'),'#ffd785')
@@ -193,27 +236,30 @@ export function view(g,cfg){
      if(lag>40&&adaptive>.69){adaptive*=.82;lag=0;v.resize()}
    }
    const target=g.lock
+   carriage.visible=!!g.ride
+   if(g.ride){yaw+=diff(p.yaw,yaw)*(1-Math.exp(-dt*4.5));carriage.position.set(p.x,ground(p.x)+p.lift,p.z)}
    if(target)yaw+=diff(angle(p,target),yaw)*(1-Math.exp(-dt*9))
    const pitch=target?clamp(.48-dist(p,target)*.024,.225,.45):tilt
-   const inside=!S.zone&&p.z>-8
+   const inside=!S.zone&&p.z>-8&&Math.abs(p.x)<8
    let radius=(w/h<.9?5.45:inside?5.02:4.55)+(target?.boss?.68:0)
    if(inside){for(let q=.1;q<radius;q+=.14){const x=Math.abs(p.x-sin(yaw)*q),z=p.z+cos(yaw)*q; if(z>29.5||x>(z>17.57?5.14:z>7.08?1.7:7.0)||(x>1.48&&Math.min(Math.abs(z-18),Math.abs(z-7.5))<.63)||(x>2.84&&Math.abs(z+6.75)<.64)){radius=Math.max(.45,q-.23);break}}}
    const kick=cfg.shake?shake:0
    cam.position.set(p.x-sin(yaw)*radius+(Math.random()-.5)*kick,2.54+(pitch-.186)*4.35+(Math.random()-.5)*kick,p.z+cos(yaw)*radius)
-   cam.position.y=Math.min(cam.position.y,1.63+radius*.37)
-   cam.rotation.set(-pitch,-yaw,0,'YXZ');cam.updateMatrixWorld()
+   cam.position.y=Math.min(cam.position.y,1.63+radius*.37)+ground(p.x)*.62+ground(cam.position.x)*.38+(p.lift||0)
+   cam.rotation.set(-pitch-.36*Math.atan2(ground(cam.position.x)-ground(p.x),radius),-yaw,0,'YXZ');cam.updateMatrixWorld()
    weather(clock,p.x,p.z)
    for(const {o,group,type,core,y} of props){
      group.visible=dist(o,p)<40&&(type==='lost'?!!S.lost:type==='item'?!S.found.includes(o.id):type==='read'?!S.read.includes(o.id):type==='next'?S.stage===2:true)
      if(group.visible){core.position.y=y+sin(clock*3)*.082;core.rotation.y=type==='next'?0:clock*1.8}
    }
+   for(const {o,bars} of doors)if(S.open.includes(o.id))bars.position.y=Math.min(4,bars.position.y+dt*3.7)
    for(const {o,bar} of barriers)bar.visible=g.remaining(o.stage).length>0&&S.stage<=o.stage
    for(const {e,root,pose,body,shade} of actors){
      root.visible=shade.visible=(e.kind||radius>1.36)&&!e.gone&&dist(e,p)<(gl?42:23)&&(!g.boss||!e.kind||e===g.boss)
      if(!root.visible)continue
      const f=e.move&&e.wind&&['cast','attack','heavy'].includes(e.action)?(e.time<e.wind?.5*e.time/e.wind:.5+.5*(e.time-e.wind)/(e.dur-e.wind)):e.time/e.dur
-     root.position.set(e.x,e.hp<=0?-Math.max(0,f-.77)*2:0,e.z);root.rotation.y=-e.yaw
-     shade.position.set(e.x,.016,e.z);pose(g.t,e.action==='broken'?'hit':e.action,e.action==='broken'?.53:f,e.action==='run'?e.speed:0,e.variant)
+     root.position.set(e.x,ground(e.x)+(e.lift||0)-(e.hp<=0?Math.max(0,f-.77)*2:0),e.z);root.rotation.y=-e.yaw
+     shade.rotation.set(-Math.PI/2,0,Math.abs(e.x)>10&&Math.abs(e.x)<28?Math.atan(4.8/18):0,'ZXY');shade.position.set(e.x,ground(e.x)+.022,e.z);pose(g.t,e.action==='broken'?'hit':e.action,e.action==='broken'?.53:f,e.action==='run'?e.speed:0,e.variant)
      e.flare=Math.max(0,(e.flare||0)-dt)
      body.material.emissive.setHex(e.flare?0xff8138:e.phase?0x421006:0)
      body.material.emissiveIntensity=e.flare?e.flare*4:.65

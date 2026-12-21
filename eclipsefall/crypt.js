@@ -133,7 +133,7 @@ export function crypt(scene,zone,tex,norm,rects){
  for(let j=0;j<4;j++){let l=new T.PointLight(0xff8833,0,11,1.65);scene.add(l);lights.push(l)}
  const all=[...lamps]
  return (t,x,z)=>{
-   const closed=zone===0&&z>-5
+   const closed=zone===0&&z>-5&&Math.abs(x)<9
    scene.userData.interior=closed
    const cost=o=>(x-o.x)**2+(z-o.z)**2
    all.sort((a,b)=>cost(a)-cost(b))

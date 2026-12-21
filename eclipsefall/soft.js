@@ -75,21 +75,35 @@ export class Soft {
   const eclipse=zone===0||zone===5||zone===4
   const disc=point.z<1&&zone!==3
   const tilt=Math.floor(Math.atan2(e[8],e[10])*326)
-  let table=new Uint32Array(256)
+  const table=new Uint32Array(256),slope=4.8/18
+  const bounds=[-63,-28,-10,10,28,63]
+  const offsets=[-4.8-cam.y,slope*(cam.x+10)-cam.y,-cam.y,slope*(cam.x-10)-cam.y,4.8-cam.y]
+  const start=cam.x<-28?0:cam.x<-10?1:cam.x<10?2:cam.x<28?3:4
+  for(let i=0;i<256;i++)table[i]=this.dark?pack(i*.17,i*.2,i*.29+3):pack(i*.91,i*.91,i*.96+5)
   const dx=e[0]/fx,dz=e[2]/fx
   for(let j=0,k=0;j<h;j++){
    const u=(h*.5-j-.5)/fy,vy=u*e[5]-e[9],vz=u*e[6]-e[10],vx=u*e[4]-e[8]
-   const dist=-cam.y/vy,depth=1/dist
-   const hasGround=dist>0&&dist<149&&tiles
-   const f=hasGround?Math.min(1,Math.max(0,dist-4)*.008):0
    const color=blend(haze,hi,1-Math.exp(-Math.abs(vy)*(vy>0?4.3:2.15)))
    const veil=blend(hi,haze,.24)
    const yy=(j-cy)/rad
-   let a=cam.x+dist*(vx-dx*w*.5),b=cam.z+dist*(vz-dz*w*.5)
-   if(hasGround)for(let i=0;i<256;i++)table[i]=blend(this.dark?pack(i*.17,i*.2,i*.29+3):pack(i*.91,i*.91,i*.96+5),haze,f)
-   for(let i=0;i<w;i++,k++,a+=dx*dist,b+=dz*dist){
-    if(hasGround&&a>-63&&a<63&&b>-191&&b<63&&tiles[(Math.floor(384+2*b)<<8)+Math.floor(128+2*a)]){
-     z[k]=depth
+   let rx=vx-dx*w*.5,rz=vz-dz*w*.5
+   const inv=1/vy
+   for(let i=0;i<w;i++,k++,rx+=dx,rz+=dz){
+    let a,b,dist=0
+    if(tiles&&(vy<0||cam.y<4.8)){
+     const step=rx<0?-1:1,slant=1/(vy-slope*rx)
+     // Traverse the height bands in ray order. Holes expose the next band.
+     for(let band=start;band>=0&&band<5;band+=step){
+      const d=offsets[band]*((band&1)?slant:inv)
+      if(!(d>.02&&d<149))continue
+      a=cam.x+d*rx
+      if(a<bounds[band]||a>=bounds[band+1])continue
+      b=cam.z+d*rz
+      if(b>-191&&b<63&&tiles[(Math.floor(384+2*b)<<8)+Math.floor(128+2*a)]){dist=d;break}
+     }
+    }
+    if(dist){
+     z[k]=1/dist
      const tone=pave[(Math.floor(128*a)+12288)%768+((Math.floor(-128*b)+12288)%768)*768]
      const X=a*8-this.left,Y=b*8-this.top
      let light=0
@@ -97,7 +111,7 @@ export class Soft {
       const t=(Y|0)*256+(X|0),x=X%1,y=Y%1,F=this.pool
       light=((F[t]*(1-x)+F[t+1]*x)*(1-y)+(F[t+256]*(1-x)+F[t+257]*x)*y)*Math.max(0,tone-28)/95
      }
-     const c0=table[tone]
+     const c0=dist<=4?table[tone]:blend(table[tone],haze,Math.min(1,(dist-4)*.008))
      pix[k]=light<1?c0:pack((c0&255)+light,(c0>>>8&255)+light*.52,(c0>>>16&255)+light*.16)
      continue
     }

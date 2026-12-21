@@ -1,4 +1,5 @@
-import {crypt,wetStone} from './crypt.js?v=candle3'
+import {ground} from './grade.js'
+import {crypt,wetStone} from './crypt.js?v=ramp4'
 import * as T from './three.js'
 
 // High vault, haze, sun, hewn stone, brass, pennant, ash
@@ -210,12 +211,12 @@ export function realm(scene, zone, rects){
   else spire(x,h-2,z,r*.66,range(6,22),0,snow?haze:shade(rock,.66),5)
  }
  for(const s of sides){
-  for(let i=0;i<13;i++)arch(s*49,-i*13,6.5,7,true)
+  for(let i=0;i<13;i++)arch(s*68,-i*13,6.5,7,true)
   if(!cave)for(let i=0;i<8;i++)tower(s*range(16,34),-159-i*4,-22,range(2.2,5.4),range(29,65),true)
  }
  // Split the union at every boundary. No coplanar overlays at bridge joints.
  const bounds=k=>[...new Set(rects.flatMap(v=>[v[k]-v[k+2]/2,v[k]+v[k+2]/2]))].sort((a,b)=>a-b)
- const X=bounds(0),Z=bounds(1)
+ const X=[...new Set([...bounds(0),-28,-10,10,28])].sort((a,b)=>a-b),Z=bounds(1)
  function edge(x,z,len,dx,dz){
   const w=!!dx
   box(x+dx*.27,-6,z+dz*.27,w?.52:len,5.97,w?len:.52,shade(rock,.54))
@@ -262,6 +263,7 @@ export function realm(scene, zone, rects){
   while(r<19&&(inside(r,z,1.65)||inside(-r,z,1.65)))r++
   if(r<19){arch(0,z,r,5.3,false);for(const s of sides)flag(r*s,4.84,z,-1.29*s,3.5)}
  }
+ for(const data of [floor,stone,fire])for(let i=0;i<data.p.length;i+=3)data.p[i+1]+=ground(data.p[i])
  bake(floor,{type:T.MeshStandardMaterial,params:{map:tex,normalMap:norm,normalScale:new T.Vector2(.66,.66),roughness:.325,metalness:.15}},uv)
  bake(stone,{type:T.MeshLambertMaterial})
  bake(fire,{type:T.MeshBasicMaterial})
@@ -272,9 +274,9 @@ export function realm(scene, zone, rects){
  const dust=new T.Points(motes,new T.PointsMaterial({color:spark,size:snow?.062:leaves?.082:.044,transparent:true,opacity:.83,depthWrite:false,blending:leaves?T.NormalBlending:T.AdditiveBlending}))
  dust.frustumCulled=false;scene.add(dust)
  return (t,x,z)=>{
-  sky.material.uniforms.clock.value=t
+  dust.position.y=ground(x);sky.material.uniforms.clock.value=t
   room(t,x,z)
-  const day=zone===0?T.MathUtils.smoothstep(-z,2.6,10.5):1
+  const day=zone===0&&Math.abs(x)<9?T.MathUtils.smoothstep(-z,2.6,10.5):1
   key.intensity=.085+day*2.36;rim.intensity=.44+day*.38;hemi.intensity=.32+day*1.03
   scene.fog.color.copy(haze).lerp(new T.Color(0x151327),1-day)
   const p=motes.attributes.position.array

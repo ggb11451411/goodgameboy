@@ -1,6 +1,6 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
-import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=candle3'
-import {view} from './view.js?v=candle3'
+import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=ramp4'
+import {view} from './view.js?v=ramp4'
 import {score,sound,sfx} from './sound.js'
 const $=id=>document.getElementById(id),show=(id,v=true)=>$(id).hidden=!v,txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches
@@ -99,7 +99,18 @@ function atlas(cancel=close){
  modal(ggbT('区域地图'),'<p class="desc">'+lands[S.zone][0]+ggbT('　·　北方在上　·　金色标记是当前目标</p><canvas id="plan" width="560" height="420"></canvas><p class="desc">白色为你所在的位置　紫色为遗物　绿色为遗失的余烬</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
  const c=$('plan').getContext('2d'),q=2.31,X=x=>280+x*q,Y=z=>340+z*q
  c.fillStyle='#494234'
- for(const [x,z,w,h] of g.M.rects)c.fillRect(X(x-w/2),Y(z-h/2),w*q,h*q)
+ for(const [x,z,w,h] of g.M.rects){
+  const a=X(x-w/2),b=Y(z-h/2)
+  const gradient=c.createLinearGradient(X(-31),0,X(31),0)
+  gradient.addColorStop(0,'#3f5662');gradient.addColorStop(.5,'#625b4b');gradient.addColorStop(1,'#986337')
+  c.fillStyle=gradient;c.fillRect(a,b,w*q,h*q)
+ }
+ for(const o of g.M.doors){
+   c.fillStyle=S.open.includes(o.id)?'#70d38e':'#ef6552'
+   c.fillRect(X(o.x)-8,Y(o.z)-2,16,4)
+ }
+ for(const o of g.M.links){c.strokeStyle='#f3d497';c.lineWidth=1.8;c.strokeRect(X(o.x)-5,Y(o.z)-5,10,10)}
+ c.font='14px serif';c.textAlign='center';c.fillStyle='#e2cb9a';c.fillText(ggbT('蓝 · 下层　金 · 上层　红线 · 反锁门　□ · 绞盘'),280,18);c.textAlign='left'
  function mark(o,col,desc=''){
    c.fillStyle=col;c.beginPath();c.arc(X(o.x),Y(o.z),5,0,Math.PI*2);c.fill()
    if(desc){c.font='16px serif';c.fillText(desc,X(o.x)+14,Y(o.z)+5)}
@@ -127,6 +138,12 @@ function next(){
  }
 }
 function onEvent(type,d){
+ if(type==='gate'){sfx('phase');return}
+ if(type==='travel'){
+    sfx('rest');g.lock=null
+    V.look((d.high?1:-1)*Math.PI/2-V.yaw,0)
+    banner(d.high?ggbT('下层墓廊'):ggbT('上层钟楼'),d.high?'THE UNDERCROFT':'THE BELFRY',1.45);return
+ }
  if(type==='save'){save();return}
  if(type==='say'){toast(d);return}
  V?.effect(type,d);sfx(type)
@@ -154,8 +171,9 @@ function updateHUD(){
    txt('objective','')
  }else{
    const keys=g.remaining(S.stage).sort((a,b)=>dist(p,a)-dist(p,b)),goal=keys[0]||g.M.gates[S.stage]||{x:0,z:-133}
+   const blocked=S.stage<2&&!S.open.includes(S.zone*2+S.stage)&&Math.abs(p.x)<7&&p.z>g.M.doors[S.stage].z&&p.z<=g.M.doors[S.stage].z+12
    const a=Math.round(diff(angle(p,goal),V.yaw)*4/Math.PI)
-   txt('compass',!S.zone&&p.z>7?ggbT('烛骨礼拜堂'):lands[S.zone][0]);txt('objective',(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门'))+'　'+Math.round(dist(p,goal))+' m')
+   txt('compass',p.x>27?ggbT('上层钟楼'):p.x< -27?ggbT('下层墓廊'):!S.zone&&p.z>7?ggbT('烛骨礼拜堂'):lands[S.zone][0]);txt('objective',blocked&&!keys.length?ggbT('铁门反锁 · 沿侧翼绕行'):(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门'))+'　'+Math.round(dist(p,goal))+' m')
  }
  if(performance.now()>bannerEnd)$('banner').style.opacity=0
  if(performance.now()>toastEnd)$('toast').style.opacity=0
@@ -165,7 +183,8 @@ let manual=0
 function press(k){
  if(!g?.active||g.down)return
  if(k==='pause'){pause();return}
- if(k==='map'){atlas();return}
+ if(k==="map"){atlas();return}
+ if(g.ride)return
  if(k==='guard'){
   const p=g.p
   pressed.add('guard')
@@ -202,7 +221,7 @@ world.onpointerdown=e=>{
 world.onpointermove=e=>{
  if(document.pointerLockElement||!g?.active||drag?.id!==e.pointerId)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
- if(!g.lock)V.look(-dx*4.2/innerWidth,dy*1.4/innerHeight)
+ if(!g.lock)V.look(dx*4.2/innerWidth,dy*1.4/innerHeight)
 }
 world.onpointerup=e=>{
  if(e.button===2)pressed.delete('guard')
@@ -241,7 +260,7 @@ function input(dt){
      padKey[i]=down
    }
  }
- if(cfg.assist&&!g.lock&&g.t>manual&&!g.down){
+ if(cfg.assist&&!g.ride&&!g.lock&&g.t>manual&&!g.down){
    let e=g.target(6.8,V.yaw);if(e&&Math.abs(diff(angle(g.p,e),V.yaw))<1.25)g.lock=e
  }
  return {mag:Math.min(1,Math.hypot(x,y)),angle:V.yaw+Math.atan2(x,-y),guard:pressed.has('guard'),yaw:V.yaw,sprint:pressed.has('ShiftLeft')||pressed.has('ShiftRight')||padId!==null&&Math.hypot(x,y)>.94&&!g.lock}
