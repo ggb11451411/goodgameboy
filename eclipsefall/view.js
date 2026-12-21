@@ -2,11 +2,11 @@ import {fixtures} from './fixtures.js?v=vow9'
 const ggbT = globalThis.GGB?.t ?? (text => text);
 import {height} from './navigation.js?v=vow9'
 import * as T from './three.js'
-import {realm} from './realm.js?v=vow9'
+import {realm} from './realm.js?v=hearth10'
 import {reliquaries} from './reliquary.js?v=vow9'
 import {knight} from './knight.js?v=steel6'
 import {Soft} from './soft.js?v=vow9'
-import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=vow9'
+import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=hearth10'
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos
 let renderer,gl
 export function view(g,cfg){

@@ -1,4 +1,4 @@
-import {layout} from './pilgrimage.js?v=vow9'
+import {layout} from './pilgrimage.js?v=hearth10'
 // World units are metres. Grid coordinates denote a tile's northwest corner.
 // Each plan has its own footprint, stair wells, landmarks and encounter order.
 export const H=6
@@ -63,7 +63,8 @@ export function mapFor(zone){
  function relic(x,z){treasures.push({...pt(x,z),id:zone*2+treasures.length})}
  function lore(x,z){marks.push({...pt(x,z),id:zone*2+marks.length})}
  function trial(x,z,dir=N){
-   M.bell={...pt(x,z),stage,active:false,lit:false}
+   const fire={...pt(x+2,z),stage,respawn:{...pt(x+1,z+1.95),yaw:0}}
+   M.bell={...pt(x,z),stage,active:false,lit:false,fire}
    m([14,15,13,16,14,15][zone],x+dir[0]*3,z+dir[1]*3);spawns.at(-1).warden=true
  }
  function oven(x,z,r,offset){vents.push({...pt(x,z),r,offset})}
@@ -90,10 +91,10 @@ export function mapFor(zone){
    for(const [q,a,b] of [[entrance,-dx,-dz],[out,u,v]]){
      fill(q.x-3,q.z-3,q.x+3,q.z+3)
    }
-   const respawn={...pt(out.x-3*u,out.z-3*v),yaw:Math.atan2(u,-v)}
-   const camp={...pt(entrance.x-dx*4,entrance.z-dz*4),yaw:Math.atan2(dx,-dz)}
-   gates.push({...entrance,stage,dx,dz,w:6,cx,cz,out,camp,respawn})
-   shrines.push({...pt(camp.x+dz*1.65,camp.z-dx*1.65),stage,gate:true})
+   // The brazier sits at the centre. Revive beside the sword, facing the way out.
+   const respawn={...pt(cx-u-1.8*v,cz-v+1.8*u),yaw:Math.atan2(u,-v)}
+   const fire={...pt(cx,cz),stage:stage+1,respawn}
+   gates.push({...entrance,stage,dx,dz,w:6,cx,cz,out,fire,respawn})
    m(zone*2+stage+1,cx+dx*3,cz+dz*3,[-dx,-dz]);stage++
  }
  if(zone===0){

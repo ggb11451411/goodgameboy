@@ -33,14 +33,13 @@ export function layout(M){
    M.spawns.push({kind:14,stage:o.stage,x:2,z:-44,layer:o.layer,y:o.y,id:301,face:Math.PI,ambush:o.id})
  }
 }
-export function pilgrimage(g,fx){
+export function pilgrimage(g,fx,oldOpen=false){
  const {M,S,p}=g,F=M.fixtures,Z=S.zone
  const book=S.pilgrimage??={},flags=book[Z]??={}
  const save=()=>fx('save'),say=t=>fx('say',t)
  const owned=id=>flags[id]===true
- const oldOpen=S.anchor?.x===M.gates[S.stage]?.camp.x&&S.anchor?.z===M.gates[S.stage]?.camp.z
  if(oldOpen||S.stage>0){
-   // A player who already earned a fog-gate checkpoint keeps it.
+   // Preserve unlocked routes when migrating retired fog-gate checkpoints.
    if(Z===2)flags.flood=true
    if(Z===4)flags.draft=true
    if(Z===5)flags.shadow=true

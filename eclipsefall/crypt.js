@@ -120,7 +120,7 @@ export function crypt(scene,zone,tex,norm,M,more=[]){
    halo.position.set(0,2.92,29.65);scene.add(halo)
    for(let i=0;i<19;i++){let a=i*.331;cub(1.27*Math.cos(a),2.8+1.27*Math.sin(a),29.6,.06,.24,.1,brass)}
  }
- for(const o of M.shrines)if(!o.hearth)brazier(o.x,o.z,o.y)
+ let rendered=0
  for(const q of M.gates)for(const s of [-1,1]){
    let x=q.cx+11.65*s,z=q.cz+5*s
    while(Math.abs(x-q.cx)>4&&!M.tile(x,z,q.layer))x-=s
@@ -136,8 +136,14 @@ export function crypt(scene,zone,tex,norm,M,more=[]){
  scene.add(blocks)
  }
  for(let j=0;j<4;j++){let l=new T.PointLight(0xff8833,0,11,1.65);scene.add(l);lights.push(l)}
- const all=[...lamps,...more]
+ const all=lamps
+ all.push(...more)
  return (t,x,z,y)=>{
+   // Boss deaths append a hearth while the scene is running.
+   while(rendered<M.shrines.length){
+     const o=M.shrines[rendered++]
+     if(!o.hearth)brazier(o.x,o.z,o.y)
+   }
    const closed=zone===0&&z>-5&&Math.abs(x)<9||zone===1&&y<10
    scene.userData.interior=closed
    const cost=o=>(x-o.x)**2+(z-o.z)**2+((y+2-o.y)*1.65)**2

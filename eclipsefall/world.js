@@ -1,5 +1,5 @@
-import {pilgrimage,tr} from './pilgrimage.js?v=vow9'
-import {mapFor} from './levels.js?v=vow9'
+import {pilgrimage,tr} from './pilgrimage.js?v=hearth10'
+import {mapFor} from './levels.js?v=hearth10'
 import {navigation,height,nearPort} from './navigation.js?v=vow9'
 export {mapFor}
 import {cutPath,strikes} from './combat.js?v=steel6'
@@ -57,11 +57,12 @@ export function init(save,fx=()=>{}){
  const gate=M.gates[S.stage],previous=M.gates[S.stage-1]
  const fallback=previous?.respawn||M.start
  let anchor=S.anchor?.zone===S.zone&&S.anchor.stage===S.stage?S.anchor:null
- if(!anchor){
-   const atGate=gate&&S.checkpoint===-38-S.stage*66
-   anchor=atGate?gate.camp:fallback
-   if(!S.zone&&!S.stage&&S.checkpoint===0)anchor={x:0,z:0,layer:0,y:0,yaw:0}
- }
+ // Old saves either used a linear checkpoint or a point 4 m before the fog.
+ // Keep earned mechanism flags, but never revive at an undefeated boss's door.
+ const oldGate=gate&&(anchor?anchor.x===gate.x-4*gate.dx&&anchor.z===gate.z-4*gate.dz:S.checkpoint===-38-S.stage*66)
+ const exit=previous?.out
+ if(oldGate||exit&&anchor?.x===exit.x-3*exit.dx&&anchor.z===exit.z-3*exit.dz)anchor=fallback
+ if(!anchor)anchor=!S.zone&&!S.stage&&S.checkpoint===0?{x:0,z:0,layer:0,y:0,yaw:0}:fallback
  const setAnchor=a=>S.anchor={zone:S.zone,stage:S.stage,x:a.x,z:a.z,y:a.y,layer:a.layer,yaw:a.yaw||0}
  if(!Number.isFinite(height(M,anchor.x,anchor.z,anchor.y)))anchor=fallback
  setAnchor(anchor)
@@ -72,6 +73,10 @@ export function init(save,fx=()=>{}){
  S.urns??=[];S.bells??=[]
  const bell=M.bell
  bell.lit=S.bells.includes(S.zone)
+ // Rebuild only the fires earned in this run. NG+ retains crowns, not bonfires.
+ const kindle=o=>M.shrines.push(o.fire)
+ if(bell.lit)kindle(bell)
+ for(const room of M.gates)if(room.stage<S.stage)kindle(room)
  for(const o of M.urns)o.broken=S.urns.includes(o.id)
  if(S.lost&&(!Number.isFinite(S.lost.y)||!Number.isFinite(height(M,S.lost.x,S.lost.z,S.lost.y)))){
     S.lost={...S.anchor,xp:S.lost.xp}
@@ -104,7 +109,7 @@ export function init(save,fx=()=>{}){
  g.remaining=remaining
  const {surface,closed,move,clearPath,cameraLimit}=navigation(M,g)
  Object.assign(g,{closed,move,clearPath,cameraLimit})
- pilgrimage(g,fx)
+ pilgrimage(g,fx,oldGate)
  const ready=i=>!remaining(i).length&&!g.sealed(i)
  function act(e,s,d=1){e.action=s;e.time=0;e.dur=d;e.hit=false}
  const busy=e=>!['idle','guard','run','sprint'].includes(e.action)
@@ -137,7 +142,7 @@ export function init(save,fx=()=>{}){
      say(ggbT('守钟人苏醒 · 离开钟堂将重置挑战'));return
    }
    if(o.type==='rest'){
-     const q=o.gate?M.gates[S.stage].camp:o.hearth?M.start:{...o,yaw:p.yaw}
+     const q=o.respawn||M.start
      S.spent=false;setAnchor(q);saveNow();fx('rest');return
    }
    if(o.type==='next'){fx('next');return}
@@ -159,9 +164,9 @@ export function init(save,fx=()=>{}){
    const award=e.boss?280+e.kind*54:42+S.zone*15+(e.key?25:0)
    S.kills++;S.xp+=award;fx('xp',award)
    if(e.warden){
-     bell.lit=true;bell.active=false;S.bells.push(S.zone);p.flasks++
+     bell.lit=true;bell.active=false;S.bells.push(S.zone);p.flasks++;kindle(bell)
      S.xp+=100+S.zone*25;fx('toll',bell)
-     say(ggbT('守钟人已败 · 本境血瓶上限 +1'));saveNow()
+     say(tr('守钟人已败 · 血瓶上限 +1 · 钟旁余火已燃','Warden slain · +1 flask · Ember lit beside the bell'));saveNow()
    }
    if(e.key){S.keys.push(e.id);say(remaining(e.stage).length?ggbT('封印已破 · 尚余一名执印者'):ggbT('封印解除 · 雾门已开'));saveNow()}
    if(e.boss){
@@ -170,9 +175,10 @@ export function init(save,fx=()=>{}){
      if(!repeat)S.crowns.push(e.kind)
      S.prize={id:e.kind,award,repeat}
      S.spent=false;g.grantAt=g.t+1.15
-     S.stage=e.stage+1;setAnchor(M.gates[e.stage].respawn);g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
+     const room=M.gates[e.stage];kindle(room)
+     S.stage=e.stage+1;setAnchor(room.respawn);g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
      enemies.filter(a=>a.stage===e.stage&&a.hp>0).forEach(a=>{a.hp=0;a.gone=true})
-     saveNow();fx('victory',e)
+     saveNow();fx('victory',e);say(tr('场内余火已燃 · 已记录复活点','Arena ember lit · Checkpoint set'))
    }
  }
  function breakPoise(e){act(e,'broken',e.boss?2.4:1.95);e.post=e.maxpost;fx('break',e)}
@@ -468,10 +474,6 @@ export function init(save,fx=()=>{}){
      if(i<2){
        const gate=M.gates[i]
        const depth=(p.x-gate.x)*gate.dx+(p.z-gate.z)*gate.dz
-       if(ready(i)&&dist(p,gate)<5.2&&depth<0&&
-            (S.anchor.x!==gate.camp.x||S.anchor.z!==gate.camp.z)){
-         setAnchor(gate.camp);saveNow();say(ggbT('已点燃余火 · 门前重生'))
-       }
        if(ready(i)&&depth>=.5&&nearPort(p,gate,1.4)){
          g.boss=enemies.find(e=>e.boss&&e.stage===i);g.lock=g.boss;g.boss.alert=true;g.boss.wait=1.2
          g.hazards=[];fx('boss',g.boss)
@@ -487,7 +489,7 @@ export function init(save,fx=()=>{}){
          say(ggbT('钟声消散 · 可再次鸣钟'))
        }
      }
-     for(let o of M.shrines)if(o.stage===i&&(!o.gate||ready(i)))near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
+     for(const o of M.shrines)near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
      for(let o of M.treasures)if(!S.found.includes(o.id))near(o,'item',ggbT('拾取遗物'))
      for(let o of M.marks)if(!S.read.includes(o.id))near(o,'read',ggbT('聆听碑文'))
      g.offer()

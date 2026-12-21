@@ -1,5 +1,5 @@
 import {terrain} from './terrain.js?v=depth8'
-import {crypt,wetStone} from './crypt.js?v=depth8'
+import {crypt,wetStone} from './crypt.js?v=hearth10'
 import {fort} from './fort.js?v=depth8'
 import {wreck} from './wreck.js?v=depth8'
 import {landmarks} from './landmarks.js?v=depth8'
