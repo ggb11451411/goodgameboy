@@ -1,6 +1,7 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const highlights=[
+ [ggbT('葬日'),'ECLIPSEFALL',ggbT('踏过六境，弹开致命的一击，向黑日下的十二位守誓者拔剑。')],
  [ggbT('刃契'),'IRON VOW',ggbT('看准刀路，用假动作和冲撞撕开防守。'),ggbT('好友约战'),'/iron-vow/?mode=friends','pair'],
  [ggbT('黑洞大作战'),'ORBIT FEAST',ggbT('从街角小物一路吞到整栋大楼，三分钟争夺榜首。')],
  [ggbT('疾影'),'RUSHLINE',ggbT('飞跃天台，冲刺撞开对手，抢先一步踩过终点线。'),ggbT('输码加入'),'/rushline/?mode=join','pair'],

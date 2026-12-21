@@ -163,3 +163,7 @@ html:lang(en) .actions a{padding:0 14px}
 }
 @media(max-width:440px){#ggb-language{margin-left:5px}#ggb-language svg{display:none}nav{margin-left:4vw;gap:3vw}.brand img{width:56px}}
 @media(max-width:365px){.brand img{width:45px}nav{margin-left:10px;gap:9px;font-size:12px}#ggb-language{margin-left:2px;padding:0 8px;font-size:12px}html:lang(en) .actions a{padding:0 10px}}
+
+.art img[src="/eclipsefall/dusk.webp"]{object-position:62% 25%}.art img[src="/iron-vow/key.webp"]{object-position:50% 7%}
+@media(min-width:1051px){.library .tiles:has([data-id="eclipsefall"]){grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8vw}}
+@media(max-width:740px){.art img[src="/eclipsefall/dusk.webp"]{object-position:74% 30%}.art img[src="/iron-vow/key.webp"]{object-position:74% 0%}}
