@@ -10,12 +10,12 @@
 <title>云轨疾驰 · SKYRAIL | Good Game Boy</title>
 <link rel="icon" href="/ggb.svg">
 <link rel="canonical" href="https://goodgameboy.com/skyrail/">
-<meta name="description" content="在 Good Game Boy 免费玩《云轨疾驰》。在海滨高架铁路换道、跳跃、滑铲，登上车顶，挑战 3D 无尽跑酷。">
+<meta name="description" content="在 Good Game Boy 免费玩《云轨疾驰》。在海滨高架铁路换道、跳跃、滑铲，踩上滑板、穿上喷气背包，每千分升一档。">
 <meta property="og:title" content="云轨疾驰 · SKYRAIL | Good Game Boy">
 <meta property="og:image" content="https://goodgameboy.com/skyrail/cover.webp">
 <script src="/ggb-lang.js?v=2"></script>
 <link rel="preload" as="image" href="sky.webp">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=jets4">
 </head>
 <body>
 <svg id="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -78,17 +78,18 @@
 <div id="hud" class="screen" hidden>
  <div class="top">
   <div class="money"><div class="stat"><svg><use href="#coin"/></svg><span id="coins">0</span></div><b id="combo"></b></div>
-  <div class="score"><div id="points">000000</div><span id="meters">0 M</span></div>
+  <div class="score"><div id="points">000000</div><div id="pace"><span id="level">LV 1</span><span id="meters">0 M</span><i><em id="progress"></em></i></div></div>
   <button id="hold" class="round" aria-label="暂停"><svg><use href="#pause"/></svg></button>
  </div>
+ <button id="deck" type="button"><span id="deckArt"></span><span id="deckHint"></span></button>
  <div id="boosts"></div><div id="prompt"></div>
  <div id="badges"></div>
 </div>
 <div id="pop" hidden><section role="dialog" aria-modal="true" id="panel"></section></div>
 <div id="splash" role="status"><span>SKYRAIL</span><i></i></div>
 <div id="snack" hidden></div>
-<script src="three.min.js"></script><script src="cpu.js"></script><script src="rail.js"></script>
-<script src="scenery.js"></script><script src="trains.js"></script><script src="runner.js"></script><script src="audio.js"></script><script src="course.js"></script><script src="world.js"></script>
-<script src="game.js?v=touch1&stats=1"></script>
+<script src="three.min.js"></script><script src="cpu.js"></script><script src="rail.js?v=jets4"></script>
+<script src="scenery.js"></script><script src="trains.js"></script><script src="runner.js?v=jets4"></script><script src="audio.js?v=jets4"></script><script src="course.js?v=jets4"></script><script src="world.js?v=jets4"></script>
+<script src="game.js?v=jets4"></script>
 </body>
 </html>

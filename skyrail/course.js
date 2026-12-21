@@ -4,12 +4,14 @@
 'use strict'
 const pitch=2.72, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lanes=[-1,0,1];
 const lengths={train:16, block:2.35, jump:.75,duck:.7,ramp:7,gate:1};
-const names=['magnet','shield','boost','double'];
+const names=['magnet','shield','double'];
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const flight=5.5,ride=15,recharge=18;
 class Run{
  constructor(seed,notify=()=>{}){
   this.seed=seed>>>0;this.emit=notify;
   Object.assign(this,{d:0,time:0,speed:13,lane:0,x:0,y:0,vy:0,ground:0,grounded:true,grace:0,slide:0,landing:0,queue:0,
-    dead:false,crash:'',score:0,coins:0,streak:0,chain:0,combo:1,inv:0,magnet:0,shield:0,boost:0,double:0,
+    tier:1,board:0,cooldown:0,rides:0,saves:0,flights:0,jetDue:2,dead:false,crash:'',score:0,coins:0,streak:0,chain:0,combo:1,inv:0,magnet:0,shield:0,boost:0,double:0,
     jumps:0,slides:0,dodges:0,roofs:0,items:0,turns:0,zone:0,revived:false,fork:344,dir:0,turnD:-1000,
     id:0,objects:[],cursor:267,row:0,last:-1,special:3,variant:0});
   this.intro();
@@ -25,18 +27,47 @@ class Run{
   const gap=clamp(this.estimate(d)*.109,1.65,3);
   for(let i=-3;i<=3;i++)this.add('coin',l,d+i*gap,1.02+1.64*(1-i*i/9))
  }
- estimate(d){return 13+15*(1-Math.exp(-Math.max(0,d-80)/1120))}
+ // Whole 1,000-point steps. Diminishing gains keep late runs human-steerable.
+ estimate(){
+  const p=this.tier-1,tail=Math.max(0,p-25);
+  return 13+1.58*Math.min(p,5)+.88*clamp(p-5,0,8)+.39*clamp(p-13,0,12)+5.5*tail/(tail+25)
+ }
+ level(){
+  const next=1+Math.floor(this.score/1000);
+  if(next>this.tier){this.tier=next;this.emit('tier',next)}
+ }
+ pressure(){const p=this.tier-1;return p/(p+6)}
+ deploy(){
+  if(this.dead||this.board||this.boost||this.cooldown)return false;
+  this.board=ride;this.rides++;this.emit('board');return true
+ }
+ release(broken){
+  this.board=0;this.cooldown=recharge;
+  if(broken){this.saves++;this.inv=1.8;this.emit('break')}
+  else this.emit('dismount')
+ }
+ launch(){
+  this.flights++;this.slide=this.queue=this.grace=0;this.vy=0;this.grounded=false;
+  this.takeoff=this.y;
+  // Airborne trails reward steering. Do not vacuum items on the ground.
+  const span=1.32*this.estimate(),dir=this.lane===1?-1:1;
+  const path=[this.lane,this.lane+dir,this.lane,this.lane===0?-1:this.lane+dir];
+  for(let j=0;j<4;j++)for(let i=0;i<7;i++){
+   const t=.53+j*1.10+i*.125;
+   this.add('coin',path[j],this.d+span*t,6.54+.11*Math.sin(i*.54)).air=true
+  }
+ }
  train(l,d,ramp=false,moving=false,variant=this.variant++%3){
   if(ramp){
    this.add('ramp',l,d);
    for(let i=0;i<3;i++)this.add('coin',l,d+i*2.5,.89+i*1.1);
    d+=7;this.line(l,d+.2,7,4.02)
   }
-  this.add('train',l,d,0,variant,moving?.36:0)
+  this.add('train',l,d,0,variant,moving?.27+.56*this.pressure():0)
  }
  intro(){
   this.train(-1,5,false,false,0); this.line(0,5,10);this.line(1,9,6);
-  this.add('train',1,35,0,1);this.add('jump',0,41);this.arc(0,41);
+  this.add('boost',1,24,1.1);this.add('train',1,35,0,1);this.add('jump',0,41);this.arc(0,41);
   this.line(0,53,5);this.add('duck',0,73);this.line(0,68,5,.51);
   this.train(-1,66,false,false,2); this.add('shield',0,86,1.15);
   this.train(0,106,false,false,0);this.line(1,95,5);this.line(-1,96,5);
@@ -54,40 +85,60 @@ class Run{
   this.special=1;this.variant=Math.floor(this.rand()*3);
  }
  rowAt(d){
-  const v=this.estimate(d),hard=d>690;
-  let type=this.pick(hard?[0,1,1,2,3,4,4,5,6,7,8,9]:[0,1,2,3,4,5,6,8]);
-  if(type===this.last)type=(type+3)%10;
-  if(d-this.turnD<145 && this.dir!==0)type=(this.row%2)?(this.dir<0?3:2):(this.dir<0?8:4);
+  const v=this.estimate(),q=this.pressure(),hard=this.tier>=4;
+  // Independent odds for train rows, parallel trains and mandatory actions.
+  // Every formation leaves an open, ramped, jumpable or duckable lane.
+  const traffic=this.rand()<.31+.68*q;
+  const twin=this.rand()<.22+.77*q;
+  const express=()=>this.rand()<.13+.82*q;
+  const forkRun=this.dir!==0 && d-this.turnD<128;
+  let type;
+  if(traffic){
+   if(twin)type=this.rand()<.14+.69*q?this.pick([9,10,11]):this.pick([1,1,3,8]);
+   else type=this.rand()<.15+.65*q?this.pick([7,12]):0;
+  }else type=this.pick(hard?[2,4,5,6,7]:[2,4,5,6]);
+  if(forkRun&&this.dir<0)type=this.last===3?8:3;
+  else if(forkRun&&this.dir>0)type=traffic?(this.last===9?10:9):(this.last===2?4:2);
+  else if(type===this.last)type=({0:1,1:0,2:4,3:1,4:2,5:6,6:5,7:12,8:3,9:10,10:9,11:1,12:7})[type];
   this.last=type;
   const l=this.pick(lanes),[a,b]=this.rand()>.5?lanes.filter(x=>x!==l):lanes.filter(x=>x!==l).reverse();
   let length=0;
   const wall=(m)=>this.add('block',m,d),low=m=>this.add('jump',m,d),high=m=>this.add('duck',m,d);
   switch(type){
-   case 0: this.train(a,d);if(hard)wall(b);else low(b);length=16;break;
-   case 1: this.train(a,d,false,true);this.train(b,d,false,this.rand()<.5);length=16;break;
+   case 0: this.train(a,d,false,express());if(hard)wall(b);else low(b);length=16;break;
+   case 1: this.train(a,d,false,true);this.train(b,d,false,express());length=16;break;
    case 2: lanes.forEach(m=>low(m));this.arc(l,d);break;
-   case 3: this.train(l,d,true);this.train(a,d+4);high(b);length=23;break;
+   case 3: this.train(l,d,true);this.train(a,d+4,false,express());high(b);length=23;break;
    case 4: lanes.forEach(m=>high(m));this.line(l,d-6,6,.52);break;
    case 5: low(a);high(b); if(hard){wall(l);this.arc(a,d)}break;
    case 6: wall(a);wall(b);break;
    case 7: this.train(a,d,false,true);low(l);high(b);this.arc(l,d);length=16;break;
    case 8: this.train(a,d,true);this.train(b,d+6,true);this.line(l,d,6);length=29;break;
-   case 9: this.train(a,d);this.train(b,d,false,true);low(l);this.arc(l,d);length=16;break;
+   case 9: this.train(a,d,false,express());this.train(b,d,false,true);low(l);this.arc(l,d);length=16;break;
+   case 10: this.train(a,d,false,true);this.train(b,d,false,express());high(l);this.line(l,d-5,6,.52);length=16;break;
+   case 11: this.train(a,d,false,true);this.train(b,d+3,false,express());this.train(l,d,true);length=23;break;
+   case 12: this.train(a,d,false,true);high(l);wall(b);this.line(l,d-5,6,.52);length=16;break;
   }
   if([0,1,5,6].includes(type)&&!(type===5&&hard))this.line(l,d-5,6);
   if([0,1,7,9].includes(type))this.line(l,d+9,4);
   if(--this.special<=0){
-   this.add(this.pick(names),this.pick(lanes),d+length+7,1.12);
+   const jet=--this.jetDue<=0;
+   // Place on a reachable line, rather than inside the next train.
+   const rampExit=type===3||type===11;
+   const lane=type===5&&hard?a:l;
+   this.add(jet?'boost':this.pick(names),lane,rampExit?d+17:d+length+6,rampExit?4.21:1.12);
+   if(jet)this.jetDue=3+Math.floor(this.rand()*2);
    this.special=3+Math.floor(this.rand()*3)
   }
   this.row++;
-  // Keep enough space after the longest object to cross both lanes.
-  const gap=length>0?Math.max(15,v*(hard?.85:1.06)):Math.max(21,v*(hard?1.02:1.34));
-  return d+length+gap+this.rand()*5
+  // Scale free space in seconds, not just metres. Includes time for a
+  // cross-track double swipe and for settling after a landing.
+  const gap=length>0?Math.max(15,v*(1.49-.93*q)):Math.max(21,v*(1.62-.74*q));
+  return d+length+gap+this.rand()*(7-5*q)
  }
  fill(){
-  while(this.cursor<this.d+137){
-   if(this.cursor>this.fork-67){
+  while(this.cursor<this.d+124){
+   if(this.cursor>this.fork-(64-9*this.pressure())){
     if(!this.placed){
      this.add('gate',0,this.fork);this.placed=true;
      for(const l of [-1,1])this.line(l,this.fork-20,8);
@@ -99,6 +150,7 @@ class Run{
  }
  input(k){
   if(this.dead)return;
+  if(k==='B')return this.deploy();
   if(k==='L'||k==='R'){
    const lane=clamp(this.lane+(k==='L'?-1:1),-1,1);
    if(lane!==this.lane){this.lane=lane;this.emit('switch')}
@@ -116,8 +168,11 @@ class Run{
   this.vy=11.98;this.emit('jump')
  }
  hit(o){
-  if(this.boost>0||this.inv>0||this.shield>0){
-   if(!this.boost&&!this.inv){this.shield=0;this.inv=1.7;this.emit('shield')}
+  if(this.boost>0)return;
+  if(this.inv>0){o.gone=true;return}
+  if(this.board||this.shield){
+   if(this.board)this.release(true);
+   else{this.shield=0;this.inv=1.7;this.emit('shield')}
    o.gone=true;return
   }
   this.dead=true;this.crash=o.kind;this.emit('crash',o)
@@ -136,30 +191,37 @@ class Run{
    this.streak++;this.chain=1.6;this.combo=1+Math.min(4,Math.floor(this.streak/12));
    this.coins+=this.double?2:1;this.score+=12*this.combo*(this.double?2:1);this.emit('coin',o)
   }else{
-   this.items++;this[o.kind]=({magnet:10,shield:1,boost:5.5,double:10})[o.kind];
-   if(o.kind==='boost')this.slide=this.queue=0;
+   this.items++;this[o.kind]=({magnet:10,shield:1,boost:flight,double:10})[o.kind];
+   if(o.kind==='boost')this.launch();
    this.emit('item',o);
   }
  }
  advance(dt){
   if(this.dead)return;
-  this.time+=dt;
+  this.time+=dt;this.level();
+  if(!this.boost&&this.board){
+   this.board=Math.max(0,this.board-dt);if(!this.board)this.release(false)
+  }else this.cooldown=Math.max(0,this.cooldown-dt);
   const lastX=this.x,oldY=this.y,oldGround=this.grounded, wasBoost=this.boost;
   for(const f of ['magnet','double','boost','slide','queue','chain','inv','grace','landing'])this[f]=Math.max(0,this[f]-dt);
-  if(wasBoost&&!this.boost)this.inv=Math.max(this.inv,1.65);
+  if(wasBoost&&!this.boost){
+   this.inv=Math.max(this.inv,1.7);
+   for(const o of this.objects)if(o.air)o.gone=true
+  }
   if(!this.chain){this.streak=0;this.combo=1}
-  this.speed=this.estimate(this.d)*(this.boost?1.36:1);
+  this.speed=this.estimate()*(this.boost?1+.32*smooth((flight-this.boost)/.35)*smooth(this.boost/.56):1);
   const step=dt*this.speed;
   this.d+=step;this.score+=step*(this.double?2:1)*this.combo;
-  const tx=this.lane*pitch;this.x+=clamp(tx-this.x,-dt*16.8,dt*16.8);
+  const tx=this.lane*pitch,travel=dt*(20.4+2.2*this.pressure());this.x+=clamp(tx-this.x,-travel,travel);
   this.fill();
   // Ground is the topmost surface reachable from above. Can't teleport to roofs from the side.
   let floor=0,roof=null;
   for(const o of this.objects){
    if(o.gone)continue;
    if(o.move){
-    o.pos=o.d+Math.min(13,(o.d-this.d)*o.move);
-    if(o.pos-this.d<27&&!o.warn){o.warn=true;this.emit('train',o)}
+    const delta=(o.d-this.d)*o.move;
+    o.pos=o.d+(delta<=0?delta:delta/(1+delta/26));
+    if(o.d-this.d<Math.max(20,this.speed*1.07)&&!o.warn){o.warn=true;if(!this.boost)this.emit('train',o)}
    }
    let dz=(o.pos??o.d)-this.d;
    if(Math.abs(o.x-this.x)>1.36)continue;
@@ -173,7 +235,9 @@ class Run{
   }
   this.ground=floor;
   if(this.boost){
-   this.y+=(5.2-this.y)*(1-Math.exp(-dt*11));this.vy=0;this.grounded=false;
+   const up=smooth((flight-this.boost)/.52),down=smooth(1-this.boost/.6);
+   this.y=this.takeoff+(5.55-this.takeoff)*up-2.23*down;
+   this.vy=0;this.grounded=false;
   }else{
    this.vy-=32*dt;this.y+=this.vy*dt;
    this.grounded=this.y<=floor+.012&&(this.vy<=0||floor>oldY);
@@ -188,14 +252,15 @@ class Run{
    if(o.gone)continue;
    const z=(o.pos??o.d)-this.d,dx=Math.abs(this.x-o.x);
    if(!o.len){
-    if(o.kind==='coin'&&(this.magnet||this.boost)&&z<8&&z>=-1){
+    if(!!this.boost!==!!o.air)continue;
+    if(o.kind==='coin'&&this.magnet&&z<8&&z>=-1){
      const f=1-Math.exp(-dt*13);
      o.x+=(this.x-o.x)*f;o.y+=(this.y+1-o.y)*f;o.d-=Math.max(0,z)*f;
     }
-    if(z<=.72&&z>=-1.06&&((dx<.91&&o.y>this.y-.24&&o.y<this.y+2.22)||this.boost||(this.magnet&&o.kind==='coin')))this.take(o);
+    if(z<=.72&&z>=-1.06&&((dx<(o.air?1.4:.91)&&o.y>this.y-.24&&o.y<this.y+2.22)||(this.magnet&&o.kind==='coin')))this.take(o);
     continue;
    }
-   if(o.kind==='gate'||o.passed||z>.1||z< -o.len+.04)continue;
+   if(this.boost||o.kind==='gate'||o.passed||z>.1||z< -o.len+.04)continue;
    let touch=false;
    if(dx<1.19){
     if(o.kind==='jump')touch=this.y<.88;
@@ -224,14 +289,16 @@ class Run{
    this.turnD=this.fork;this.turns++;this.score+=250;
    this.zone=(this.zone+1)%3;
    // West runs through the station over train roofs, east is a rhythmic slalom.
-   this.cursor=this.fork+Math.max(42,this.speed*2.4);this.fork+=390+Math.floor(this.rand()*109);
+   this.cursor=this.fork+Math.max(39,this.estimate()*(2.1-.93*this.pressure()));this.fork+=390+Math.floor(this.rand()*109);
    this.placed=false;this.emit('turn',this.dir);
    this.line(this.dir,this.turnD+6,7);this.add(this.dir===-1?'magnet':'double',this.dir,this.turnD+25,1.1);
    this.fill()
   }
+  this.level();
   this.objects=this.objects.filter(o=>!o.gone&&(o.pos??o.d)+o.len>this.d-10);
  }
  tick(seconds){const n=Math.ceil(seconds*120);for(let i=0;i<n&&!this.dead;i++)this.advance(seconds/n)}
 }
+Run.ride=ride;Run.recharge=recharge;Run.flight=flight;
 root.RailRun=Run
 })(typeof window==='undefined'?globalThis:window)

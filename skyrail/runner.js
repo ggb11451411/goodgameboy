@@ -87,13 +87,13 @@
           for(const p of [a,reverse?d:b,reverse?b:d])put(V(p[0],p[1],z),c);
         }
       }
-      build({tube,oval,link,block,patch});
+      build({tube,oval,link,block,patch,put});
       const g=new T.BufferGeometry(),attr=new T.Float32BufferAttribute(colors,3);
       g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.setAttribute('color',attr);
       if(mutable.length)swatches.push({attr,mutable});
       joint.add(new T.Mesh(g,mat));
     }
-    const root=node(group), torso=node(root), head=node(torso,0,.633,-.012);
+    const rig=node(group), root=node(rig), torso=node(root), head=node(torso,0,.633,-.012), pack=node(torso);
     sculpt(root,({tube,block})=>{
       tube(navy,[0,0,0],[[-.112,0],[-.075,.195,.132],[-.01,.233,.158],[.101,.212,.15],[.113,0]],12,.008,null,.66);
       block(blue,0,.04,0,.229,.042,.155,.005);
@@ -111,6 +111,14 @@
         block(metal,k*.219,.433,.177,.03,.019,.018,.002,[0,0,-k*.14]);
         link(navy,[k*.121,.182,.135],[k*.246,.095,.024],.026,.002);
       }
+      // Scarf and knot.
+      oval(skin,0,.607,0,.127,.121,.104,0);
+      oval('fold',0,.557,.012,.238,.069,.213,.007,[.07,0,.025]);
+      oval('scarf',.001,.603,.014,.235,.072,.207,.005,[-.05,0,.105]);
+      oval('scarf',-.145,.593,.183,.088,.072,.087,.005,[.06,.07,.38]);
+      oval('lining',-.169,.625,.205,.045,.009,.049,0,[-.49,.13,.38],7);
+    });
+    sculpt(pack,({block,patch})=>{
       // Flight pack with inset contour, clasp and winged badge.
       block(navy,0,.323,.201,.202,.196,.09,.009);
       block(blue,0,.276,.279,.192,.119,.036,.004);
@@ -129,12 +137,125 @@
       }
       patch(gold,[[0,.341],[.043,.401],[0,.455],[-.043,.401]],.338);
       patch(white,[[0,.38],[.012,.401],[0,.45],[-.012,.401]],.339);
-      // Scarf and knot.
-      oval(skin,0,.607,0,.127,.121,.104,0);
-      oval('fold',0,.557,.012,.238,.069,.213,.007,[.07,0,.025]);
-      oval('scarf',.001,.603,.014,.235,.072,.207,.005,[-.05,0,.105]);
-      oval('scarf',-.145,.593,.183,.088,.072,.087,.005,[.06,.07,.38]);
-      oval('lining',-.169,.625,.205,.045,.009,.049,0,[-.49,.13,.38],7);
+    });
+    // Bolt-on jet module. The harness stays put when the compact pack unfolds.
+    const jet=node(torso), jets=[], flame=0x04caef;
+    sculpt(jet,({tube,block,patch,link})=>{
+      block(navy,0,.325,.234,.325,.209,.117,.008);
+      block(0xff6915,0,.322,.361,.168,.19,.047,.006);
+      block(ink,0,.32,.399,.143,.167,.028,.005);
+      block(blue,0,.312,.425,.119,.143,.012,0);
+      for(const y of [.25,.35])for(const k of [-1,1])
+        patch(white,[[0,y+.013],[k*.101,y-.044],[k*.101,y+.016],[0,y+.073]],.439);
+      for(const k of [-1,1]){
+        const x=.333*k,z=.305,red=0xff3b21;
+        // Twin tanks and swept fins.
+        tube(red,[x,0,z],[[.043,0],[.083,.127],[.15,.165],[.498,.165],[.571,.144],[.635,.091],[.663,0]],12,.008);
+        link(white,[x,.377,z],[x,.465,z],.17,.002,12);
+        link(0xffb121,[x,.448,z],[x,.482,z],.173,0,12);
+        link(0xff8323,[x,.179,z],[x,.248,z],.17,.002,12);
+        block(ink,x,.331,.465,.048,.095,.013,.003);
+        block(flame,x,.335,.48,.027,.066,.006,0);
+        tube(0xff8812,[x,0,z],[[.083,0,0,k*.254],[.117,.052,.05,k*.211],[.205,.064,.05,k*.192],[.433,.021,.028,k*.127],[.488,0,0,k*.121]],6,.007);
+        link(ink,[x,.084,z],[x,.169,z],.17,.007,12);
+        link(metal,[x,.11,z],[x,.142,z],.174,0,12);
+        const nozzle=[0,0,k*.21];
+        tube(blue,[x,.105,z],[[-.16,0],[-.154,.16],[-.104,.151],[-.066,.122],[0,.125],[.009,0]],12,.006,nozzle);
+        tube(ice,[x,.105,z],[[-.16,0],[-.157,.161],[-.133,.161],[-.132,0]],12,0,nozzle);
+        tube(flame,[x,.105,z],[[-.197,0],[-.175,.139],[-.158,.139],[-.15,0]],12,0,nozzle);
+      }
+    });
+    // Two-tone plumes with a hot core and small, separated embers. Only the
+    // length pulses; each exhaust mouth stays attached to the nozzle collar.
+    function plume(parent,x,y,z,r,length,colors,rot){
+      const p=node(parent,x,y,z);p.rotation.set(...rot);
+      const fire=node(p);
+      sculpt(fire,({tube})=>{
+        const spike=(c,rx,depth,f,off=0,shift=0)=>{
+          const o=[off*r,0,shift*r];
+          tube(c,o,[[-length*f,0],[-.36*length*f,rx*r*.83,depth*r*.76],[-.16*length*f,rx*r,depth*r],[0,.96*r*rx,depth*r*.87],[0,0]],8,0);
+        };
+        spike(colors[0],1,1,1);
+        spike(colors[1],.73,.7,.86,0,.45);
+        spike(white,.46,.46,.59,0,.72);
+        for(const k of [-1,1]){
+          const q=k<0?.55:.72;
+          tube(colors[1],[k*r*1.18,-length*q,0],[[-.23*length,0,0,k*r*.32],[0,r*.135],[.14*length,0]],5,0);
+        }
+      });
+      return fire;
+    }
+    for(const k of [-1,1])jets.push(plume(jet,.372*k,-.074,.305,.142,1.49,[0x0087ff,0x18faff],[.072,0,k*.21]));
+
+    // All decks use the same contact plane for shoes. Each slice is a
+    // longitudinal station [z, half-width, rise] with an upturned nose/tail.
+    const boards=[
+      {rim:0xff8112,top:0xffca14,edge:0x13dcff,hot:0x8affff,
+       shape:[[-.97,.114,.132],[-.844,.24,.063],[-.54,.281,0],[.47,.281,0],[.704,.341,.036],[.88,.308,.12],[.98,.215,.138]]},
+      {rim:0x126bc2,top:0x00c8bc,edge:0x47ffda,hot:0x9affff,
+       shape:[[-1.14,.024,.126],[-.92,.179,.067],[-.68,.258,.016],[-.53,.287,0],[0,.314,0],[.455,.303,0],[.843,.225,.045],[1.03,.255,.106]]},
+      {rim:0xad0a36,top:0x530f2a,edge:0xff690c,hot:0xffe445,
+       shape:[[-1,.118,.165],[-.783,.331,.075],[-.53,.287,0],[.3,.281,0],[.462,.32,0],[.655,.378,.062],[.892,.245,.155],[.976,.171,.165]]},
+      {rim:0x6a1fea,top:0xaf50ff,edge:0x15ffbd,hot:0xff9aff,
+       shape:[[-1.084,.062,.149],[-.7,.314,.034],[-.55,.297,0],[.44,.291,0],[.634,.35,.046],[.875,.242,.131],[.948,.137,.149]]}
+    ];
+    const decks=boards.map(({rim,top,edge,hot,shape},id)=>{
+      const deck=node(rig),trails=[];
+      sculpt(deck,({put,block,link})=>{
+        function slab(rows,bottom,cap,width,c,side,lum=1){
+          function plane(a,b,c,d,col,l){for(let p of [a,b,c,a,c,d])put(p,col,l)}
+          let prev;
+          for(const [z,r,y,x=0] of rows){
+            const w=r*width,a=V(x-w,y+cap,z),b=V(x+w,y+cap,z),A=V(x-w,y+bottom,z),B=V(x+w,y+bottom,z);
+            if(!prev)plane(a,b,B,A,side,.7);
+            else{
+              const [l,r,L,R]=prev;
+              plane(l,a,b,r,c,lum);plane(L,R,B,A,side,.54);
+              plane(l,L,A,a,side,.72);plane(r,b,B,R,side,.94);
+            }
+            prev=[a,b,A,B]
+          }
+          const [l,r,L,R]=prev;plane(l,L,R,r,side,1)
+        }
+        slab(shape,-.117,-.066,1.03,ink,navy);
+        slab(shape,-.068,-.043,1.037,edge,edge);
+        slab(shape,-.045,0,1,rim,rim);
+        slab(shape,-.004,.006,.832,top,rim);
+        // A recessed centre stripe and two rubber grip pads under the boots.
+        slab(shape,-.002,.009,id===1?.084:.18,id===1?white:navy,ink);
+        for(const k of [-1,1]){
+          block(navy,0,.01,k*.326,.228,.009,.137,0);
+          block(blue,0,.019,k*.326,.197,.003,.101,0);
+          for(let j=-1;j<=1;j++)block(ink,j*.093,.022,k*.326,.008,.002,.094,0);
+          if(id===0){
+            // White vector arrows on a gold kicktail.
+            slab([[.528,.021,.009,.049*k],[.594,.046,.019,.145*k],[.704,.016,.038,.239*k]],.011,.018,1,white,white);
+            slab([[.64,.015,.026,.046*k],[.73,.048,.049,.13*k],[.87,.008,.117,.203*k]],.011,.018,1,white,white);
+          }else if(id===1){
+            slab([[.45,.028,0,.277*k],[.629,.055,.031,.316*k],[1.08,.006,.161,.361*k]],-.059,0,1,edge,rim);
+            slab([[.485,.014,.014,.157*k],[.652,.037,.067,.092*k],[.837,.026,.055,.125*k],[1.058,.014,.113,.222*k]],0,.009,1,white,edge);
+          }else if(id===2){
+            slab([[.214,.012,.042,.313*k],[.575,.09,.067,.28*k],[.984,.034,.197,.283*k],[1.096,.01,.241,.343*k]],-.061,0,1,edge,rim);
+            slab([[.275,.004,.054,.298*k],[.63,.052,.099,.279*k],[.93,.003,.188,.293*k]],0,.013,1,hot,edge);
+            slab([[.476,.008,.005,.09*k],[.702,.074,.095,.139*k],[.846,.063,.159,.082*k],[1,.021,.18,.13*k]],0,.015,1,edge,edge);
+          }else{
+            // Twin swept stabilisers tipped with ion strips.
+            for(const off of [0,.194]){
+              const fin=[[.268+off,.016,.034,.254*k],[.48+off,.111,.069,.332*k],[.877+off,.074,.154,.458*k],[1.027+off,.003,.213,.543*k]];
+              slab(fin,-.068,-.024,1.09,navy,rim);slab(fin,-.023,0,1,edge,rim);slab(fin,0,.009,.49,white,edge);
+            }
+            slab([[.457,.02,.004,0],[.699,.09,.082,.085*k],[.873,.027,.146,0]],0,.007,1,hot,rim);
+          }
+        }
+        const end=shape[shape.length-1],z=end[0]-.023,y=end[2]-.080;
+        for(const k of [-1,1]){
+          const x=.148*k;
+          link(ink,[x,y-.049,z-.093],[x,y,z+.035],.066,.003,8);
+          link(edge,[x,y,z+.031],[x,y,z+.058],.063,0,8);
+          trails.push(plume(deck,x,y,z+.056,.049,.784,[edge,hot],[-PI/2,0,k*.043]));
+        }
+      });
+      return {deck,trails};
     });
     sculpt(head,({tube,oval,link,block})=>{
       oval(skin,0,.185,-.046,.216,.223,.207,.007,null,14);
@@ -254,14 +375,14 @@
         }
         color.needsUpdate=true;
       }
-      function wind(time,spread,lean,crouch){
+      function wind(time,spread,lean,crouch,flying,riding){
         let a,b,c,index=0;
         function write(p){pos.setXYZ(index++,p[0],p[1],p[2]);}
         for(let j=0;j<=N;j++){
           const u=j/N, s=u*(i?.74:1), wave=6*u+i*.74-time;
-          const x=-.145-(.67+lean*.11)*s+Math.sin(wave)*s*.072,
-            y=.602+(spread*.14-(i?.24:.04)-crouch*1.01)*s+Math.sin(wave)*s*.097,
-            z=.229+(.43+.6*spread-.54*crouch)*s+Math.sin(s*PI)*.145;
+          const x=-.145-(.67+lean*.11+flying*.117+riding*.365)*s+Math.sin(wave)*s*.072,
+            y=.602+(spread*.14-(i?.24:.04)-crouch*1.01-flying*.55-riding*.14*(1-crouch))*s+Math.sin(wave)*s*.097+flying*.243*Math.sin(PI*u),
+            z=.229+(.43+.6*spread-.54*crouch-riding*(.206+.13*crouch))*s+Math.sin(s*PI)*.145;
           const w=(.079-.016*u)*(i?.67:1)*(j===N?.16:1), twist=Math.sin(wave)*.034;
           let d=[x,y-w,z+twist],e=[x-.003,y-w*.54,z+twist*.69],f=[x,y+w,z-twist];
           if(j===N){d[0]+=.021;f[0]-=.052;}
@@ -298,6 +419,51 @@
       const a=keys[(j+n-1)%n],b=keys[j],c=keys[(j+1)%n],d=keys[(j+2)%n];
       return b+u*.5*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a)));
     }
+    const footYaw=new T.Quaternion(),yAxis=V(0,1,0);
+    function skate(id,menu,time,lean,air,slide,press,vy,fall){
+      const chop=Math.sin(time*5.2),tuck=Math.max(air*.162,slide*.455,press*1.23);
+      rig.position.y=.17+.009*chop+.029*Math.abs(lean)*(1-slide);
+      rig.rotation.set(air*(.07+.32*Math.tanh(vy*.112))-.045*press,
+        menu?.919+.13*Math.sin(time*1.62):.255-.437*lean+.014*chop,
+        -lean*(.174-.113*slide)+.026*chop*(1-slide),'YXZ');
+      // IK keeps each sole planted, even under deep knee compression.
+      const drop=.609+.014*chop-.055*Math.abs(lean)-tuck-.092*fall,reach=.24;
+      const leg=Math.hypot(reach,drop,.053),a=.377,b=.375;
+      const t=Math.acos(sat((leg*leg+a*a-b*b)/(2*leg*a)))-Math.asin(.053/leg);
+      const bend=-Math.acos(Math.max(-1,Math.min(1,(leg*leg-a*a-b*b)/(2*a*b))));
+      root.position.set(0,.16+drop,0);
+      root.rotation.set(0,PI/2,0);
+      torso.rotation.set(-.246-.095*air-1.25*slide-.16*fall+.023*chop,
+          (menu?-.629:-1.097)+lean*.158+.046*chop,-.083+lean*.168,'YXZ');
+      head.rotation.set(.165+.646*slide,menu?.292-.244*Math.sin(time*1.62):-.595-.09*lean,.046*lean,'YXZ');
+      for(let i=0;i<2;i++){
+        const {k,thigh,calf,shoe,upper,fore}=limbs[i];
+        thigh.rotation.set(t,0,k*Math.atan2(reach,drop),'ZXY');
+        calf.rotation.x=bend;
+        footYaw.setFromAxisAngle(yAxis,-k*(i?.393:.129));
+        shoe.quaternion.copy(thigh.quaternion).multiply(calf.quaternion).invert().multiply(footYaw);
+        upper.rotation.set((menu?k*.679-.158:-.361-k*.389)+slide*.361,.059*k,
+          k*((menu?.738:1.012)+.27*air+.28*lean*k+.14*Math.sin(time*4.27+i)+.184*slide),'ZXY');
+        fore.rotation.set(i?.511:.342,.1*k,-k*.113);
+        decks[id].trails[i].scale.y=(menu?.375:.759+air*.198)+Math.sin(time*28+i*1.9)*.161;
+      }
+    }
+    function fly(time,lean){
+      const arc=Math.sin(time*5);
+      root.position.set(.019*arc,.87+.016*arc,0);
+      root.rotation.set(0,-lean*.227,-lean*.294-.029*arc,'YXZ');
+      torso.rotation.set(-.643+.038*arc,-.1*lean,-.074*lean,'YXZ');
+      head.rotation.set(.528,-lean*.093,.022*arc,'YXZ');
+      for(let i=0;i<2;i++){
+        const {k,thigh,calf,shoe,upper,fore}=limbs[i];
+        thigh.rotation.set(-.52+k*(.285+.089*arc),k*.028,k*.138,'ZXY');
+        calf.rotation.x=-.624+.121*k;
+        shoe.rotation.set(-.124,-k*.097,-k*.1);
+        upper.rotation.set(-.224-.054*k*arc,k*.065,k*(1.514-.231*k*lean-.042*arc),'ZXY');
+        fore.rotation.set(.41,0,-k*.215);
+        jets[i].scale.y=.888+.105*Math.sin(time*27+k)+.079*Math.cos(time*53+i);
+      }
+    }
     let windTime=0;
     function update(dt,s){
       const menu=s.mode==='menu', speed=s.speed||14,time=s.time||0;
@@ -308,6 +474,15 @@
       if(!menu)phase=(phase+dt*Math.min(2.56,1.46+speed*.037)*(1-.84*air)*(1-fall))%1;
       else {phase=.115;landing=0;}
       const p=phase*TAU,roll=Math.cos(p),swing=Math.sin(p), press=landing*.085;
+      const riding=!!s.board&&!boost,id=(s.boardSkin|0)&3;
+      pack.visible=!boost;jet.visible=!!boost;
+      for(let i=0;i<decks.length;i++)decks[i].deck.visible=riding&&id===i;
+      rig.position.y=0;rig.rotation.set(0,0,0);
+      windTime+=dt*(menu?4:(9+speed*.174)*(1-fall));
+      for(const tail of tails)tail.wind(windTime,menu?.15:(1-fall),lean,slide,boost,riding&&!menu?1:0);
+      if(riding){skate(id,menu,time,lean,air,slide,press,s.vy||0,fall);return}
+      if(boost){fly(time,lean);return}
+      root.rotation.set(0,0,0,'XYZ');torso.rotation.order=head.rotation.order='XYZ';
       root.position.y=menu?.842+.005*breath:mix(mix(mix(cycle(hipCurve,2*phase)-press,.858,air),.277,slide),.168,fall);
       root.position.x=menu?.016*Math.sin(time*1.7):.021*roll*(1-air);
       root.rotation.y=menu?-.26-.025*breath:.096*roll*(1-air)+.27*air-.35*lean+.22*slide;
@@ -342,8 +517,7 @@
           -.101*k,k*angle(.19+.07*Math.cos(TAU*q),i?.39:.204,i?1.35:.89,.44,.53),'ZXY');
         fore.rotation.set(angle(1.24-.275*Math.cos(TAU*q),i?.637:.831,i?.319:1.27,i?.21:.91,.22),0,-k*angle(.24,.18,.115,.09,.19));
       }
-      windTime+=dt*(menu?4:(9+speed*.174)*(1-fall));
-      for(const tail of tails)tail.wind(windTime,menu?.15:(1-fall),lean,slide);
+
     }
     update(0,{mode:'menu',time:0});
     return {group,update,setSkin};

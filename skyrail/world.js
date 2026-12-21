@@ -54,7 +54,9 @@ window.makeWorld=function(canvas,sky,layer){
   for(let o of run.objects){
    const d=(o.pos??o.d)-run.d;
    if(d>(o.len?116:76)||d+o.len< -6)continue;
-   if(menu&&o.kind==='coin'&&o.lane===0)continue;
+   if(d<-.76&&(o.kind==='gate'||o.kind==='duck'))continue;
+   if(menu&&(o.kind==='boost'||o.kind==='coin'&&o.lane===0))continue;
+   if(run.boost&&o.kind==='coin'&&!o.air&&d>0&&d<run.speed*run.boost)continue;
    present.add(o);
    const m=active.get(o)||make(o);
    m.position.set(o.x,o.y,-d);
@@ -70,7 +72,7 @@ window.makeWorld=function(canvas,sky,layer){
   }
   for(const [o,m] of active)if(!present.has(o))recycle(o,m)
  }
- let camH=0,camX=0,sl=0,lean=0,prevX=0,previousRun=null,prevZone=-1,stamp='',scale=1;
+ let camH=0,camX=0,sl=0,lean=0,prevX=0,lens=0,previousRun=null,prevZone=-1,stamp='',scale=1;
  function size(menu,hd){
   const w=innerWidth,h=innerHeight,portrait=w/h<.86;
   const cap=gpu?(hd?2800000:920000):(menu?1550000:hd?780000:470000);
@@ -86,7 +88,7 @@ window.makeWorld=function(canvas,sky,layer){
   const pt=new T.Vector3(x,y,z).project(camera);
   return [(pt.x*.5+.5)*innerWidth,(.5-pt.y*.5)*innerHeight]
  }
- function draw(run,dt,time,menu,crash,opts,impact=0){
+ function draw(run,dt,time,menu,crash,opts,impact=0,tryBoard=-1){
   const first=previousRun!==run;
   previousRun=run;
   const portrait=size(menu,opts.hd),ar=camera.aspect,zone=menu?0:run.zone,d=menu?0:run.d;
@@ -95,31 +97,41 @@ window.makeWorld=function(canvas,sky,layer){
   scene.fog.color.lerp(colorsNow[0],alpha);hemi.color.lerp(colorsNow[1],alpha);hemi.groundColor.lerp(colorsNow[2],alpha);sun.color.lerp(colorsNow[3],alpha);
   hemi.intensity=mix(hemi.intensity,colorsNow[4],alpha);sun.intensity=mix(sun.intensity,colorsNow[5],alpha);
   const x=menu?0:run.x,y=menu?0:run.y,speed=run.speed;
-  const ready=clamp(d/12),t=ready*ready*(3-2*ready),fly=clamp(run.boost*3)*clamp(y/5);
-  if(first){camH=camX=sl=lean=prevX=0}
-  const turn=menu?0:run.dir*Math.sin(clamp((d-run.turnD+10)/83)*Math.PI);
-  const curve=menu?.0014:(.0024*Math.sin(.024*d+.5)+.0065*turn);
-  bend.value.set(curve,-.00077+.00066*Math.sin(d*.013));
+  const showBoard=menu&&tryBoard>=0;
+  const ready=clamp(d/13),t=ready*ready*(3-2*ready);
+  if(first){camH=camX=sl=lean=prevX=lens=0}
+  const turn=menu?0:run.dir*Math.sin(clamp((d-run.turnD+10)/102)*Math.PI);
+  const curve=menu?.0014:(.00185*Math.sin(.019*d+.5)+.0047*turn);
+  bend.value.set(curve,-.00071+.00042*Math.sin(d*.011));
   const targetSl=run.slide?clamp(run.slide/.09):0;
-  sl=mix(sl,targetSl,1-Math.exp(-dt*31));
-  lean=mix(lean,clamp((x-prevX)/Math.max(.01,16.5*dt),-1,1),1-Math.exp(-dt*13));
+  sl=mix(sl,targetSl,1-Math.exp(-dt*33));
+  lean=mix(lean,clamp((x-prevX)/Math.max(.01,20*dt),-1,1),1-Math.exp(-dt*14));
   prevX=x;
-  const followY=run.boost?3.7:Math.min(y*.78,run.ground*.83+Math.max(y-3.1,0)*.34+.33);
-  camH=mix(camH,followY,1-Math.exp(-dt*6.3));camX=mix(camX,x*(portrait?.68:.47),1-Math.exp(-dt*9.8));
-  const kick=opts.shake?impact:0,roll=opts.shake?lean*.038+turn*.06:0;
+  // The runner can lean; the horizon stays level. Track the surface and
+  // actual flight altitude, leaving a regular ground jump out of the camera.
+  const fly=clamp((y-3.10)/2.45)*(run.boost?1:0);
+  const followY=run.boost?y*.77:Math.max(Math.min(2.10,run.ground*.68),clamp((y-2.24)/.86)*2.10);
+  const narrow=clamp((.69-ar)/.27);
+  camH=mix(camH,followY,1-Math.exp(-dt*(run.boost?9.5:6.6)));
+  camX=mix(camX,x*(.27+.35*narrow),1-Math.exp(-dt*(8+5*narrow)));
+  const kick=opts.shake?impact:0;
   const menuFov=portrait?62:53,playFov=portrait?68:58;
-  const fov=mix(menuFov,playFov+(speed-13)*.18+fly*6,t);
+  lens=mix(lens,(Math.min(speed,38)-13)*.117+fly*2.2,1-Math.exp(-dt*3.2));
+  const fov=showBoard?(portrait?52:47):mix(menuFov,playFov+lens,t);
   if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix()}
-  let zoom=portrait?5.18:5.05;
-  const bob=opts.shake?Math.cos(time*23)*.024*t*(run.grounded?1:0):0;
-  camera.position.set(camX+.093*Math.sin(time*.6)*(1-t)+kick*.093*Math.sin(time*91),mix(portrait?1.73:1.51,3.94,t)+camH+bob+crash*.2,mix(zoom,portrait?6.66:6.26,t)+crash);
-  const pitch=mix(portrait?.047:.044,portrait?.243:.255,t)+camH*.011+fly*.09;
-  camera.rotation.set(-pitch,-curve*2.2,-roll+kick*.012*Math.sin(time*74),'YXZ');
+  const zoom=portrait?5.18:5.05;
+  const pitch=showBoard?.354:mix(portrait?.047:.044,portrait?.238:.255,t)+camH*.012;
+  if(showBoard){
+   const spare=clamp((.55-ar)*7.4,0,2.4);
+   camera.position.set(.13,2.56+.35*spare,portrait?4.51+spare:4.37)
+  }
+  else camera.position.set(camX+kick*.039*Math.sin(time*61),mix(portrait?1.73:1.51,3.95+.19*narrow,t)+camH+crash*.12,mix(zoom,6.30+1.14*narrow,t)+crash*.57);
+  camera.rotation.set(-pitch,-curve*.86,kick*.004*Math.sin(time*51),'YXZ');
   sky.style.setProperty('--line',clamp(.5-Math.tan(pitch)*.5/Math.tan(fov*Math.PI/360)+.038,.22,.62)*100+'%');
   const air=run.grounded?0:clamp(Math.max(y-run.ground,Math.abs(run.vy)*.045)/2.24);
   player.group.position.set(x,y+.016,0);
-  player.update(dt,{mode:menu?'menu':crash?'dead':'play',time,speed,air,vy:run.vy,slide:sl,lean,boost:run.boost>0,crash});
-  aura.visible=!menu&&!!(run.shield||run.inv||run.boost);
+  player.update(dt,{mode:menu?'menu':crash?'dead':'play',time,speed,air,vy:run.vy,slide:sl,lean,boost:run.boost>0,board:showBoard||(!menu&&!run.boost&&run.board>0),boardSkin:showBoard?tryBoard:opts.boardSkin,crash});
+  aura.visible=!menu&&!run.boost&&!!(run.shield||run.inv);
   if(aura.visible){
    aura.position.set(x,y+1-sl*.47,0);aura.scale.setScalar(1+.037*Math.sin(time*5));ring.rotation.x=.13*Math.cos(time*3.2);ring.rotation.y=.29*Math.sin(time*5);
    ring.material.color.setHex(run.shield?0x6ffaff:0xffdd41);

@@ -2,7 +2,7 @@
 // All samples are generated locally. One shared audio context, no network tracks.
 (() => {
   'use strict';
-  let ctx, music, fxBus, leadBus, keysBus;
+  let ctx, music, fxBus, leadBus, keysBus, motor;
   let musicEnabled = true, fxEnabled = true, state = 'menu';
   let pace = 0, area = 0, boosted = false, timer = null, tick = 0, nextTime = 0;
   const samples = Object.create(null), last = Object.create(null);
@@ -96,6 +96,27 @@
     });
     record('gust', .62, (t,n,b,l) =>
       (l*1.85+b*.33)*min(1,t*8)*exp(-6*t)*(.78+.22*sin(19*t)));
+    // Turbine spool-up and sustained pair of slightly detuned engines.
+    record('ignite',.53,(t,n,b,l) => {
+      const p=TAU*(444*t-28*(1-exp(-13*t)));
+      return (.39*sin(p)+.13*sin(2.02*p)+l*2.22+b*.41)
+        *min(1,t*30)*exp(-5*t);
+    });
+    record('turbine',1.5,(t,n,b,l) => {
+      const drift=.28*sin(TAU*4*t)+.1*sin(TAU*12*t);
+      const whine=.135*sin(TAU*440*t+drift)+.075*sin(TAU*444*t-drift);
+      return (1.89*l+.31*b+whine+.23*sin(TAU*110*t+drift))
+        *(.85+.11*sin(TAU*2*t)+.04*sin(TAU*18*t));
+    });
+    // Deck pop, axle click and a brittle shatter for the one-hit save.
+    record('deck',.24,(t,n,b,l) =>
+      (.49*sin(TAU*237*t)+.41*sin(TAU*389*t)+.74*b+1.37*l)*exp(-38*t)
+      + .16*n*exp(-120*t));
+    record('snap',.38,(t,n,b,l) => {
+      const r=t*TAU;
+      return (.58*b+.29*n+1.43*l)*exp(-11*t)
+        + (.21*sin(1501*r)+.18*sin(1764*r)+.11*sin(2657*r))*exp(-19*t);
+    });
     record('hit', .59, (t,n,b,l) =>
       .9*sin(TAU*(39*t+.94*(1-exp(-83*t))))*exp(-12*t)
       + (l*1.51+b*.43)*exp(-8*t)+.14*n*exp(-43*t));
@@ -203,7 +224,28 @@
       env.gain.exponentialRampToValueAtTime(.0001,when+sustain+release);
       source.stop(when+sustain+release+.005);
     }
-    // All voices have finite buffers, with no looping or retained references.
+    // One-shots have finite buffers with no retained references.
+  }
+  // One continuous voice per flight. Muting, death, pausing or leaving the
+  // game all release the source, even when the frame loop is suspended.
+  function syncMotor() {
+    const flying = ctx && fxBus && state==='play' && boosted && fxEnabled &&
+      ctx.state==='running';
+    if (flying && !motor) {
+      const source = ctx.createBufferSource(), env = gainTo(fxBus,0);
+      source.buffer = sample('turbine');
+      source.loop = true;
+      source.connect(env);
+      source.start();
+      smooth(env,.255,.058);
+      motor = {source,env};
+    } else if (!flying && motor) {
+      const {source,env} = motor;
+      const tau = state==='play' && fxEnabled ? .038 : .009;
+      smooth(env,0,tau);
+      source.stop(ctx.currentTime+tau*7);
+      motor = null;
+    }
   }
   const semis = n => pow(2,n/12);
   function chord(notes, time, volume, duration, instrument='keys') {
@@ -283,6 +325,7 @@
   }
   function sync() {
     if (!ctx || !music) return;
+    syncMotor();
     const active = state==='play' && musicEnabled &&
       ctx.state!=='suspended' && ctx.state!=='interrupted' && ctx.state!=='closed';
     smooth(music,active ? .69:0,active ? .068:.03);
@@ -310,14 +353,14 @@
   function step(speed, zone, boost) {
     pace = max(0,min(1,((Number(speed)||13)-13)/19));
     area = (zone|0)%3;
-    if (boost && !boosted && state==='play' && ctx && fxEnabled) {
-      play('gust',ctx.currentTime,.52,.5);
-      play('hop',ctx.currentTime,.135,.63);
+    const flying = !!boost && state==='play';
+    if (flying !== boosted) {
+      boosted = flying;
+      syncMotor();
     }
-    boosted = !!boost;
   }
 
-  const limits = {coin:.038, switch:.045, near:.11, train:1.15, land:.12, level:.23};
+  const limits = {coin:.038, switch:.045, near:.11, train:1.15, land:.12, level:.23, tier:.38};
   const scale = [81,83,85,88,90,88,85,83];
   function fx(name, n = 0) {
     if (!ctx || !fxEnabled || !fxBus) return;
@@ -358,6 +401,29 @@
       case 'item':
         glint([73,76,81,85,88],.049,.25);
         hit('gust',.28,.84);
+        break;
+      case 'jet':
+        hit('hit',.39,1.41,0,.081);
+        hit('ignite',.56,1,.022);
+        glint([69,76,81],.058,.174,.078,'bell');
+        break;
+      case 'board':
+        hit('deck',.53,1.04);
+        hit('deck',.29,1.66,.072);
+        hit('gust',.42,1.51,.024);
+        hit('hop',.135,.76,.068);
+        break;
+      case 'break':
+        hit('hit',.42,1.3);
+        hit('snap',.45,1.07,.014);
+        hit('deck',.34,.76,.079);
+        hit('snap',.22,1.68,.127);
+        break;
+      case 'tier':
+        hit('kick',.25,1.48);
+        hit('gust',.31,1.8);
+        glint([62,69,74],.052,.245,0,'bell');
+        hit('chime',.17,semis(9),.109);
         break;
       case 'shield':
         hit('hit',.43,1.2);

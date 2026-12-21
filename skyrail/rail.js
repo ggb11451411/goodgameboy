@@ -143,9 +143,58 @@ function gate(){
   g.resetTransform();g.lineCap='round';g.lineWidth=36;g.strokeStyle='#ff502e';g.beginPath();g.moveTo(62,124);g.lineTo(194,260);g.moveTo(194,124);g.lineTo(62,260);g.stroke()
  }),2.46,3.97);stop.position.y=2;m.add(stop,p.build());return m
 }
+// The pack reads as two red engines even when it occupies only a few pixels.
+// Bake the highlights into one batch so both renderers keep the same night colours.
+function jetpack(){
+ const m=new T.Group(),p=new Shapes(),steel=0x819aba,navy=0x172a4c;
+ const hot=0xff411c,amber=0xff980f,ice=0x73faff,white=0xfffbe9;
+ p.box(0,.115,-.076,.72,.69,.34,navy);
+ p.box(0,.16,.1,.43,.58,.17,amber);
+ p.box(0,.165,.19,.35,.474,.05,0x183765);
+ for(const s of [-1,1]){
+  const x=s*.347;
+  for(const y of [.032,.198]){
+   p.quad(white,[0,y+.081,.22],[s*.129,y,.22],[s*.129,y+.087,.22],[0,y+.169,.22]);
+  }
+  // Two-tone swept stabilizers behind the tanks.
+  p.quad(0xd12622,[x,.37,0],[s*.684,-.042,0],[s*.724,-.25,0],[x,-.155,0]);
+  p.quad(amber,[x,.34,.014],[s*.664,-.02,.014],[s*.696,-.154,.014],[x,.019,.014]);
+  const loop=(y,r)=>Array.from({length:8},(_,i)=>{
+   const a=(i-.5)*Math.PI*.25;
+   return [x+r*Math.sin(a),y,r*Math.cos(a)]
+  });
+  let prev=loop(.701,0);
+  for(const [y,r,c] of [
+   [.638,.132,amber],[.527,.205,hot],[.411,.218,hot],
+   [.309,.219,white],[-.066,.218,hot],[-.139,.196,0xc52928],
+   [-.182,.22,navy],[-.252,.19,steel],[-.307,.151,navy],
+   [-.376,.193,steel],[-.433,.2,navy],[-.48,.172,ice],
+   [-.619,.128,0x26dfff],[-.838,0,0x188dfb]
+  ]){
+   const edge=loop(y,r);
+   for(let i=0;i<8;i++){
+    const j=(i+1)%8;
+    const tint=new T.Color(c).multiplyScalar([1,.6,.36,.43,.5,.7,.86,1.24][i]);
+    p.quad(tint,prev[i],prev[j],edge[j],edge[i]);
+   }
+   prev=edge;
+  }
+  p.box(x,.09,.207,.094,.19,.012,navy);p.box(x,.102,.216,.05,.1,.012,ice);
+  p.quad(0xffffff,[x-.109,-.464,.179],[x+.109,-.464,.179],[x,-.728,.087],[x,-.728,.087]);
+ }
+ const glow=plane(paint(128,128,g=>{
+  const light=g.createRadialGradient(64,64,4,64,64,64);
+  light.addColorStop(0,'#fffbccee');light.addColorStop(.46,'#ffeb88c0');light.addColorStop(.7,'#ff893a68');light.addColorStop(1,'#ff680000');
+  g.fillStyle=light;g.fillRect(0,0,128,128);
+ }),2.56,2.56,false,true);
+ glow.position.z=-.25;
+ m.add(p.build(true),glow);
+ return m
+}
 function token(kind){
+ if(kind==='boost')return jetpack();
  const gold=kind==='coin',m=new T.Group(),size=gold?.36:.55;
- const col={coin:'#ffae00',shield:'#12c2fa',boost:'#fb492c',double:'#a451ed',magnet:'#fa2858'}[kind];
+ const col={coin:'#ffae00',shield:'#12c2fa',double:'#a451ed',magnet:'#fa2858'}[kind];
  const decal=paint(128,128,g=>{
   const disc=(r,c)=>{g.beginPath();g.arc(64,64,r,0,Math.PI*2);g.fillStyle=c;g.fill()};
   disc(63,gold?'#ffe455':'#fff7e5');disc(55,gold?'#d57600':col);
@@ -155,7 +204,6 @@ function token(kind){
   }else{
    g.fillStyle='#fff';g.strokeStyle='#fff';g.lineWidth=13;
    if(kind==='magnet'){g.beginPath();g.moveTo(39,38);g.lineTo(39,69);g.arc(64,69,25,Math.PI,0,true);g.lineTo(89,38);g.stroke();g.fillStyle='#253c69';g.fillRect(32,45,14,6);g.fillRect(82,45,14,6)}
-   if(kind==='boost'){g.beginPath();for(const p of [[61,24],[94,24],[69,57],[91,57],[44,107],[56,71],[33,71]])g.lineTo(...p);g.fill()}
    if(kind==='shield'){g.beginPath();g.moveTo(64,27);g.lineTo(95,39);g.quadraticCurveTo(95,83,64,101);g.quadraticCurveTo(33,83,33,39);g.fill();g.fillStyle='#178dd4';g.beginPath();g.moveTo(64,42);g.lineTo(64,86);g.lineTo(81,48);g.fill()}
    if(kind==='double'){g.font='900 54px Arial';g.textAlign='center';g.fillText('×2',64,83)}
   }
@@ -225,6 +273,10 @@ function districts(scene){
    b.box(0,8.99,0,11.08,.42,.85,0x604763);
    e.box(0,8.45,.32,8.2,.1,.034,0x30f2ff);
    for(const k of [-1,1])e.box(k*1.1,8.2,.39,1.98,.12,.06,0xffb323)
+  }
+  // Allow the flight camera to pass below the upper chord without clipping.
+  if(night)for(const batch of [b,e])for(let j=1;j<batch.p.length;j+=3){
+   const h=batch.p[j];batch.p[j]+=3.45*Math.max(0,Math.min(1,(h-5.1)/2.7))
   }
   base.add(b.build(),e.build(true));
   const group=new T.Group();
