@@ -1,0 +1,331 @@
+import {create} from './sim.js'
+import {titles,level} from './levels.js'
+import {controls} from './controls.js'
+import {viewport} from './view.js'
+import {sound} from './sound.js'
+import {interface2D,mapDraw} from './hud.js'
+import {remembered,connect} from './net.js'
+import {technique} from './skills.js'
+const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
+const T=(cn,eng)=>en?eng:cn,tr=a=>Array.isArray(a)?a[+en]:a||'',pad=i=>String(i).padStart(2,'0')
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const key='ggb.eclipsefall2.v1.',read=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(key+k))??f}catch{return f}}
+function store(k,v){try{localStorage.setItem(key+k,JSON.stringify(v));return true}catch{return false}}
+const prefs={quality:matchMedia('(any-pointer:coarse)').matches?1:2,volume:.6,sens:1,shake:.5,...read('prefs',{})}
+sound.set(prefs.volume)
+const hud=interface2D($('#hud'),T,en)
+let s,g,M,net,id=0,view,session=false,mode='',request=0,clock=0,zone=-1,lastEvent=0,saveRev=-1,lastSave=0,saveKey='',storageError=false
+let lastTime=0,previousHP=0,page='',layer,wasMap='',started=false,ignoreFirst=false
+const modal=$('#modal'),card=$('#card'),splash=$('#splash'),home=$('#home')
+const running=()=>session&&!mode&&!net?.blocked
+const aim=controls({T,playing:running,settings:prefs,menu(k){
+ if(mode){back();return true}
+ if(!session)return false
+ actions[k]();return true
+}})
+const btn=(key,text,extra='',cls='',disabled=false)=>'<button data-do="'+key+'" class="'+cls+'" '+(disabled?'disabled':'')+'><span>'+esc(text)+'</span>'+(extra?'<small>'+esc(extra)+'</small>':'')+'</button>'
+const goBack=()=>btn('back',T('返回','Back'),'‹'),rows=(...a)=>'<div class="rows">'+a.join('')+'</div>',p=x=>'<p>'+esc(x)+'</p>'
+const line=a=>'<div class="line">'+a.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'
+const stats=()=>line([T('主线 ','Wardens ')+s.clears+'/36',T('支线 ','Hunts ')+s.side+'/18',T('击杀 ','Slain ')+s.kills,T('死亡 ','Deaths ')+s.deaths,T('弹反 ','Parries ')+s.parries])
+const seat=()=>id?T('同伴','Guest'):T('房主','Host')
+const realm=()=>pad(s.zone+1)+'  /  '+tr(M.name)
+const worldName=save=>save&&titles[save.zone]?pad(save.zone+1)+'  '+tr(titles[save.zone]):''
+const settingsLabel=T('设置','Settings'),guideLabel=T('操作与战斗','How to play'),atlasLabel=T('舆图','Map'),returnLabel=T('返回标题','Title screen')
+function dialog(kind,kicker,title,body,wide=false){
+ mode=kind;aim.clear();card.className=wide?'wide':''
+ card.innerHTML='<h4>'+esc(kicker)+'</h4><h2>'+esc(title)+'</h2>'+body
+ modal.hidden=false;card.scrollTop=0;card.focus({preventScroll:true})
+}
+function dismiss(){
+ mode='';modal.hidden=true;card.innerHTML='';card.blur();lastTime=performance.now()
+}
+function back(){
+ const k=mode
+ if(k==='loading'||k==='wait'||k==='connect'){leave();return}
+ if(k==='options'||k==='guide'||k==='restart'||k==='bestiary'||k==='leave'){if(session)pause();else dismiss();return}
+ if(k==='atlas'&&wasMap==='pause'){pause();return}
+ if(k==='warp'&&s?.players[id].camp){camp();return}
+ if(k==='join'||k==='error'){cooperate();return}
+ if(k==='webgl'){leave();return}
+ dismiss()
+}
+let timer
+function notice(a){
+ $('#notice').hidden=false;$('#notice').textContent=a
+ clearTimeout(timer);timer=setTimeout(()=>$('#notice').hidden=true,3600)
+}
+$('#chapter').textContent=T('十 八 狱','EIGHTEEN HELLS')
+$('#place').textContent=T('血幡古寺  ·  第一狱','TEMPLE OF BLOOD BANNERS')
+$('#options').textContent=settingsLabel;$('#atlas').textContent=T('图','M')
+for(let i=0;i<54;i++){
+ const e=document.createElement('i');e.style.cssText='left:'+Math.random()*100+'%;top:'+(42+Math.random()*70)+'%;animation-duration:'+(4+Math.random()*12)+'s;animation-delay:-'+Math.random()*15+'s'
+ $('.vapor').append(e)
+}
+function title(){
+ const save=read('solo')
+ splash.hidden=false
+ home.innerHTML=btn('solo',save?T('继续独行','Continue'):T('独自入狱','Play solo'),save?worldName(save):T('单人','Solo'))+btn('coop',T('双人同行','Play together'),T('六位房间码','Room code'))+btn('guide',guideLabel,'?')+(save?btn('restart',T('新的旅程','New journey')):'')
+}
+function guide(){
+ const touch=aim.mobile
+ const help=touch?[
+ ['左侧摇杆推满疾跑，右侧拖动转向','Push the stick fully to sprint. Drag the right side to turn.'],
+ ['斩 · 连击 / 背刺　 架 · 格挡 / 瞬间弹反','Cut for combos or a backstab. Hold Guard to block, tap just before impact to parry.'],
+ ['滚 · 翻滚　跃 · 跳跃　锁 · 锁定　药 · 喝药','Roll to evade, Leap over low attacks. Lock faces your target. Heal uses a flask.'],
+ ['换 · 切换武器　靠近物品按「用」互动','Arm cycles weapons. Tap Act to interact, Aid to revive, Rest at a fire.']
+ ]:[
+ ['移动 / 视角','Move / Camera','WASD  /  '+T('鼠标或拖动','Mouse or drag')],
+ ['斩击 / 弹反格挡','Cut / Parry & block',T('左键 J  /  右键 F','LMB J  /  RMB F')],
+ ['翻滚 / 疾跑','Roll / Sprint',T('轻点空格或 K  /  长按空格或 Shift','Tap Space or K  /  Hold Space or Shift')],
+ ['锁定 / 换目标','Lock / Cycle',T('Q  /  滚轮','Q  /  Wheel')],
+ ['喝药 / 切换武器 / 跳跃','Heal / Weapon / Jump','R   /   C   /   X'],
+ ['互动 · 救援 / 地图 / 菜单','Interact & revive / Map / Menu','E   /   M   /   P']
+ ]
+ dialog('guide','THE EXECUTIONER',guideLabel,(touch?help.map(a=>p(tr(a))).join(''):'<div class="keys">'+help.map(a=>'<span>'+tr(a)+'</span><b>'+a[2]+'</b>').join('')+'</div>')+
+ p(T('从背后近身斩击可背刺。疾跑或翻滚后立刻斩击，招式会变。迎击瞬间按下格挡能弹反，打满敌人的金色架势条后近身处决。','Cut from behind to backstab. Attack out of a sprint or roll for a different strike. Time a block to parry. Fill enemy posture, then cut up close to execute.'))+
+ p(T('金色可挡，红色不可挡，青边可跳过。看准收圈瞬间翻滚。药瓶有限，慎入血池。','Guard gold strikes. Roll clear of red ones. Jump over teal edges. Time your dodge for the closing ring. Avoid pools of blood.'))+
+ p(T('追踪赤白印，绕到门背后开捷径。每狱有两位主线和一位隐藏狱主。击败后场内生火，休整会复活杂兵。死亡后回到遗落处取回血钱。','Seek the seals. Open shortcuts from behind. Each court holds two wardens and a hidden hunt. Victory lights a fire. Resting brings mobs back. Return to the site of death to reclaim coins.'))+
+ p(T('双人须一起休整、过境。靠近倒下的同伴互动，留在身边直到救起。进度存于房主当前浏览器，单人另存。','Rest and travel together. Interact near a fallen ally and stay close to revive. Co-op progress stays in the host browser, separate from solo.'))+rows(goBack()),true)
+}
+function options(){
+ dialog('options','SYSTEM',settingsLabel,rows(
+ btn('quality',T('画质','Graphics'),[T('流畅','Low'),T('均衡','Balanced'),T('精细','High')][prefs.quality]),
+ btn('volume',T('音量','Volume'),Math.round(prefs.volume*100)+'%'),
+ btn('sens',T('视角灵敏度','Look speed'),prefs.sens+'×'),
+ btn('shake',T('镜头震动','Camera shake'),[T('关','Off'),T('轻','Subtle'),T('强','Full')][prefs.shake*2]),
+ btn('screen',T('切换全屏','Toggle fullscreen'),'↗'),goBack()))
+}
+function cooperate(){
+ const save=read('duo'),code=remembered()
+ dialog('coop','TWO PILGRIMS',T('双人同行','Play together'),p(T('房主保存共同进度，单人存档独立。将六位码发给同伴即可一起推图。联机期间打开菜单不会暂停。','The host keeps a separate co-op save. Share the six-digit code with one partner. Menus do not pause co-op.'))+rows(
+ btn('host',save?T('继续开房','Host saved run'):T('创建房间','Create room'),worldName(save),'hot'),
+ btn('join',T('输入房间码','Join by code'),'→'),code?btn('resume',T('重连上次房间','Reconnect'),code):'',goBack()))
+}
+function join(){
+ dialog('join','CO-OP',T('加入同伴','Join partner'),'<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="Room code">'+rows(btn('pair',T('加入','Join'),'→','hot'),goBack()))
+ $('#code').oninput=e=>e.target.value=e.target.value.replace(/[^0-9]/g,'')
+ $('#code').onkeydown=e=>{if(e.key==='Enter')actions.pair()}
+ $('#code').focus()
+}
+function pause(){
+ if(!session)return
+ dialog('pause',net?'CO-OP   /   '+seat()+'   '+net.code:'PAUSED',realm(),stats()+
+ (net?p(T('队伍仍在战斗，菜单不暂停。','Your world is still live.')):'')+
+ rows(btn('continue',T('继续','Continue'),'→','hot'),'<div class="pair">'+btn('atlas',atlasLabel,'M')+btn('bestiary',T('狱主录','Wardens'))+btn('guide',guideLabel)+btn('options',settingsLabel)+'</div>',btn('leave',returnLabel)))
+}
+function atlas(){
+ const floors=[...new Set(M.tiles.filter(t=>t.kind!=='bridge').map(t=>t.y))].sort((a,b)=>a-b)
+ if(mode!=='atlas'){wasMap=mode;layer=null}
+ const y=s.players[id].y
+ dialog('atlas',T('舆图  /  高度 ','MAP  /  ALTITUDE ')+Math.round(y)+' m',realm(),
+ '<canvas id="map"></canvas>'+line([T('◆ 主线','◆ Warden'),T('◇ 支线','◇ Hunt'),T('◎ 印','◎ Seal'),T('× 门','× Gate'),T('♨ 火','♨ Fire'),T('⇥ 出口','⇥ Exit')])+
+ '<div class="rows"><div class="pair">'+btn('floor',T('切换高度','Layer'),layer==null?T('全部','All'):layer+' m')+goBack()+'</div></div>',true)
+ const draw=()=>mapDraw($('#map'),M,s,id,layer,aim.yaw)
+ draw();actions.floor=()=>{layer=floors[floors.indexOf(layer)+1]??null;atlas()}
+}
+function bestiary(){
+ const details=M.bosses.map((b,i)=>{
+  const name=(s.bosses[i]?'✓ ':i===2?'◇ ':'◆ ')+tr(b.name)
+  const known=s.bosses[i]||s.enemies.some(e=>e.boss===i&&e.active)
+  return '<strong>'+esc(name)+'</strong>'+p(known?[0,1,2].map(n=>tr(technique(3*s.zone+i,n,5).name)).join('  ·  '):T('尚未交锋','Awaiting an encounter'))
+ }).join('')
+ dialog('bestiary','THE WARDENS',realm(),p(tr(M.intro))+p(tr(M.guide))+details+p(T('每位隐藏狱主都会永久提高攻击与生命，每击败六位，药瓶上限增加一瓶。','Hidden hunts permanently improve damage and HP. Every six add a flask.'))+rows(goBack()))
+}
+function camp(){
+ const lv=s.lv
+ dialog('camp','KINDLED',T('余火','Resting fire'),line(['◈ '+s.money,T('强化消耗  ','Cost  ')+s.cost,T('支线  ','Hunts  ')+s.side+'/18'])+rows(
+ ...[T('生命','Vitality'),T('精力','Stamina'),T('刀锋','Edge')].map((a,i)=>btn('up'+i,a+'   '+lv[i]+'/18',['+14 HP','+5 SP','+9.5%'][i],'',lv[i]>=18||s.money<s.cost)),
+ btn('warp',T('巡游诸狱','Travel'),pad(s.furthest+1)+' / 18'),btn('continue',T('离火','Leave fire'),'→','hot')))
+}
+function warp(){
+ dialog('warp','TRAVEL',T('巡游诸狱','Travel'),p(T('返回旧地会重置杂兵。','Travelling restores lesser enemies.'))+'<div class="grid">'+titles.slice(0,s.furthest+1).map((a,i)=>btn('warp'+i,pad(i+1)+'  '+tr(a),'','',s.zone===i)).join('')+'</div>'+rows(goBack()),true)
+}
+function ending(){
+ dialog('win','ECLIPSEFALL   II',s.side>=18?T('十八狱尽 · 天明','Daybreak'):T('黎明未至','Pale dawn'),
+ p(s.side>=18?T('最后一面血幡烧尽时，阳光第一次穿过古寺。你看见了自己的影子。','The last banner burns away. Sunlight crosses the temple floor. You see your shadow for the first time.'):T('日轮重回天上。那些没有被你斩断的影子，仍在深处等候。你可以从余火回访各狱。','The sun returns. The shadows you left behind still stir below. Return to earlier courts at a fire.'))+stats()+rows(btn('continue',T('继续探索','Keep exploring'),'→','hot'),btn('quit',returnLabel)))
+}
+function save(force=false){
+ if(!g||!started)return
+ if(force||saveRev!==g.s.rev||performance.now()-lastSave>12000){
+  if(!store(saveKey,g.S)&&!storageError){storageError=true;notice(T('浏览器无法写入存档','This browser cannot save progress.'))}
+  saveRev=g.s.rev;lastSave=performance.now()
+ }
+}
+function leave(){
+ request++;save(true);net?.close();net=null
+ aim.clear();hud.clear();view?.clear();id=0;zone=-1;lastEvent=0;session=started=false;saveRev=-1
+ q=[];pending={};page='';ignoreFirst=false;g=s=M=null;document.body.classList.remove('play');dismiss();title()
+}
+function fault(err){
+ const errors={full:T('该房间已有两人','This room is full.'),gone:T('房间不存在或已过期','Room not found or expired.'),code:T('检查六位房间码','Check the six-digit code.'),update:T('房间版本有变化，请刷新','Refresh to update the room protocol.'),size:T('同步数据过大','Sync packet too large.'),busy:T('服务繁忙，请重试','Service busy. Try again.')}
+ leave();dialog('error','CO-OP',T('连接中断','Connection interrupted'),p(errors[err]||T('暂时无法连接。请检查网络后重试。','Could not reach your partner. Check the connection and retry.'))+rows(goBack()))
+}
+function ready(){
+ if(!view)view=viewport($('#world'),prefs)
+}
+function visualError(err){
+ console.error(err);leave()
+ dialog('webgl','ECLIPSEFALL   II',T('画面载入失败','Scene failed to load'),p(T('请启用 WebGL 2 和硬件加速后重试。','Enable WebGL 2 and graphics acceleration, then try again.'))+rows(btn('reload',T('重新载入','Reload')),btn('quit',returnLabel)))
+}
+function launch(saveData,duo=false){
+ try{
+  ready();saveKey=duo?'duo':'solo'
+  g=id?null:create(saveData,duo);s=g?.s;M=g?.M
+  if(!duo)enter()
+ }catch(err){visualError(err);return false}
+ return true
+}
+function enter(){
+ started=session=true;document.body.classList.add('play');splash.hidden=true
+ dismiss();zone=-1;clock=0;previousHP=0;save(true)
+}
+function solo(fresh=false){
+ dialog('loading','ECLIPSEFALL   II',T('踏入狱门','Entering the courts'),p(T('正在点燃灯火…','Lighting the lanterns…')))
+ const serial=++request
+ setTimeout(()=>{if(serial===request)launch(fresh?null:read('solo'))},44)
+}
+// Clients send held directions plus a short reliable queue for edge actions.
+// The host acknowledges only commands already consumed by a simulation tick.
+const idle=()=>({x:0,z:0,yaw:Math.PI,run:false,block:false,lock:-1})
+let remote=idle(),local=idle(),received=0,ack=0,serial=0,q=[],peerEpoch=0
+const keys=['attack','heal','jump','roll','weapon','use']
+function held(a){
+ const clamp=n=>Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0
+ return {x:clamp(a.x),z:clamp(a.z),yaw:Number.isFinite(a.yaw)?a.yaw:Math.PI,block:!!a.block,run:!!a.run,lock:Number.isInteger(a.lock)&&a.lock>=0&&a.lock<g.s.enemies.length?a.lock:-1}
+}
+function command(a){
+ let obj={}
+ for(const k of keys)if(a[k]===true)obj[k]=true
+ if(typeof a.cmd==='string'&&/^(up|warp):[0-9]{1,2}$/.test(a.cmd))obj.cmd=a.cmd
+ return obj
+}
+function send(){
+ if(id)return {a:local,q}
+ const a=g.s
+ // Keep the wire copy independent of the save, with compact effect history.
+ return {world:{...a,events:a.events.slice(-55)},ack}
+}
+function receive(data){
+ if(id===0){
+  if(!data.a||!Array.isArray(data.q))return
+  remote=held(data.a);received=performance.now()
+  for(const cmd of data.q.slice(0,12)){
+   if(!Number.isSafeInteger(cmd?.n)||cmd.n<=ack||q.some(r=>r.n===cmd.n))continue
+   q.push({n:cmd.n,...command(cmd)})
+  }
+ }else{
+  const a=data.world
+  if(!a||!Number.isInteger(a.zone)||a.zone<0||a.zone>=18||a.players?.length!==2||!Array.isArray(a.enemies)||!Array.isArray(a.events))return
+  if(peerEpoch!==net.peer){peerEpoch=net.peer;lastEvent=0;zone=-1;ignoreFirst=true}
+  q=q.filter(b=>b.n>data.ack)
+  s=a
+ }
+}
+async function online(code='',recover=false){
+ const token=++request
+ dialog('connect','CO-OP',T('连接中…','Connecting…'),rows(goBack()))
+ try{
+  ready()
+  const link=await connect(code,recover)
+  if(token!==request){link.close();return}
+  net=link;id=link.host?0:1;remote=idle();local=idle();q=[];ack=received=peerEpoch=0;serial=Date.now()*100
+  if(!launch(read('duo'),true)){link.close();return}
+  dialog('wait','CO-OP   /   '+seat(),T('等待同伴','Waiting for partner'),'<div class="code">'+net.code+'</div>'+p(id?T('等候房主同步当前旅程。','Waiting for the host world.'):T('将房间码发给同伴。对方加入后自动开始。','Share this code. Play begins when your partner joins.'))+rows(btn('copy',T('复制房间码','Copy code')),goBack()))
+  link.run(send,receive,err=>{if(net===link)fault(err)})
+ }catch(e){if(token===request){if(!view)visualError(e);else fault(e.message)}}
+}
+const actions={
+ solo:()=>solo(),restart:()=>dialog('restart','NEW JOURNEY',T('重新开始独行？','Start over?'),p(T('新旅程会覆盖此浏览器的单人进度。双人存档不受影响。','Replace this browser’s solo save? Co-op progress is separate.'))+rows(btn('fresh',T('覆盖并开始','Replace and begin'),'','hot'),goBack())),
+ fresh:()=>solo(true),guide,options,coop:cooperate,host:()=>online(),resume:()=>online('',true),join,
+ pair:()=>{let c=$('#code').value;if(!/^\d{6}$/.test(c)){notice(T('请输入六位数字','Enter six digits.'));return}online(c)},
+ copy:async()=>{try{await navigator.clipboard.writeText(net.code);notice(T('房间码已复制','Copied'))}catch{notice(net.code)}},
+ continue:dismiss,back,pause,atlas,bestiary,warp,
+ leave:()=>dialog('leave','ECLIPSEFALL   II',returnLabel,p(net?T('离开将中断双人战斗。进度由房主保存，房主重进后从篝火出发。','Leaving interrupts co-op. Progress stays with the host, who resumes from a fire.'):T('从已记录的篝火继续。杂兵复活，首领与机关进度保留。','Resume at the last fire. Enemies respawn. Slain wardens and opened routes persist.'))+rows(btn('quit',T('确认返回','Return to title')),goBack())),
+ quit:leave,reload:()=>location.reload(),
+ screen:async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice(T('此浏览器不支持全屏，请横屏游玩','Fullscreen is unavailable. Use landscape orientation.'))}}
+}
+for(const [k,arr] of Object.entries({quality:[0,1,2],volume:[0,.2,.4,.6,.8,1],sens:[.5,.75,1,1.3,1.6],shake:[0,.5,1]}))actions[k]=()=>{
+ prefs[k]=arr[(arr.indexOf(prefs[k])+1)%arr.length];store('prefs',prefs);sound.set(prefs.volume);options()
+}
+for(let j=0;j<18;j++){
+ actions['warp'+j]=()=>{dismiss();aim.command('warp:'+j)}
+ if(j<3)actions['up'+j]=()=>{dismiss();aim.command('up:'+j);page='camp'}
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do]')
+ if(!b)return
+ sound.start();b.blur();actions[b.dataset.do]?.()
+})
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){save(true);aim.clear();local=idle();if(session&&!mode&&!net)pause()}
+})
+addEventListener('pagehide',()=>save(true))
+addEventListener('resize',()=>{if(mode==='atlas')atlas()})
+window.ggbIsPlaying=()=>running()&&!document.hidden
+$('#world').addEventListener('webglcontextlost',e=>{e.preventDefault();save(true);visualError('Graphics context lost')})
+let pending={},campTime=0,wasBlocked=false
+function transition(){
+ zone=s.zone;M=g?g.M:level(zone)
+ if(mode)dismiss()
+ previousHP=0;aim.reset(s.players[id]);hud.clear()
+ hud.title(realm(),tr(M.intro));pending={};page=''
+ if(ignoreFirst){lastEvent=s.events.at(-1)?.id||0;ignoreFirst=false}
+}
+function dispatch(){
+ const p=s.players[id]
+ for(const e of s.events){
+  if(e.id<=lastEvent)continue
+  lastEvent=e.id
+  if(e.type==='camp'&&e.who===id)camp()
+  if(e.type==='win')ending()
+  if(e.type==='lore'&&e.who===id&&!net)dialog('lore',realm(),T('碑文','Inscription'),pText(e.text)+rows(goBack()))
+  hud.event(e,id);view.event(e);sound.event(e,p,aim.yaw)
+ }
+ function pText(t){return '<p>'+esc(tr(t))+'</p>'}
+}
+function tick(now){
+ const raw=(now-lastTime)/1000||.016,dt=Math.min(.1,Math.max(.001,raw));lastTime=now
+ if(!session&&net&&!net.blocked&&s)enter()
+ if(!session){sound.tick(null,null,0,document.hidden);return}
+ if(s.zone!==zone)transition()
+ const p=s.players[id]
+ if(previousHP<=0&&p.hp>0){aim.reset(p);pending={}}
+ previousHP=p.hp
+ const frozen=net?net.blocked:!!mode
+ if(net?.blocked&&!wasBlocked){aim.clear();remote=idle();q=[]}
+ wasBlocked=frozen
+ const a=running()?aim.frame(s,p,dt):{...idle(),yaw:p.yaw}
+ if(id&&local&&(a.block!==local.block||a.run!==local.run||Math.abs(a.x-local.x)+Math.abs(a.z-local.z)>.55)){local=a;net.flush()}
+ const press=aim.take()
+ if(id){
+  local=a
+  if(!frozen&&Object.keys(press).length&&q.length<12){q.push({...press,n:++serial});net.flush()}
+ }else if(!frozen){
+  Object.assign(pending,press)
+  clock+=dt
+  while(clock>=1/60){
+   let other=now-received<620?remote:idle(),cmd=q.shift()
+   if(cmd){ack=cmd.n;other={...other,...cmd}}
+   g.step(1/60,[{...a,...pending},other])
+   pending={};clock-=1/60;s=g.s
+   if(s.zone!==zone){transition();clock=0;break}
+  }
+  save()
+ }
+ if(s.zone!==zone)transition()
+ if(page==='camp'){
+  if(press.cmd)campTime=now
+  if((id?q.length===0:!pending.cmd)||now-campTime>2400){page='';if(s.players[id].camp)camp()}
+ }
+ dispatch()
+ if(mode==='camp'&&!s.players[id].camp)dismiss()
+ sound.tick(s,s.players[id],aim.yaw,frozen)
+ if(!frozen||net||mode==='options'||view.camera.aspect!==innerWidth/innerHeight){
+  view.draw(M,s,id,aim,dt,raw);hud.draw(M,s,id,aim,view,net,dt)
+ }
+}
+function frame(t){
+ try{tick(t)}catch(e){visualError(e)}
+ requestAnimationFrame(frame)
+}
+title();requestAnimationFrame(frame)

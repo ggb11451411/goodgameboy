@@ -66,7 +66,7 @@
 </div>
 </section>
 <section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">21</span>
+<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">22</span>
 <div class="filters" role="group" aria-label="按游玩方式筛选">
 <button data-filter="all" aria-pressed="true">全部</button>
 <button data-filter="solo" aria-pressed="false">单机</button>
@@ -162,8 +162,14 @@
 </div>
 </section>
 <section class="gameGroup" data-mode="online" aria-labelledby="onlineTitle">
-<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>7</span></div>
+<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>8</span></div>
 <div class="tiles">
+<article data-id="eclipsefall2" data-modes="solo online"><a href="/eclipsefall2/">
+<div class="pic"><img alt="" src="/eclipsefall2/blood.webp" loading="lazy" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>联机 / 单机</span></div>
+<div class="text"><h3>葬日 II <small>· 十八狱</small></h3><p>3D 动作 RPG <b>·</b> 双人共斗</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏葬日 II" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
 <article data-id="twin-comets"><a href="/twin-comets/">
 <div class="pic"><img alt="" loading="lazy" src="/twin-comets/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
 <div class="text"><h3>双星突围</h3><p>双机弹幕 <b>·</b> 24 关</p></div>
@@ -215,6 +221,7 @@
 </main>
 <script>
 GGB.start({
+ "葬日 II":"Eclipsefall II","· 十八狱":"· Eighteen Hells","收藏葬日 II":"Save Eclipsefall II","双人共斗":"Co-op action",
  "双星突围":"Twin Comets","收藏双星突围":"Save Twin Comets","双机弹幕":"Co-op shooter","24 关":"24 sorties","零点密电":"Zero Hour","收藏零点密电":"Save Zero Hour","谍报解谜":"Spy puzzles","30 份卷宗":"30 cases","鸦堡":"Ravenhold","收藏鸦堡":"Save Ravenhold","双人战棋":"Co-op tactics","30 场战斗":"30 battles",
  "月光药铺":"Moonbrew","种植炼金":"Alchemy","21 张配方":"21 recipes","收藏月光药铺":"Save Moonbrew",
  "潮汐渔港":"Tideport","捕鱼经营":"Fishing sim","双港交易":"Port trade","收藏潮汐渔港":"Save Tideport",
@@ -327,6 +334,6 @@ GGB.start({
  "还没有收藏的游戏": "No saved games yet",
  "点封面上的书签，就能在这台设备上收藏游戏。": "Tap the bookmark on a game to save it on this device.",
  "去游戏大厅": "Browse games"
-}, () => import('./arcade.js?v=solo-first-ef-eb'));
+}, () => import('./arcade.js?v=eclipsefall2-1'));
 </script>
 </body></html>

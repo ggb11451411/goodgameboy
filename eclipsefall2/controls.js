@@ -1,0 +1,134 @@
+const sin=Math.sin,cos=Math.cos
+const delta=(a,b)=>Math.atan2(sin(a-b),cos(a-b))
+const touch=document.querySelector('#touch'),world=document.querySelector('#world')
+export function controls({T,playing,menu,settings}){
+ const keys=new Set(),hands=new Map(),ptr=new Map()
+ const input={yaw:Math.PI,pitch:.195,lock:-1,mobile:matchMedia('(any-pointer:coarse)').matches}
+ let impulses={},sx=0,sz=0,space=0,prevWheel=0,cycle=0
+ const buttons=[
+ ['attack','斩','Cut',.16,.95],['roll','滚','Roll',1.67,.01],['block','架','Guard',1.69,1.63],
+ ['jump','跃','Leap',.07,2.62],['lock','锁','Lock',1.29,2.92],['use','取','Act',2.88,1.09],
+ ['heal','药','Heal',-1,3.4],['weapon','换','Arm',-2.25,3.4]]
+ touch.innerHTML='<div id="stick"><i></i></div>'+buttons.map(([key,zh,en,x,y])=>'<button data-k="'+key+'" style="'+(x>=0?'right:calc(var(--r) + '+x+' * var(--u))':'left:calc(var(--l) + '+(-x-1)+' * var(--u))')+';bottom:calc(var(--b) + '+y+' * var(--u))">'+T(zh,en)+'</button>').join('')
+ const stick=touch.querySelector('#stick'),thumb=stick.firstChild,use=touch.querySelector('[data-k=use]')
+ document.body.classList.toggle('mobile',input.mobile)
+ const bind={KeyJ:'attack',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyC:'weapon',KeyK:'roll',KeyX:'jump',KeyL:'jump'}
+ function trigger(k){
+  if(k==='lock')cycle=input.lock>=0?-1:1
+  else impulses[k]=true
+ }
+ function move(e){
+  const entry=ptr.get(e.pointerId)
+  if(entry?.id==='stick'){
+   const r=stick.getBoundingClientRect(),rad=r.width*.43
+   let x=(e.clientX-r.x-r.width/2)/rad,y=(e.clientY-r.y-r.height/2)/rad,len=Math.max(1,Math.hypot(x,y))
+   sx=x/len;sz=-y/len
+   thumb.style.transform='translate('+sx*rad+'px,'+(-sz*rad)+'px)'
+  }else if((document.pointerLockElement===world||entry?.id==='aim')&&playing()&&input.lock<0){
+   const mouse=e.pointerType==='mouse',gain=settings.sens*(mouse?.0026:4.2/Math.min(innerWidth*1.6,Math.max(innerWidth,innerHeight)))
+   const dx=mouse?e.movementX:e.clientX-entry.x,dy=mouse?e.movementY:e.clientY-entry.y
+   input.yaw-=dx*gain;input.pitch=Math.min(.98,Math.max(-.22,input.pitch+dy*gain*.76))
+   if(entry){entry.x=e.clientX;entry.y=e.clientY}
+  }
+ }
+ function press(e){
+  if(!playing())return
+  if(e.pointerType==='touch'&&!input.mobile){input.mobile=true;document.body.classList.add('mobile')}
+  const node=e.target.closest('button,#stick')||world
+  let id=node.dataset.k||node.id
+  if(node===world){
+   id='aim'
+   if(e.pointerType==='mouse'){
+    if(e.button===1)trigger('lock')
+    else if(e.button===2)hands.set(e.pointerId,'block')
+    else if(e.button===0){
+     if(!document.pointerLockElement&&world.requestPointerLock&&!input.mobile)try{world.requestPointerLock()?.catch(()=>{})}catch{}
+     trigger('attack')
+    }
+   }
+  }else if(id!=='stick'){
+   if(id==='block')hands.set(e.pointerId,id)
+   else trigger(id)
+   node.classList.add('pressed')
+  }
+  ptr.set(e.pointerId,{id,node,x:e.clientX,y:e.clientY})
+  try{node.setPointerCapture(e.pointerId)}catch{}
+  if(id==='stick')move(e)
+  e.preventDefault()
+ }
+ function release(e){
+  const p=ptr.get(e.pointerId)
+  if(p?.id==='stick'){sx=sz=0;thumb.style.transform=''}
+  p?.node.classList.remove('pressed');ptr.delete(e.pointerId);hands.delete(e.pointerId)
+ }
+ world.oncontextmenu=e=>e.preventDefault()
+ world.onpointerdown=touch.onpointerdown=press
+ addEventListener('pointermove',move)
+ for(let ev of ['pointerup','pointercancel','lostpointercapture'])addEventListener(ev,release)
+ world.addEventListener('wheel',e=>{if(playing()&&performance.now()-prevWheel>190){
+  if(input.lock>=0)cycle=2;else trigger('weapon')
+  prevWheel=performance.now()
+ }},{passive:true})
+ addEventListener('keydown',e=>{
+  const k=e.code
+  if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='INPUT'&&k!=='Escape')return
+  if(['Escape','KeyM','KeyP','Tab'].includes(k)){if(menu(k==='KeyM'||k==='Tab'?'atlas':'pause'))e.preventDefault();return}
+  if(!playing())return
+  if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(k))e.preventDefault()
+  keys.add(k)
+  if(k==='Space')space=performance.now()
+  if(bind[k])trigger(bind[k])
+ })
+ addEventListener('keyup',e=>{
+  keys.delete(e.code)
+  if(e.code==='Space'){
+   if(space&&performance.now()-space<230&&playing())trigger('roll')
+   space=0
+  }
+ })
+ function clear(){
+  space=sx=sz=cycle=0;impulses={};keys.clear();hands.clear();ptr.clear()
+  thumb.style.transform=''
+  touch.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))
+  if(document.pointerLockElement)document.exitPointerLock?.()
+ }
+ input.clear=clear
+ input.reset=p=>{clear();input.lock=-1;input.yaw=p.yaw;input.pitch=.195}
+ addEventListener('blur',clear)
+ input.command=cmd=>{impulses.cmd=cmd}
+ input.frame=(s,p,dt)=>{
+  let b=input.lock>=0?s.enemies[input.lock]:null
+  const range=e=>Math.hypot(e.x-p.x,e.z-p.z,(e.y-p.y)*1.7)
+  if(!b||b.hp<=0||range(b)>24||p.hp<=0||cycle===-1){input.lock=-1;b=null}
+  if(cycle>0){
+   let best=Infinity,idx=-1
+   s.enemies.forEach((e,i)=>{
+    let d=range(e)
+    if(d>20||e.hp<=0||Math.abs(e.y-p.y)>4.1||i===input.lock)return
+    let score=d+5*Math.abs(delta(Math.atan2(e.x-p.x,e.z-p.z),input.yaw))-(e.active?3:0)
+    if(score<best){idx=i;best=score}
+   })
+   if(idx!==-1){input.lock=idx;b=s.enemies[idx]}
+   else if(!b)input.yaw=p.yaw
+  }
+  cycle=0
+  if(b){
+   input.yaw+=delta(Math.atan2(b.x-p.x,b.z-p.z),input.yaw)*(1-Math.exp(-dt*14))
+   input.pitch+=(Math.min(.56,Math.max(.03,.19+.25/Math.max(1,range(b))-(b.y-p.y)*.081))-input.pitch)*(1-Math.exp(-dt*8))
+  }
+  const key=k=>keys.has(k)?1:0
+  if(!b)input.yaw+=dt*2*(key('KeyZ')-key('KeyV'))
+  let f=sz+key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown'),r=sx+key('KeyD')+key('ArrowRight')-key('KeyA')-key('ArrowLeft')
+  const len=Math.hypot(f,r)
+  if(len<.13)f=r=0
+  else if(len>1){f/=len;r/=len}
+  const {yaw,lock}=input
+  const run=!!(key('ShiftLeft')||key('ShiftRight')||space&&performance.now()-space>215||Math.hypot(sx,sz)>.93)
+  const block=!!(key('KeyF')||hands.size)
+  use.hidden=!p.prompt
+  if(p.prompt){let title=p.target==='revive'?T('救','Aid'):p.target==='fire'?T('息','Rest'):T('用','Act');if(use.textContent!==title)use.textContent=title}
+  return {x:sin(yaw)*f-cos(yaw)*r,z:cos(yaw)*f+sin(yaw)*r,yaw,lock,block,run}
+ }
+ input.take=()=>{const a=impulses;impulses={};return a}
+ return input
+}

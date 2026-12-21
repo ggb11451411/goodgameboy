@@ -55,7 +55,7 @@ function render(){
  let count=0
  for(const c of cards){
    const yes=saved.has(c.dataset.id),button=c.querySelector('button')
-   c.hidden=fav?!yes:mode!=='all'&&c.closest('[data-mode]')?.dataset.mode!==mode
+   c.hidden=fav?!yes:mode!=='all'&&c.closest('[data-mode]')?.dataset.mode!==mode&&!c.dataset.modes?.split(' ').includes(mode)
    if(!c.hidden)count++
    button.setAttribute('aria-pressed',yes)
    button.setAttribute('aria-label',(yes?ggbT('取消收藏'):ggbT('收藏'))+c.querySelector('h3').firstChild.textContent.trim())
