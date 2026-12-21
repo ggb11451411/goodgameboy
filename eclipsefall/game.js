@@ -1,3 +1,4 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js'
 import {view} from './view.js'
 import {score,sound,sfx} from './sound.js'
@@ -8,7 +9,7 @@ function load(k){try{return JSON.parse(localStorage.getItem(k))}catch{return nul
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{volatile=true}}
 let S=load(key),cfg={sound:true,shake:true,quality:1,assist:true,...load(key+'.prefs')},g,V,back=null,deadTime=0,bannerEnd=0,toastEnd=0,prev=performance.now(),lastStep=0,saving=0,mode='home',over=0
 const prefs=()=>{put(key+'.prefs',cfg);$('sound').querySelector('use').setAttribute('href',cfg.sound?'#audio':'#muted')}
-const save=()=>{if(S){put(key,S);if(volatile)toast('浏览器存储不可用 · 进度只在本页保留')}}
+const save=()=>{if(S){put(key,S);if(volatile)toast(ggbT('浏览器存储不可用 · 进度只在本页保留'))}}
 const level=()=>1+S.level.reduce((a,b)=>a+b,0),cost=()=>62+level()*23
 const toast=(s,d=2)=>{txt('toast',s);$('toast').style.opacity=1;toastEnd=performance.now()+d*1000}
 const banner=(a,b,d=2.45)=>{$('banner').innerHTML=a+'<small>'+b+'</small>';$('banner').style.opacity=1;bannerEnd=performance.now()+d*1000}
@@ -33,30 +34,30 @@ function close(){
 function home(){
  if(g){save();V.dispose();V=null;g=null}
  mode='home';close();document.body.classList.remove('play');show('hud',false);show('opening')
- show('resume',!!S);txt('resume',S?.ending?'结局与新周目':'继续旅程');txt('start',S?'新的旅程':'开始游戏')
- txt('summary',S?lands[S.zone][0]+'　·　等级 '+level()+'　·　第 '+(S.ng+1)+' 周目':'')
+ show('resume',!!S);txt('resume',S?.ending?ggbT('结局与新周目'):ggbT('继续旅程'));txt('start',S?ggbT('新的旅程'):ggbT('开始游戏'))
+ txt('summary',S?lands[S.zone][0]+ggbT('　·　等级 ')+level()+ggbT('　·　第 ')+(S.ng+1)+ggbT(' 周目'):'')
  show('pauseBtn',false);show('atlas',false)
 }
 function help(cancel){
- modal('操作指南','<p>向北击败标有金色 ◆ 的执印者。雾门开启后，靠近火台会自动记录复活点。支路的紫色遗物可装备两枚。</p><dl><dt>移动 / 加速</dt><dd>WASD / Shift</dd><dt>视角 / 锁定</dt><dd>拖动 / Q</dd><dt>斩击 / 重击</dt><dd>左键 J / K</dd><dt>格挡与弹反</dt><dd>右键 / F</dd><dt>翻滚 / 喝药</dt><dd>空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc / P</dd></dl><p>金圈合拢前瞬间按下防御可弹反，长按格挡。红招无法格挡，翻滚有短暂无敌。打满敌人的金色架势条，近身斩击可处决。</p><p>触屏左手移动，右手拖动视角或点击招式。建议横屏。手柄用双摇杆、RB / RT 攻击，LB 防御，B 翻滚，Y 喝药，A 互动，按下右摇杆锁定。</p><p class="desc">死亡后未花费的余烬留在原地。再次死亡前将其取回。</p>',[['返回',cancel,'primary']],cancel)
+ modal(ggbT('操作指南'),ggbT('<p>向北击败标有金色 ◆ 的执印者。雾门开启后，靠近火台会自动记录复活点。支路的紫色遗物可装备两枚。</p><dl><dt>移动 / 加速</dt><dd>WASD / Shift</dd><dt>视角 / 锁定</dt><dd>拖动 / Q</dd><dt>斩击 / 重击</dt><dd>左键 J / K</dd><dt>格挡与弹反</dt><dd>右键 / F</dd><dt>翻滚 / 喝药</dt><dd>空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc / P</dd></dl><p>金圈合拢前瞬间按下防御可弹反，长按格挡。红招无法格挡，翻滚有短暂无敌。打满敌人的金色架势条，近身斩击可处决。</p><p>触屏左手移动，右手拖动视角或点击招式。建议横屏。手柄用双摇杆、RB / RT 攻击，LB 防御，B 翻滚，Y 喝药，A 互动，按下右摇杆锁定。</p><p class="desc">死亡后未花费的余烬留在原地。再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
 }
 function settings(cancel){
  const set=(field)=>()=>{cfg[field]=field==='quality'?(cfg.quality+1)%3:!cfg[field];prefs();sound(cfg.sound);V?.resize();settings(cancel)}
- const toggle=(id,name)=>[name+'　'+(cfg[id]?'开':'关'),set(id)]
- modal('游戏设置','<p class="desc">'+(V?.soft?'当前设备使用兼容渲染，分辨率自动调整。':'画质调节渲染分辨率。存档保存在当前设备的浏览器内。')+'</p>',[
-  toggle('sound','音乐与音效'),toggle('shake','镜头震动'),toggle('assist','接敌自动锁定'),['画质　'+['流畅','自适应','精细'][cfg.quality],V?.soft?null:set('quality')],['返回',cancel,'primary']
+ const toggle=(id,name)=>[name+'　'+(cfg[id]?ggbT('开'):ggbT('关')),set(id)]
+ modal(ggbT('游戏设置'),'<p class="desc">'+(V?.soft?ggbT('当前设备使用兼容渲染，分辨率自动调整。'):ggbT('画质调节渲染分辨率。存档保存在当前设备的浏览器内。'))+'</p>',[
+  toggle('sound',ggbT('音乐与音效')),toggle('shake',ggbT('镜头震动')),toggle('assist',ggbT('接敌自动锁定')),[ggbT('画质　')+[ggbT('流畅'),ggbT('自适应'),ggbT('精细')][cfg.quality],V?.soft?null:set('quality')],[ggbT('返回'),cancel,'primary']
  ],cancel)
 }
 function selectWeapon(){
  const choose=i=>()=>{S=fresh();S.weapon=i;start()}
- modal('选择初始兵器','<p>钟声停了十二年。你从王城断桥醒来，身上只剩一枚刻着自己名字的葬钉。</p><p class="desc">三种兵器都可在安全时自由切换。</p>',[...weapons.map((w,i)=>[w[0]+'<small>'+w[1]+'</small>',choose(i),'weapon']),['返回',close]],close)
+ modal(ggbT('选择初始兵器'),ggbT('<p>钟声停了十二年。你从王城断桥醒来，身上只剩一枚刻着自己名字的葬钉。</p><p class="desc">三种兵器都可在安全时自由切换。</p>'),[...weapons.map((w,i)=>[w[0]+'<small>'+w[1]+'</small>',choose(i),'weapon']),[ggbT('返回'),close]],close)
 }
-$('start').onclick=()=>{sound(cfg.sound);if(S)modal('重新启程','<p>选择新兵器后会覆盖当前旅程和遗物。</p>',[['选择兵器',selectWeapon],['保留现有存档',close,'primary']],close);else selectWeapon()}
+$('start').onclick=()=>{sound(cfg.sound);if(S)modal(ggbT('重新启程'),ggbT('<p>选择新兵器后会覆盖当前旅程和遗物。</p>'),[[ggbT('选择兵器'),selectWeapon],[ggbT('保留现有存档'),close,'primary']],close);else selectWeapon()}
 $('resume').onclick=()=>{sound(cfg.sound);if(S.ending)credits();else start()}
 $('how').onclick=()=>help(close)
 $('settings').onclick=()=>settings(close)
 $('sound').onclick=()=>{cfg.sound=!cfg.sound;prefs();sound(cfg.sound);sfx('click')}
-$('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{if(g)toast('当前浏览器不支持全屏');else modal('全屏模式','<p>当前浏览器不支持全屏。可将手机横置，或添加到主屏幕后打开。</p>',[['返回',close]],close)}}
+$('screen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{if(g)toast(ggbT('当前浏览器不支持全屏'));else modal(ggbT('全屏模式'),ggbT('<p>当前浏览器不支持全屏。可将手机横置，或添加到主屏幕后打开。</p>'),[[ggbT('返回'),close]],close)}}
 if(!document.documentElement.requestFullscreen)show('screen',false)
 function start(){
  clear();V?.dispose();mode='play'
@@ -68,11 +69,11 @@ function start(){
 function safe(){return !g.boss&&!g.enemies.some(e=>e.hp>0&&e.alert&&dist(g.p,e)<10)}
 function pause(){
  if(g.down)return
- modal('旅途暂停','<p class="desc">'+lands[S.zone][0]+'　·　等级 '+level()+'　·　余烬 '+S.xp+'　·　已破誓 '+(S.zone*2+S.stage)+'/12</p>',[
- ['继续游戏',close,'primary'],[['区域地图',()=>atlas(pause)],['兵器与遗物',safe()?()=>equip(pause):null]],
- [['操作指南',()=>help(pause)],['游戏设置',()=>settings(pause)]],
- ['返回复活点',()=>modal('返回余火','<p>保留余烬，回到上次记录的位置。敌人的生命会重置。</p>',[['确认返回',start],['取消',pause]],pause)],
- ['保存并返回标题',home]
+ modal(ggbT('旅途暂停'),'<p class="desc">'+lands[S.zone][0]+ggbT('　·　等级 ')+level()+ggbT('　·　余烬 ')+S.xp+ggbT('　·　已破誓 ')+(S.zone*2+S.stage)+'/12</p>',[
+ [ggbT('继续游戏'),close,'primary'],[[ggbT('区域地图'),()=>atlas(pause)],[ggbT('兵器与遗物'),safe()?()=>equip(pause):null]],
+ [[ggbT('操作指南'),()=>help(pause)],[ggbT('游戏设置'),()=>settings(pause)]],
+ [ggbT('返回复活点'),()=>modal(ggbT('返回余火'),ggbT('<p>保留余烬，回到上次记录的位置。敌人的生命会重置。</p>'),[[ggbT('确认返回'),start],[ggbT('取消'),pause]],pause)],
+ [ggbT('保存并返回标题'),home]
  ],close)
 }
 $('pauseBtn').onclick=pause
@@ -83,18 +84,18 @@ function equip(cancel){
    const old=g.p,pt=[old.hp,old.sp,old.flasks]
    if(S.equipped.includes(id))S.equipped=S.equipped.filter(x=>x!==id)
    else if(S.equipped.length<2)S.equipped.push(id)
-   else {modal('遗物已满','<p>卸下一枚已装备的遗物再选择。</p>',[['返回',again]],again);return}
+   else {modal(ggbT('遗物已满'),ggbT('<p>卸下一枚已装备的遗物再选择。</p>'),[[ggbT('返回'),again]],again);return}
    g.refill();old.hp=Math.min(old.hp,pt[0]);old.sp=Math.min(old.sp,pt[1]);old.flasks=Math.min(old.flasks,pt[2]);save();again()
  },S.equipped.includes(id)?'on':''])
- modal('兵器与遗物','<p class="desc">已装备 '+S.equipped.length+'/2 枚遗物　·　共寻得 '+S.found.length+'/12 枚</p>',[...list,['返回',cancel]],cancel)
+ modal(ggbT('兵器与遗物'),ggbT('<p class="desc">已装备 ')+S.equipped.length+ggbT('/2 枚遗物　·　共寻得 ')+S.found.length+ggbT('/12 枚</p>'),[...list,[ggbT('返回'),cancel]],cancel)
 }
 function rest(){
- const stats=['体魄　生命 +18','耐力　精力 +11','锋芒　攻击 +10.5%']
- const opts=stats.map((s,i)=>[s+'　·　'+S.level[i]+' 级',S.xp>=cost()?()=>{S.xp-=cost();S.level[i]++;save();g.refill();rest()}:null])
- modal('余火','<p class="desc">等级 '+level()+'　·　持有 '+S.xp+' 余烬　·　升级需 '+cost()+'</p><p>生命与血瓶已补满。重燃会让尚未攻克的区域重置，执印者不会复生。</p>',[...opts,['兵器与遗物',()=>equip(rest)],['重燃并出发',start,'primary']],start)
+ const stats=[ggbT('体魄　生命 +18'),ggbT('耐力　精力 +11'),ggbT('锋芒　攻击 +10.5%')]
+ const opts=stats.map((s,i)=>[s+'　·　'+S.level[i]+ggbT(' 级'),S.xp>=cost()?()=>{S.xp-=cost();S.level[i]++;save();g.refill();rest()}:null])
+ modal(ggbT('余火'),ggbT('<p class="desc">等级 ')+level()+ggbT('　·　持有 ')+S.xp+ggbT(' 余烬　·　升级需 ')+cost()+ggbT('</p><p>生命与血瓶已补满。重燃会让尚未攻克的区域重置，执印者不会复生。</p>'),[...opts,[ggbT('兵器与遗物'),()=>equip(rest)],[ggbT('重燃并出发'),start,'primary']],start)
 }
 function atlas(cancel=close){
- modal('区域地图','<p class="desc">'+lands[S.zone][0]+'　·　北方在上　·　金色标记是当前目标</p><canvas id="plan" width="560" height="420"></canvas><p class="desc">白色为你所在的位置　紫色为遗物　绿色为遗失的余烬</p>',[['返回',cancel,'primary']],cancel)
+ modal(ggbT('区域地图'),'<p class="desc">'+lands[S.zone][0]+ggbT('　·　北方在上　·　金色标记是当前目标</p><canvas id="plan" width="560" height="420"></canvas><p class="desc">白色为你所在的位置　紫色为遗物　绿色为遗失的余烬</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
  const c=$('plan').getContext('2d'),q=2.68,X=x=>280+x*q,Y=z=>386+z*q
  c.fillStyle='#494234'
  for(const [x,z,w,h] of g.M.rects)c.fillRect(X(x-w/2),Y(z-h/2),w*q,h*q)
@@ -105,55 +106,55 @@ function atlas(cancel=close){
  for(const o of g.M.treasures)if(!S.found.includes(o.id))mark(o,'#e9acf9')
  for(const o of g.M.marks)if(!S.read.includes(o.id))mark(o,'#89c9f4')
  for(const o of g.enemies)if(o.hp>0&&(o.key||o.boss))mark(o,o.stage===S.stage?'#ffc96f':'#b68271',o.boss?names[o.kind-1]:'')
- if(S.stage===2)mark({x:0,z:-133},'#ffda80','残日之门')
+ if(S.stage===2)mark({x:0,z:-133},'#ffda80',ggbT('残日之门'))
  if(S.lost)mark(S.lost,'#7bdb81')
- for(const o of g.M.shrines)mark(o,'#f29556','余火')
+ for(const o of g.M.shrines)mark(o,'#f29556',ggbT('余火'))
  mark(g.p,'#ffffff')
 }
 $('atlas').onclick=()=>{if(!g.down)atlas()}
 function credits(){
  const end=S.ending===1
- modal(end?'黎明无王':'长夜加冕','<p>'+(end?'你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。':'你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人从断桥上醒来。')+'</p><p class="desc">第 '+(S.ng+1)+' 周目　·　十二誓尽破　·　'+Math.floor(S.seconds/60)+' 分钟<br>击败 '+S.kills+'　弹反 '+S.parries+'　死亡 '+S.deaths+'　遗物 '+S.found.length+'/12</p>',[['继承等级与遗物 · 开启下一周目',()=>{S={...fresh(),ng:S.ng+1,level:S.level,weapon:S.weapon,found:S.found,equipped:S.equipped,xp:S.xp};start()},'primary'],['返回标题',home]],home)
+ modal(end?ggbT('黎明无王'):ggbT('长夜加冕'),'<p>'+(end?ggbT('你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。'):ggbT('你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人从断桥上醒来。'))+ggbT('</p><p class="desc">第 ')+(S.ng+1)+ggbT(' 周目　·　十二誓尽破　·　')+Math.floor(S.seconds/60)+ggbT(' 分钟<br>击败 ')+S.kills+ggbT('　弹反 ')+S.parries+ggbT('　死亡 ')+S.deaths+ggbT('　遗物 ')+S.found.length+'/12</p>',[[ggbT('继承等级与遗物 · 开启下一周目'),()=>{S={...fresh(),ng:S.ng+1,level:S.level,weapon:S.weapon,found:S.found,equipped:S.equipped,xp:S.xp};start()},'primary'],[ggbT('返回标题'),home]],home)
 }
 function next(){
  if(S.zone<5){
    S.zone++;S.stage=0;S.keys=[];S.lost=null;S.checkpoint=0;save()
-   modal(lands[S.zone][0],'<p>'+lands[S.zone][2]+'</p>',[['踏入下一境',start,'primary']],start)
+   modal(lands[S.zone][0],'<p>'+lands[S.zone][2]+'</p>',[[ggbT('踏入下一境'),start,'primary']],start)
  }else{
    const finish=id=>()=>{S.ending=id;save();credits()}
-   modal('最后一枚葬钉','<p>黑日之下，王座已经空了。你握住胸口那枚刻着自己名字的钉子。</p>',[['拔出葬钉，放太阳归去',finish(1)],['继承王座，守住永夜',finish(2)]])
+   modal(ggbT('最后一枚葬钉'),ggbT('<p>黑日之下，王座已经空了。你握住胸口那枚刻着自己名字的钉子。</p>'),[[ggbT('拔出葬钉，放太阳归去'),finish(1)],[ggbT('继承王座，守住永夜'),finish(2)]])
  }
 }
 function onEvent(type,d){
  if(type==='save'){save();return}
  if(type==='say'){toast(d);return}
  V?.effect(type,d);sfx(type)
- if(type==='boss'){bannerEnd=0;toast('金色可弹反 · 红色需躲避',2.3)}
- if(type==='phase')toast(d.kind===12?'击碎三枚日核，截断光束':'誓约破裂 · 退开',2.35)
- if(type==='break')toast('架势崩溃 · 靠近斩击处决',1.35)
- if(type==='victory')banner('誓 约 已 断',names[d.kind-1],2.4)
- if(type==='death'&&!d.kind){deadTime=1.76;banner('身 殒','ASHES TO ASHES',2.2);clear()}
+ if(type==='boss'){bannerEnd=0;toast(ggbT('金色可弹反 · 红色需躲避'),2.3)}
+ if(type==='phase')toast(d.kind===12?ggbT('击碎三枚日核，截断光束'):ggbT('誓约破裂 · 退开'),2.35)
+ if(type==='break')toast(ggbT('架势崩溃 · 靠近斩击处决'),1.35)
+ if(type==='victory')banner(ggbT('誓 约 已 断'),names[d.kind-1],2.4)
+ if(type==='death'&&!d.kind){deadTime=1.76;banner(ggbT('身 殒'),'ASHES TO ASHES',2.2);clear()}
  if(type==='next')next()
  if(type==='rest'){g.refill();rest()}
- if(type==='loot')modal('遗物 · '+rings[d][0],'<p>'+rings[d][1]+'</p><p class="desc">'+(S.equipped.includes(d)?'已自动装备':'可在暂停菜单的「兵器与遗物」中切换')+'</p>',[['收下',close,'primary']],close)
- if(type==='lore')modal('碑文','<p>'+lands[S.zone][2]+'</p><p class="desc">获得 '+(125+S.zone*40)+' 余烬</p>',[['离开',close]],close)
+ if(type==='loot')modal(ggbT('遗物 · ')+rings[d][0],'<p>'+rings[d][1]+'</p><p class="desc">'+(S.equipped.includes(d)?ggbT('已自动装备'):ggbT('可在暂停菜单的「兵器与遗物」中切换'))+'</p>',[[ggbT('收下'),close,'primary']],close)
+ if(type==='lore')modal(ggbT('碑文'),'<p>'+lands[S.zone][2]+ggbT('</p><p class="desc">获得 ')+(125+S.zone*40)+ggbT(' 余烬</p>'),[[ggbT('离开'),close]],close)
 }
 function updateHUD(){
  const {p,boss:b,interact:o}=g
  const fill=(n,r)=>$(n).style.width=(clamp(r,0,1)*100).toFixed(1)+'%'
  fill('health',p.hp/p.maxhp);fill('stamina',p.sp/p.maxsp)
- txt('hand',weapons[S.weapon][0]+'　'+Math.max(0,p.hp)+' / '+p.maxhp);txt('ash',S.xp+' 余烬');txt('bottle',p.flasks)
+ txt('hand',weapons[S.weapon][0]+'　'+Math.max(0,p.hp)+' / '+p.maxhp);txt('ash',S.xp+ggbT(' 余烬'));txt('bottle',p.flasks)
  show('bossBar',!!b);show('use',!!o&&!g.down)
  if(o)txt('use',(touch?'':'E　')+o.label)
  if(b){
    txt('enemyName',names[b.kind-1]+(b.phase?'　Ⅱ':''));txt('enemyNum',Math.ceil(b.hp)+' / '+b.maxhp)
    fill('bossHp',b.hp/b.maxhp);fill('poise',b.post/b.maxpost)
-   txt('compass',g.suns?.some(s=>s.live)?'日核 · '+g.suns.filter(s=>s.live).length:'')
+   txt('compass',g.suns?.some(s=>s.live)?ggbT('日核 · ')+g.suns.filter(s=>s.live).length:'')
    txt('objective','')
  }else{
    const keys=g.remaining(S.stage).sort((a,b)=>dist(p,a)-dist(p,b)),goal=keys[0]||g.M.gates[S.stage]||{x:0,z:-133}
    const a=Math.round(diff(angle(p,goal),V.yaw)*4/Math.PI)
-   txt('compass',lands[S.zone][0]);txt('objective',(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?'执印者 × '+keys.length:S.stage===2?'残日之门':'穿过雾门')+'　'+Math.round(dist(p,goal))+' m')
+   txt('compass',lands[S.zone][0]);txt('objective',(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门'))+'　'+Math.round(dist(p,goal))+' m')
  }
  if(performance.now()>bannerEnd)$('banner').style.opacity=0
  if(performance.now()>toastEnd)$('toast').style.opacity=0
@@ -266,7 +267,7 @@ function loop(now){
  if(!g.active)return
  if(g.p.action==='run'&&g.t-lastStep>.28){sfx('step');lastStep=g.t}
  score(g.boss?.kind||0,S.zone);updateHUD();V.draw(dt)
- if(g.down&&(deadTime-=dt)<=0)modal('身殒','<p class="desc">'+(S.lost?S.lost.xp+' 余烬遗落在死亡地点':'重整旗鼓，再向前一步')+'</p>',[['在余火重生',start,'primary'],['返回标题',home]])
+ if(g.down&&(deadTime-=dt)<=0)modal(ggbT('身殒'),'<p class="desc">'+(S.lost?S.lost.xp+ggbT(' 余烬遗落在死亡地点'):ggbT('重整旗鼓，再向前一步'))+'</p>',[[ggbT('在余火重生'),start,'primary'],[ggbT('返回标题'),home]])
  if(g.t-saving>22){save();saving=g.t}
 }
 addEventListener('blur',()=>{clear();if(g?.active&&!g.down)pause()})

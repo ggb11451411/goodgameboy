@@ -1,3 +1,4 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 import * as T from './three.js'
 import {realm} from './realm.js'
 import {knight} from './knight.js'
@@ -109,11 +110,11 @@ export function view(g,cfg){
        const t=(clock*.6+n*.15)%1
        ctx.fillStyle=col;ctx.globalAlpha=1-t;ctx.fillRect(pt[0]+sin(n*2+clock)*16*t,pt[1]-t*h/(4+d)*1.4,2,3)
      }ctx.globalAlpha=1
-     if(d<13)label(project(o,y+.7),({rest:'余火',item:'遗物',next:'残日之门',lost:'失落的余烬',read:'碑文'})[type],col,14)
+     if(d<13)label(project(o,y+.7),({rest:ggbT('余火'),item:ggbT('遗物'),next:ggbT('残日之门'),lost:ggbT('失落的余烬'),read:ggbT('碑文')})[type],col,14)
    }
-   for(const {o,bar} of barriers)if(bar.visible&&dist(o,p)<16&&!g.boss)label(project(o,2.3),'封印未解  ·  寻找 ◆', '#ffd194',16)
+   for(const {o,bar} of barriers)if(bar.visible&&dist(o,p)<16&&!g.boss)label(project(o,2.3),ggbT('封印未解  ·  寻找 ◆'), '#ffd194',16)
    for(const o of g.suns||[])if(o.live&&g.boss){
-     glow(project(o,1.3),48,'#ff9948');ring(o,1.15,'#ffd875',.3);label(project(o,2),'日核 · 击碎','#ffd785')
+     glow(project(o,1.3),48,'#ff9948');ring(o,1.15,'#ffd875',.3);label(project(o,2),ggbT('日核 · 击碎'),'#ffd785')
    }
    for(const a of g.hazards){
      if(a.m==='fan'||a.m==='fire'){glow(project(a,1),clamp(h*1.15/(3+dist(a,p)),18,108),'#ff6b36');glow(project(a,1),14,'#fff2cd')}
@@ -128,18 +129,18 @@ export function view(g,cfg){
      if(!pt)continue
      let [x,y]=pt
      if(!e.boss){
-       if(e.key)label([x,y-22],'◆ 执印者','#ffcf74',14)
+       if(e.key)label([x,y-22],ggbT('◆ 执印者'),'#ffcf74',14)
        if(e.alert||e.key||e.hp<e.maxhp){
          ctx.fillStyle='#100f0cdb';ctx.fillRect(x-33,y-10,66,8)
          ctx.fillStyle='#c64135';ctx.fillRect(x-32,y-9,64*e.hp/e.maxhp,4)
          ctx.fillStyle='#f4c66a';ctx.fillRect(x-32,y-4,64*e.post/e.maxpost,2)
        }
      }
-     if(e.action==='broken')label([x,Math.max(48,y-8)],'破势 · 近身斩击处决','#fff099',16)
+     if(e.action==='broken')label([x,Math.max(48,y-8)],ggbT('破势 · 近身斩击处决'),'#fff099',16)
      else if(e.move&&!e.hit&&['heavy','attack','cast'].includes(e.action)){
        const f=e.time/e.wind,col=unblock.has(e.move)?'#ff533a':'#ffcf71',q=project(e,r*1.78)
        if(q){glow(q,(14+f*33),col,.42+f*.52);ctx.beginPath();ctx.arc(...q,17,-1.57,TAU*f-1.57);ctx.strokeStyle=col;ctx.lineWidth=2.6;ctx.stroke()}
-       label([x,Math.max(64,y-(e.key?44:17))],moves[e.move][0]+(unblock.has(e.move)?' · 躲避':''),col,15)
+       label([x,Math.max(64,y-(e.key?44:17))],moves[e.move][0]+(unblock.has(e.move)?ggbT(' · 躲避'):''),col,15)
      }
    }
    heat=heat.filter(q=>{

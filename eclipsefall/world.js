@@ -1,30 +1,31 @@
+const ggbT = globalThis.GGB?.t ?? (text => text);
 export const lands=[
- ['断钟王城','CITADEL OF BELLS','城门开启的那夜，守门人亲手拔了钟舌。'],
- ['霜誓修院','WHITE VIGIL','修女在雪里埋下人名，等一个永远不会来的春天。'],
- ['绯叶祠','VERMILION SHRINE','献血者在树上系一缕红线。如今，整片林子都红了。'],
- ['幽晶墓窟','VIOLET SEPULCHRE','死者的梦从矿脉里长了出来。'],
- ['熔锁炉庭','CINDER FOUNDRY','王命铸师将太阳钉在天空。第十二枚钉，是他的心。'],
- ['蚀天王座','THE LAST MERIDIAN','你终于知道，谁在用手掌遮住最后一束光。']
+ [ggbT('断钟王城'),'CITADEL OF BELLS',ggbT('城门开启的那夜，守门人亲手拔了钟舌。')],
+ [ggbT('霜誓修院'),'WHITE VIGIL',ggbT('修女在雪里埋下人名，等一个永远不会来的春天。')],
+ [ggbT('绯叶祠'),'VERMILION SHRINE',ggbT('献血者在树上系一缕红线。如今，整片林子都红了。')],
+ [ggbT('幽晶墓窟'),'VIOLET SEPULCHRE',ggbT('死者的梦从矿脉里长了出来。')],
+ [ggbT('熔锁炉庭'),'CINDER FOUNDRY',ggbT('王命铸师将太阳钉在天空。第十二枚钉，是他的心。')],
+ [ggbT('蚀天王座'),'THE LAST MERIDIAN',ggbT('你终于知道，谁在用手掌遮住最后一束光。')]
 ]
 export const weapons=[
- ['誓卫直剑','均衡连斩，弹反后迅速接处决。',31,2.52,.45,15,24],
- ['断钟巨刃','挥刀较慢，破势和单击伤害最高。',53,3.05,.76,25,47],
- ['逐日长枪','出手快，突刺远，横向判定窄。',26,3.62,.44,14,17]
+ [ggbT('誓卫直剑'),ggbT('均衡连斩，弹反后迅速接处决。'),31,2.52,.45,15,24],
+ [ggbT('断钟巨刃'),ggbT('挥刀较慢，破势和单击伤害最高。'),53,3.05,.76,25,47],
+ [ggbT('逐日长枪'),ggbT('出手快，突刺远，横向判定窄。'),26,3.62,.44,14,17]
 ]
 export const rings=[
- ['旧钟舌','弹反回 10 点生命'],['引灯芯','血瓶上限 +1'],['狼牙','精力上限 +30'],['霜铁','格挡精力消耗减半'],
- ['赤绳','第三击回复 7 点生命'],['落英','翻滚消耗减少 8 点'],['紫晶簇','处决伤害 +60%'],['守梦骨','生命上限 +50'],
- ['炉心','重击伤害 +30%'],['锈锁环','削韧 +35%'],['王之瞳','满血时伤害 +30%'],['残日','濒死时伤害 +65%']
+ [ggbT('旧钟舌'),ggbT('弹反回 10 点生命')],[ggbT('引灯芯'),ggbT('血瓶上限 +1')],[ggbT('狼牙'),ggbT('精力上限 +30')],[ggbT('霜铁'),ggbT('格挡精力消耗减半')],
+ [ggbT('赤绳'),ggbT('第三击回复 7 点生命')],[ggbT('落英'),ggbT('翻滚消耗减少 8 点')],[ggbT('紫晶簇'),ggbT('处决伤害 +60%')],[ggbT('守梦骨'),ggbT('生命上限 +50')],
+ [ggbT('炉心'),ggbT('重击伤害 +30%')],[ggbT('锈锁环'),ggbT('削韧 +35%')],[ggbT('王之瞳'),ggbT('满血时伤害 +30%')],[ggbT('残日'),ggbT('濒死时伤害 +65%')]
 ]
-export const names=['无声守门人 · 铎','引灯主教 · 维兰','雪原猎王 · 戈尔','白夜剑圣 · 伊蕾','刽子手 · 赤官','祠主 · 绯羽','深眠祭司 · 索拉','幽晶猎手 · 镜','熔铁巨匠 · 雷沃','锁刑公 · 荆','负日者 · 弥迦','蚀日君王 · 奥兰','失誓卫兵','弃甲斧手','巡城枪卫','盲眼祭司']
+export const names=[ggbT('无声守门人 · 铎'),ggbT('引灯主教 · 维兰'),ggbT('雪原猎王 · 戈尔'),ggbT('白夜剑圣 · 伊蕾'),ggbT('刽子手 · 赤官'),ggbT('祠主 · 绯羽'),ggbT('深眠祭司 · 索拉'),ggbT('幽晶猎手 · 镜'),ggbT('熔铁巨匠 · 雷沃'),ggbT('锁刑公 · 荆'),ggbT('负日者 · 弥迦'),ggbT('蚀日君王 · 奥兰'),ggbT('失誓卫兵'),ggbT('弃甲斧手'),ggbT('巡城枪卫'),ggbT('盲眼祭司')]
 // Damage, range, anticipation, recovery, stamina damage. Boss decks change after half health.
 export const moves={
- cut:['斩',17,2.67,.63,.73,21],axe:['断首',26,3.16,1.13,1.15,46],stab:['突刺',19,3.88,.78,.82,29],
- fire:['魂火',19,12,1.04,1.26,23],sweep:['回身斩',21,3.7,.78,.65,31],rush:['冲锋',23,8,.9,1.05,40],
- flash:['连斩',14,3.14,.48,.43,19],smash:['裂地',29,4.2,1.18,1.34,50],
- wave:['震波',22,8,1.1,1.05,35],rain:['星坠',27,14,.92,1.16,50],fan:['扇火',18,13,.95,.96,31],
- nova:['近身爆裂',32,4.8,1.43,1.24,60],line:['焚径',25,12,1.05,1.22,49],crown:['日冕',28,15,1.45,1.28,50],
- shade:['影袭',22,6,.82,.82,32],scythe:['血轮',21,5,1.01,1.08,29]
+ cut:[ggbT('斩'),17,2.67,.63,.73,21],axe:[ggbT('断首'),26,3.16,1.13,1.15,46],stab:[ggbT('突刺'),19,3.88,.78,.82,29],
+ fire:[ggbT('魂火'),19,12,1.04,1.26,23],sweep:[ggbT('回身斩'),21,3.7,.78,.65,31],rush:[ggbT('冲锋'),23,8,.9,1.05,40],
+ flash:[ggbT('连斩'),14,3.14,.48,.43,19],smash:[ggbT('裂地'),29,4.2,1.18,1.34,50],
+ wave:[ggbT('震波'),22,8,1.1,1.05,35],rain:[ggbT('星坠'),27,14,.92,1.16,50],fan:[ggbT('扇火'),18,13,.95,.96,31],
+ nova:[ggbT('近身爆裂'),32,4.8,1.43,1.24,60],line:[ggbT('焚径'),25,12,1.05,1.22,49],crown:[ggbT('日冕'),28,15,1.45,1.28,50],
+ shade:[ggbT('影袭'),22,6,.82,.82,32],scythe:[ggbT('血轮'),21,5,1.01,1.08,29]
 }
 export const decks=[
  ['cut axe sweep','rush cut flash smash'],['fire rain cut','fan rain wave fire'],
@@ -115,7 +116,7 @@ export function init(save,fx=()=>{}){
  g.target=closest
  g.queue=k=>{
    if(g.down)return
-   if(k==='lock'){g.lock=g.lock?null:closest(18);if(!g.lock)say('自由视角');return}
+   if(k==='lock'){g.lock=g.lock?null:closest(18);if(!g.lock)say(ggbT('自由视角'));return}
    if(k==='use'){interact();return}
    g.queued=k;g.qtime=g.t+.28
  }
@@ -141,7 +142,7 @@ export function init(save,fx=()=>{}){
    if(g.lock===e)g.lock=null
    const award=e.boss?280+e.kind*54:42+S.zone*15+(e.key?25:0)
    S.kills++;S.xp+=award;fx('xp',award)
-   if(e.key){S.keys.push(e.id);say(remaining(e.stage).length?'封印已破 · 尚余一名执印者':'封印解除 · 雾门已开');saveNow()}
+   if(e.key){S.keys.push(e.id);say(remaining(e.stage).length?ggbT('封印已破 · 尚余一名执印者'):ggbT('封印解除 · 雾门已开'));saveNow()}
    if(e.boss){
      S.stage=e.stage+1;S.checkpoint=M.gates[e.stage].z-20;g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
      enemies.filter(a=>a.stage===e.stage&&a.hp>0).forEach(a=>{a.hp=0;a.gone=true})
@@ -177,7 +178,7 @@ export function init(save,fx=()=>{}){
    if(blockable&&front&&(p.action==='guard'||p.action==='parry')){
      p.sp-=moves[m][5]*(has(3)?.5:1);p.regen=.65
      if(p.sp>0){fx('guard',p);p.inv=.19;move(p,angle(e,p),.16);return}
-     p.sp=0;say('精力耗尽')
+     p.sp=0;say(ggbT('精力耗尽'))
    }
    p.hp-=Math.round(damage);p.inv=.55;fx('hurt',p)
    if(p.hp<=0){die(p);return}
@@ -205,11 +206,11 @@ export function init(save,fx=()=>{}){
        let target=locked||closest(w[3]+1,io.yaw)
        if((key==='attack'||key==='heavy')&&target?.action==='broken'&&dist(p,target)<3.35){
          act(p,'execute',.89);p.inv=1.02;p.target=target;p.yaw=angle(p,target);target.time=0;fx('execute',target)
-       }else if(p.sp<cost)say('精力不足')
+       }else if(p.sp<cost)say(ggbT('精力不足'))
        else if(key==='dodge'){
          p.roll=walking?a:locked?p.yaw+Math.PI:io.yaw;p.yaw=p.roll;act(p,'dodge',.52);p.inv=.335;spend(cost);fx('dodge')
        }else if(key==='heal'){
-         if(p.flasks&&p.hp<p.maxhp)act(p,'heal',.96);else say(p.flasks?'生命已满':'血瓶已空')
+         if(p.flasks&&p.hp<p.maxhp)act(p,'heal',.96);else say(p.flasks?ggbT('生命已满'):ggbT('血瓶已空'))
        }else if(key==='attack'||key==='heavy'){
          p.yaw=target?angle(p,target):walking?a:io.yaw
          g.combo=key==='attack'&&g.t<g.comboEnd?(g.combo+1)%3:0;p.variant=g.combo
@@ -317,14 +318,14 @@ export function init(save,fx=()=>{}){
    g.interact=null;let i=S.stage
    if(g.boss){
      if(g.suns?.some(o=>o.live)){
-       for(const sun of g.suns)if(sun.live&&dist(p,sun)<2.5&&['attack','heavy'].includes(p.action)&&p.hit){sun.live=false;fx('burst',{...sun,r:2});say('日核破碎');hitEnemy(g.boss,75,18);if(!g.boss)return}
+       for(const sun of g.suns)if(sun.live&&dist(p,sun)<2.5&&['attack','heavy'].includes(p.action)&&p.hit){sun.live=false;fx('burst',{...sun,r:2});say(ggbT('日核破碎'));hitEnemy(g.boss,75,18);if(!g.boss)return}
        if(g.t>=g.eclipse){g.eclipse=g.t+4.6;for(const o of g.suns)if(o.live)danger(g.boss,'line',o.x,o.z,1,1.32,angle(o,p),27)}
      }
    }else{
      if(i<2){
        const gate=M.gates[i]
        if(!remaining(i).length&&p.z<=gate.z+5&&S.checkpoint!==gate.z+4){
-         S.checkpoint=gate.z+4;saveNow();say('已点燃余火 · 门前重生')
+         S.checkpoint=gate.z+4;saveNow();say(ggbT('已点燃余火 · 门前重生'))
        }
        if(p.z<=gate.z-1){
          g.boss=enemies.find(e=>e.boss&&e.stage===i);g.lock=g.boss;g.boss.alert=true;g.boss.wait=1.2
@@ -332,12 +333,12 @@ export function init(save,fx=()=>{}){
        }
      }
      const near=(o,type,label,r=2.55)=>{if(dist(o,p)<=r)g.interact={...o,type,label}}
-     for(let o of M.shrines)if(o.stage===i&&!remaining(i).length)near(o,'rest','休整与强化',3.25)
-     for(let o of M.treasures)if(!S.found.includes(o.id))near(o,'item','拾取遗物')
-     for(let o of M.marks)if(!S.read.includes(o.id))near(o,'read','聆听碑文')
-     if(i===2)near({x:0,z:-133},'next',S.zone===5?'触碰残日':'前往'+lands[S.zone+1][0],6.2)
+     for(let o of M.shrines)if(o.stage===i&&!remaining(i).length)near(o,'rest',ggbT('休整与强化'),3.25)
+     for(let o of M.treasures)if(!S.found.includes(o.id))near(o,'item',ggbT('拾取遗物'))
+     for(let o of M.marks)if(!S.read.includes(o.id))near(o,'read',ggbT('聆听碑文'))
+     if(i===2)near({x:0,z:-133},'next',S.zone===5?ggbT('触碰残日'):ggbT('前往')+lands[S.zone+1][0],6.2)
    }
-   if(S.lost&&dist(p,S.lost)<2.3){S.xp+=S.lost.xp;say('寻回 '+S.lost.xp+' 余烬');S.lost=null;saveNow();fx('heal',p)}
+   if(S.lost&&dist(p,S.lost)<2.3){S.xp+=S.lost.xp;say(ggbT('寻回 ')+S.lost.xp+ggbT(' 余烬'));S.lost=null;saveNow();fx('heal',p)}
  }
  g.step=(dt,io)=>{
    if(g.freeze>0){g.freeze-=dt;return}
