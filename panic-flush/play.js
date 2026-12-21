@@ -278,7 +278,6 @@ function runPanicFlush(){
   function release(e){advance();if(finger&&finger.id===e.pointerId){finger=null;if(!keys.has('Space'))flow(false)}}
   for(let event of ['pointerup','pointercancel','lostpointercapture'])field.addEventListener(event,release);
   document.addEventListener('contextmenu',e=>e.preventDefault());
-  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
   document.addEventListener('keydown',e=>{
     if(e.altKey||e.ctrlKey||e.metaKey)return;
     advance();

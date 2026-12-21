@@ -288,7 +288,6 @@ function swipe(e,end){
 }
 view.onpointermove=e=>swipe(e,false);view.onpointerup=e=>swipe(e,true);
 view.onpointercancel=e=>pointers.delete(e.pointerId);view.oncontextmenu=e=>e.preventDefault();
-addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();lastTime=performance.now()});
 addEventListener('blur',pause);addEventListener('pagehide',()=>{if(run&&phase!=='menu')commit()});
 addEventListener('resize',()=>resize=true);

@@ -352,9 +352,6 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){if(state==='play'&&!online)gameMenu()}
  else if(net)schedule(net,0);
 });
-for(let k of ['gesturestart','gesturechange','gestureend','dblclick','touchmove'])document.addEventListener(k,e=>{
- if(e.cancelable&&state==='play'&&!dialog)e.preventDefault()
-},{passive:false});
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 let prior;
 try{prior=JSON.parse(sessionStorage.getItem('rush.match'))}catch{}

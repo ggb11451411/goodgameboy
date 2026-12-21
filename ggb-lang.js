@@ -42,7 +42,7 @@ window.GGB = (() => {
     shadow.innerHTML = `
 <style>
 *{box-sizing:border-box}
-dialog{--accent:#d0fc46;display:flex;flex-direction:column;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:auto;color:#fafafa;background:#101216;font:500 16px/1.4 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;touch-action:pan-y}
+dialog{--accent:#d0fc46;display:flex;flex-direction:column;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;overflow:auto;color:#fafafa;background:#101216;font:500 16px/1.4 system-ui,"PingFang SC","Microsoft Yahei",sans-serif;touch-action:manipulation}
 dialog::backdrop{background:#101216}
 .art{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#080a0ef2 0%,#090c11ad 38%,transparent 76%),linear-gradient(0deg,#080a10c9,transparent 50%,#0a10171a),url('/iron-vow/key.webp') 68% 18%/cover no-repeat}
 section{position:relative;display:flex;flex-direction:column;align-items:start;justify-content:center;min-height:min-content;flex:1;margin-left:9vw;padding:46px 0 max(46px,env(safe-area-inset-bottom));width:min(520px,80vw)}

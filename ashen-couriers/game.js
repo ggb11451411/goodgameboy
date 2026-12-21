@@ -332,7 +332,6 @@ addEventListener('blur',clearInput);
 document.addEventListener('visibilitychange',()=>{
  clearInput();tick=performance.now();if(!document.hidden&&session)enableSound()
 });
-document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 for(let [k,b]of [['jump','jump'],['power','skill'],['ping','ping']]){
  $(k).onpointerdown=e=>{e.preventDefault();buttons[b]=true;enableSound()};
 }

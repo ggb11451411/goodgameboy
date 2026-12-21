@@ -240,7 +240,7 @@ world.onpointermove=e=>{
  if(document.pointerLockElement||!g?.active||drag?.id!==e.pointerId)return
  if(e.pointerType==='mouse'&&!(e.buttons&1)){drag=null;return}
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
- if(!g.lock)V.look(dx*4.2/innerWidth,dy*1.4/innerHeight)
+ if(!g.lock)V.look(dx*4.2/(innerWidth*screenScale),dy*1.4/(innerHeight*screenScale))
 }
 world.onpointerup=e=>{
  if(e.button===2)pressed.delete('guard')
@@ -276,7 +276,7 @@ pad.onpointermove=e=>{
  if(e.pointerId!==padId)return
  const box=pad.getBoundingClientRect(),r=box.width*.37
  let x=(e.clientX-box.x-box.width/2)/r,y=(e.clientY-box.y-box.height/2)/r,n=Math.max(1,Math.hypot(x,y))
- stick=[x/n,y/n];pad.firstElementChild.style.transform='translate('+stick[0]*r+'px,'+stick[1]*r+'px)'
+ stick=[x/n,y/n];pad.firstElementChild.style.transform='translate('+stick[0]*r/screenScale+'px,'+stick[1]*r/screenScale+'px)'
 }
 pad.onlostpointercapture=()=>{stick=[0,0];padId=null;pad.firstElementChild.style.transform=''}
 $('use').onclick=()=>press('use')
@@ -302,6 +302,32 @@ function input(dt){
  if(rollDown&&!rollDown.spent&&performance.now()-rollDown.at>=185&&Math.hypot(x,y)>.12)rollDown.sprinted=true
  return {mag:Math.min(1,Math.hypot(x,y)),angle:V.yaw+Math.atan2(x,-y),guard:pressed.has('guard'),yaw:V.yaw,sprint:pressed.has('ShiftLeft')||pressed.has('ShiftRight')||!!rollDown?.sprinted}
 }
+// The iOS browser can restore a pinch-zoomed viewport even with maximum-scale=1.
+// Fit the full scene and its HUD together, preserving the active run.
+let screenScale=1
+function fitVisibleArea(){
+ const viewport=window.visualViewport
+ if(!viewport)return
+ const body=document.body
+ if(viewport.scale<=1.01){
+   if(screenScale!==1){
+     for(const key of ['transform','transform-origin','width','height'])body.style.removeProperty(key)
+     screenScale=1
+   }
+   return
+ }
+ if(!(viewport.width>0&&viewport.height>0))return
+ screenScale=1/viewport.scale
+ body.style.transformOrigin='0 0'
+ body.style.width=viewport.width/screenScale+'px'
+ body.style.height=viewport.height/screenScale+'px'
+ body.style.transform='translate('+viewport.pageLeft+'px,'+viewport.pageTop+'px) scale('+screenScale+')'
+}
+window.visualViewport?.addEventListener('resize',fitVisibleArea)
+window.visualViewport?.addEventListener('scroll',fitVisibleArea)
+addEventListener('pageshow',fitVisibleArea)
+addEventListener('resize',fitVisibleArea)
+fitVisibleArea()
 function resize(){
  V?.resize();$('sparks').width=innerWidth;$('sparks').height=innerHeight
 }
