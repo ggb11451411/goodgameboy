@@ -185,6 +185,7 @@ function runGasBlast(){
     if(stamp)lag+=Math.min(.42,(now-stamp)/1000);
     stamp=now;while(lag>=C.stepTime&&!popup){lag-=C.stepTime;tick()}
   }
+  window.ggbIsPlaying = () => !!(!ready && !popup && s.mode==='play');
   function animate(){requestAnimationFrame(animate);if(popup||document.hidden)return;advance();draw()}
   function setOn(on){
     if(popup||s.mode!=='play')return;

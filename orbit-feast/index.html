@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script src="/ggb-touch.js?v=1" data-game></script>
+<script defer src="/ggb-stats.js" data-page="orbit-feast" data-label="黑洞大作战"></script>
 <style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
 <script>document.documentElement.dataset.langPending=""</script>
 <script src="/ggb-lang.js?v=2"></script>
@@ -341,7 +342,7 @@ GGB.start({
   for(const file of ['arena','render','ui']){
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='./'+file+'.js?v=9.0';
+      script.src='./'+file+'.js?v=9.0'+(file==='ui'?'&stats=1':'');
       script.onload=resolve;
       script.onerror=reject;
       document.head.append(script);

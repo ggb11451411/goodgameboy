@@ -302,6 +302,7 @@ function hud(){
  $('banner').hidden=!value;$('banner').textContent=value
 }
 let lastPaint=-1;
+window.ggbIsPlaying = () => !!(state==='play' && !paused && !dialog && frame>0 && !game.end);
 function animate(now){
  requestAnimationFrame(animate);
  if(state!=='play'||paused||document.hidden)return;

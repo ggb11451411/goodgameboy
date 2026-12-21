@@ -351,6 +351,7 @@ function controls(){
  let z=Number(!!(pressed.KeyS||pressed.ArrowDown))-Number(!!(pressed.KeyW||pressed.ArrowUp))+stick.z;
  let norm=Math.max(1,Math.hypot(x,z));let keys={x:x/norm,z:z/norm,...buttons};buttons={};return keys
 }
+window.ggbIsPlaying = () => !!(online() && world && level>0 && !modal && !peerAway && clock()>=0 && (session.trial || performance.now()-lastSync<4600));
 function frame(now){
  if(!session){rendering=false;return}
  let dt=clamp((now-tick)*.001,.001,.089);tick=now;

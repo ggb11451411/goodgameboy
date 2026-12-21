@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script src="/ggb-touch.js?v=1" data-game></script>
+<script defer src="/ggb-stats.js" data-page="emberblade" data-label="烬刃"></script>
 <style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
 <script>document.documentElement.dataset.langPending=""</script>
 <script src="/ggb-lang.js?v=2"></script>
@@ -1888,9 +1889,9 @@ const clock=n=>[floor(n/3600),floor(n/60)%60].map(x=>String(x).padStart(2,'0')).
 function storeRun(){save=copyRun(run);setData('run',save)}
 // The landing scene is a playable prologue. Merely opening the page must never
 // advance an existing run, or write a new one over a later checkpoint.
-let atEntrance=false;
+let atEntrance=false,ggbHasActed=false;
 function firstChapter(hard=false,legacy=null){
- run=migrate(null);run.hard=hard;if(legacy)Object.assign(run,legacy);atEntrance=true;
+ run=migrate(null);run.hard=hard;if(legacy)Object.assign(run,legacy);atEntrance=true;ggbHasActed=false;
  loadZone();resume()
 }
 function takeFirstArt(){
@@ -3557,7 +3558,7 @@ const keys={KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',ArrowUp
 function down(k){return held[k]>0}
 function wants(k){if(!(buffer[k]>0))return false;buffer[k]=0;return true}
 function press(id,k){
- if(pressed.has(id)||!k)return;pressed.set(id,k);held[k]=(held[k]||0)+1;buffer[k]=8;
+ if(pressed.has(id)||!k)return;if(mode==='play'&&!nameGate.open)ggbHasActed=true;pressed.set(id,k);held[k]=(held[k]||0)+1;buffer[k]=8;
  let el=document.querySelector('[data-k="'+k+'"]');if(el)el.classList.add('on')
 }
 function release(id){
@@ -3630,6 +3631,7 @@ async function toggleFull(){
  else await (d.requestFullscreen||d.webkitRequestFullscreen).call(d)
  }catch{$('full').hidden=true}
 }
+window.ggbIsPlaying = () => !!(mode==='play' && !locked && !nameGate.open && !ending && (!atEntrance || ggbHasActed));
 function loop(now){
  let dt=clamp(now-last,0,98);last=now;acc+=dt;let draw=false;
  while(acc>=1000/60){step();acc-=1000/60;draw=true}

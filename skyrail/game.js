@@ -291,6 +291,7 @@ view.onpointercancel=e=>pointers.delete(e.pointerId);view.oncontextmenu=e=>e.pre
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();lastTime=performance.now()});
 addEventListener('blur',pause);addEventListener('pagehide',()=>{if(run&&phase!=='menu')commit()});
 addEventListener('resize',()=>resize=true);
+window.ggbIsPlaying = () => !!(phase==='play' && !modal);
 function frame(now){
  requestAnimationFrame(frame);
  if(document.hidden)return;

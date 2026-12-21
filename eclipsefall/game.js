@@ -326,6 +326,7 @@ function motes(now){
   air.fillRect(x,y,i%3===1?2:1,i%4===0?3:1.5)
  }
 }
+window.ggbIsPlaying = () => !!(mode==='play' && g?.active && !g.down);
 function loop(now){
  requestAnimationFrame(loop)
  let dt=clamp((now-prev)/1000,.0001,.084);prev=now

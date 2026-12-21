@@ -436,6 +436,7 @@ function pump(fallback=false){
 }
 function animateFrame(){pump()}
 function fallbackFrame(){pump(true)}
+window.ggbIsPlaying = () => !!(playing());
 function frame(now){
  if(document.hidden||(panel&&(!room||mode!=='arena'||panel==='summary'))){last=now;return}
  if(mode==='home'&&now-last<30)return

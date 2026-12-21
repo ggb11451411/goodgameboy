@@ -306,6 +306,7 @@ function labels(){
   }
  }
 }
+window.ggbIsPlaying = () => !!(mode==='play' && alive(player));
 function frame(ts){
  let dt=Math.max(0,(ts-lastFrame)/1000)
  if(mode==='play'||(mode==='lobby'&&dt>=(glCtx?.04:.085))){

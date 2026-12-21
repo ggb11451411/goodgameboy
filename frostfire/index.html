@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <script src="/ggb-touch.js?v=1" data-game></script>
+<script defer src="/ggb-stats.js" data-page="frostfire" data-label="极寒余火"></script>
 <style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
 <script>document.documentElement.dataset.langPending=""</script>
 <script src="/ggb-lang.js?v=2"></script>
@@ -1243,6 +1244,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('resize',resize);addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(playing&&!panel)openPanel('pause');ac?.suspend()}else{last=performance.now();if(ac&&!muted)ac.resume()}});
+window.ggbIsPlaying = () => !!(playing && !panel);
 function loop(now){
  let dt=clamp((now-last)*.001,0,.09);last=now;
  if(!panel){
