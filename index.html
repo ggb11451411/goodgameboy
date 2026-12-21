@@ -18,7 +18,7 @@
 <title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
 <link rel="icon" href="ggb.svg">
-<link rel="preload" href="/emberblade/cover.webp" as="image" fetchpriority="high">
+<link rel="preload" href="/eclipsefall/dusk.webp" as="image" fetchpriority="high">
 <link rel="preload" href="display.woff" as="font" crossorigin>
 <link rel="stylesheet" href="arcade.css?v=guilds-online2">
 </head>
@@ -47,21 +47,21 @@
 <main>
 <section class="shelf" aria-label="精选游戏" aria-roledescription="轮播" tabindex="0">
 <div class="art">
-<img src="/emberblade/cover.webp" alt="" fetchpriority="high" class="current">
-<img src="/eclipsefall/dusk.webp" alt="" decoding="async">
+<img src="/eclipsefall/dusk.webp" alt="" fetchpriority="high" class="current">
+<img src="/emberblade/cover.webp" alt="" decoding="async">
 </div>
 <canvas id="air" aria-hidden="true"></canvas>
 <div class="info" aria-live="polite">
 <div class="kicker"><i></i><span>本期精选</span></div>
-<h1>烬刃</h1><div class="eng">EMBERBLADE</div>
-<p>踏入红枫坂，弹开来刀，在五境中杀出一条路。</p>
+<h1>葬日</h1><div class="eng">ECLIPSEFALL</div>
+<p>踏过六境，弹开致命的一击，向黑日下的十二位守誓者拔剑。</p>
 <div class="actions">
-<a id="launch" class="solid" href="/emberblade/"><svg><use href="#play"/></svg>开始游戏</a>
-<a id="second" href="/emberblade/#board"><svg><use href="#trophy"/></svg><span>挑战榜单</span></a>
+<a id="launch" class="solid" href="/eclipsefall/"><svg><use href="#play"/></svg>开始游戏</a>
+<a id="second" href="/emberblade/#board" hidden><svg><use href="#trophy"/></svg><span>挑战榜单</span></a>
 </div>
 </div>
 <div class="steps">
-<div class="dots"><button aria-label="展示烬刃" aria-pressed="true"></button><button aria-label="展示葬日" aria-pressed="false"></button></div>
+<div class="dots"><button aria-label="展示葬日" aria-pressed="true"></button><button aria-label="展示烬刃" aria-pressed="false"></button></div>
 <div class="arrows"><button id="prev" aria-label="上一个游戏"><svg><use href="#right"/></svg></button><button id="next" aria-label="下一个游戏"><svg><use href="#right"/></svg></button></div>
 </div>
 </section>
@@ -69,38 +69,9 @@
 <div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">13</span>
 <div class="filters" role="group" aria-label="按游玩方式筛选">
 <button data-filter="all" aria-pressed="true">全部</button>
-<button data-filter="online" aria-pressed="false">联机</button>
 <button data-filter="solo" aria-pressed="false">单机</button>
+<button data-filter="online" aria-pressed="false">联机</button>
 </div></div>
-<section class="gameGroup" data-mode="online" aria-labelledby="onlineTitle">
-<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>4</span></div>
-<div class="tiles">
-<article data-id="canal-guilds"><a href="/canal-guilds/">
-<div class="pic"><img alt="" src="/canal-guilds/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>江南行商</h3><p>德式桌游 <b>·</b> 联机 / 单机</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏江南行商" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="ashen-couriers"><a href="/ashen-couriers/">
-<div class="pic"><img alt="" src="/ashen-couriers/shroud.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>灰烬信使</h3><p>3D 冒险 <b>·</b> 双人合作</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏灰烬信使" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="iron-vow"><a href="/iron-vow/">
-<div class="pic"><img alt="" src="/iron-vow/key.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>刃契</h3><p>3D 格斗 <b>·</b> 1 对 1 决斗</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏刃契" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="rushline"><a href="/rushline/">
-<div class="pic"><img alt="" src="/rushline/duo.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>疾影</h3><p>2D 跑酷 <b>·</b> 双人竞速</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏疾影" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-</div>
-</section>
 <section class="gameGroup" data-mode="solo" aria-labelledby="soloTitle">
 <div class="modeHead"><h2 id="soloTitle"><svg aria-hidden="true"><use href="#soloGame"/></svg>单机游戏</h2><span>9</span></div>
 <div class="tiles">
@@ -109,6 +80,12 @@
 <div class="text"><h3>葬日</h3><p>3D 动作 RPG <b>·</b> 单人冒险</p></div>
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏葬日" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="emberblade"><a href="/emberblade/">
+<div class="pic"><img alt="" src="/emberblade/cover.webp"></div>
+<div class="text"><h3>烬刃 <small>· 五境篇</small></h3><p>横版动作 <b>·</b> 肉鸽闯关</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏烬刃" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
 <article data-id="lastlight"><a href="/lastlight/">
 <div class="pic"><img alt="" src="/lastlight/cover.webp" decoding="async"></div>
@@ -140,12 +117,6 @@
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏极寒余火" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
-<article data-id="emberblade"><a href="/emberblade/">
-<div class="pic"><img alt="" src="/emberblade/cover.webp"></div>
-<div class="text"><h3>烬刃 <small>· 五境篇</small></h3><p>横版动作 <b>·</b> 肉鸽闯关</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏烬刃" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
 <article data-id="panic-flush"><a href="/panic-flush/">
 <div class="pic"><img alt="" src="/panic-flush/cover.svg"></div>
 <div class="text"><h3>憋不住了！</h3><p>物理闯关 <b>·</b> 50 关</p></div>
@@ -157,6 +128,35 @@
 <div class="text"><h3>屁力升空</h3><p>搞笑飞行 <b>·</b> 50 关</p></div>
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏屁力升空" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+</div>
+</section>
+<section class="gameGroup" data-mode="online" aria-labelledby="onlineTitle">
+<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>4</span></div>
+<div class="tiles">
+<article data-id="canal-guilds"><a href="/canal-guilds/">
+<div class="pic"><img alt="" src="/canal-guilds/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>江南行商</h3><p>德式桌游 <b>·</b> 联机 / 单机</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏江南行商" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="ashen-couriers"><a href="/ashen-couriers/">
+<div class="pic"><img alt="" src="/ashen-couriers/shroud.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>灰烬信使</h3><p>3D 冒险 <b>·</b> 双人合作</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏灰烬信使" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="iron-vow"><a href="/iron-vow/">
+<div class="pic"><img alt="" src="/iron-vow/key.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>刃契</h3><p>3D 格斗 <b>·</b> 1 对 1 决斗</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏刃契" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="rushline"><a href="/rushline/">
+<div class="pic"><img alt="" src="/rushline/duo.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>疾影</h3><p>2D 跑酷 <b>·</b> 双人竞速</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏疾影" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
 </div>
 </section>
@@ -266,6 +266,6 @@ GGB.start({
  "还没有收藏的游戏": "No saved games yet",
  "点封面上的书签，就能在这台设备上收藏游戏。": "Tap the bookmark on a game to save it on this device.",
  "去游戏大厅": "Browse games"
-}, () => import('./arcade.js?v=guilds-online2'));
+}, () => import('./arcade.js?v=solo-first-ef-eb'));
 </script>
 </body></html>

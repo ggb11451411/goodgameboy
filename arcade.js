@@ -1,8 +1,8 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
 const highlights=[
- ['/emberblade/',ggbT('烬刃'),'EMBERBLADE',ggbT('踏入红枫坂，弹开来刀，在五境中杀出一条路。')],
- ['/eclipsefall/',ggbT('葬日'),'ECLIPSEFALL',ggbT('踏过六境，弹开致命的一击，向黑日下的十二位守誓者拔剑。')]
+ ['/eclipsefall/',ggbT('葬日'),'ECLIPSEFALL',ggbT('踏过六境，弹开致命的一击，向黑日下的十二位守誓者拔剑。')],
+ ['/emberblade/',ggbT('烬刃'),'EMBERBLADE',ggbT('踏入红枫坂，弹开来刀，在五境中杀出一条路。')]
 ]
 const cards=all('article'),dots=all('.dots button'),cover=all('.art img'),shelf=$('.shelf')
 let index=0,x0,y0
@@ -31,6 +31,10 @@ for(const c of cards){
  const key=c.querySelector('.mode use[href="#pair"]')?'online':'solo'
  if(c.closest('[data-mode]')?.dataset.mode!==key)$('[data-mode="'+key+'"] .tiles').append(c)
 }
+// Keep the featured pair first when new games are added to the catalog.
+const soloTiles=$('[data-mode="solo"] .tiles')
+const featured=highlights.map(([url])=>soloTiles.querySelector('article[data-id="'+url.split('/')[1]+'"]')).filter(Boolean)
+if(featured.some((card,i)=>soloTiles.children[i]!==card))soloTiles.prepend(...featured)
 for(const filter of all('[data-filter]'))filter.onclick=()=>{
  mode=filter.dataset.filter
  render()
