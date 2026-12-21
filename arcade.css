@@ -167,3 +167,18 @@ html:lang(en) .actions a{padding:0 14px}
 .art img[src="/eclipsefall/dusk.webp"]{object-position:62% 25%}.art img[src="/iron-vow/key.webp"]{object-position:50% 7%}
 @media(min-width:1051px){.library .tiles:has([data-id="eclipsefall"]){grid-template-columns:repeat(3,minmax(0,1fr));gap:1.8vw}}
 @media(max-width:740px){.art img[src="/eclipsefall/dusk.webp"]{object-position:74% 30%}.art img[src="/iron-vow/key.webp"]{object-position:74% 0%}}
+
+.shelf .art img[src="/ashen-couriers/shroud.webp"]{object-position:65% 15%}
+article[data-id="ashen-couriers"] .pic img{object-position:75% 20%;transform-origin:81% 27%;transform:scale(1.26)}
+article[data-id="ashen-couriers"]:hover .pic img{transform:scale(1.31)}
+.shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) h1{font-size:clamp(49px,5.6vw,89px)}
+html:lang(en) .shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) h1{font-size:clamp(42px,4.8vw,76px);max-width:47vw}
+.shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) .info p{max-width:min(38vw,490px)}
+@media(min-width:1200px){.library .tiles:has([data-id="ashen-couriers"]){grid-template-columns:repeat(4,minmax(0,1fr));gap:1.75vw}}
+@media(max-width:740px){
+ .shelf .art img[src="/ashen-couriers/shroud.webp"]{object-position:81% 0;transform:translateY(-9%)}
+ .shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) .art:after{background:linear-gradient(0deg,#0e0d0c 13%,#0c0d0fbf 43%,transparent 80%)}
+ .shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) h1{font-size:min(12.3vw,61px)}
+ html:lang(en) .shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) h1{max-width:none;font-size:min(8.6vw,48px)}
+ .shelf:has(img.current[src="/ashen-couriers/shroud.webp"]) .info p{max-width:min(78vw,340px)}
+}

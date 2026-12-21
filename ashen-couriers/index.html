@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
+<script>document.documentElement.dataset.langPending=""</script>
+<script src="/ggb-lang.js?v=1"></script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="courier-server" content="https://cloud-couriers-duo.glitteringlatch32.chatgpt.site">
+<meta name="theme-color" content="#101215">
+<meta name="description" content="两名重甲信使，穿过灰雾中的古城。与好友用六位联机码共同启程。">
+<title>灰烬信使 · Ashen Couriers | Good Game Boy</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="./game.css">
+<link rel="preconnect" href="https://cloud-couriers-duo.glitteringlatch32.chatgpt.site" crossorigin>
+<link rel="preload" href="./shroud.webp" as="image">
+<link rel="modulepreload" href="./game.js">
+</head>
+<body>
+<main id="root" data-mode="home"><div id="cover"><div class="paint"></div>
+<div id="glints"></div>
+<a class="ggb" href="/" aria-label="返回 GGB 首页"><svg viewBox="0 0 138 41" fill="currentColor"><path d="M10 5h22l-2 8H14l-5 15h12l1-4h-7l2-7h16l-5 18H4q-5 0-3-7L7 9ZM44 5h22l-2 8H48l-5 15h12l1-4h-7l2-7h16l-5 18H38q-5 0-3-7l6-19ZM74 5h24q6 0 5 6l-1 4q-1 4-5 5 3 1 2 5l-2 6q-1 4-6 4H66Zm6 7-1 5h13l1-5Zm-3 11-1 5h13l1-5Z" fill-rule="evenodd"></path><path d="M108 8h27l-8 7h-21Zm-3 11h18l-6 6h-14Zm-3 10h12l-6 5h-7Z"></path></svg><span>返回大厅</span></a><div class="homeblock"><h1><img src="./ashen.svg" alt="灰烬信使 Ashen Couriers" draggable="false"/></h1><div class="choices"><button class="big yellow" id="host"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.45"><path d="M4 18 18 4l3-1-1 4L6 20M16 3l5 5M5 14l5 5M3 21l3-3M3 3l4 1 5 5m-3 3L4 7Zm11 11 4 4m-6-2 4 4m1-7-6 6M20 20l1 1"></path></g></svg><span>创建房间</span></button><button class="big white" id="join"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.55"><path d="M3 21h18M5 20V9q1-5 7-7 6 2 7 7v11M8 20V10q0-4 4-5 4 1 4 5v10M12 8v9M9.5 12l2.5-2 2.5 2-2.5 3Z"></path></g></svg><span>输入联机码</span></button><button id="restore" hidden="">回到上次房间</button></div>
+</div>
+<div class="bottomline"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="7" r="3" fill="currentColor"></circle><path d="M2 20v-1a6 6 0 0 1 12 0v1Z" fill="currentColor"></path><path d="M15 4a3.5 3.5 0 0 1 0 7m2 3q5 .75 5 6h-4"></path></svg>在线双人合作<span></span> <button id="helpbottom"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10c3.5 0 5 10 5 10q0 4-4 2l-3-3H9l-3 3q-4 2-4-2S3.5 6 7 6Z"></path><path d="M5.7 10.6h4.4m-2.2-2.2v4.4M16 11.8h.1m2-2h.1"></path></svg>操作指南</button><span></span><button id="trial">试跑首关</button></div>
+</div>
+<section id="field" hidden=""><div id="vista"></div>
+<canvas id="play" aria-label="3D 双人合作关卡"></canvas><canvas id="veil" aria-hidden="true"></canvas><div id="overlay"><div class="nameplate ember" id="name0"></div>
+<div class="nameplate frost" id="name1"></div>
+<div class="marker ember" id="pad0"></div>
+<div class="marker frost" id="pad1"></div>
+<div id="mailtarget"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><g stroke-width="1.5"><path d="M12 1 4 12l8 11 8-11Z"></path><path fill="currentColor" d="m12 8-2 4 2 4 2-4Z"></path></g></svg></div>
+<div id="flytarget"></div>
+<div id="flash"></div>
+</div>
+<div id="stage"><b id="number"></b><div><strong id="area"></strong><span id="letters"></span></div>
+</div>
+<div id="objective"></div>
+<div id="room"><div class="wait"><i></i>等待好友加入</div>
+<button id="codecopy">联机码 <strong id="code"></strong><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M14 4H5v11"></path></svg></button><button class="invite" id="share">复制邀请链接</button></div>
+<div id="status"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19v-2m5 2v-6m5 6V9m5 10V5" stroke-width="3.2"></path></svg><span id="latency"></span></div>
+<button id="swap" hidden="">切换角色</button><div id="message"></div>
+<div class="touch" id="touch"><div id="joystick"><div id="nub"></div>
+</div>
+<button id="ping" aria-label="呼叫队友"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4m1 1c8-6 6 5 14 0v10c-8 5-6-6-14 0" fill="currentColor"></path></svg></button><button id="power"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-12h-7Z" fill="currentColor"></path></svg><span id="powertxt">冲刺</span></button><button id="jump"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l7-8 7 8M12 5v12M5 20h14"></path></svg><span id="jumptxt">跳跃</span></button></div>
+<div id="keys"></div>
+</section><nav><button id="help" class="round" aria-label="玩法说明"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8a4 4 0 1 1 6 3.5c-1 .7-2 .8-2 3"></path><circle cx="12" cy="18.5" r=".6" fill="currentColor"></circle></svg></button><button id="sound" class="round" aria-label="切换声音"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"></path><path d="M16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"></path></svg><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"></path><path d="m16 9 6 6m0-6-6 6"></path></svg></button><button id="expand" class="round" aria-label="切换全屏"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"></path></svg></button><button id="menu" class="round" aria-label="游戏菜单" hidden=""><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h14"></path></svg></button></nav><div id="curtain" hidden=""><div class="card" role="dialog" aria-modal="true" aria-labelledby="title"><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"></path></svg></button><h2 id="title"></h2><div id="content"></div>
+</div>
+</div>
+<div id="toast" role="status" hidden=""></div>
+<div id="error" hidden="">载入中断，请刷新页面重试</div>
+</main>
+<script>
+GGB.start({
+ "灰烬信使 · Ashen Couriers | Good Game Boy": "Ashen Couriers | Good Game Boy",
+ "两名重甲信使，穿过灰雾中的古城。与好友用六位联机码共同启程。": "Explore six chapters together as two armored couriers. Start with a six-character room code.",
+ "灰烬信使 Ashen Couriers": "Ashen Couriers",
+ "返回 GGB 首页": "Back to Good Game Boy",
+ "返回大厅": "Arcade",
+ "创建房间": "Create room",
+ "输入联机码": "Join by code",
+ "回到上次房间": "Resume game",
+ "在线双人合作": "Online co-op",
+ "操作指南": "Controls",
+ "试跑首关": "Try chapter 1",
+ "3D 双人合作关卡": "3D co-op adventure",
+ "等待好友加入": "Waiting for friend",
+ "联机码": "Room code",
+ "复制邀请链接": "Copy invite link",
+ "切换角色": "Switch hero",
+ "呼叫队友": "Ping partner",
+ "冲刺": "Dash",
+ "跳跃": "Jump",
+ "玩法说明": "How to play",
+ "切换声音": "Toggle sound",
+ "切换全屏": "Toggle fullscreen",
+ "游戏菜单": "Game menu",
+ "关闭": "Close",
+ "载入中断，请刷新页面重试": "The game failed to load. Refresh to try again.",
+ "横屏游玩视野更宽，可添加到主屏幕打开": "Rotate to landscape for a wider view.",
+ "当前浏览器不支持全屏，请横屏游玩": "Full screen is unavailable. Try landscape mode.",
+ "已回到落脚点": "Checkpoint restored",
+ "双人操作指南": "Playing together",
+ "一人创建房间，把六位联机码发给朋友。另一人加入后，两位信使自动出发。": "Create a room and send the six-character code to a friend. The journey begins when they join.",
+ "烬卫 · 房主": "Ember · Host",
+ "跳起后按 E 冲刺跨过宽沟，负责金色日印。": "Jump and press E to dash over wide gaps. Stand on the gold sun seal.",
+ "霜卫 · 队友": "Frost · Guest",
+ "空中再跳一次，或按 E 高跳，负责蓝色月印。": "Jump twice or press E for a high jump. Stand on the blue moon seal.",
+ "WASD 或方向键移动，空格跳跃，F 呼叫，R 回到落脚点。手机横屏用摇杆和右侧按键。": "Move with WASD or the arrow keys. Press Space to jump, F to ping and R to respawn. On mobile, rotate to landscape and use the stick and buttons.",
+ "两人到祭坛旁会合。残印可以顺路收集。最后一程共同驾驶翼艇。": "Meet at the altar. Collect sigils along the way. Pilot the winged craft together on the last leg.",
+ "知道了": "Got it",
+ "首关试跑": "Chapter 1 practice",
+ "点切换按钮或按 Q 操作另一人。让烬卫和霜卫分别站上日印和月印，一起通过吊桥。": "Tap Switch or press Q to swap heroes. Put Ember on the sun seal and Frost on the moon seal. Cross the bridge together.",
+ "继续试跑": "Resume practice",
+ "返回主菜单": "Main menu",
+ "旅程菜单": "Journey menu",
+ "霜卫": "Frost",
+ "烬卫": "Ember",
+ "联机世界仍在运行": "Your online game is still running.",
+ "继续游戏": "Resume",
+ "回到落脚点": "Respawn",
+ "离开房间": "Leave room",
+ "回到本关起点": "Restart from the chapter entrance",
+ "确认离开？": "Leave the room?",
+ "离开后，队友可邀请其他玩家加入。": "Your partner can invite someone else if you leave.",
+ "你是房主。离开后本次旅程将结束，房间会关闭。": "You are the host. Leaving will close the room and end the journey for both players.",
+ "留在房间": "Stay",
+ "确认离开": "Leave room",
+ "信已送达": "Letter delivered",
+ "第六道封印碎裂，王城终于听见了回音。": "The sixth seal breaks. An echo stirs the capital.",
+ "共寻回": "Sigils found",
+ "枚残印": "",
+ "“钟声停了三百年。你们的信，终于到了。”": "“Three centuries of silence. At last, your letter is here.”",
+ "等待房主开启下一次旅程": "Waiting for the host to start again.",
+ "再度启程": "Play again",
+ "等队友重新加入后再出发": "Wait for your partner to rejoin.",
+ "回到房间": "Resume room",
+ "加入房间": "Join room",
+ "输入朋友发来的六位联机码": "Enter the six-character code from your friend.",
+ "六位联机码": "Six-character room code",
+ "进入房间": "Join room",
+ "联机码由六位字母或数字组成": "Enter six letters or digits from 2 to 9.",
+ "复制给朋友": "Invite a friend",
+ "长按或选中下方内容复制": "Press and hold or select the text to copy.",
+ "邀请内容": "Invitation",
+ "完成": "Done",
+ "邀请链接已复制": "Invite link copied",
+ "联机码已复制": "Room code copied",
+ "服务器暂时不可用": "Server unavailable. Try again shortly.",
+ "网络连接中断，请稍后再试": "Connection lost. Try again in a moment.",
+ "创建中…": "Creating…",
+ "连接中…": "Connecting…",
+ "无法载入游戏，请刷新重试": "Refresh to load the game again.",
+ "首关加载失败，请刷新页面重试": "Refresh to load practice mode.",
+ "切换到": "Switch to ",
+ "高跳": "Leap",
+ "移动": "Move",
+ "空格": "Space",
+ "复位": "Reset",
+ "试跑　·　当前操控": "Practice · Playing as ",
+ "呼叫": "Ping",
+ "升降": "Up / down",
+ "左右": "Steer",
+ "·　你是": "· Playing as ",
+ "等待时可以自由练习，好友加入后自动出发": "Practice here until your friend joins.",
+ "击碎封印": "Seals broken",
+ "封印已解开": "Seals unlocked",
+ "自由练习": "Practice",
+ "队友在呼叫你": "Your partner is calling.",
+ "队友连接中断，等待重连…": "Partner disconnected. Waiting for them to rejoin…",
+ "队友已回来": "Partner reconnected",
+ "等待队友重连": "Reconnecting partner",
+ "已恢复连接": "Reconnected",
+ "正在重连…": "Reconnecting…",
+ "首关已通过": "Chapter complete",
+ "寻回": "Sigils found",
+ "枚残印。邀请朋友，联机继续六关旅程。": "sigils. Invite a friend to play all six chapters.",
+ "霜卫控制升降": "Frost steers up and down",
+ "烬卫控制左右": "Ember steers left and right",
+ "，对准虚线圆穿过金环": " · Aim for the ring ",
+ "来这里！": "Over here!",
+ "我 ·": "Me ·",
+ "烬卫左右移动，霜卫控制升降，穿过金环": "Ember steers left and right. Frost steers up and down.",
+ "霜卫用二段跳登上月印高台，为烬卫放下踏板": "Frost, double jump to the moon seal to lower the steps.",
+ "跳过旋刃，烬卫冲过宽沟踩亮金色日印": "Jump over the blade. Ember, dash to the sun seal.",
+ "烬卫别离开！霜卫过桥踩蓝色月印，固定吊桥": "Ember, stay put. Frost, cross to the blue seal.",
+ "留在封印上，等队友踩亮另一边": "Stay on your seal until your partner reaches theirs.",
+ "一人已到达，等队友一起投信": "Wait for your partner at the altar.",
+ "传信中…": "Delivering…",
+ "地板闪红时跳起避雷，乘移动平台抵达祭坛": "Jump when the floor flashes red. Ride the platform to the altar.",
+ "在空中避开旋刃，到祭坛旁会合": "Clear the blades and meet at the altar.",
+ "跳过断崖，两人一起到祭坛旁投信": "Cross the gaps and meet at the altar.",
+ "守夜庭院": "Vigil Court",
+ "跑一跑，试试跳跃和专属技能": "Practice moving, jumping and using your skill.",
+ "断钟回廊": "Fallen Bells",
+ "同时站上各自的日印和月印，升起吊桥": "Stand on both seals to raise the bridge.",
+ "余火深渊": "Ember Rift",
+ "烬卫朝右跳起再冲刺，踩下金色日印召来浮台": "Ember, jump and dash right to the sun seal.",
+ "沉降钟楼": "Bell Tower",
+ "霜卫先用二段跳登上高台，给烬卫开升降梯": "Frost, double jump onto the ledge to start the lift.",
+ "雷鸣长堤": "Storm Walk",
+ "烬卫留在金色日印上，帮霜卫维持吊桥": "Ember, hold the sun seal while Frost crosses.",
+ "双月圣堂": "Twin Moons",
+ "烬卫走近处的金色石道，霜卫走远处的银蓝石道": "Ember takes the gold path. Frost takes the blue path.",
+ "日蚀之门": "Eclipse Gate",
+ "烬卫控制左右，霜卫控制升降。一起穿过金环，击碎日蚀封印": "Ember steers. Frost controls height. Fly through the rings.",
+ "房间已关闭或过期，请重新创建": "The room has closed or expired. Create a new one.",
+ "房间已满，请核对联机码": "This room is full. Check the code.",
+ "请求无效": "Invalid request.",
+ "消息太长": "Message too long.",
+ "服务暂时不可用": "Server unavailable. Try again shortly.",
+ "请重新打开游戏": "Please reopen the game.",
+ "请重新创建房间": "Please create a new room.",
+ "请输入六位联机码": "Enter a six-character code.",
+ "找不到房间，请核对联机码": "Room not found. Check the code.",
+ "座位已失效，请重新加入": "Your seat has expired. Join again.",
+ "房间已满，最多两人": "Both seats are taken.",
+ "房主已离线，请稍后再试": "The host is offline. Try again later.",
+ "状态无效": "Invalid state.",
+ "坐标无效": "Invalid position.",
+ "联机暂时中断": "Connection interrupted.",
+ "\u003cp>一人创建房间，把六位联机码发给朋友。另一人加入后，两位信使自动出发。\u003c/p>": "\u003cp>Create a room and send the six-character code to a friend. The journey begins when they join.\u003c/p>",
+ "\u003cp class=\"callout\">\u003cb>烬卫 · 房主\u003c/b>　跳起后按 E 冲刺跨过宽沟，负责金色日印。\u003c/p>": "\u003cp class=\"callout\">\u003cb>Ember · Host\u003c/b>　Jump and press E to dash over wide gaps. Stand on the gold sun seal.\u003c/p>",
+ "\u003cp class=\"callout blue\">\u003cb>霜卫 · 队友\u003c/b>　空中再跳一次，或按 E 高跳，负责蓝色月印。\u003c/p>": "\u003cp class=\"callout blue\">\u003cb>Frost · Guest\u003c/b>　Jump twice or press E for a high jump. Stand on the blue moon seal.\u003c/p>",
+ "\u003cp>WASD 或方向键移动，空格跳跃，F 呼叫，R 回到落脚点。手机横屏用摇杆和右侧按键。\u003c/p>": "\u003cp>Move with WASD or the arrow keys. Press Space to jump, F to ping and R to respawn. On mobile, rotate to landscape and use the stick and buttons.\u003c/p>",
+ "\u003cp>两人到祭坛旁会合。残印可以顺路收集。最后一程共同驾驶翼艇。\u003c/p>": "\u003cp>Meet at the altar. Collect sigils along the way. Pilot the winged craft together on the last leg.\u003c/p>",
+ "\u003cbutton class=\"big yellow\" id=\"got\">知道了\u003c/button>": "\u003cbutton class=\"big yellow\" id=\"got\">Got it\u003c/button>",
+ "\u003cp>点切换按钮或按 Q 操作另一人。让烬卫和霜卫分别站上日印和月印，一起通过吊桥。\u003c/p>\u003cbutton class=\"big yellow\" id=\"back\">继续试跑\u003c/button>\u003cbutton class=\"big white\" id=\"detail\">操作指南\u003c/button>\u003cbutton class=\"link\" id=\"leave\">返回主菜单\u003c/button>": "\u003cp>Tap Switch or press Q to swap heroes. Put Ember on the sun seal and Frost on the moon seal. Cross the bridge together.\u003c/p>\u003cbutton class=\"big yellow\" id=\"back\">Resume practice\u003c/button>\u003cbutton class=\"big white\" id=\"detail\">Controls\u003c/button>\u003cbutton class=\"link\" id=\"leave\">Main menu\u003c/button>",
+ "\u003cp>联机码　\u003cb>": "\u003cp>Room code　\u003cb>",
+ "\u003cp>联机世界仍在运行\u003c/p>\u003cbutton class=\"big yellow\" id=\"back\">继续游戏\u003c/button>": "\u003cp>Your online game is still running.\u003c/p>\u003cbutton class=\"big yellow\" id=\"back\">Resume\u003c/button>",
+ "\u003cbutton class=\"big white\" id=\"invite2\">复制邀请链接\u003c/button>": "\u003cbutton class=\"big white\" id=\"invite2\">Copy invite link\u003c/button>",
+ "\u003cbutton class=\"big white\" id=\"checkpoint\">回到落脚点\u003c/button>": "\u003cbutton class=\"big white\" id=\"checkpoint\">Respawn\u003c/button>",
+ "\u003cbutton class=\"link\" id=\"detail\">操作指南\u003c/button>　　 \u003cbutton class=\"link danger\" id=\"leave\">离开房间\u003c/button>": "\u003cbutton class=\"link\" id=\"detail\">Controls\u003c/button>　　 \u003cbutton class=\"link danger\" id=\"leave\">Leave room\u003c/button>",
+ "\u003c/p>\u003cbutton class=\"big yellow\" id=\"stay\">留在房间\u003c/button>\u003cbutton class=\"link danger\" id=\"quit\">确认离开\u003c/button>": "\u003c/p>\u003cbutton class=\"big yellow\" id=\"stay\">Stay\u003c/button>\u003cbutton class=\"link danger\" id=\"quit\">Leave room\u003c/button>",
+ "\u003cp>第六道封印碎裂，王城终于听见了回音。\u003c/p>\u003cp class=\"callout blue\" style=\"text-align:center\">共寻回 ": "\u003cp>The sixth seal breaks. An echo stirs the capital.\u003c/p>\u003cp class=\"callout blue\" style=\"text-align:center\">Sigils found ",
+ " / 18 枚残印\u003c/p>": " / 18 \u003c/p>",
+ "\u003cp>“钟声停了三百年。你们的信，终于到了。”\u003c/p>": "\u003cp>“Three centuries of silence. At last, your letter is here.”\u003c/p>",
+ "\u003cp>等待房主开启下一次旅程\u003c/p>": "\u003cp>Waiting for the host to start again.\u003c/p>",
+ "\u003cbutton class=\"big yellow\" id=\"again\">再度启程\u003c/button>": "\u003cbutton class=\"big yellow\" id=\"again\">Play again\u003c/button>",
+ "\u003cbutton class=\"link\" id=\"done\">返回主菜单\u003c/button>": "\u003cbutton class=\"link\" id=\"done\">Main menu\u003c/button>",
+ "回到房间  ": "Resume room  ",
+ "\u003cform id=\"entry\">\u003cp>输入朋友发来的六位联机码\u003c/p>\u003cinput type=\"text\" id=\"entrycode\" placeholder=\"ABC234\" aria-label=\"六位联机码\" required autoCapitalize=\"characters\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"12\">\u003cp id=\"reason\" role=\"alert\" class=\"danger\" hidden>\u003c/p>\u003cbutton id=\"connect\" type=\"submit\" class=\"big yellow\">进入房间\u003c/button>\u003c/form>": "\u003cform id=\"entry\">\u003cp>Enter the six-character code from your friend.\u003c/p>\u003cinput type=\"text\" id=\"entrycode\" placeholder=\"ABC234\" aria-label=\"Six-character room code\" required autoCapitalize=\"characters\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"12\">\u003cp id=\"reason\" role=\"alert\" class=\"danger\" hidden>\u003c/p>\u003cbutton id=\"connect\" type=\"submit\" class=\"big yellow\">Join room\u003c/button>\u003c/form>",
+ "\u003cp>长按或选中下方内容复制\u003c/p>\u003cinput aria-label=\"邀请内容\" id=\"manualcopy\" readonly>\u003cbutton class=\"big yellow\" id=\"copied\">完成\u003c/button>": "\u003cp>Press and hold or select the text to copy.\u003c/p>\u003cinput aria-label=\"Invitation\" id=\"manualcopy\" readonly>\u003cbutton class=\"big yellow\" id=\"copied\">Done\u003c/button>",
+ "\u003ckbd>Q\u003c/kbd>切换到": "\u003ckbd>Q\u003c/kbd>Switch to ",
+ "\u003ckbd>WASD\u003c/kbd>移动 \u003ckbd>空格\u003c/kbd>跳跃 \u003ckbd>E\u003c/kbd>": "\u003ckbd>WASD\u003c/kbd>Move \u003ckbd>Space\u003c/kbd>Jump \u003ckbd>E\u003c/kbd>",
+ " \u003ckbd>R\u003c/kbd>复位": " \u003ckbd>R\u003c/kbd>Reset",
+ "\u003ckbd>W S\u003c/kbd>升降": "\u003ckbd>W S\u003c/kbd>Up / down",
+ "\u003ckbd>A D\u003c/kbd>左右": "\u003ckbd>A D\u003c/kbd>Steer",
+ "\u003ckbd>F\u003c/kbd>呼叫": "\u003ckbd>F\u003c/kbd>Ping",
+ " \u003ckbd>F\u003c/kbd>呼叫 \u003ckbd>R\u003c/kbd>复位": " \u003ckbd>F\u003c/kbd>Ping \u003ckbd>R\u003c/kbd>Reset",
+ "信已送达　": "Letter delivered　",
+ "　·　你是": "　· Playing as ",
+ "击碎封印　": "Seals broken　",
+ "\u003cp>寻回 ": "\u003cp>Sigils found ",
+ " / 3 枚残印。邀请朋友，联机继续六关旅程。\u003c/p>\u003cbutton class=\"big yellow\" id=\"home\">返回主菜单\u003c/button>": " / 3 sigils. Invite a friend to play all six chapters.\u003c/p>\u003cbutton class=\"big yellow\" id=\"home\">Main menu\u003c/button>",
+ "，对准虚线圆穿过金环　": " · Aim for the ring 　",
+ "我 · ": "Me · "
+},()=>import("./game.js").catch(()=>{document.getElementById("error").hidden=false}));
+</script>
+</body></html>

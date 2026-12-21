@@ -8,13 +8,13 @@
 
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1014">
-<meta name="description" content="Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。">
+<meta name="description" content="Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。">
 <title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
 <link rel="icon" href="ggb.svg">
 <link rel="preload" href="eclipsefall/dusk.webp" as="image" fetchpriority="high">
 <link rel="preload" href="display.woff" as="font" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=eclipse1">
+<link rel="stylesheet" href="arcade.css?v=ashen1">
 </head>
 <body>
 <svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -41,6 +41,7 @@
 <section class="shelf" aria-label="精选游戏" aria-roledescription="轮播" tabindex="0">
 <div class="art">
 <img src="/eclipsefall/dusk.webp" alt="" fetchpriority="high" class="current">
+<img src="/ashen-couriers/shroud.webp" alt="" decoding="async">
 <img src="/iron-vow/key.webp" alt="" decoding="async">
 <img src="/orbit-feast/cover.jpg" alt="" decoding="async">
 <img src="/rushline/duo.webp" alt="" decoding="async">
@@ -58,18 +59,24 @@
 </div>
 </div>
 <div class="steps">
-<div class="dots"><button aria-label="展示葬日" aria-pressed="true"></button><button aria-label="展示刃契" aria-pressed="false"></button><button aria-label="展示黑洞大作战" aria-pressed="false"></button><button aria-label="展示疾影" aria-pressed="false"></button><button aria-label="展示极寒余火" aria-pressed="false"></button><button aria-label="展示烬刃" aria-pressed="false"></button></div>
+<div class="dots"><button aria-label="展示葬日" aria-pressed="true"></button><button aria-label="展示灰烬信使" aria-pressed="false"></button><button aria-label="展示刃契" aria-pressed="false"></button><button aria-label="展示黑洞大作战" aria-pressed="false"></button><button aria-label="展示疾影" aria-pressed="false"></button><button aria-label="展示极寒余火" aria-pressed="false"></button><button aria-label="展示烬刃" aria-pressed="false"></button></div>
 <div class="arrows"><button id="prev" aria-label="上一个游戏"><svg><use href="#right"/></svg></button><button id="next" aria-label="下一个游戏"><svg><use href="#right"/></svg></button></div>
 </div>
 </section>
 <section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total">06</span></div>
+<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total">07</span></div>
 <div class="tiles">
 <article data-id="eclipsefall"><a href="/eclipsefall/">
 <div class="pic"><img alt="" src="/eclipsefall/dusk.webp"></div>
 <div class="text"><h3>葬日</h3><p>3D 动作 RPG <b>·</b> 单人冒险</p></div>
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏葬日" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="ashen-couriers"><a href="/ashen-couriers/">
+<div class="pic"><img alt="" src="/ashen-couriers/shroud.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>灰烬信使</h3><p>3D 冒险 <b>·</b> 双人合作</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏灰烬信使" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
 <article data-id="iron-vow"><a href="/iron-vow/">
 <div class="pic"><img alt="" src="/iron-vow/key.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
@@ -108,6 +115,12 @@
 </main>
 <script>
 GGB.start({
+ "灰烬信使": "Ashen Couriers",
+ "展示灰烬信使": "Show Ashen Couriers",
+ "收藏灰烬信使": "Save Ashen Couriers",
+ "3D 冒险": "3D adventure",
+ "双人合作": "2P co-op",
+ "一人冲刺，一人凌空再跳。点亮日月双印，穿过灰雾中的王城。": "Dash and double jump across the ruined capital. Light both seals to raise the bridge.",
  "葬日": "Eclipsefall",
  "展示葬日": "Show Eclipsefall",
  "收藏葬日": "Save Eclipsefall",
@@ -132,7 +145,7 @@ GGB.start({
  "取消收藏": "Unsave ",
  "收藏": "Save ",
  "当前浏览器只允许临时收藏": "Bookmarks are only available for this session.",
- "Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。": "Play Eclipsefall, Iron Vow, Orbit Feast, Rushline, Frostfire and Emberblade in the Good Game Boy browser arcade.",
+ "Good Game Boy 网页游戏大厅。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，或是闯过《烬刃》的五境。": "Play Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Rushline, Frostfire and Emberblade in the Good Game Boy browser arcade.",
  "Good Game Boy · 游戏大厅": "Good Game Boy · Arcade",
  "主导航": "Main navigation",
  "游戏大厅": "Arcade",
@@ -170,6 +183,6 @@ GGB.start({
  "还没有收藏的游戏": "No saved games yet",
  "点封面上的书签，就能在这台设备上收藏游戏。": "Tap the bookmark on a game to save it on this device.",
  "去游戏大厅": "Browse games"
-}, () => import('./arcade.js?v=eclipse1'));
+}, () => import('./arcade.js?v=ashen1'));
 </script>
 </body></html>
