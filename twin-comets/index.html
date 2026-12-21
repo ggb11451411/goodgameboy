@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/ggb-touch.js" data-game></script>
+<meta name="theme-color" content="#080c11"><meta name="description" content="驾驶蓝翼和赤翼，拦截敌机、搭救僚机、保护运输舰，挑战六片星域的指挥舰。双人远程联机，六位房间码。"><link rel="canonical" href="https://goodgameboy.com/twin-comets/"><meta property="og:image" content="https://goodgameboy.com/twin-comets/cover.webp"><script src="/ggb-lang.js?v=2"></script><title>双星突围 · Twin Comets | Good Game Boy</title>
+<link rel="preload" href="cover.webp" as="image">
+<link rel="stylesheet" href="/duet/game.css">
+<script>if(location.hostname==='goodgameboy.com'){const s=document.createElement('script');s.src='/ggb-stats.js';s.dataset.page='twin-comets';s.dataset.label='双星突围';document.head.append(s)}</script>
+</head><body class="twin-comets" style="--accent:#6ce9fa;--art:url('/twin-comets/cover.webp')">
+<div id="poster"></div>
+<header><a id="home" href="https://goodgameboy.com/#games"><b>GGB</b><span></span></a><div id="link"></div><nav><button id="lang"></button><button id="sound"></button><button id="menu" hidden></button></nav></header>
+<main id="lobby"></main><main id="play" hidden><div id="stage"></div><div id="board"></div><aside id="side"></aside></main>
+<div id="layer" hidden><section id="modal"></section></div><div id="toast" role="status"></div>
+<script type="module">import {boot} from '/duet/core.js';import * as game from './game.js';GGB.start({},()=>boot(game))</script>
+</body></html>

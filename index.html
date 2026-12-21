@@ -14,7 +14,7 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"Good Game Boy","alternateName":["GoodGameBoy","GGB"],"url":"https://goodgameboy.com/"}
 </script>
 <meta name="theme-color" content="#0e1014">
-<meta name="description" content="Good Game Boy 网页游戏大厅。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《汉堡街角》开分店，在《潮汐渔港》出海捕鱼，在《月光药铺》调配药水，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。">
+<meta name="description" content="Good Game Boy 网页游戏大厅。和好友双机突围、破译零点密电、夺回鸦堡。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《汉堡街角》开分店，在《潮汐渔港》出海捕鱼，在《月光药铺》调配药水，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。">
 <title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
 <link rel="icon" href="ggb.svg">
@@ -66,7 +66,7 @@
 </div>
 </section>
 <section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">18</span>
+<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">21</span>
 <div class="filters" role="group" aria-label="按游玩方式筛选">
 <button data-filter="all" aria-pressed="true">全部</button>
 <button data-filter="solo" aria-pressed="false">单机</button>
@@ -162,8 +162,27 @@
 </div>
 </section>
 <section class="gameGroup" data-mode="online" aria-labelledby="onlineTitle">
-<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>4</span></div>
+<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>7</span></div>
 <div class="tiles">
+<article data-id="twin-comets"><a href="/twin-comets/">
+<div class="pic"><img alt="" loading="lazy" src="/twin-comets/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>双星突围</h3><p>双机弹幕 <b>·</b> 24 关</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏双星突围" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="zero-hour"><a href="/zero-hour/">
+<div class="pic"><img alt="" loading="lazy" src="/zero-hour/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>零点密电</h3><p>谍报解谜 <b>·</b> 30 份卷宗</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏零点密电" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="ravenhold"><a href="/ravenhold/">
+<div class="pic"><img alt="" loading="lazy" src="/ravenhold/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
+<div class="text"><h3>鸦堡</h3><p>双人战棋 <b>·</b> 30 场战斗</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏鸦堡" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+
 <article data-id="canal-guilds"><a href="/canal-guilds/">
 <div class="pic"><img alt="" src="/canal-guilds/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
 <div class="text"><h3>江南行商</h3><p>德式桌游 <b>·</b> 联机 / 单机</p></div>
@@ -196,6 +215,7 @@
 </main>
 <script>
 GGB.start({
+ "双星突围":"Twin Comets","收藏双星突围":"Save Twin Comets","双机弹幕":"Co-op shooter","24 关":"24 sorties","零点密电":"Zero Hour","收藏零点密电":"Save Zero Hour","谍报解谜":"Spy puzzles","30 份卷宗":"30 cases","鸦堡":"Ravenhold","收藏鸦堡":"Save Ravenhold","双人战棋":"Co-op tactics","30 场战斗":"30 battles",
  "月光药铺":"Moonbrew","种植炼金":"Alchemy","21 张配方":"21 recipes","收藏月光药铺":"Save Moonbrew",
  "潮汐渔港":"Tideport","捕鱼经营":"Fishing sim","双港交易":"Port trade","收藏潮汐渔港":"Save Tideport",
  "汉堡街角":"Burger Corner","餐厅经营":"Diner sim","六家分店":"6 diners","收藏汉堡街角":"Save Burger Corner",
@@ -269,7 +289,7 @@ GGB.start({
  "取消收藏": "Unsave ",
  "收藏": "Save ",
  "当前浏览器只允许临时收藏": "Bookmarks are only available for this session.",
- "Good Game Boy 网页游戏大厅。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《汉堡街角》开分店，在《潮汐渔港》出海捕鱼，在《月光药铺》调配药水，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。": "Play Drowned Bells, Volt 24, Canal Guilds, Lastlight, Saltbound, Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Burger Corner, Tideport, Moonbrew, Frostfire, Emberblade, Panic Flush and Gas Blast in the Good Game Boy browser arcade.",
+ "Good Game Boy 网页游戏大厅。和好友双机突围、破译零点密电、夺回鸦堡。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《汉堡街角》开分店，在《潮汐渔港》出海捕鱼，在《月光药铺》调配药水，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。": "Play Twin Comets, Zero Hour, Ravenhold, Drowned Bells, Volt 24, Canal Guilds, Lastlight, Saltbound, Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Burger Corner, Tideport, Moonbrew, Frostfire, Emberblade, Panic Flush and Gas Blast in the Good Game Boy browser arcade.",
  "Good Game Boy · 游戏大厅": "Good Game Boy · Arcade",
  "主导航": "Main navigation",
  "游戏大厅": "Arcade",

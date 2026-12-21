@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="/ggb-touch.js" data-game></script>
+<meta name="theme-color" content="#080c11"><meta name="description" content="骑士举盾，弩手标记，两人同时走位，攻克六位首领。双人远程联机，六位房间码。"><link rel="canonical" href="https://goodgameboy.com/ravenhold/"><meta property="og:image" content="https://goodgameboy.com/ravenhold/cover.webp"><script src="/ggb-lang.js?v=2"></script><title>鸦堡 · Ravenhold | Good Game Boy</title>
+<link rel="preload" href="cover.webp" as="image">
+<link rel="stylesheet" href="/duet/game.css">
+<script>if(location.hostname==='goodgameboy.com'){const s=document.createElement('script');s.src='/ggb-stats.js';s.dataset.page='ravenhold';s.dataset.label='鸦堡';document.head.append(s)}</script>
+</head><body class="ravenhold" style="--accent:#e8c489;--art:url('/ravenhold/cover.webp')">
+<div id="poster"></div>
+<header><a id="home" href="https://goodgameboy.com/#games"><b>GGB</b><span></span></a><div id="link"></div><nav><button id="lang"></button><button id="sound"></button><button id="menu" hidden></button></nav></header>
+<main id="lobby"></main><main id="play" hidden><div id="stage"></div><div id="board"></div><aside id="side"></aside></main>
+<div id="layer" hidden><section id="modal"></section></div><div id="toast" role="status"></div>
+<script type="module">import {boot} from '/duet/core.js';import * as game from './game.js';GGB.start({},()=>boot(game))</script>
+</body></html>
