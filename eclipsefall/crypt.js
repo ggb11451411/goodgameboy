@@ -15,7 +15,7 @@ export function wetStone(tex){
  n.wrapS=n.wrapT=T.RepeatWrapping;n.generateMipmaps=true;n.magFilter=T.LinearFilter;n.minFilter=T.LinearMipMapLinearFilter;n.flipY=true;n.needsUpdate=true
  return n
 }
-export function crypt(scene,zone,tex,norm,rects){
+export function crypt(scene,zone,tex,norm,M,more=[]){
  const lights=[],lamps=[],faces=[],tints=[],coords=[]
  let seed=83
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -80,8 +80,8 @@ export function crypt(scene,zone,tex,norm,rects){
    for(let i=0;i<3;i++)cub(x,y-.32+i*.08,z,.18+i*.075,.078,.18+i*.075,i===1?brass:iron)
    lamps.push(new T.Vector3(x,y,z))
  }
- function brazier(x,z){
-   const base=new T.Group();base.position.set(x,0,z);scene.add(base)
+ function brazier(x,z,y=0){
+   const base=new T.Group();base.position.set(x,y,z);scene.add(base)
    const add=(geo,y,c,lit=true)=>{
      const m=new T.Mesh(geo,lit?new T.MeshStandardMaterial({color:c,roughness:.42,metalness:.32}):new T.MeshBasicMaterial({color:c}));m.position.y=y;base.add(m);return m
    }
@@ -92,7 +92,7 @@ export function crypt(scene,zone,tex,norm,rects){
      const m=add(new T.BoxGeometry(w,h,.065),y,c);sword.add(m)
    }
    part(.12,1.42,1.1,0xc3ced9);part(.61,.07,1.81,0xc7964e);part(.059,.44,2.03,0x583727);part(.098,.11,2.28,0xe6ae52)
-   let v=new T.Vector3(x,.94,z);v.hearth=true;lamps.push(v)
+   let v=new T.Vector3(x,y+.94,z);v.hearth=true;v.floor=y;lamps.push(v)
  }
  if(zone===0){
    // Reliquary, barrel-vaulted passage and the outer watch.
@@ -120,24 +120,29 @@ export function crypt(scene,zone,tex,norm,rects){
    halo.position.set(0,2.92,29.65);scene.add(halo)
    for(let i=0;i<19;i++){let a=i*.331;cub(1.27*Math.cos(a),2.8+1.27*Math.sin(a),29.6,.06,.24,.1,brass)}
  }
- for(let z of [-38,-104])brazier(-2,z)
- for(let z of [-54,-120])for(let i of [-1,1])for(let j of [-1,1]){
-   const x=i*12.48,b=z+j*8.4
-   cub(x,0,b,.8,2.65,.8,gray);torch(x-i*.42,2.65,b,-i,0)
+ for(const o of M.shrines)if(!o.hearth)brazier(o.x,o.z,o.y)
+ for(const q of M.gates)for(const s of [-1,1]){
+   let x=q.cx+11.65*s,z=q.cz+5*s
+   while(Math.abs(x-q.cx)>4&&!M.tile(x,z,q.layer))x-=s
+   const v=new T.Vector3(x,q.y+2.63,z)
+   const pillar=new T.Mesh(new T.CylinderGeometry(.21,.32,2.38,8),new T.MeshStandardMaterial({color:0x514539}))
+   pillar.position.set(x,q.y+1.19,z);scene.add(pillar);lamps.push(v)
  }
+ if(faces.length){
  const shape=new T.BufferGeometry()
  for(const [k,data,n] of [['position',faces,3],['color',tints,3],['uv',coords,2]])shape.setAttribute(k,new T.Float32BufferAttribute(data,n))
  shape.computeVertexNormals()
  const blocks=new T.Mesh(shape,new T.MeshStandardMaterial({vertexColors:true,roughness:.615,color:0xb5a39a,normalMap:norm,normalScale:new T.Vector2(.55,.55),side:T.DoubleSide}))
  scene.add(blocks)
+ }
  for(let j=0;j<4;j++){let l=new T.PointLight(0xff8833,0,11,1.65);scene.add(l);lights.push(l)}
- const all=[...lamps]
- return (t,x,z)=>{
-   const closed=zone===0&&z>-5&&Math.abs(x)<9
+ const all=[...lamps,...more]
+ return (t,x,z,y)=>{
+   const closed=zone===0&&z>-5&&Math.abs(x)<9||zone===1&&y<10
    scene.userData.interior=closed
-   const cost=o=>(x-o.x)**2+(z-o.z)**2
+   const cost=o=>(x-o.x)**2+(z-o.z)**2+((y+2-o.y)*1.65)**2
    all.sort((a,b)=>cost(a)-cost(b))
-   const near=scene.userData.lamps=all.filter(o=>cost(o)<16*16).slice(0,8)
+   const near=scene.userData.lamps=all.filter(o=>cost(o)<16*16&&Math.abs(y+2-o.y)<3.35).slice(0,8)
    lights.forEach((l,i)=>{
      const v=near[i];if(!v){l.intensity=0;return}
      l.position.copy(v);l.position.y+=Math.sin(t*5+i)*.048

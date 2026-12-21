@@ -1,6 +1,7 @@
+import {atlas as drawAtlas} from './atlas.js?v=depth8'
 const ggbT = globalThis.GGB?.t ?? (text => text);
-import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=steel7'
-import {view} from './view.js?v=steel7'
+import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=depth8'
+import {view} from './view.js?v=depth8'
 import {score,sound,sfx} from './sound.js?v=steel6'
 const $=id=>document.getElementById(id),show=(id,v=true)=>$(id).hidden=!v,txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches
@@ -46,7 +47,7 @@ function home(){
  show('pauseBtn',false);show('atlas',false)
 }
 function help(cancel){
- modal(ggbT('操作指南'),ggbT('<p>击败标有 ◆ 的执印者解开雾门。绕过反锁的铁门，从背后拉闸。金瓮中藏有余烬，斩击或翻滚都能击碎。</p><dl><dt>移动 / 疾跑</dt><dd>WASD / 长按空格或 Shift</dd><dt>视角 / 锁定</dt><dd>鼠标或拖动 / Q</dd><dt>斩击 / 背刺</dt><dd>左键或 J</dd><dt>格挡与弹反</dt><dd>右键或 F</dd><dt>翻滚 / 喝药</dt><dd>轻点空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc 或 P</dd></dl><p>走近敌人身后，出现提示时斩击可背刺。疾跑会惊动敌人。首领需先打满金色架势条，再近身斩击处决。</p><p>轻点翻滚，起手无敌 0.4 秒。翻滚时按斩击接起身攻击。长按翻滚并移动可疾跑，途中按斩击发动跑攻。</p><p>金圈合拢前按防御可弹反，长按格挡。红招必须躲避。触屏右侧拖动视角，疾跑时可滑向斩击。手柄用双摇杆、RB 或 RT 斩击、LB 防御、B 翻滚或疾跑、Y 喝药、A 互动，按右摇杆锁定。</p><p class="desc">死亡后余烬遗落原地，再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
+ modal(ggbT('操作指南'),ggbT('<p>击败标有 ◆ 的执印者解开雾门。地图按楼层显示，点击楼梯可以查看相连楼层。金瓮中藏有余烬，斩击或翻滚都能击碎。</p><dl><dt>移动 / 疾跑</dt><dd>WASD / 长按空格或 Shift</dd><dt>视角 / 锁定</dt><dd>鼠标或拖动 / Q</dd><dt>斩击 / 背刺</dt><dd>左键或 J</dd><dt>格挡与弹反</dt><dd>右键或 F</dd><dt>翻滚 / 喝药</dt><dd>轻点空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc 或 P</dd></dl><p>走近敌人身后，出现提示时斩击可背刺。疾跑会惊动敌人。首领需先打满金色架势条，再近身斩击处决。</p><p>轻点翻滚，起手无敌 0.4 秒。翻滚时按斩击接起身攻击。长按翻滚并移动可疾跑，途中按斩击发动跑攻。</p><p>金圈合拢前按防御可弹反，长按格挡。红招必须躲避。触屏右侧拖动视角，疾跑时可滑向斩击。手柄用双摇杆、RB 或 RT 斩击、LB 防御、B 翻滚或疾跑、Y 喝药、A 互动，按右摇杆锁定。</p><p class="desc">死亡后余烬遗落原地，再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
 }
 function settings(cancel){
  const set=(field)=>()=>{cfg[field]=field==='quality'?(cfg.quality+1)%3:!cfg[field];prefs();sound(cfg.sound);V?.resize();settings(cancel)}
@@ -57,7 +58,7 @@ function settings(cancel){
 }
 function selectWeapon(){
  const choose=i=>()=>{S=fresh();S.weapon=i;start()}
- modal(ggbT('选择初始兵器'),ggbT('<p>钟声停了十二年。你从王城断桥醒来，身上只剩一枚刻着自己名字的葬钉。</p><p class="desc">三种兵器都可在安全时自由切换。</p>'),[...weapons.map((w,i)=>[w[0]+'<small>'+w[1]+'</small>',choose(i),'weapon']),[ggbT('返回'),close]],close)
+ modal(ggbT('选择初始兵器'),ggbT('<p>钟声停了十二年。你从王城地牢醒来，身上只剩一枚刻着自己名字的葬钉。</p><p class="desc">三种兵器都可在安全时自由切换。</p>'),[...weapons.map((w,i)=>[w[0]+'<small>'+w[1]+'</small>',choose(i),'weapon']),[ggbT('返回'),close]],close)
 }
 $('start').onclick=()=>{sound(cfg.sound);if(S)modal(ggbT('重新启程'),ggbT('<p>选择新兵器后会覆盖当前旅程和遗物。</p>'),[[ggbT('选择兵器'),selectWeapon],[ggbT('保留现有存档'),close,'primary']],close);else selectWeapon()}
 $('resume').onclick=()=>{sound(cfg.sound);if(S.ending)credits();else start()}
@@ -101,44 +102,15 @@ function rest(){
  const opts=stats.map((s,i)=>[s+'　·　'+S.level[i]+ggbT(' 级'),S.xp>=cost()?()=>{S.xp-=cost();S.level[i]++;save();g.refill();rest()}:null])
  modal(ggbT('余火'),ggbT('<p class="desc">等级 ')+level()+ggbT('　·　持有 ')+S.xp+ggbT(' 余烬　·　升级需 ')+cost()+ggbT('</p><p>生命与血瓶已补满。重燃会让尚未攻克的区域重置，执印者不会复生。</p>'),[...opts,[ggbT('兵器与遗物'),()=>equip(rest)],[ggbT('重燃并出发'),start,'primary']],start)
 }
-function atlas(cancel=close){
- modal(ggbT('区域地图'),'<p class="desc">'+lands[S.zone][0]+ggbT('　·　北方在上　·　金色标记是当前目标</p><canvas id="plan" width="560" height="420"></canvas><p class="desc">白色为你所在的位置　紫色为遗物　绿色为遗失的余烬</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
- const c=$('plan').getContext('2d'),q=2.31,X=x=>280+x*q,Y=z=>340+z*q
- c.fillStyle='#494234'
- for(const [x,z,w,h] of g.M.rects){
-  const a=X(x-w/2),b=Y(z-h/2)
-  const gradient=c.createLinearGradient(X(-31),0,X(31),0)
-  gradient.addColorStop(0,'#3f5662');gradient.addColorStop(.5,'#625b4b');gradient.addColorStop(1,'#986337')
-  c.fillStyle=gradient;c.fillRect(a,b,w*q,h*q)
- }
- for(const o of g.M.doors){
-   c.fillStyle=S.open.includes(o.id)?'#70d38e':'#ef6552'
-   c.fillRect(X(o.x)-8,Y(o.z)-2,16,4)
- }
- for(const o of g.M.links){c.strokeStyle='#f3d497';c.lineWidth=1.8;c.strokeRect(X(o.x)-5,Y(o.z)-5,10,10)}
- c.font='14px serif';c.textAlign='center';c.fillStyle='#e2cb9a';c.fillText(ggbT('蓝 · 下层　金 · 上层　红线 · 反锁门　□ · 绞盘'),280,18);c.textAlign='left'
- function mark(o,col,desc=''){
-   c.fillStyle=col;c.beginPath();c.arc(X(o.x),Y(o.z),5,0,Math.PI*2);c.fill()
-   if(desc){c.font='16px serif';c.fillText(desc,X(o.x)+14,Y(o.z)+5)}
- }
- const bell=g.M.bell
- if(S.stage<=bell.stage)mark(bell,bell.lit?'#70d38e':'#e68c55',bell.lit?ggbT('钟堂捷径'):ggbT('失落钟堂'))
- for(const o of g.M.treasures)if(!S.found.includes(o.id))mark(o,'#e9acf9')
- for(const o of g.M.marks)if(!S.read.includes(o.id))mark(o,'#89c9f4')
- for(const o of g.enemies)if(o.hp>0&&(o.key||o.boss))mark(o,o.stage===S.stage?'#ffc96f':'#b68271',o.boss?names[o.kind-1]:'')
- if(S.stage===2)mark({x:0,z:-133},'#ffda80',ggbT('残日之门'))
- if(S.lost)mark(S.lost,'#7bdb81')
- for(const o of g.M.shrines)mark(o,'#f29556',ggbT('余火'))
- mark(g.p,'#ffffff')
-}
+function atlas(cancel=close){drawAtlas(g,modal,cancel,names,lands)}
 $('atlas').onclick=()=>{if(!g.down)atlas()}
 function credits(){
  const end=S.ending===1
- modal(end?ggbT('黎明无王'):ggbT('长夜加冕'),'<p>'+(end?ggbT('你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。'):ggbT('你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人从断桥上醒来。'))+ggbT('</p><p class="desc">第 ')+(S.ng+1)+ggbT(' 周目　·　十二誓尽破　·　')+Math.floor(S.seconds/60)+ggbT(' 分钟<br>击败 ')+S.kills+ggbT('　弹反 ')+S.parries+ggbT('　死亡 ')+S.deaths+ggbT('　遗物 ')+S.found.length+'/12</p>',[[ggbT('继承等级与遗物 · 开启下一周目'),()=>{S={...fresh(),ng:S.ng+1,level:S.level,weapon:S.weapon,found:S.found,equipped:S.equipped,xp:S.xp};start()},'primary'],[ggbT('返回标题'),home]],home)
+ modal(end?ggbT('黎明无王'):ggbT('长夜加冕'),'<p>'+(end?ggbT('你拔出了最后一枚葬钉。断钟王城传来一声迟到十二年的晨钟，灰尘落在你的空盔里。'):ggbT('你在王座上坐下。掌中最后一点微光安静熄灭，而远方，有人在地牢里醒来。'))+ggbT('</p><p class="desc">第 ')+(S.ng+1)+ggbT(' 周目　·　十二誓尽破　·　')+Math.floor(S.seconds/60)+ggbT(' 分钟<br>击败 ')+S.kills+ggbT('　弹反 ')+S.parries+ggbT('　死亡 ')+S.deaths+ggbT('　遗物 ')+S.found.length+'/12</p>',[[ggbT('继承等级与遗物 · 开启下一周目'),()=>{S={...fresh(),ng:S.ng+1,level:S.level,weapon:S.weapon,found:S.found,equipped:S.equipped,xp:S.xp};start()},'primary'],[ggbT('返回标题'),home]],home)
 }
 function next(){
  if(S.zone<5){
-   S.zone++;S.stage=0;S.keys=[];S.lost=null;S.checkpoint=0;save()
+   S.zone++;S.stage=0;S.anchor=null;S.keys=[];S.lost=null;S.checkpoint=0;save()
    modal(lands[S.zone][0],'<p>'+lands[S.zone][2]+'</p>',[[ggbT('踏入下一境'),start,'primary']],start)
  }else{
    const finish=id=>()=>{S.ending=id;save();credits()}
@@ -146,12 +118,6 @@ function next(){
  }
 }
 function onEvent(type,d){
- if(type==='gate'){sfx('phase');return}
- if(type==='travel'){
-    sfx('rest');g.lock=null
-    V.look((d.high?1:-1)*Math.PI/2-V.yaw,0)
-    banner(d.high?ggbT('下层墓廊'):ggbT('上层钟楼'),d.high?'THE UNDERCROFT':'THE BELFRY',1.45);return
- }
  if(type==='save'){save();return}
  if(type==='say'){toast(d);return}
  V?.effect(type,d);sfx(type,S.weapon)
@@ -182,10 +148,24 @@ function updateHUD(){
    txt('compass',g.suns?.some(s=>s.live)?ggbT('日核 · ')+g.suns.filter(s=>s.live).length:'')
    txt('objective','')
  }else{
-   const keys=g.remaining(S.stage).sort((a,b)=>dist(p,a)-dist(p,b)),goal=keys[0]||g.M.gates[S.stage]||{x:0,z:-133}
-   const blocked=S.stage<2&&!S.open.includes(S.zone*2+S.stage)&&Math.abs(p.x)<7&&p.z>g.M.doors[S.stage].z&&p.z<=g.M.doors[S.stage].z+12
-   const a=Math.round(diff(angle(p,goal),V.yaw)*4/Math.PI)
-   txt('compass',p.x>27?ggbT('上层钟楼'):p.x< -27?ggbT('下层墓廊'):!S.zone&&p.z>7?ggbT('烛骨礼拜堂'):lands[S.zone][0]);txt('objective',blocked&&!keys.length?ggbT('铁门反锁 · 沿侧翼绕行'):(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门'))+'　'+Math.round(dist(p,goal))+' m')
+   const keys=g.remaining(S.stage).sort((a,b)=>(Math.abs(p.layer-a.layer)-Math.abs(p.layer-b.layer))*150+dist(p,a)-dist(p,b))
+   const goal=keys[0]||g.M.gates[S.stage]||g.M.exit, en=document.documentElement.lang.startsWith('en')
+   let waypoint=goal,caption=keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门')
+   if(goal.layer!==p.layer){
+     const up=goal.layer>p.layer
+     const stair=g.M.stairs.filter(o=>o.layer===(up?p.layer:p.layer-1)).find(o=>S.zone!==0||o.x*(S.stage?1:-1)>0)
+     if(stair){
+       const behind={x:stair.x+stair.dx*stair.len,z:stair.z+stair.dz*stair.len,y:stair.y+6}
+       const approach=up?stair:behind
+       waypoint=dist(p,approach)<Math.hypot(stair.len,6)*.50+1?(up?behind:stair):approach
+       caption=up?ggbT('上楼'):ggbT('下楼')
+     }
+   }
+   const a=Math.round(diff(angle(p,waypoint),V.yaw)*4/Math.PI)
+   const near=g.M.labels.find(o=>o.layer===p.layer&&dist(p,o)<10)
+   const place=near?near[en?'en':'zh']:g.M.floors[p.layer][en?1:0]
+   txt('compass',!S.zone&&p.z>7&&Math.abs(p.x)<8?ggbT('烛骨礼拜堂'):place)
+   txt('objective',(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+caption+'　'+Math.round(dist(p,waypoint))+' m')
  }
  if(performance.now()>bannerEnd)$('banner').style.opacity=0
  if(performance.now()>toastEnd)$('toast').style.opacity=0
@@ -196,7 +176,6 @@ function press(k){
  if(!g?.active||g.down)return
  if(k==='pause'){pause();return}
  if(k==="map"){atlas();return}
- if(g.ride)return
  if(k==='dodge'){rollDown??={at:performance.now(),sprinted:false,spent:false};return}
  if(k==='attack'&&rollDown){
    if(!rollDown.sprinted&&!rollDown.spent)releaseRoll()
@@ -296,7 +275,7 @@ function input(dt){
    }
  }
  if(!gamepad&&padKey[1]){releaseRoll(true);padKey={}}
- if(cfg.assist&&!g.ride&&!g.lock&&g.t>manual&&!g.down){
+ if(cfg.assist&&!g.lock&&g.t>manual&&!g.down){
    let e=g.target(6.8,V.yaw);if(e&&Math.abs(diff(angle(g.p,e),V.yaw))<1.25)g.lock=e
  }
  if(rollDown&&!rollDown.spent&&performance.now()-rollDown.at>=185&&Math.hypot(x,y)>.12)rollDown.sprinted=true
@@ -350,11 +329,15 @@ function loop(now){
  const n=Math.ceil(dt*90)
  for(let j=0;j<n&&g.active;j++)g.step(dt/n,io)
  if(!g.active)return
- if(!S.zone&&!S.stage&&!g.down&&S.checkpoint===24){
+ if(g.lastLayer!==g.p.layer){
+   if(g.lastLayer!=null&&!g.down)toast(g.M.floors[g.p.layer][document.documentElement.lang.startsWith('en')?1:0],1.6)
+   g.lastLayer=g.p.layer
+ }
+ if(!S.zone&&!S.stage&&!g.down&&S.anchor.z===24){
    if(!g.rollTip&&g.t>2.6&&g.p.z>14){g.rollTip=true;toast(ggbT('轻点翻滚 · 长按疾跑 · 滚动中斩击'),2.55)}
    if(!g.stabTip&&g.p.z<13&&g.p.z>6&&!S.kills){g.stabTip=true;toast(ggbT('步行靠近背后 · 斩击背刺'),2.1)}
  }
- if(S.zone===0&&!g.emerged&&g.p.z<-7&&S.checkpoint>0){g.emerged=true;banner(lands[0][0],lands[0][1],1.88)}
+ if(S.zone===0&&!g.emerged&&g.p.z<-7&&S.anchor.z>0){g.emerged=true;banner(lands[0][0],lands[0][1],1.88)}
  const sprint=g.p.action==='sprint'
  if((sprint||g.p.action==='run')&&g.t-lastStep>(sprint?.192:.277)){sfx(sprint?'sprint':'step',S.weapon);lastStep=g.t}
  score(g.boss?.kind||0,S.zone);updateHUD();V.draw(dt)

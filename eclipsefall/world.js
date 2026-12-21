@@ -1,8 +1,11 @@
+import {mapFor} from './levels.js?v=depth8'
+import {navigation,height,nearPort} from './navigation.js?v=depth8'
+export {mapFor}
 import {cutPath,strikes} from './combat.js?v=steel6'
 const ggbT = globalThis.GGB?.t ?? (text => text);
 export const lands=[
  [ggbT('断钟王城'),'CITADEL OF BELLS',ggbT('城门开启的那夜，守门人亲手拔了钟舌。')],
- [ggbT('霜誓修院'),'WHITE VIGIL',ggbT('修女在雪里埋下人名，等一个永远不会来的春天。')],
+ [ggbT('葬潮号残骸'),'THE DROWNED VIGIL',ggbT('冰海封住了这艘归航的船。底舱的水手仍守着最后一班岗。')],
  [ggbT('绯叶祠'),'VERMILION SHRINE',ggbT('献血者在树上系一缕红线。如今，整片林子都红了。')],
  [ggbT('幽晶墓窟'),'VIOLET SEPULCHRE',ggbT('死者的梦从矿脉里长了出来。')],
  [ggbT('熔锁炉庭'),'CINDER FOUNDRY',ggbT('王命铸师将太阳钉在天空。第十二枚钉，是他的心。')],
@@ -38,119 +41,41 @@ export const decks=[
  ...['cut cut','axe cut','stab stab','fire fire'].map(d=>[d,d])
 ].map(pair=>pair.map(s=>s.split(' ')))
 export const unblock=new Set(['nova','smash','line','rain','wave','crown','scythe'])
-export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+export const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z,(a.y??0)-(b.y??0))
 export const angle=(a,b)=>Math.atan2(b.x-a.x,a.z-b.z)
 export const diff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
 export const clamp=(n,a,b)=>Math.max(a,Math.min(b,n))
-export function mapFor(zone){
- const rects=[],spawns=[],treasures=[],marks=[],shrines=[],gates=[]
- const rect=(x,z,w,d)=>rects.push([x,z,w,d])
- const mob=(kind,x,z,stage,key=false)=>spawns.push({kind,x,z,stage,key,id:spawns.length})
- rect(0,0,15,15)
- if(zone===0){rect(0,24,11.3,12);rect(0,12.7,3.6,12.4);shrines.push({x:-2.91,z:22.9,stage:0,hearth:true})}
- // Hand authored rings. Each tuple describes two outer galleries, their bends,
- // the high and low entrances and which of the paths holds the first oath.
- const paths=[
-  [34,32,12,11,30,32,1], [39,29,16,8,29,35,-1],
-  [31,42,7,14,34,28,-1],[42,36,14,7,30,35,1],
-  [36,30,9,15,28,34,1],[29,39,15,9,35,28,-1],
-  [42,33,13,7,34,29,1],[33,41,7,13,28,35,-1],
-  [38,36,8,15,35,29,-1],[30,43,14,8,29,34,1],
-  [42,38,6,14,32,28,1],[37,43,15,7,28,35,-1]
- ]
- const doors=[],links=[],extras=[],urns=[],watch=[]
- function urn(x,z,rich=false){urns.push({x,z,rich,id:zone*100+urns.length,broken:false})}
- if(!zone){urn(2.27,21.36,true);urn(2.94,21.12);urn(-1.11,14.4);urn(-3.25,2.3);urn(-4,2.45,true)}
- for(let i=0;i<2;i++){
-   const k=zone*2+i,b=i?66:0,Z=d=>-b-d,[west,east,w0,e0,w1,e1,primary]=paths[k]
-   function path(points,w=5){
-     for(let j=1;j<points.length;j++){
-       const [x,y]=points[j-1],[u,v]=points[j]
-       rect((x+u)/2,Z((y+v)/2),Math.abs(x-u)+w,Math.abs(y-v)+w)
-     }
-   }
-   path([[0,2],[0,12]],8)
-   rect(0,Z(12),13,8);rect(0,Z(32),14,9);rect(0,Z(38),11,10)
-   path([[0,12],[0,31]],5)
-   doors.push({x:0,z:Z(22),stage:i,id:k})
-   const X=s=>s<0?-west:east
-   for(let s of [-1,1]){
-     const x=X(s),entry=s<0?w0:e0,exit=s<0?w1:e1,elbow=s*(15+(k+(s<0?3:0))%7)
-     const width=k%3===0?5.5:4.5
-     path([[0,12],[elbow,12],[elbow,entry],[x,entry]],width)
-     path([[x,exit],[elbow,exit],[elbow,32],[0,32]],width)
-     rect(x,Z(entry),9,8);rect(x,Z(exit),9,8)
-     const outer=x+10*s
-     if((k+(s>0?1:0))%3===0){
-       path([[x,entry],[outer,entry],[outer,22],[x,22],[x,exit]])
-     }else if((k+(s>0?1:0))%3===1){
-       path([[x,entry],[x,21],[outer,21],[outer,exit],[x,exit]])
-     }else{
-       path([[x,entry],[x,exit]])
-       path([[x,entry],[outer,entry],[outer,22],[x,22]],4)
-     }
-     rect(x,Z(21),11,10);rect(outer,Z(22),8,8)
-     urn(elbow+s*.65,Z(entry+1.35));urn(elbow+s*1.33,Z(entry+1.15))
-     urn(outer+s*2.4,Z(20.4),true);urn(outer+s*1.7,Z(20.25))
-     urn(x+s*2.48,Z(exit+1.27));urn(x+s*2.83,Z(exit+2.01))
-     // Watchmen look down the aisle. The rear gallery bypasses their line of sight.
-     if(s!==primary||k>0)watch.push([k%3===0?13:k%3===1?15:14,elbow,Z(entry),i,s*Math.PI/2])
-     if(s===primary){
-       marks.push({x:outer,z:Z(23),id:k})
-       extras.push([k%3===1?15:13,x,Z(entry),i])
-       if(k>0)extras.push([k%2?16:14,outer,Z(22),i])
-     }else{
-       treasures.push({x:outer,z:Z(22),id:k})
-       extras.push([k%2?14:15,outer,Z(20),i])
-     }
-     if(k>1)extras.push([k%3===2?16:13,elbow,Z(exit),i])
-     links.push({x,z:Z(exit),id:k,stage:i,to:X(-s),tz:Z(s<0?e1:w1),high:s>0})
-   }
-   // Preserve original enemy identifiers so an existing save keeps its broken seals.
-   const pattern=[13,15,14,13,16,15,14,16,15,13,14,15]
-   if(k>1)mob(14,X(primary),Z(primary>0?e1:w1),i)
-   mob(pattern[k],0,Z(12),i)
-   mob(k===0?15:pattern[(k+2)%12],X(primary),Z(21),i,true)
-   if(k>0)mob(pattern[(k+4)%12],X(-primary),Z(21),i,k>=2)
-   if(k>3)mob(k%2?13:15,X(-primary),Z(primary>0?w0:e0),i)
-   if(k>6)mob(16,-3,Z(32),i)
-   mob(k%2?15:14,X(-primary),Z(primary>0?w1:e1),i)
-   shrines.push({x:-2,z:Z(38),stage:i})
-   gates.push({x:0,z:Z(42),stage:i})
-   rect(0,Z(54),25,24)
-   mob(k+1,0,Z(58),i)
- }
- rect(0,-132,13,13)
- if(zone===0)mob(13,.8,1.2,0)
- for(const args of extras)mob(...args)
- for(const [kind,x,z,stage,face] of watch){mob(kind,x,z,stage);spawns.at(-1).face=face}
- const stage=[0,1,0,0,1,1][zone],x=[-1,1,1,-1,1,-1][zone]*8.7,z=-22-stage*66
- const bell={stage,x,z,active:false,lit:false}
- rect(x,z,9.4,10);rect(x,z,3.2,20)
- mob([14,15,13,16,14,15][zone],x,z-3.55,stage);spawns.at(-1).warden=true
- return {rects,spawns,treasures,marks,shrines,gates,doors,links,urns,bell}
-}
 export function fresh(){return {zone:0,stage:0,checkpoint:24,xp:0,level:[0,0,0],weapon:0,found:[],equipped:[],read:[],keys:[],lost:null,ng:0,deaths:0,kills:0,parries:0,seconds:0,ending:0}}
 export function init(save,fx=()=>{}){
  const S=save, M=mapFor(S.zone),has=id=>S.equipped.includes(id)
- // Earlier saves began inside the watch hall. Keep the sentry ahead of that
- // checkpoint so the player has a safe approach and the same rear opening.
- if(S.zone===0&&S.stage===0&&S.checkpoint===0){
-   const watch=M.spawns.find(e=>e.z===1.2)
-   if(watch){watch.z=-4.6;watch.face=0}
+ // Map old linear checkpoints onto the equivalent encounter and preserve keys,
+ // loot, upgrade levels and lost currency. New anchors remember their storey.
+ const gate=M.gates[S.stage],previous=M.gates[S.stage-1]
+ const fallback=previous?.respawn||M.start
+ let anchor=S.anchor?.zone===S.zone&&S.anchor.stage===S.stage?S.anchor:null
+ if(!anchor){
+   const atGate=gate&&S.checkpoint===-38-S.stage*66
+   anchor=atGate?gate.camp:fallback
+   if(!S.zone&&!S.stage&&S.checkpoint===0)anchor={x:0,z:0,layer:0,y:0,yaw:0}
  }
- S.open??=[];S.hoists??=[];S.urns??=[]
- S.bells??=[]
+ const setAnchor=a=>S.anchor={zone:S.zone,stage:S.stage,x:a.x,z:a.z,y:a.y,layer:a.layer,yaw:a.yaw||0}
+ if(!Number.isFinite(height(M,anchor.x,anchor.z,anchor.y)))anchor=fallback
+ setAnchor(anchor)
+ if(!S.zone&&!S.stage&&anchor.z===0){
+   const watch=M.spawns.find(e=>e.z===1.2)
+   watch.z=-4.6;watch.face=0
+ }
+ S.urns??=[];S.bells??=[]
  const bell=M.bell
  bell.lit=S.bells.includes(S.zone)
  for(const o of M.urns)o.broken=S.urns.includes(o.id)
- if(S.lost&&!M.rects.some(([x,z,w,d])=>Math.abs(x-S.lost.x)<w/2-.28&&Math.abs(z-S.lost.z)<d/2-.28)){
-    S.lost.x=0;S.lost.z=S.checkpoint-1
+ if(S.lost&&(!Number.isFinite(S.lost.y)||!Number.isFinite(height(M,S.lost.x,S.lost.z,S.lost.y)))){
+    S.lost={...S.anchor,xp:S.lost.xp}
  }
  const spawn=(v)=>({...v,hp:1,maxhp:1,post:0,maxpost:100,action:'idle',time:0,dur:1,wait:0,yaw:0,idx:0,speed:0,variant:0,inv:0,phase:0,poise:0,alert:false})
- const p=spawn({x:0,z:S.checkpoint,kind:0})
+ const p=spawn({...S.anchor,kind:0});p.yaw=S.anchor.yaw
  const enemies=M.spawns.map(v=>{
-   const e=spawn(v);e.boss=e.kind<=12;e.yaw=v.face??(e.z===1.2?0:Math.PI);e.home={x:e.x,z:e.z}
+   const e=spawn(v);e.boss=e.kind<=12;e.yaw=v.face??(e.z===1.2?0:Math.PI);e.home={x:e.x,z:e.z,y:e.y,layer:e.layer}
    e.hp=e.maxhp=Math.round((e.boss?635+e.kind*142:87+S.zone*24+(e.kind===14?22:0))*(1+S.ng*.34))
    e.maxpost=e.boss?161+e.kind*9:78+S.zone*5
    if(v.key){e.maxhp=Math.round(e.maxhp*1.32);e.hp=e.maxhp;e.maxpost*=1.26}
@@ -170,20 +95,9 @@ export function init(save,fx=()=>{}){
  g.refill()
  const say=(msg)=>fx('say',msg), saveNow=()=>fx('save')
  const remaining=i=>enemies.filter(e=>e.key&&e.stage===i&&e.hp>0)
- function valid(e,x,z){
-   if(!bell.lit&&Math.abs(x-bell.x)<1.94&&Math.abs(z-bell.z+5.75)<.4)return false
-   if(e.warden&&(Math.abs(z-bell.z)>4.5||Math.abs(x-bell.x)>4.1))return false
-   if(Math.abs(x)<3.1&&M.doors.some(o=>!S.open.includes(o.id)&&Math.abs(o.z-z)<.48))return false
-   if(S.zone===0&&Math.abs(x)<8.2&&((Math.abs(z+6.75)<.74&&Math.abs(x)>2.79)||(Math.min(Math.abs(z-7.5),Math.abs(z-18))<.58&&Math.abs(x)>1.55)))return false
-   if(g.boss&&(z> M.gates[g.boss.stage].z-.6||z<M.gates[g.boss.stage].z-23.5))return false
-   for(const gate of M.gates)if(S.stage<=gate.stage && z<gate.z+(remaining(gate.stage).length?.52:-23.2)) return false
-   return M.rects.some(([cx,cz,w,d])=>Math.abs(x-cx)<=w/2-.28&&Math.abs(z-cz)<=d/2-.28)
- }
- function move(e,a,n){
-   const x=e.x+Math.sin(a)*n,z=e.z-Math.cos(a)*n
-   if(valid(e,x,e.z))e.x=x
-   if(valid(e,e.x,z))e.z=z
- }
+ g.remaining=remaining
+ const {surface,closed,move,clearPath,cameraLimit}=navigation(M,g)
+ Object.assign(g,{closed,move,clearPath,cameraLimit})
  function act(e,s,d=1){e.action=s;e.time=0;e.dur=d;e.hit=false}
  const busy=e=>!['idle','guard','run','sprint'].includes(e.action)
  function closest(r=13,face=p.yaw){
@@ -196,7 +110,7 @@ export function init(save,fx=()=>{}){
  }
  g.target=closest
  g.queue=k=>{
-   if(g.down||g.ride)return
+   if(g.down)return
    if(k==='lock'){g.lock=g.lock?null:closest(18);if(!g.lock)say(ggbT('自由视角'));return}
    if(k==='use'){interact();return}
    if(!['dodge','attack','heal'].includes(k))return
@@ -213,16 +127,10 @@ export function init(save,fx=()=>{}){
      act(warden,'idle');g.lock=warden;fx('toll',warden)
      say(ggbT('守钟人苏醒 · 离开钟堂将重置挑战'));return
    }
-   if(o.type==='door'){
-     if(!S.open.includes(o.id))S.open.push(o.id)
-     saveNow();fx('gate');say(ggbT('中庭铁门已开启 · 死亡后保留'));g.interact=null;return
+   if(o.type==='rest'){
+     const q=o.gate?M.gates[S.stage].camp:o.hearth?M.start:{...o,yaw:p.yaw}
+     setAnchor(q);saveNow();fx('rest');return
    }
-   if(o.type==='hoist'){
-     if(!S.hoists.includes(o.id))S.hoists.push(o.id)
-     g.ride={o,t:0};g.lock=null;p.inv=5;g.interact=null;p.speed=0;act(p,'idle')
-     fx('gate');saveNow();return
-   }
-   if(o.type==='rest'){S.checkpoint=o.hearth?24:o.z;saveNow();fx('rest');return}
    if(o.type==='next'){fx('next');return}
    if(o.type==='read'){S.read.push(o.id);S.xp+=125+S.zone*40;saveNow();fx('lore',o.id)}
    if(o.type==='item'){
@@ -235,7 +143,7 @@ export function init(save,fx=()=>{}){
  function die(e){
    e.hp=0;act(e,'dead',1.25);fx('death',e)
    if(e===p){
-     g.down=true;S.deaths++;if(S.xp>0||S.lost)S.lost=S.xp>0?{x:p.x,z:p.z,xp:S.xp}:null
+     g.down=true;S.deaths++;if(S.xp>0||S.lost)S.lost=S.xp>0?{x:p.x,z:p.z,y:p.y,layer:p.layer,xp:S.xp}:null
      S.xp=0;saveNow();return
    }
    if(g.lock===e)g.lock=null
@@ -244,12 +152,12 @@ export function init(save,fx=()=>{}){
    if(e.warden){
      bell.lit=true;bell.active=false;S.bells.push(S.zone);p.flasks++
      S.xp+=100+S.zone*25;fx('toll',bell)
-     say(ggbT('钟堂通路已开 · 本境血瓶上限 +1'));saveNow()
+     say(ggbT('守钟人已败 · 本境血瓶上限 +1'));saveNow()
    }
    if(e.key){S.keys.push(e.id);say(remaining(e.stage).length?ggbT('封印已破 · 尚余一名执印者'):ggbT('封印解除 · 雾门已开'));saveNow()}
    if(e.boss){
      bell.active=false
-     S.stage=e.stage+1;S.checkpoint=M.gates[e.stage].z-20;g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
+     S.stage=e.stage+1;setAnchor(M.gates[e.stage].respawn);g.boss=null;g.hazards=[];g.grace=1.3;g.refill()
      enemies.filter(a=>a.stage===e.stage&&a.hp>0).forEach(a=>{a.hp=0;a.gone=true})
      saveNow();fx('victory',e)
    }
@@ -297,14 +205,9 @@ export function init(save,fx=()=>{}){
    move(p,angle(e,p),.23)
  }
  function spend(n){p.sp=Math.max(0,p.sp-n);p.regen=.47}
- function clearPath(a,b){
-   const n=Math.ceil(dist(a,b)/.32)
-   for(let j=1;j<n;j++)if(!valid(a,a.x+(b.x-a.x)*j/n,a.z+(b.z-a.z)*j/n))return false
-   return true
- }
- const live=e=>e.hp>0&&e.stage===S.stage&&(g.boss?e===g.boss:!e.boss)
+ const live=e=>Math.abs(e.y-p.y)<2.25&&e.hp>0&&e.stage===S.stage&&(g.boss?e===g.boss:!e.boss)
  g.backTarget=()=>{
-   if(g.boss||g.down||g.ride||busy(p)||p.rollUntil>g.t||p.sprintUntil>g.t)return null
+   if(g.boss||g.down||busy(p)||p.rollUntil>g.t||p.sprintUntil>g.t)return null
    let best=2.38,victim=null
    for(const e of enemies){
      if(!live(e)||e.boss||e.action==='broken'||e.action==='pinned'||e.rearUntil>g.t)continue
@@ -323,7 +226,7 @@ export function init(save,fx=()=>{}){
    }
  }
  function player(dt,io){
-   if(g.lock&&(!live(g.lock)||dist(g.lock,p)>21))g.lock=null
+   if(g.lock&&(!live(g.lock)||dist(g.lock,p)>21||!clearPath(p,g.lock)))g.lock=null
    const w=weapons[S.weapon],locked=g.lock,walking=io.mag>.07,a=io.angle
    p.regen-=dt
    if(g.t>g.qtime){g.queued='';g.followRoll=false}
@@ -381,7 +284,7 @@ export function init(save,fx=()=>{}){
    if(p.regen<=0&&!busy(p)&&p.action!=='sprint')p.sp=Math.min(p.maxsp,p.sp+dt*(p.action==='guard'?15:36))
    if(p.action==='dodge'){
      move(p,p.roll,(1-f)*dt*13.3)
-     for(const o of M.urns)if(!o.broken&&dist(o,p)<.93)shatter(o)
+     for(const o of M.urns)if(!o.broken&&dist(o,p)<.93&&clearPath(p,o))shatter(o)
    }
    if(p.action==='heal'&&f>.69&&!p.hit){p.hit=true;p.flasks--;p.hp=Math.min(p.maxhp,p.hp+Math.ceil(p.maxhp*.45));fx('heal',p)}
    if(p.action==='backstab'||p.action==='execute'){
@@ -417,10 +320,11 @@ export function init(save,fx=()=>{}){
    }
  }
  function danger(e,m,x,z,r,delay,a=0,len=0){
-   g.hazards.push({e,m,x,z,r,delay,a,len,t:0})
+   g.hazards.push({e,m,x,z,y:e.y,layer:e.layer,r,delay,a,len,t:0})
  }
  function launch(e,m){
    const d=dist(e,p),a=e.yaw
+   if(!clearPath(e,p))return
    if(m==='fire'||m==='fan'){
      for(const off of m==='fan'?[-.52,-.26,0,.26,.52]:[0])danger(e,m,e.x,e.z,.3,2.7,a+off)
    }else if(m==='wave')danger(e,m,e.x,e.z,.12,2)
@@ -437,13 +341,16 @@ export function init(save,fx=()=>{}){
      h.t+=dt
      if(h.m==='fire'||h.m==='fan'){
        h.x+=Math.sin(h.a)*dt*8.6;h.z-=Math.cos(h.a)*dt*8.6
+       const surfaceY=height(M,h.x,h.z,h.y)
+       if(!Number.isFinite(surfaceY)||Math.abs(surfaceY-h.e.y)>2.4||!clearPath(h.e,{...h,y:surfaceY}))return false
+       h.y=surfaceY
        if(dist(h,p)<.66){hurt(h.e,h.m);return false}
      }else if(h.m==='wave'){
        h.r=h.t*7
-       if(Math.abs(dist(h,p)-h.r)<.33&&!h.touched){h.touched=true;hurt(h.e,h.m)}
+       if(Math.abs(dist(h,p)-h.r)<.33&&!h.touched&&Math.abs(h.y-p.y)<1.8&&clearPath(h,p)){h.touched=true;hurt(h.e,h.m)}
      }else if(h.t>=h.delay){
        const da=diff(angle(h,p),h.a),n=dist(h,p),dz=n*Math.cos(da)
-       if(h.len?dz>-.35&&dz<h.len&&Math.abs(n*Math.sin(da))<=h.r:n<h.r+.15)hurt(h.e,h.m)
+       if(Math.abs(h.y-p.y)<2.1&&clearPath(h,p)&&(h.len?dz>-.35&&dz<h.len&&Math.abs(n*Math.sin(da))<=h.r:n<h.r+.15))hurt(h.e,h.m)
        fx('burst',h)
      }
      return h.t<h.delay
@@ -451,8 +358,8 @@ export function init(save,fx=()=>{}){
  }
  function enemy(e,dt){
    const d=dist(p,e),a=angle(e,p),k=e.kind
-   if(e.boss&&e!==g.boss||g.boss&&g.boss!==e||e.stage!==S.stage||!e.boss&&d>22||e.stage===1&&p.z>-68)return
-   if(!e.boss&&M.doors.some(o=>!S.open.includes(o.id)&&Math.abs(p.x)<3.8&&Math.abs(e.x)<3.8&&(o.z-p.z)*(o.z-e.z)<0))return
+   if(e.boss&&e!==g.boss||g.boss&&g.boss!==e||e.stage!==S.stage||!e.boss&&d>22||Math.abs(e.y-p.y)>3.6)return
+   if(!e.boss&&!busy(e)&&!clearPath(e,p)){e.action='idle';e.speed=0;return}
    if(!e.alert&&!e.boss){
      const hearing=p.action==='sprint'?7.5:strikes.has(p.action)||p.action==='dodge'?4.8:1.22
      if(d>(k===16?12:9.1)||d>hearing&&Math.abs(diff(a,e.yaw))>1.64||!clearPath(e,p)){e.notice=0;return}
@@ -481,9 +388,22 @@ export function init(save,fx=()=>{}){
    }
    if(e.boss&&!e.phase&&e.hp<=e.maxhp*.5){
      e.phase=1;e.idx=0;e.follow=null;act(e,'cast',1.5);e.move=null;fx('phase',e)
-     if(k===12){g.suns=[[-8,-114],[8,-114],[0,-128]].map(([x,z])=>({x,z,live:true}));g.eclipse=g.t+3.5}
+     if(k===12){const q=M.gates[1];g.suns=[[-8,-6],[7,-6],[0,8]].map(([x,z])=>({x:x+q.cx,z:z+q.cz,y:q.y,layer:q.layer,live:true}));g.eclipse=g.t+3.5}
      else danger(e,'nova',e.x,e.z,4,1.45)
      return
+   }
+   // The broken mainmast cuts across the captain's line of sight. Round
+   // its two nearest corners instead of pushing against the foot of the mast.
+   if(k===4&&!clearPath(e,p)){
+     const nodes=[[-3,-35],[3,-35],[-3,-41],[3,-41]].map(([x,z])=>({x,z,y:e.y}))
+     let goal=null,best=Infinity
+     for(const u of nodes)if(dist(u,e)>.26&&clearPath(e,u)){
+       for(const v of nodes)if(clearPath(u,v)&&clearPath(v,p)){
+         const length=dist(e,u)+dist(u,v)+dist(v,p)
+         if(length<best){goal=u;best=length}
+       }
+     }
+     if(goal){e.action='run';e.speed=.8;e.yaw=angle(e,goal);move(e,e.yaw,dt*4.1);return}
    }
    const turn=(e.boss?7.2:k===14?2.75:4.05)*dt
    e.yaw+=clamp(diff(a,e.yaw),-turn,turn)
@@ -499,7 +419,7 @@ export function init(save,fx=()=>{}){
      const follow=e.follow;e.follow=null
      if(chase)e.chaseAt=g.t+6
      else if(!follow)e.idx++
-     e.variant=1-e.variant;e.move=m;e.aim={x:p.x,z:p.z}
+     e.variant=1-e.variant;e.move=m;e.aim={x:p.x,z:p.z,y:p.y}
      let cast=['wave','rain','nova','line','fan','fire','crown','scythe'].includes(m)
      e.wind=cfg[3]*(e.phase?.9:1)
      if(e.boss&&!follow){
@@ -527,15 +447,17 @@ export function init(save,fx=()=>{}){
    }else{
      if(i<2){
        const gate=M.gates[i]
-       if(!remaining(i).length&&Math.abs(p.x)<6&&p.z<=gate.z+5&&S.checkpoint!==gate.z+4){
-         S.checkpoint=gate.z+4;saveNow();say(ggbT('已点燃余火 · 门前重生'))
+       const depth=(p.x-gate.x)*gate.dx+(p.z-gate.z)*gate.dz
+       if(!remaining(i).length&&dist(p,gate)<5.2&&depth<0&&
+            (S.anchor.x!==gate.camp.x||S.anchor.z!==gate.camp.z)){
+         setAnchor(gate.camp);saveNow();say(ggbT('已点燃余火 · 门前重生'))
        }
-       if(p.z<=gate.z-1){
+       if(!remaining(i).length&&depth>=.5&&nearPort(p,gate,1.4)){
          g.boss=enemies.find(e=>e.boss&&e.stage===i);g.lock=g.boss;g.boss.alert=true;g.boss.wait=1.2
          g.hazards=[];fx('boss',g.boss)
        }
      }
-     const near=(o,type,label,r=2.55)=>{if(dist(o,p)<=r)g.interact={...o,type,label}}
+     const near=(o,type,label,r=2.55)=>{if(dist(o,p)<=r&&clearPath(p,o))g.interact={...o,type,label}}
      if(!bell.lit&&bell.stage===i){
        if(!bell.active)near(bell,'bell',ggbT('鸣钟 · 挑战守钟人'),2.5)
        else if(dist(bell,p)>7.6){
@@ -545,21 +467,12 @@ export function init(save,fx=()=>{}){
          say(ggbT('钟声消散 · 可再次鸣钟'))
        }
      }
-     for(const o of M.doors)if(!S.open.includes(o.id)&&dist(o,p)<3.6){
-       if(p.z<o.z)near(o,'door',ggbT('拉闸 · 开启中庭捷径'),3.6)
-       else if((g.doorTip||0)<g.t){g.doorTip=g.t+4;say(ggbT('门闩在另一侧 · 从两翼绕行'))}
-     }
-     for(const o of M.links)if(dist(o,p)<2.45){
-       if(enemies.some(e=>e.hp>0&&e.alert&&dist(e,p)<8)){if((g.tip||0)<g.t){g.tip=g.t+3;say(ggbT('附近仍有追兵'))}}
-       else if(o.high||S.hoists.includes(o.id))near(o,'hoist',o.high?ggbT('乘索降至下层'):ggbT('升至上层钟楼'))
-       else if((g.tip||0)<g.t){g.tip=g.t+3;say(ggbT('需从上层放下吊索'))}
-     }
-     for(let o of M.shrines)if(o.stage===i&&(o.hearth||!remaining(i).length))near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
+     for(let o of M.shrines)if(o.stage===i&&(!o.gate||!remaining(i).length))near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
      for(let o of M.treasures)if(!S.found.includes(o.id))near(o,'item',ggbT('拾取遗物'))
      for(let o of M.marks)if(!S.read.includes(o.id))near(o,'read',ggbT('聆听碑文'))
-     if(i===2)near({x:0,z:-133},'next',S.zone===5?ggbT('触碰残日'):ggbT('前往')+lands[S.zone+1][0],6.2)
+     if(i===2)near(M.exit,'next',S.zone===5?ggbT('触碰残日'):ggbT('前往')+lands[S.zone+1][0],6.2)
    }
-   if(S.lost&&dist(p,S.lost)<2.3){S.xp+=S.lost.xp;say(ggbT('寻回 ')+S.lost.xp+ggbT(' 余烬'));S.lost=null;saveNow();fx('heal',p)}
+   if(S.lost&&dist(p,S.lost)<2.3&&clearPath(p,S.lost)){S.xp+=S.lost.xp;say(ggbT('寻回 ')+S.lost.xp+ggbT(' 余烬'));S.lost=null;saveNow();fx('heal',p)}
  }
  g.step=(dt,io)=>{
    if(g.freeze>0){g.freeze-=dt;return}
@@ -567,13 +480,16 @@ export function init(save,fx=()=>{}){
    for(const a of [p,...enemies]){a.time+=dt;a.inv-=dt;if(a.hp<=0&&a.time>1.35)a.gone=true}
    if(g.down)return
    S.seconds+=dt;g.grace-=dt
-   if(g.ride){
-     const {o}=g.ride, f=clamp((g.ride.t+=dt)/3.6,0,1), a=f*f*(3-2*f)
-     p.x=o.x*(1-a)+o.to*a;p.z=o.z*(1-a)+o.tz*a;p.yaw=o.high?-Math.PI/2:Math.PI/2
-     p.lift=7.8*Math.sin(Math.PI*a)
-     if(f>=1){p.lift=0;p.z+=.8;g.ride=null;g.queued='';fx('travel',o)}
-     return
+   for(const vent of M.vents){
+     const f=(g.t+vent.offset)%4.6
+     vent.phase=f
+     if(f>=3.78&&f<4.28&&!vent.fired&&dist(p,vent)<vent.r+.12){
+       vent.fired=true
+       hurt({hp:1,...vent},'wave')
+     }
+     if(f<3.78)vent.fired=false
    }
+   if(g.down)return
    player(dt,io);vicinity()
    if(!g.active)return
    for(const e of enemies){

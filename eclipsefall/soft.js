@@ -12,8 +12,9 @@ export class Soft {
   this.canvas=canvas;this.domElement=canvas
   this.ctx=canvas.getContext('2d',{alpha:false})
   this.zone=zone
-  this.pool=new Float32Array(256*256)
+  this.pool=new Float32Array(3*256*256)
   this.bounds=new WeakMap()
+  this.clip=new Float64Array(12)
   this.frustum=new T.Frustum()
   this.clouds=new Float32Array(2048)
   for(let i=0;i<2048;i++){
@@ -28,18 +29,33 @@ export class Soft {
   this.z=new Float32Array(W*H)
  }
  dispose(){
-  this.pix=this.frame=this.z=this.tiles=this.pave=this.clouds=null
+  this.pix=this.frame=this.z=this.tiles=this.pave=this.clouds=this.day=this.night=this.ceiling=this.pool=this.floorMesh=null
  }
  ground(mesh){
   const p=mesh.geometry.attributes.position.array,tex=mesh.material.map.image
-  this.tiles=new Uint8Array(256*512)
+  // Each 1 m column carries a bit per occupied floor. The deck directly
+  // above the camera is a solid ceiling except where the plans cut a shaft.
+  this.tiles=new Uint8Array(512*512)
+  this.levels=0
   for(let i=0;i<p.length;i+=18){
-   const x0=Math.round(128+2*p[i]),x1=Math.round(128+2*p[i+6])
-   for(let j=Math.round(384+2*p[i+2]);j<384+2*p[i+8];j++)this.tiles.fill(1,j*256+x0,j*256+x1)
+   const x0=p[i]+256,x1=p[i+6]+256,layer=Math.round(p[i+1]/6)
+   const bit=1<<layer
+   this.levels|=bit
+   for(let j=p[i+2]+256;j<p[i+8]+256;j++)
+    for(let x=x0;x<x1;x++)this.tiles[(j<<9)+x]|=bit
   }
-  this.pave=new Uint8Array(768*768)
   const data=tex.getContext('2d').getImageData(0,0,768,768).data
-  for(let i=0;i<this.pave.length;i++)this.pave[i]=data[i*4]
+  this.pave=new Uint8Array(768*768)
+  this.day=new Uint32Array(768*768)
+  this.night=new Uint32Array(768*768)
+  this.ceiling=new Uint32Array(768*768)
+  for(let i=0;i<this.pave.length;i++){
+   const r=data[4*i],g=data[4*i+1],b=data[4*i+2]
+   this.pave[i]=r
+   this.day[i]=pack(.91*r,.91*g,.96*b+5)
+   this.night[i]=this.zone===1?pack(.38*r,.43*g,.56*b+5):pack(.17*r,.2*g,.29*b+3)
+   this.ceiling[i]=pack(.26*r,.25*g,.3*b+3)
+  }
  }
  // Floor diffuse irradiance plus streaks on the camera-to-flame axis.
  lights(scene,camera){
@@ -54,64 +70,72 @@ export class Soft {
    const x=l.x*8-this.left,z=l.z*8-this.top
    const dist=Math.hypot(cam.x-l.x,cam.z-l.z)+.001
    const dx=(cam.x-l.x)/dist,dz=(cam.z-l.z)/dist
-   const center=dist*l.y/(cam.y+l.y+.01)
+   const floor=Math.max(0,Math.min(2,Math.floor(l.y/6)))
+   const base=floor<<16,height=Math.max(.22,l.y-6*floor)
+   const center=dist*height/(Math.max(.2,cam.y-6*floor)+height+.01)
+   const gain=1/(.91+.059*height*height)
    for(let j=Math.max(0,z-60|0);j<Math.min(z+60,256);j++){
     for(let i=Math.max(0,x-60|0);i<Math.min(x+60,256);i++){
      const a=(i-x)/8,b=(j-z)/8
      const across=a*dz-b*dx,along=a*dx+b*dz-center
      const falloff=Math.max(0,1-(a*a+b*b)/55)
-     pool[j*256+i]+=falloff*(118/(1+.7*(a*a+b*b))+222/(1+27*across*across+.85*along*along))
+     pool[base+j*256+i]+=gain*falloff*(118/(1+.7*(a*a+b*b))+222/(1+27*across*across+.85*along*along))
     }
    }
   }
  }
  environment(camera){
-  const {w,h,pix,z,pave,tiles,zone,fx,fy,haze,clouds}=this
+  const {w,h,pix,z,pave,tiles,zone,fx,fy,haze,clouds,levels,day,night,ceiling}=this
   const e=camera.matrixWorld.elements,cam=camera.position
-  const hi=convert([0x1b3049,0x132345,0x673543,0x0c061d,0x210e1a,0x282736][zone])
-  const sun=convert([0xffae51,0xc5ffff,0xff8134,0xba69ff,0xff5321,0xffebb8][zone])
+  const hi=convert([0x1b3049,0x162e42,0x673543,0x0c061d,0x210e1a,0x282736][zone])
+  const sun=convert([0xffae51,0xb9ecff,0xff8134,0xba69ff,0xff5321,0xffebb8][zone])
   let point=new T.Vector3(.13,.15,-1).add(cam).project(camera)
   const cx=(1+point.x)*w*.5,cy=(1-point.y)*h*.5,rad=(zone===5?.11:.093)*fy
   const eclipse=zone===0||zone===5||zone===4
   const disc=point.z<1&&zone!==3
   const tilt=Math.floor(Math.atan2(e[8],e[10])*326)
-  const table=new Uint32Array(256),slope=4.8/18
-  const bounds=[-63,-28,-10,10,28,63]
-  const offsets=[-4.8-cam.y,slope*(cam.x+10)-cam.y,-cam.y,slope*(cam.x-10)-cam.y,4.8-cam.y]
-  const start=cam.x<-28?0:cam.x<-10?1:cam.x<10?2:cam.x<28?3:4
-  for(let i=0;i<256;i++)table[i]=this.dark?pack(i*.17,i*.2,i*.29+3):pack(i*.91,i*.91,i*.96+5)
+  const planes=new Float64Array(3),layers=new Int8Array(3)
   const dx=e[0]/fx,dz=e[2]/fx
   for(let j=0,k=0;j<h;j++){
    const u=(h*.5-j-.5)/fy,vy=u*e[5]-e[9],vz=u*e[6]-e[10],vx=u*e[4]-e[8]
    const color=blend(haze,hi,1-Math.exp(-Math.abs(vy)*(vy>0?4.3:2.15)))
    const veil=blend(hi,haze,.24)
    const yy=(j-cy)/rad
-   let rx=vx-dx*w*.5,rz=vz-dz*w*.5
-   const inv=1/vy
+   let rx=vx-dx*(w*.5-.5),rz=vz-dz*(w*.5-.5)
+   // At a fixed screen row all plane depths are shared. Test positive
+   // intersections nearest first, with the reverse order for upward rays.
+   const upward=vy>0
+   let count=0
+   for(let layer=upward?0:2;layer>=0&&layer<3;layer+=upward?1:-1){
+    if(!(levels&(1<<layer)))continue
+    const d=(6*layer-cam.y)/vy
+    if(d>.04&&d<154){layers[count]=layer;planes[count++]=d}
+   }
    for(let i=0;i<w;i++,k++,rx+=dx,rz+=dz){
-    let a,b,dist=0
-    if(tiles&&(vy<0||cam.y<4.8)){
-     const step=rx<0?-1:1,slant=1/(vy-slope*rx)
-     // Traverse the height bands in ray order. Holes expose the next band.
-     for(let band=start;band>=0&&band<5;band+=step){
-      const d=offsets[band]*((band&1)?slant:inv)
-      if(!(d>.02&&d<149))continue
-      a=cam.x+d*rx
-      if(a<bounds[band]||a>=bounds[band+1])continue
-      b=cam.z+d*rz
-      if(b>-191&&b<63&&tiles[(Math.floor(384+2*b)<<8)+Math.floor(128+2*a)]){dist=d;break}
-     }
+    let a,b,dist=0,hit=0,mask=0
+    for(let n=0;n<count;n++){
+     const d=planes[n]
+     a=cam.x+d*rx;b=cam.z+d*rz
+     if(a< -256||a>=256||b< -256||b>=256)continue
+     mask=tiles[(Math.floor(b+256)<<9)+Math.floor(a+256)]
+     if(mask&(1<<layers[n])){dist=d;hit=layers[n];break}
     }
     if(dist){
      z[k]=1/dist
-     const tone=pave[(Math.floor(128*a)+12288)%768+((Math.floor(-128*b)+12288)%768)*768]
+     // Canvas textures are flipped on upload. Keep the three deck materials
+     // and 6 m tiling identical to the WebGL path, including their colour.
+     const uv=(Math.floor(128*a)+33792)%768+((Math.floor(-128*b)+33792)%768)*768
+     const sheltered=this.dark||zone===1&&hit<2||!!(mask>>(hit+1))
+     const tone=(upward?ceiling:sheltered?night:day)[uv]
      const X=a*8-this.left,Y=b*8-this.top
      let light=0
      if(X>=0&&Y>=0&&X<255&&Y<255){
-      const t=(Y|0)*256+(X|0),x=X%1,y=Y%1,F=this.pool
-      light=((F[t]*(1-x)+F[t+1]*x)*(1-y)+(F[t+256]*(1-x)+F[t+257]*x)*y)*Math.max(0,tone-28)/95
+      const floor=upward?Math.max(0,hit-1):hit
+      const t=(floor<<16)+(Y|0)*256+(X|0),x=X%1,y=Y%1,F=this.pool
+      light=((F[t]*(1-x)+F[t+1]*x)*(1-y)+(F[t+256]*(1-x)+F[t+257]*x)*y)*Math.max(0,pave[uv]-28)/95
+      if(upward)light*=.39
      }
-     const c0=dist<=4?table[tone]:blend(table[tone],haze,Math.min(1,(dist-4)*.008))
+     const c0=dist<=4?tone:blend(tone,haze,Math.min(1,(dist-4)*.008))
      pix[k]=light<1?c0:pack((c0&255)+light,(c0>>>8&255)+light*.52,(c0>>>16&255)+light*.16)
      continue
     }
@@ -161,12 +185,31 @@ export class Soft {
         if(a<30)light+=211/(.68+a*1.08)*(1-a/30)
       }
       const m1=(Math.floor((X+Z)*113)+15360)%768,m2=(Math.floor(Y*97)+7680)%768
-      const rough=.73+.0032*this.pave[m2*768+m1],lum=light*(c&255)*.032
+      const rough=.73+.0032*(this.pave?.[m2*768+m1]||82),lum=light*(c&255)*.032
       pix[k]=pack(((c&255)+lum)*rough,((c>>>8&255)+lum*.461)*rough,((c>>>16&255)+lum*.144+4)*rough)
       z[k]=d
     }else{pix[k]=c;z[k]=d}
    }
   }
+ }
+ // A rail or overhead beam can straddle the eye plane when walking
+ // underneath it. Clip before rasterising to avoid painting across a deck.
+ clipped(A,B,C,color,alpha){
+  const {b,clip:p}=this,mx=this.w*.5,my=this.h*.5
+  let prev=C,at=0
+  for(let n=0;n<3;n++){
+   const cur=n===0?A:n===1?B:C
+   const d=b[prev+2],f=b[cur+2]
+   if((d<.04)!==(f<.04)){
+    const u=(.04-d)/(f-d),k=(1-u)*Math.max(.04,d)*25,l=u*Math.max(.04,f)*25
+    p[at++]=mx+(b[prev]-mx)*k+(b[cur]-mx)*l
+    p[at++]=my+(b[prev+1]-my)*k+(b[cur+1]-my)*l
+    p[at++]=25
+   }
+   if(f>=.04){p[at++]=b[cur];p[at++]=b[cur+1];p[at++]=1/f}
+   prev=cur
+  }
+  for(let i=3;i+5<at;i+=3)this.triangle(p[0],p[1],p[2],p[i],p[i+1],p[i+2],p[i+3],p[i+4],p[i+5],color,alpha)
  }
  draw(o){
   const g=o.geometry,m=o.material,skin=o.isSkinnedMesh,attr=g.attributes,arr=attr.position.array,si=attr.skinIndex?.array
@@ -185,7 +228,7 @@ export class Soft {
     for(let i=0;i<arr.length;i+=432)chunks.push({box:new T.Box3().setFromArray(arr.subarray(i,i+432))})
     this.bounds.set(g,chunks)
    }
-   for(const c of chunks)c.hide=!this.frustum.intersectsBox(c.box)||c.box.distanceToPoint(cam)>(this.dark&&cam.z>11?36:this.dark?59:118)
+   for(const c of chunks)c.hide=!this.frustum.intersectsBox(c.box)||c.box.distanceToPoint(cam)>(this.dark?(this.zone===1?37:cam.z>11?36:59):118)
   }
   if(skin)o.skeleton.update()
   const mat=skin?o.skeleton.boneMatrices:base
@@ -236,7 +279,9 @@ export class Soft {
    const Bc=255*Math.sqrt(m.color.b*(col?col[A+2]:1))*intensity+rim*.59
    const d=(f+q+r)/3,fog=Math.min(1,Math.max(0,d-6)*.0087)
    const tint=blend(pack(R+warmth,G+warmth*.54,Bc+warmth*.21),this.haze,fog)
-   this.triangle(x,y,1/Math.max(.04,f),j,k,1/Math.max(.04,q),l,n,1/Math.max(.04,r),tint,m.transparent?m.opacity:1)
+   const alpha=m.transparent?m.opacity:1
+   if(f<.04||q<.04||r<.04)this.clipped(A,B,C,tint,alpha)
+   else this.triangle(x,y,1/f,j,k,1/q,l,n,1/r,tint,alpha)
   }
  }
  render(scene,camera){
@@ -248,8 +293,8 @@ export class Soft {
   const solid=[],glass=[]
   scene.traverseVisible(o=>{
    if(!o.isMesh||o.material.isShaderMaterial)return
-   if(o.material.map?.image?.width===768&&o.material.vertexColors){
-    if(!this.tiles)this.ground(o)
+   if(o.material.userData.walkingSurface){
+    if(this.floorMesh!==o){this.ground(o);this.floorMesh=o}
    }else (o.material.transparent?glass:solid).push(o)
   })
   this.z.fill(0)

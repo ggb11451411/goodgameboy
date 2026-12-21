@@ -1,5 +1,8 @@
-import {ground} from './grade.js'
-import {crypt,wetStone} from './crypt.js?v=ramp4'
+import {terrain} from './terrain.js?v=depth8'
+import {crypt,wetStone} from './crypt.js?v=depth8'
+import {fort} from './fort.js?v=depth8'
+import {wreck} from './wreck.js?v=depth8'
+import {landmarks} from './landmarks.js?v=depth8'
 import * as T from './three.js'
 
 // High vault, haze, sun, hewn stone, brass, pennant, ash
@@ -11,7 +14,7 @@ const pigments=[
  [0x210e1a,0xd24b2b,0xff4513,0x4b3f41,0x945b3c,0x50161a,0xff8624],
  [0x282736,0xdad0bc,0xffebc7,0x605f6b,0xcda161,0x4c3547,0xffedcb]
 ]
-export function realm(scene, zone, rects){
+export function realm(scene, zone, M){
  let seed=107+zone*171
  const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223)>>>0)/4294967296,
  range=(a,b)=>a+(b-a)*rnd(),TAU=2*Math.PI,
@@ -111,179 +114,22 @@ export function realm(scene, zone, rects){
  const tex=new T.CanvasTexture(tile),norm=wetStone(tex)
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;tex.colorSpace=T.SRGBColorSpace
 
- const build=()=>({p:[],c:[]}),stone=build(),fire=build(),floor=build(),uv=[]
- function tri(A,B,C,col,target=stone){
-  target.p.push(...A,...B,...C)
-  for(let i=0;i<3;i++)target.c.push(col.r,col.g,col.b)
- }
- function quad(A,B,C,D,col,target=stone){tri(A,B,C,col,target);tri(A,C,D,col,target)}
- function bake(data,mat,uv){
-  if(!data.p.length)return
-  const shape=new T.BufferGeometry()
-  shape.setAttribute('position',new T.Float32BufferAttribute(data.p,3))
-  shape.setAttribute('color',new T.Float32BufferAttribute(data.c,3))
-  if(uv)shape.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  shape.computeVertexNormals()
-  const mesh=new T.Mesh(shape,new mat.type({vertexColors:true,side:T.DoubleSide,...mat.params}))
-  mesh.receiveShadow=!!uv
-  scene.add(mesh)
- }
- function spire(x,y,z,r,h,R,col,n=6,dx=0,dz=0,target=stone){
-  function v(i,top){
-   let a=TAU*(i+.5)/n,b=top?R:r
-   return [x+Math.cos(a)*b+dx*top,y+h*top,z+Math.sin(a)*b+dz*top]
-  }
-  for(let i=0;i<n;i++){
-   const a=v(i,0),b=v(i+1,0),c=v(i+1,1),d=v(i,1)
-   tri(a,d,b,col,target)
-   if(R>0){tri(d,c,b,col,target);tri(d,[x+dx,y+h,z+dz],c,col,target)}
-  }
- }
- function box(x,y,z,w,h,d,c,target=stone){
-  let a=x-w/2,b=x+w/2,u=z-d/2,v=z+d/2,H=y+h
-  quad([a,H,u],[a,H,v],[b,H,v],[b,H,u],c,target)
-  if(!h)return
-  for(const i of [a,b])quad([i,y,u],[i,H,u],[i,H,v],[i,y,v],c,target)
-  for(const i of [u,v])quad([a,y,i],[a,H,i],[b,H,i],[b,y,i],c,target)
- }
- function flag(x,y,z,w,h){
-  let last
-  for(let i=0;i<=8;i++){
-   let a=x+i*w/8,b=y-.25*Math.sin(i*.78)-i*.08,f=z+.26*Math.sin(i*1.27),tip=b-h*range(.58,1)
-   if(last)quad(last[0],last[1],[a,tip,f],[a,b,f],shade(cloth,range(.78,1.1)))
-   last=[[a,b,f],[a,tip,f]]
-  }
- }
- function tower(x,z,y,r,h,fine){
-  const c=shade(rock,range(.48,.98)),top=y+h
-  spire(x,y,z,r*1.2,h,r,c,8)
-  spire(x,top-.4,z,r,.55,r*1.21,shade(c,1.66),8)
-  spire(x,top,z,r*1.17,range(2.1,5)*r,0,snow?shade(haze,1.55):shade(c,.39),8)
-  for(let i=0;i<4;i++){
-   const u=x+r*Math.cos(i*1.57),v=z+r*Math.sin(i*1.57)
-   spire(u,y,v,r*.27,h+r*.48,r*.15,shade(c,1.23),4)
-   spire(u,top+r*.48,v,r*.195,r,0,gilt,4)
-  }
-  if(fine){
-   for(let j=0;j<4;j++){
-    const b=top-(j+1)*r*1.6
-    spire(x,b,z,r*1.19,.32,r*1.18,gilt,8)
-    for(const side of sides)for(let i=-1;i<=1;i++)
-     box(x+i*r*.42,b+r*.26,z+side*r*.99,.085*r,.89*r,.012,rnd()<.45?shade(sun,2.5):shade(rock,.14),fire)
-   }
-  }
- }
- function arch(x,z,r,h,alongZ){
-  for(const sign of sides){
-   const a=x+(alongZ?0:r*sign),b=z+(alongZ?r*sign:0)
-   spire(a,-26,b,1.06,h+26,.71,rock,8)
-   spire(a,h-.38,b,.8,.36,1.11,gilt,8)
-   spire(a,h,b,1,h*.49,0,rock,6)
-   let prev
-   for(let i=0;i<11;i++){
-    const angle=i*.125,xi=sign*r*(Math.cos(angle)-i*.0315),yi=h+r*.89*Math.sin(angle)
-    let p=(k,v)=>[x+(alongZ?v:xi*k),yi+(k-1)*r,z+(alongZ?xi*k:v)]
-    let pts=[p(1,-.53),p(1,.53),p(1.16,.53),p(1.16,-.53)]
-    if(prev)for(let j=0;j<4;j++){let k=(j+1)%4;quad(prev[j],prev[k],pts[k],pts[j],shade(rock,j===0?.36:i%2?1:1.24))}
-    prev=pts
-   }
-  }
- }
- function tree(x,z,h){
-  spire(x,-.5,z,.37,h,.08,shade(rock,.32),5)
-  for(let i=0;i<6;i++){
-   let y=h*(i+1)/8,r=h*(.35-.045*i)
-   if(snow){
-    spire(x,y,z,r,h*.36,0,new T.Color(0x1a313c),6)
-    spire(x,y+.27,z,r*.94,h*.35,0,shade(haze,1.36),6)
-   }else{
-    const a=range(-3,3),b=range(-2.2,2.2)
-    spire(x,y,z,.15,2,.08,shade(rock,.36),5,a,b)
-    for(let k=0;k<6;k++){
-     const c=new T.Color([0xb62715,0xff8524,0xe33218,0x8f131a][k%4])
-     spire(x+a+range(-1,1),y+range(1.5,2.2),z+b+range(-1,1),range(1,2.4),range(.45,1.45),.15,c,6)
-    }
-   }
-  }
- }
- const inside=(x,z,pad=0)=>rects.some(([u,v,w,d])=>Math.abs(x-u)<w*.5+pad&&Math.abs(z-v)<d*.5+pad)
- for(let i=0;i<155;i++){
-  const x=range(-137,137),z=range(-230,81),r=range(4,15)
-  if(inside(x,z,r+5))continue
-  const h=range(-4,Math.min(Math.abs(x)*.93+5,63))
-  spire(x,-48,z,r*1.6,48+h,r*.55,shade(rock,range(.4,.8)),6)
-  if(cave){spire(x,h,z,r*.67,range(8,45),0,shade(gilt,.77),5,r*.44)}
-  else if(rnd()<.7)tower(x,z,h-5,r*.34,range(6,32),i%3===0)
-  else spire(x,h-2,z,r*.66,range(6,22),0,snow?haze:shade(rock,.66),5)
- }
- for(const s of sides){
-  for(let i=0;i<13;i++)arch(s*68,-i*13,6.5,7,true)
-  if(!cave)for(let i=0;i<8;i++)tower(s*range(16,34),-159-i*4,-22,range(2.2,5.4),range(29,65),true)
- }
- // Split the union at every boundary. No coplanar overlays at bridge joints.
- const bounds=k=>[...new Set(rects.flatMap(v=>[v[k]-v[k+2]/2,v[k]+v[k+2]/2]))].sort((a,b)=>a-b)
- const X=[...new Set([...bounds(0),-28,-10,10,28])].sort((a,b)=>a-b),Z=bounds(1)
- function edge(x,z,len,dx,dz){
-  const w=!!dx
-  box(x+dx*.27,-6,z+dz*.27,w?.52:len,5.97,w?len:.52,shade(rock,.54))
-  box(x-dx*.12,.009,z-dz*.12,w?.064:len,0,w?len:.064,gilt)
-  const n=Math.ceil(len/1.4)
-  for(let i=0;i<n;i++){
-   const s=len*((i+.5)/n-.5),a=x+dz*s,b=z+dx*s
-   box(a+dx*.26,-.18,b+dz*.26,w?.53:len/n-.025,range(.19,.39),w?len/n-.025:.53,shade(rock,range(.66,1.36)))
-   if(rnd()<.16&&!inside(a+dx*.92,b+dz*.92,.69)){
-    let h=range(.2,1.6)
-    spire(a+dx*.92,-5,b+dz*.92,.95,h+5,.48,rock,6)
-    spire(a+dx*.92,h,b+dz*.92,.55,.14,.64,gilt,6)
-   }
-   if(rnd()<.32){
-    const u=a+dx*range(3,6),v=b+dz*range(3,6)
-    if(inside(u,v,2.25))continue
-    const h=range(3,14)
-    spire(u,-18,v,range(2,3.3),18,1.8,shade(rock,.59),5)
-    if(leaves||snow)tree(u,v,h*.85)
-    else if(cave||crown){
-     for(let j=0;j<5;j++)spire(u+range(-1,1),crown?range(1,10):0,v+range(-1,1),range(.36,1.3),range(2,h),0,shade(j%2?gilt:rock,range(.4,1.36)),5,range(-2,2))
-    }else{
-     spire(u,0,v,.79,h,.63,rock,8)
-     for(const y of [.3,h*.84,h])spire(u,y,v,.89,.22,.84,gilt,8)
-     if(rnd()<.45)flag(u,h*.83,v,2.25,3.9)
-     if(forge)spire(u,h,v,.62,2.8,0,shade(sun,3),5,0,0,fire)
-    }
-   }
-  }
- }
- for(let i=1;i<X.length;i++)for(let j=1;j<Z.length;j++){
-  let a=X[i-1],b=X[i],c=Z[j-1],d=Z[j],x=(a+b)/2,z=(c+d)/2
-  if(!inside(x,z))continue
-  quad([a,0,c],[a,0,d],[b,0,d],[b,0,c],new T.Color(0xffffff),floor)
-  uv.push(a/6,c/6,a/6,d/6,b/6,d/6,a/6,c/6,b/6,d/6,b/6,c/6)
-  for(const s of sides){
-   const u=s>0?b:a,v=s>0?d:c
-   if(!inside(u+s*.001,z))edge(u,z,d-c,s,0)
-   if(!inside(x,v+s*.001))edge(x,v,b-a,0,s)
-  }
- }
- for(let z=-9;z>=-142;z-=24){
-  let r=5.8
-  while(r<19&&(inside(r,z,1.65)||inside(-r,z,1.65)))r++
-  if(r<19){arch(0,z,r,5.3,false);for(const s of sides)flag(r*s,4.84,z,-1.29*s,3.5)}
- }
- for(const data of [floor,stone,fire])for(let i=0;i<data.p.length;i+=3)data.p[i+1]+=ground(data.p[i])
- bake(floor,{type:T.MeshStandardMaterial,params:{map:tex,normalMap:norm,normalScale:new T.Vector2(.66,.66),roughness:.325,metalness:.15}},uv)
- bake(stone,{type:T.MeshLambertMaterial})
- bake(fire,{type:T.MeshBasicMaterial})
- const room=crypt(scene,zone,tex,norm,rects)
+ const floor=terrain(scene,M,zone,tex,norm)
+ const landscape=zone===0?fort(scene,M):zone===1?wreck(scene,M):landmarks(scene,M,zone)
+ const room=crypt(scene,zone,tex,norm,M,landscape.lamps)
  const motes=new T.BufferGeometry(),xyz=new Float32Array(3*920)
  for(let i=0;i<xyz.length;i++)xyz[i]=rnd()*32
  motes.setAttribute('position',new T.BufferAttribute(xyz,3))
  const dust=new T.Points(motes,new T.PointsMaterial({color:spark,size:snow?.062:leaves?.082:.044,transparent:true,opacity:.83,depthWrite:false,blending:leaves?T.NormalBlending:T.AdditiveBlending}))
  dust.frustumCulled=false;scene.add(dust)
- return (t,x,z)=>{
-  dust.position.y=ground(x);sky.material.uniforms.clock.value=t
-  room(t,x,z)
-  const day=zone===0&&Math.abs(x)<9?T.MathUtils.smoothstep(-z,2.6,10.5):1
-  const cx=Math.round(x*8)/8,cz=Math.round(z*8)/8,cy=ground(cx)
+ return (t,player,cam)=>{
+  const {x,z,y}=player
+  floor(t,player,cam);landscape(t,player,cam);room(t,x,z,y)
+  dust.position.y=y;sky.material.uniforms.clock.value=t
+  const day=zone===0&&Math.abs(x)<9&&z<32?T.MathUtils.smoothstep(-z,2.6,10.5):
+     zone===1?.18+.82*T.MathUtils.smoothstep(y,8,12):zone===3?.47:zone===4?.74:1
+  dust.visible=zone!==1||y>10
+  const cx=Math.round(x*8)/8,cz=Math.round(z*8)/8,cy=y
   key.target.position.set(cx,cy,cz)
   key.position.set(cx+14,cy+17,cz-22)
   key.intensity=.24+day*2.21;rim.intensity=.44+day*.38;hemi.intensity=.32+day*1.03

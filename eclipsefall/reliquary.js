@@ -1,5 +1,5 @@
 import * as T from './three.js'
-import {ground} from './grade.js'
+
 
 export function reliquaries(scene,zone,M){
  const {sin,cos,PI}=Math, tau=PI*2
@@ -45,7 +45,7 @@ export function reliquaries(scene,zone,M){
  const pottery=[turn(false),turn(true)]
  const urns=M.urns.map((u,i)=>{
    const h=u.rich?.985:.6+.22*(.5+.5*sin(i*29)),k=u.rich?1:.78+.12*cos(i*3)
-   const g=pottery[+!!u.rich].clone().scale(k,h,k).rotateY(i*2.83).translate(u.x,ground(u.x),u.z)
+   const g=pottery[+!!u.rich].clone().scale(k,h,k).rotateY(i*2.83).translate(u.x,u.y,u.z)
    return {u,h,g,visible:false,broken:u.broken}
  })
  // One draw for all nearby urns. Repack only on entry, exit or breakage.
@@ -84,7 +84,7 @@ export function reliquaries(scene,zone,M){
      g.setAttribute('position',new T.Float32BufferAttribute(9,3))
      g.setAttribute('normal',new T.Float32BufferAttribute([0,1,0,0,1,0,0,1,0],3))
      g.setAttribute('color',new T.Float32BufferAttribute(9,3))
-     bits.push({g,col,size,spark,t,x:u.x,y:ground(u.x)+h*(.27+Math.random()*.52),z:u.z,
+     bits.push({floor:u.y,g,col,size,spark,t,x:u.x,y:u.y+h*(.27+Math.random()*.52),z:u.z,
        vx:sin(a)*speed,vy:.55+Math.random()*3.35,vz:cos(a)*speed,a,life:(spark?.44:1.18)+Math.random()*.35})
    }
    if(bits.length>capacity)bits.splice(0,bits.length-capacity)
@@ -107,7 +107,7 @@ export function reliquaries(scene,zone,M){
      if(f<=0||age<0){bits.splice(i,1);continue}
      p.vy-=dt*(p.spark?4:13)
      p.x+=dt*p.vx;p.z+=dt*p.vz;p.y+=dt*p.vy
-     const floor=ground(p.x)+.022
+     const floor=p.floor+.022
      if(p.y<floor){p.y=floor;p.vy=Math.abs(p.vy)*.36;p.vx*=.64;p.vz*=.64}
      const {position,color}=p.g.attributes
      const r=p.size*Math.min(1,f*4),a=p.a+age*9,b=p.a+age*14
