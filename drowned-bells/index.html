@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-lang-pending>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="/ggb-touch.js?v=1" data-game></script>
+<script src="/ggb-lang.js?v=2"></script>
+<script defer src="/ggb-stats.js" data-page="drowned-bells" data-label="溺钟"></script>
+<title>溺钟 · Drowned Bells | Good Game Boy</title>
+<meta name="theme-color" content="#0a1217">
+<meta name="description" content="暮锈港的晚钟漏了一拍。指挥三人小队，在十二场回合制战斗中闪避、弹反、击破巨像。Play Drowned Bells, a turn-based RPG with timed attacks and parries.">
+<link rel="canonical" href="https://goodgameboy.com/drowned-bells/">
+<meta property="og:image" content="https://goodgameboy.com/drowned-bells/cover.webp">
+<link rel="icon" href="/ggb.svg">
+<link rel="preload" href="cover.webp" as="image">
+<link rel="preload" href="sea.webp" as="image">
+<link rel="preload" href="faces.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".58" numOctaves="3" seed="8" result="grain"/>
+<feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G" result="letter"/>
+<feComposite in="grain" in2="letter" operator="in" result="texture"/>
+<feBlend in="letter" in2="texture" mode="multiply"/></filter>
+</defs></svg>
+<main id="app">
+<div id="art"></div>
+<canvas id="world"></canvas>
+<div id="frame"></div>
+<div id="menu"></div>
+<section id="battle" hidden>
+ <header id="enemy"></header><div id="place"></div>
+ <div id="deck"><div id="intent"></div>
+  <div id="party"></div><div id="controls"></div>
+ </div>
+ <div id="cue" aria-live="polite"></div>
+</section>
+<nav id="tools"></nav>
+<div id="modal" hidden></div>
+</main>
+<script src="cast.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

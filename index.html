@@ -14,7 +14,7 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"Good Game Boy","alternateName":["GoodGameBoy","GGB"],"url":"https://goodgameboy.com/"}
 </script>
 <meta name="theme-color" content="#0e1014">
-<meta name="description" content="Good Game Boy 网页游戏大厅。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。">
+<meta name="description" content="Good Game Boy 网页游戏大厅。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。">
 <title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
 <link rel="icon" href="ggb.svg">
@@ -66,14 +66,14 @@
 </div>
 </section>
 <section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">14</span>
+<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">15</span>
 <div class="filters" role="group" aria-label="按游玩方式筛选">
 <button data-filter="all" aria-pressed="true">全部</button>
 <button data-filter="solo" aria-pressed="false">单机</button>
 <button data-filter="online" aria-pressed="false">联机</button>
 </div></div>
 <section class="gameGroup" data-mode="solo" aria-labelledby="soloTitle">
-<div class="modeHead"><h2 id="soloTitle"><svg aria-hidden="true"><use href="#soloGame"/></svg>单机游戏</h2><span>10</span></div>
+<div class="modeHead"><h2 id="soloTitle"><svg aria-hidden="true"><use href="#soloGame"/></svg>单机游戏</h2><span>11</span></div>
 <div class="tiles">
 <article data-id="eclipsefall"><a href="/eclipsefall/">
 <div class="pic"><img alt="" src="/eclipsefall/dusk.webp"></div>
@@ -86,6 +86,12 @@
 <div class="text"><h3>烬刃 <small>· 五境篇</small></h3><p>横版动作 <b>·</b> 肉鸽闯关</p></div>
 <svg class="go"><use href="#go"/></svg></a>
 <button aria-label="收藏烬刃" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
+</article>
+<article data-id="drowned-bells"><a href="/drowned-bells/">
+<div class="pic"><img alt="" src="/drowned-bells/cover.webp" decoding="async"></div>
+<div class="text"><h3>溺钟</h3><p>回合制战斗 <b>·</b> 即时弹反</p></div>
+<svg class="go"><use href="#go"/></svg></a>
+<button aria-label="收藏溺钟" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
 </article>
 <article data-id="volt24"><a href="/volt24/">
 <div class="pic"><img alt="" src="/volt24/cover.svg" decoding="async"></div>
@@ -172,6 +178,10 @@
 </main>
 <script>
 GGB.start({
+ "溺钟":"Drowned Bells",
+ "收藏溺钟":"Save Drowned Bells",
+ "回合制战斗":"Turn-based RPG",
+ "即时弹反":"Timed parries",
  "超载24点": "Volt 24",
  "收藏超载24点": "Save Volt 24",
  "益智算牌": "Card puzzle",
@@ -238,7 +248,7 @@ GGB.start({
  "取消收藏": "Unsave ",
  "收藏": "Save ",
  "当前浏览器只允许临时收藏": "Bookmarks are only available for this session.",
- "Good Game Boy 网页游戏大厅。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。": "Play Volt 24, Canal Guilds, Lastlight, Saltbound, Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Frostfire, Emberblade, Panic Flush and Gas Blast in the Good Game Boy browser arcade.",
+ "Good Game Boy 网页游戏大厅。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。": "Play Drowned Bells, Volt 24, Canal Guilds, Lastlight, Saltbound, Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Frostfire, Emberblade, Panic Flush and Gas Blast in the Good Game Boy browser arcade.",
  "Good Game Boy · 游戏大厅": "Good Game Boy · Arcade",
  "主导航": "Main navigation",
  "游戏大厅": "Arcade",
