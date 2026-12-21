@@ -12,6 +12,9 @@ export class Soft {
   this.canvas=canvas;this.domElement=canvas
   this.ctx=canvas.getContext('2d',{alpha:false})
   this.zone=zone
+  this.pool=new Float32Array(256*256)
+  this.bounds=new WeakMap()
+  this.frustum=new T.Frustum()
   this.clouds=new Float32Array(2048)
   for(let i=0;i<2048;i++){
    const a=Math.PI*i/1024
@@ -38,6 +41,30 @@ export class Soft {
   const data=tex.getContext('2d').getImageData(0,0,768,768).data
   for(let i=0;i<this.pave.length;i++)this.pave[i]=data[i*4]
  }
+ // Floor diffuse irradiance plus streaks on the camera-to-flame axis.
+ lights(scene,camera){
+  this.dark=!!scene.userData.interior
+  this.lamps=scene.userData.lamps||[]
+  this.frustum.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  const {pool,cam}=this
+  pool.fill(0)
+  this.left=Math.round(cam.x*8)-128
+  this.top=Math.round(cam.z*8)-128
+  for(const l of this.lamps){
+   const x=l.x*8-this.left,z=l.z*8-this.top
+   const dist=Math.hypot(cam.x-l.x,cam.z-l.z)+.001
+   const dx=(cam.x-l.x)/dist,dz=(cam.z-l.z)/dist
+   const center=dist*l.y/(cam.y+l.y+.01)
+   for(let j=Math.max(0,z-60|0);j<Math.min(z+60,256);j++){
+    for(let i=Math.max(0,x-60|0);i<Math.min(x+60,256);i++){
+     const a=(i-x)/8,b=(j-z)/8
+     const across=a*dz-b*dx,along=a*dx+b*dz-center
+     const falloff=Math.max(0,1-(a*a+b*b)/55)
+     pool[j*256+i]+=falloff*(118/(1+.7*(a*a+b*b))+222/(1+27*across*across+.85*along*along))
+    }
+   }
+  }
+ }
  environment(camera){
   const {w,h,pix,z,pave,tiles,zone,fx,fy,haze,clouds}=this
   const e=camera.matrixWorld.elements,cam=camera.position
@@ -59,11 +86,19 @@ export class Soft {
    const veil=blend(hi,haze,.24)
    const yy=(j-cy)/rad
    let a=cam.x+dist*(vx-dx*w*.5),b=cam.z+dist*(vz-dz*w*.5)
-   if(hasGround)for(let i=0;i<256;i++)table[i]=blend(pack(i*.91,i*.91,i*.96+5),haze,f)
+   if(hasGround)for(let i=0;i<256;i++)table[i]=blend(this.dark?pack(i*.17,i*.2,i*.29+3):pack(i*.91,i*.91,i*.96+5),haze,f)
    for(let i=0;i<w;i++,k++,a+=dx*dist,b+=dz*dist){
     if(hasGround&&a>-63&&a<63&&b>-191&&b<63&&tiles[(Math.floor(384+2*b)<<8)+Math.floor(128+2*a)]){
      z[k]=depth
-     pix[k]=table[pave[(Math.floor(128*a)+12288)%768+((Math.floor(-128*b)+12288)%768)*768]]
+     const tone=pave[(Math.floor(128*a)+12288)%768+((Math.floor(-128*b)+12288)%768)*768]
+     const X=a*8-this.left,Y=b*8-this.top
+     let light=0
+     if(X>=0&&Y>=0&&X<255&&Y<255){
+      const t=(Y|0)*256+(X|0),x=X%1,y=Y%1,F=this.pool
+      light=((F[t]*(1-x)+F[t+1]*x)*(1-y)+(F[t+256]*(1-x)+F[t+257]*x)*y)*Math.max(0,tone-28)/95
+     }
+     const c0=table[tone]
+     pix[k]=light<1?c0:pack((c0&255)+light,(c0>>>8&255)+light*.52,(c0>>>16&255)+light*.16)
      continue
     }
     let col=color
@@ -103,7 +138,19 @@ export class Soft {
    for(let k=j*w+x;k<j*w+last;k++,d+=grad){
     if(d<=z[k])continue
     if(alpha<1)pix[k]=blend(pix[k],c,alpha)
-    else{pix[k]=c;z[k]=d}
+    else if(this.brick&&d>.059){
+      const v=this.view,m=this.cam,u=(k-j*w-w*.5)/this.fx,l=(h*.5-j)/this.fy
+      const X=m.x+(v[0]*u+v[4]*l-v[8])/d,Y=m.y+(v[1]*u+v[5]*l-v[9])/d,Z=m.z+(v[2]*u+v[6]*l-v[10])/d
+      let light=0
+      for(let i=0;i<Math.min(5,this.lamps.length);i++){
+        let o=this.lamps[i],dx=o.x-X,dy=o.y-Y,dz=o.z-Z,a=dx*dx+dy*dy+dz*dz
+        if(a<30)light+=211/(.68+a*1.08)*(1-a/30)
+      }
+      const m1=(Math.floor((X+Z)*113)+15360)%768,m2=(Math.floor(Y*97)+7680)%768
+      const rough=.73+.0032*this.pave[m2*768+m1],lum=light*(c&255)*.032
+      pix[k]=pack(((c&255)+lum)*rough,((c>>>8&255)+lum*.461)*rough,((c>>>16&255)+lum*.144+4)*rough)
+      z[k]=d
+    }else{pix[k]=c;z[k]=d}
    }
   }
  }
@@ -111,14 +158,26 @@ export class Soft {
   const g=o.geometry,m=o.material,skin=o.isSkinnedMesh,attr=g.attributes,arr=attr.position.array,si=attr.skinIndex?.array
   const normal=attr.normal?.array,col=m.vertexColors&&attr.color?.array,idx=g.index?.array
   if(!normal||!m.color||m.opacity<.015)return
+  this.brick=!!(this.dark&&m.normalMap)
   const base=o.matrixWorld.elements,cam=this.cam
   const d2=(base[12]-cam.x)**2+(base[14]-cam.z)**2
-  if(d2>56**2)return
+  if(d2>46**2&&skin)return
+  let chunks
+  if(!idx&&!skin&&arr.length>5000&&o.matrixWorld.equals(this.unit??=new T.Matrix4())){
+   chunks=this.bounds.get(g)
+   if(!chunks){
+    chunks=[]
+    for(let i=0;i<arr.length;i+=432)chunks.push({box:new T.Box3().setFromArray(arr.subarray(i,i+432))})
+    this.bounds.set(g,chunks)
+   }
+   for(const c of chunks)c.hide=!this.frustum.intersectsBox(c.box)||c.box.distanceToPoint(cam)>(this.dark?68:125)
+  }
   if(skin)o.skeleton.update()
   const mat=skin?o.skeleton.boneMatrices:base
   if(!this.b||this.b.length<arr.length)this.b=new Float32Array(arr.length)
   const b=this.b,{w,h,fx,fy,view:v}=this
   for(let i=0,j=0;i<arr.length;i+=3,j+=4){
+   if(chunks&&i%432===0&&chunks[i/432].hide){i+=429;continue}
    let k=skin?si[j]<<4:0
    const x=arr[i],y=arr[i+1],z=arr[i+2]
    const X=mat[k]*x+mat[k+4]*y+mat[k+8]*z+mat[k+12]-cam.x
@@ -131,6 +190,7 @@ export class Soft {
   }
   const count=idx?idx.length:arr.length/3
   for(let i=0;i<count;i+=3){
+   if(chunks&&i%144===0&&chunks[i/144].hide){i+=141;continue}
    const A=(idx?idx[i]:i)*3,B=(idx?idx[i+1]:i+1)*3,C=(idx?idx[i+2]:i+2)*3
    const f=b[A+2],q=b[B+2],r=b[C+2]
    if(f<.04&&q<.04&&r<.04||f>125&&q>125&&r>125)continue
@@ -143,13 +203,23 @@ export class Soft {
    const nx=mat[offset]*a+mat[offset+4]*u+mat[offset+8]*c,ny=mat[offset+1]*a+mat[offset+5]*u+mat[offset+9]*c,nz=mat[offset+2]*a+mat[offset+6]*u+mat[offset+10]*c
    const norm=(area>0?-1:1)/Math.sqrt(nx*nx+ny*ny+nz*nz+.00001)
    const light=(nx*.51+ny*.66-nz*.55)*norm
-   const intensity=m.isMeshBasicMaterial?1:Math.sqrt(.55+Math.max(0,light)*1.25+.21*ny*norm)
+   const intensity=m.isMeshBasicMaterial?1:Math.sqrt(.55+Math.max(0,light)*1.25+.21*ny*norm)*(this.dark?(skin?.65:this.brick?.247:.47):1)
+   let warmth=0
+   if(!this.brick&&f<24&&!m.isMeshBasicMaterial&&this.lamps.length){
+    const sx=((x-w*.5)*f+(j-w*.5)*q+(l-w*.5)*r)/(3*fx)
+    const sy=((h*.5-y)*f+(h*.5-k)*q+(h*.5-n)*r)/(3*fy),sz=-(f+q+r)/3
+    const X=cam.x+sx*v[0]+sy*v[4]+sz*v[8],Y=cam.y+sx*v[1]+sy*v[5]+sz*v[9],Z=cam.z+sx*v[2]+sy*v[6]+sz*v[10]
+    for(const lamp of this.lamps){
+     const dx=lamp.x-X,dy=lamp.y-Y,dz=lamp.z-Z,d=dx*dx+dy*dy+dz*dz
+     if(d<46)warmth+=Math.max(0,(dx*nx+dy*ny+dz*nz)*norm/Math.sqrt(.2+d)+.16)*(1-d/46)*156/(1+d*.39)
+    }
+   }
    const rim=skin?Math.max(0,1-Math.abs((nx*v[8]+ny*v[9]+nz*v[10])*norm))**4*79:0
    const R=255*Math.sqrt(m.color.r*(col?col[A]:1))*intensity+rim
    const G=255*Math.sqrt(m.color.g*(col?col[A+1]:1))*intensity+rim*.78
    const Bc=255*Math.sqrt(m.color.b*(col?col[A+2]:1))*intensity+rim*.59
    const d=(f+q+r)/3,fog=Math.min(1,Math.max(0,d-6)*.0087)
-   const tint=blend(pack(R,G,Bc),this.haze,fog)
+   const tint=blend(pack(R+warmth,G+warmth*.54,Bc+warmth*.21),this.haze,fog)
    this.triangle(x,y,1/Math.max(.04,f),j,k,1/Math.max(.04,q),l,n,1/Math.max(.04,r),tint,m.transparent?m.opacity:1)
   }
  }
@@ -167,6 +237,7 @@ export class Soft {
    }else (o.material.transparent?glass:solid).push(o)
   })
   this.z.fill(0)
+  this.lights(scene,camera)
   this.environment(camera)
   for(const m of solid)this.draw(m)
   for(const m of glass)this.draw(m)

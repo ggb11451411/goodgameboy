@@ -1,6 +1,6 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
-import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js'
-import {view} from './view.js'
+import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=candle3'
+import {view} from './view.js?v=candle3'
 import {score,sound,sfx} from './sound.js'
 const $=id=>document.getElementById(id),show=(id,v=true)=>$(id).hidden=!v,txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches
@@ -8,6 +8,7 @@ let volatile=false
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{volatile=true}}
 let S=load(key),cfg={sound:true,shake:true,quality:1,assist:true,...load(key+'.prefs')},g,V,back=null,deadTime=0,bannerEnd=0,toastEnd=0,prev=performance.now(),lastStep=0,saving=0,mode='home',over=0
+if(S&&S.zone===0&&!S.stage&&S.checkpoint===0&&!S.kills&&!S.lost)S.checkpoint=24
 const prefs=()=>{put(key+'.prefs',cfg);$('sound').querySelector('use').setAttribute('href',cfg.sound?'#audio':'#muted')}
 const save=()=>{if(S){put(key,S);if(volatile)toast(ggbT('浏览器存储不可用 · 进度只在本页保留'))}}
 const level=()=>1+S.level.reduce((a,b)=>a+b,0),cost=()=>62+level()*23
@@ -15,7 +16,7 @@ const toast=(s,d=2)=>{txt('toast',s);$('toast').style.opacity=1;toastEnd=perform
 const banner=(a,b,d=2.45)=>{$('banner').innerHTML=a+'<small>'+b+'</small>';$('banner').style.opacity=1;bannerEnd=performance.now()+d*1000}
 const pressed=new Set()
 let stick=[0,0],drag=null,padId=null,padKey={},padAngle=0,padStrength=0
-function clear(){pressed.clear();stick=[0,0];padId=null;drag=null;padStrength=0;padKey={};$('pad').firstElementChild.style.transform='';if(g){g.queued='';g.guard=false}}
+function clear(){if(document.pointerLockElement)document.exitPointerLock();pressed.clear();stick=[0,0];padId=null;drag=null;padStrength=0;padKey={};$('pad').firstElementChild.style.transform='';if(g){g.queued='';g.guard=false}}
 function modal(title,body,buttons,cancel){
  clear();if(g)g.active=false
  show('modal');menu.innerHTML='<h2>'+title+'</h2>'+body;back=cancel
@@ -39,7 +40,7 @@ function home(){
  show('pauseBtn',false);show('atlas',false)
 }
 function help(cancel){
- modal(ggbT('操作指南'),ggbT('<p>向北击败标有金色 ◆ 的执印者。雾门开启后，靠近火台会自动记录复活点。支路的紫色遗物可装备两枚。</p><dl><dt>移动 / 加速</dt><dd>WASD / Shift</dd><dt>视角 / 锁定</dt><dd>拖动 / Q</dd><dt>斩击 / 重击</dt><dd>左键 J / K</dd><dt>格挡与弹反</dt><dd>右键 / F</dd><dt>翻滚 / 喝药</dt><dd>空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc / P</dd></dl><p>金圈合拢前瞬间按下防御可弹反，长按格挡。红招无法格挡，翻滚有短暂无敌。打满敌人的金色架势条，近身斩击可处决。</p><p>触屏左手移动，右手拖动视角或点击招式。建议横屏。手柄用双摇杆、RB / RT 攻击，LB 防御，B 翻滚，Y 喝药，A 互动，按下右摇杆锁定。</p><p class="desc">死亡后未花费的余烬留在原地。再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
+ modal(ggbT('操作指南'),ggbT('<p>向北击败标有金色 ◆ 的执印者。雾门开启后，靠近火台会自动记录复活点。支路的紫色遗物可装备两枚。</p><dl><dt>移动 / 加速</dt><dd>WASD / Shift</dd><dt>视角 / 锁定</dt><dd>鼠标或拖动 / Q</dd><dt>斩击 / 重击</dt><dd>左键 J / K</dd><dt>格挡与弹反</dt><dd>右键 / F</dd><dt>翻滚 / 喝药</dt><dd>空格 / R</dd><dt>互动 / 地图</dt><dd>E / M</dd><dt>暂停与整备</dt><dd>Esc / P</dd></dl><p>金圈合拢前瞬间按下防御可弹反，长按格挡。红招无法格挡，翻滚有短暂无敌。打满敌人的金色架势条，近身斩击可处决。</p><p>触屏左手移动，右手拖动视角或点击招式。建议横屏。手柄用双摇杆、RB / RT 攻击，LB 防御，B 翻滚，Y 喝药，A 互动，按下右摇杆锁定。</p><p class="desc">死亡后未花费的余烬留在原地。再次死亡前将其取回。</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
 }
 function settings(cancel){
  const set=(field)=>()=>{cfg[field]=field==='quality'?(cfg.quality+1)%3:!cfg[field];prefs();sound(cfg.sound);V?.resize();settings(cancel)}
@@ -64,7 +65,7 @@ function start(){
  g=init(S,onEvent);V=view(g,cfg)
  close();show('opening',false);show('hud');document.body.classList.add('play');show('pauseBtn');show('atlas')
  $('toast').style.opacity=0;show('use',false);deadTime=0;manual=0;saving=0;lastStep=0
- save();banner(lands[S.zone][0],lands[S.zone][1],2.25);V.draw(.016)
+ save();if(!S.zone&&g.p.z>7)banner(ggbT('烛骨礼拜堂'),'CHAPEL OF WICKS',2.3);else banner(lands[S.zone][0],lands[S.zone][1],2.25);V.draw(.016)
 }
 function safe(){return !g.boss&&!g.enemies.some(e=>e.hp>0&&e.alert&&dist(g.p,e)<10)}
 function pause(){
@@ -96,7 +97,7 @@ function rest(){
 }
 function atlas(cancel=close){
  modal(ggbT('区域地图'),'<p class="desc">'+lands[S.zone][0]+ggbT('　·　北方在上　·　金色标记是当前目标</p><canvas id="plan" width="560" height="420"></canvas><p class="desc">白色为你所在的位置　紫色为遗物　绿色为遗失的余烬</p>'),[[ggbT('返回'),cancel,'primary']],cancel)
- const c=$('plan').getContext('2d'),q=2.68,X=x=>280+x*q,Y=z=>386+z*q
+ const c=$('plan').getContext('2d'),q=2.31,X=x=>280+x*q,Y=z=>340+z*q
  c.fillStyle='#494234'
  for(const [x,z,w,h] of g.M.rects)c.fillRect(X(x-w/2),Y(z-h/2),w*q,h*q)
  function mark(o,col,desc=''){
@@ -154,7 +155,7 @@ function updateHUD(){
  }else{
    const keys=g.remaining(S.stage).sort((a,b)=>dist(p,a)-dist(p,b)),goal=keys[0]||g.M.gates[S.stage]||{x:0,z:-133}
    const a=Math.round(diff(angle(p,goal),V.yaw)*4/Math.PI)
-   txt('compass',lands[S.zone][0]);txt('objective',(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门'))+'　'+Math.round(dist(p,goal))+' m')
+   txt('compass',!S.zone&&p.z>7?ggbT('烛骨礼拜堂'):lands[S.zone][0]);txt('objective',(['↑','↗','→','↘','↓','↙','←','↖'][(8+a)%8])+'  '+(keys.length?ggbT('执印者 × ')+keys.length:S.stage===2?ggbT('残日之门'):ggbT('穿过雾门'))+'　'+Math.round(dist(p,goal))+' m')
  }
  if(performance.now()>bannerEnd)$('banner').style.opacity=0
  if(performance.now()>toastEnd)$('toast').style.opacity=0
@@ -189,15 +190,17 @@ window.addEventListener('keydown',e=>{
 window.addEventListener('keyup',e=>{pressed.delete(e.code);if(codes[e.code]==='guard')pressed.delete('guard')})
 document.oncontextmenu=e=>e.preventDefault()
 const world=$('world')
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===world&&g?.active&&!g.lock)V.look(e.movementX*.0028,e.movementY*.0022)})
 world.onpointerdown=e=>{
  if(!g?.active)return
+ if(e.pointerType==='mouse'&&e.button===0&&world.requestPointerLock){if(!document.pointerLockElement){try{world.requestPointerLock()?.catch(()=>{})}catch{}}else{press('attack');return}}
  if(e.pointerType==='mouse'&&e.button===2){press('guard');return}
  if(e.pointerType==='mouse'&&e.button===1){press('lock');return}
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};world.setPointerCapture(e.pointerId)
  if(e.pointerType==='mouse'&&g.lock)press('attack')
 }
 world.onpointermove=e=>{
- if(!g?.active||drag?.id!==e.pointerId)return
+ if(document.pointerLockElement||!g?.active||drag?.id!==e.pointerId)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
  if(!g.lock)V.look(-dx*4.2/innerWidth,dy*1.4/innerHeight)
 }
@@ -265,6 +268,7 @@ function loop(now){
  const n=Math.ceil(dt*90)
  for(let j=0;j<n&&g.active;j++)g.step(dt/n,io)
  if(!g.active)return
+ if(S.zone===0&&!g.emerged&&g.p.z<-7&&S.checkpoint>0){g.emerged=true;banner(lands[0][0],lands[0][1],1.88)}
  if(g.p.action==='run'&&g.t-lastStep>.28){sfx('step');lastStep=g.t}
  score(g.boss?.kind||0,S.zone);updateHUD();V.draw(dt)
  if(g.down&&(deadTime-=dt)<=0)modal(ggbT('身殒'),'<p class="desc">'+(S.lost?S.lost.xp+ggbT(' 余烬遗落在死亡地点'):ggbT('重整旗鼓，再向前一步'))+'</p>',[[ggbT('在余火重生'),start,'primary'],[ggbT('返回标题'),home]])

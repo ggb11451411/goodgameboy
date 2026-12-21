@@ -1,3 +1,4 @@
+import {crypt,wetStone} from './crypt.js?v=candle3'
 import * as T from './three.js'
 
 // High vault, haze, sun, hewn stone, brass, pennant, ash
@@ -18,7 +19,7 @@ export function realm(scene, zone, rects){
  sides=[-1,1], shade=(c,n)=>c.clone().multiplyScalar(n)
  scene.background=haze
  scene.fog=new T.FogExp2(haze, cave?.019:forge?.014:.0122)
- scene.add(new T.HemisphereLight([0xe5efff,0xe9f6ff,0xffeddf,0xe7deff,0xffdacb,0xeff4ff][zone],shade(haze,.28),1.55))
+ const hemi=new T.HemisphereLight([0xe5efff,0xe9f6ff,0xffeddf,0xe7deff,0xffdacb,0xeff4ff][zone],shade(haze,.28),1.35);scene.add(hemi)
  const key=new T.DirectionalLight(sun.clone().lerp(new T.Color(0xfff6e3),.66),2.72)
  key.position.set(6,6,-10)
  const rim=new T.DirectionalLight(0xbcd9ff,.86);rim.position.set(-5,3,5)
@@ -96,13 +97,13 @@ export function realm(scene, zone, rects){
   for(let u=4;u<=128;u*=2){
    let a=x/u,b=y/u,i=a|0,j=b|0,k=a-i,l=b-j
    let val=(i,j)=>noise.image.data[(i%(768/u))+256*(j%(768/u))]-128
-   f+=((1-k)*(1-l)*val(i,j)+k*(1-l)*val(i+1,j)+(1-k)*l*val(i,j+1)+k*l*val(i+1,j+1))*.135
+   f+=((1-k)*(1-l)*val(i,j)+k*(1-l)*val(i+1,j)+(1-k)*l*val(i,j+1)+k*l*val(i+1,j+1))*.074
   }
-  let grit=range(-14,14)+(rnd()<.016?-35:0)
+  let grit=range(-6,6)+(rnd()<.016?-35:0)
   for(let c=0;c<3;c++)D[(y*768+x)*4+c]+=grit+f
  }
  g.putImageData(img,0,0)
- const tex=new T.CanvasTexture(tile)
+ const tex=new T.CanvasTexture(tile),norm=wetStone(tex)
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;tex.colorSpace=T.SRGBColorSpace
 
  const build=()=>({p:[],c:[]}),stone=build(),fire=build(),floor=build(),uv=[]
@@ -261,9 +262,10 @@ export function realm(scene, zone, rects){
   while(r<19&&(inside(r,z,1.65)||inside(-r,z,1.65)))r++
   if(r<19){arch(0,z,r,5.3,false);for(const s of sides)flag(r*s,4.84,z,-1.29*s,3.5)}
  }
- bake(floor,{type:T.MeshStandardMaterial,params:{map:tex,roughness:.57,metalness:.11}},uv)
+ bake(floor,{type:T.MeshStandardMaterial,params:{map:tex,normalMap:norm,normalScale:new T.Vector2(.66,.66),roughness:.325,metalness:.15}},uv)
  bake(stone,{type:T.MeshLambertMaterial})
  bake(fire,{type:T.MeshBasicMaterial})
+ const room=crypt(scene,zone,tex,norm,rects)
  const motes=new T.BufferGeometry(),xyz=new Float32Array(3*920)
  for(let i=0;i<xyz.length;i++)xyz[i]=rnd()*32
  motes.setAttribute('position',new T.BufferAttribute(xyz,3))
@@ -271,6 +273,10 @@ export function realm(scene, zone, rects){
  dust.frustumCulled=false;scene.add(dust)
  return (t,x,z)=>{
   sky.material.uniforms.clock.value=t
+  room(t,x,z)
+  const day=zone===0?T.MathUtils.smoothstep(-z,2.6,10.5):1
+  key.intensity=.085+day*2.36;rim.intensity=.44+day*.38;hemi.intensity=.32+day*1.03
+  scene.fog.color.copy(haze).lerp(new T.Color(0x151327),1-day)
   const p=motes.attributes.position.array
   for(let i=0;i<p.length;i+=3){
    const j=31*i

@@ -46,6 +46,7 @@ export function mapFor(zone){
  const rect=(x,z,w,d)=>rects.push([x,z,w,d])
  const mob=(kind,x,z,stage,key=false)=>spawns.push({kind,x,z,stage,key,id:spawns.length})
  rect(0,0,15,15)
+ if(zone===0){rect(0,24,11.3,12);rect(0,12.7,3.6,12.4);shrines.push({x:-2.91,z:22.9,stage:0,hearth:true})}
  // Offset galleries, doglegs, cloisters, separate vaults. Z distances use north as positive here.
  const paths=[[0,0,0],[-9,-9,0],[11,0,-11],[-12,0,12],[9,-9,0],[-10,11,10],[12,12,-9],[-11,11,-11],[11,-12,12],[0,13,-12],[-13,-13,12],[12,-12,0]]
  for(let i=0;i<2;i++){
@@ -72,9 +73,10 @@ export function mapFor(zone){
    mob(k+1,0,Z(58),i)
  }
  rect(0,-132,13,13)
+ if(zone===0)mob(13,.8,1.2,0)
  return {rects,spawns,treasures,marks,shrines,gates}
 }
-export function fresh(){return {zone:0,stage:0,checkpoint:0,xp:0,level:[0,0,0],weapon:0,found:[],equipped:[],read:[],keys:[],lost:null,ng:0,deaths:0,kills:0,parries:0,seconds:0,ending:0}}
+export function fresh(){return {zone:0,stage:0,checkpoint:24,xp:0,level:[0,0,0],weapon:0,found:[],equipped:[],read:[],keys:[],lost:null,ng:0,deaths:0,kills:0,parries:0,seconds:0,ending:0}}
 export function init(save,fx=()=>{}){
  const S=save, M=mapFor(S.zone),has=id=>S.equipped.includes(id)
  const spawn=(v)=>({...v,hp:1,maxhp:1,post:0,maxpost:100,action:'idle',time:0,dur:1,wait:0,yaw:0,idx:0,speed:0,variant:0,inv:0,phase:0,poise:0,alert:false})
@@ -94,6 +96,7 @@ export function init(save,fx=()=>{}){
  const say=(msg)=>fx('say',msg), saveNow=()=>fx('save')
  const remaining=i=>enemies.filter(e=>e.key&&e.stage===i&&e.hp>0)
  function valid(e,x,z){
+   if(S.zone===0&&((Math.abs(z+6.75)<.74&&Math.abs(x)>2.79)||(Math.min(Math.abs(z-7.5),Math.abs(z-18))<.58&&Math.abs(x)>1.55)))return false
    if(g.boss&&(z> M.gates[g.boss.stage].z-.6||z<M.gates[g.boss.stage].z-23.5))return false
    for(const gate of M.gates)if(S.stage<=gate.stage && z<gate.z+(remaining(gate.stage).length?.52:-23.2)) return false
    return M.rects.some(([cx,cz,w,d])=>Math.abs(x-cx)<=w/2-.28&&Math.abs(z-cz)<=d/2-.28)
@@ -123,7 +126,7 @@ export function init(save,fx=()=>{}){
  function interact(){
    let o=g.interact
    if(!o||g.down||busy(p))return
-   if(o.type==='rest'){S.checkpoint=o.z;saveNow();fx('rest');return}
+   if(o.type==='rest'){S.checkpoint=o.hearth?24:o.z;saveNow();fx('rest');return}
    if(o.type==='next'){fx('next');return}
    if(o.type==='read'){S.read.push(o.id);S.xp+=125+S.zone*40;saveNow();fx('lore',o.id)}
    if(o.type==='item'){
@@ -333,7 +336,7 @@ export function init(save,fx=()=>{}){
        }
      }
      const near=(o,type,label,r=2.55)=>{if(dist(o,p)<=r)g.interact={...o,type,label}}
-     for(let o of M.shrines)if(o.stage===i&&!remaining(i).length)near(o,'rest',ggbT('休整与强化'),3.25)
+     for(let o of M.shrines)if(o.stage===i&&(o.hearth||!remaining(i).length))near(o,'rest',ggbT('休整与强化'),o.hearth?2.3:3.25)
      for(let o of M.treasures)if(!S.found.includes(o.id))near(o,'item',ggbT('拾取遗物'))
      for(let o of M.marks)if(!S.read.includes(o.id))near(o,'read',ggbT('聆听碑文'))
      if(i===2)near({x:0,z:-133},'next',S.zone===5?ggbT('触碰残日'):ggbT('前往')+lands[S.zone+1][0],6.2)

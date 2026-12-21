@@ -1,9 +1,9 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 import * as T from './three.js'
-import {realm} from './realm.js'
+import {realm} from './realm.js?v=candle3'
 import {knight} from './knight.js'
-import {Soft} from './soft.js'
-import {angle,diff,dist,clamp,names,moves,unblock} from './world.js'
+import {Soft} from './soft.js?v=candle3'
+import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=candle3'
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos
 let renderer,gl
 export function view(g,cfg){
@@ -47,7 +47,7 @@ export function view(g,cfg){
    if(!end)core.scale.set(.83,1.8,.83)
    props.push({o,type,group,core,col:'#'+color.toString(16),y:core.position.y})
  }
- for(let o of M.shrines)pillar(o,'rest',0xffb34d)
+ // Fire shrines have a sword embedded in a stone altar.
  for(let o of M.marks)pillar(o,'read',0x92efff)
  for(let o of M.treasures)pillar(o,'item',0xcc97ff)
  if(S.lost)pillar(S.lost,'lost',0xa8ffbf)
@@ -100,8 +100,41 @@ export function view(g,cfg){
    if(type==='burst')shower(d,25,'#ff6e39',.2)
    if(type==='phase'||type==='victory'){flash=.25;shower(d,74,'#ffcc72')}
  }
+ function firelight(){
+   const ax=cam.position.x,az=cam.position.z
+   for(const o of scene.userData.lamps||[]){
+     const d=Math.hypot(o.x-ax,o.z-az)
+     if(d<.92||d>14)continue
+     if(S.zone===0&&[18,7.5,-6.75].some(z=>(o.z-z)*(az-z)<0&&Math.abs(ax+(o.x-ax)*(z-az)/(o.z-az))>(z<0?3:1.83)))continue
+     const pt=project(o,o.hearth?.59:o.y-.045)
+     if(!pt)continue
+     const r=Math.min(135,h/(1.17*d)),u=clock+o.z
+     const [x,y]=pt
+     if(x< -r||x>w+r)continue
+     ctx.save();ctx.globalCompositeOperation='lighter'
+     glow(pt,r*1.75,'#ff5b15',.49+.04*sin(u*12));glow(pt,r*.84,'#ff8720',.72)
+     if(o.hearth){ctx.save();ctx.translate(x,y);ctx.scale(1.7,.83);glow([0,0],r*.86,'#ff7016',.94);glow([0,0],r*.63,'#ffb937',.98);ctx.restore()}
+     glow([x,y-r*.12],r*.38,'#ffbe4f')
+     ctx.translate(x,y);ctx.scale(r,r)
+     for(let i=0;i<(o.hearth?17:6);i++){
+       const a=u*9+i*11,b=(o.hearth?.48:.074)*sin(i*3.84),height=(1-Math.abs(b))*(.38+.14*cos(a)+.12*sin(a*1.26))
+       const hot=ctx.createLinearGradient(0,.115,0,-height)
+       hot.addColorStop(0,'#ffca4acd');hot.addColorStop(.39,'#ff8c23a0');hot.addColorStop(1,'#ff531000')
+       ctx.fillStyle=hot;ctx.beginPath();ctx.moveTo(b-.085,.12)
+       ctx.bezierCurveTo(b-.14,-.04,b+.05,-.2,b+.089*sin(a),-height)
+       ctx.bezierCurveTo(b+.07*cos(a),-.13,b+.15,.03,b+.067,.12)
+       ctx.closePath();ctx.fill()
+     }
+     for(let i=0;i<12;i++){
+       const t=(clock*.68+i*.213)%1
+       ctx.fillStyle='rgba(255,179,60,'+(1-t)+')'
+       ctx.fillRect((o.hearth?.59:.28)*sin(i*18+t*4),-t*1.56,.014,.029)
+     }
+     ctx.restore()
+   }
+ }
  function effects(dt){
-   ctx.clearRect(0,0,w,h)
+   ctx.clearRect(0,0,w,h);firelight()
    for(const {o,type,group,col,y} of props)if(group.visible){
      const d=dist(p,o),pt=project(o,y)
      if(!pt)continue
@@ -162,9 +195,12 @@ export function view(g,cfg){
    const target=g.lock
    if(target)yaw+=diff(angle(p,target),yaw)*(1-Math.exp(-dt*9))
    const pitch=target?clamp(.48-dist(p,target)*.024,.225,.45):tilt
-   const radius=(w/h<.9?5.1:4.28)+(target?.boss?.68:0)
+   const inside=!S.zone&&p.z>-8
+   let radius=(w/h<.9?5.45:inside?5.02:4.55)+(target?.boss?.68:0)
+   if(inside){for(let q=.1;q<radius;q+=.14){const x=Math.abs(p.x-sin(yaw)*q),z=p.z+cos(yaw)*q; if(z>29.5||x>(z>17.57?5.14:z>7.08?1.7:7.0)||(x>1.48&&Math.min(Math.abs(z-18),Math.abs(z-7.5))<.63)||(x>2.84&&Math.abs(z+6.75)<.64)){radius=Math.max(.45,q-.23);break}}}
    const kick=cfg.shake?shake:0
    cam.position.set(p.x-sin(yaw)*radius+(Math.random()-.5)*kick,2.54+(pitch-.186)*4.35+(Math.random()-.5)*kick,p.z+cos(yaw)*radius)
+   cam.position.y=Math.min(cam.position.y,1.63+radius*.37)
    cam.rotation.set(-pitch,-yaw,0,'YXZ');cam.updateMatrixWorld()
    weather(clock,p.x,p.z)
    for(const {o,group,type,core,y} of props){
@@ -173,7 +209,7 @@ export function view(g,cfg){
    }
    for(const {o,bar} of barriers)bar.visible=g.remaining(o.stage).length>0&&S.stage<=o.stage
    for(const {e,root,pose,body,shade} of actors){
-     root.visible=shade.visible=!e.gone&&dist(e,p)<(gl?42:23)&&(!g.boss||!e.kind||e===g.boss)
+     root.visible=shade.visible=(e.kind||radius>1.36)&&!e.gone&&dist(e,p)<(gl?42:23)&&(!g.boss||!e.kind||e===g.boss)
      if(!root.visible)continue
      const f=e.move&&e.wind&&['cast','attack','heavy'].includes(e.action)?(e.time<e.wind?.5*e.time/e.wind:.5+.5*(e.time-e.wind)/(e.dur-e.wind)):e.time/e.dur
      root.position.set(e.x,e.hp<=0?-Math.max(0,f-.77)*2:0,e.z);root.rotation.y=-e.yaw
@@ -185,7 +221,7 @@ export function view(g,cfg){
    renderer.render(scene,cam);effects(dt)
  }
  v.dispose=()=>{
-   scene.traverse(o=>{o.geometry?.dispose();o.skeleton?.dispose();if(o.material){o.material.uniforms?.n?.value?.dispose();o.material.map?.dispose();o.material.dispose()}})
+   scene.traverse(o=>{o.geometry?.dispose();o.skeleton?.dispose();if(o.material){o.material.uniforms?.n?.value?.dispose();o.material.map?.dispose();o.material.normalMap?.dispose();o.material.dispose()}})
    if(!gl)renderer.dispose?.()
    ctx.clearRect(0,0,w,h)
  }
