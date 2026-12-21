@@ -158,15 +158,29 @@ async function call(data){
  }catch(e){if(e.status)throw e;throw new Error(ggbT('网络连接中断，请稍后再试'))}finally{clearTimeout(timeout)}
 }
 const newKey=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+// A delayed or lost response must not cost a seat. Use one key for the entire handshake.
+async function openRoom(request){
+ const start=Date.now(),backoff=[450,1150];
+ for(let attempt=0;;attempt++){
+  const sent=Date.now();
+  try{
+   const state=await call(request);
+   return {state,elapsed:Date.now()-sent}
+  }catch(e){
+   if((e.status&&e.status<500)||attempt>=backoff.length||Date.now()-start>6500)throw e;
+   await new Promise(resolve=>setTimeout(resolve,backoff[attempt]))
+  }
+ }
+}
 async function connect(op,prev={}){
  if(busy||session)return;enableSound();chord([45,52],.11,.064);busy=true;
  $('host').disabled=$('join').disabled=$('restore').disabled=true;
  const start=$('host').innerHTML;
  if(op==='new')txt('host',ggbT('创建中…'));
  if($('connect')){$('connect').disabled=true;txt('connect',ggbT('连接中…'))}
- let key=prev?.key||newKey(),ts=Date.now();
+ const key=prev?.key||newKey();
  try{
-  const s=await call({op,key,code:prev?.code});rtt=Date.now()-ts;offset=s.now-Date.now()+rtt*.5;
+  const {state:s,elapsed}=await openRoom({op,key,code:prev?.code});rtt=elapsed;offset=s.now-Date.now()+rtt*.5;
   if(!world)world=new World();
   session={code:s.code,key,role:s.role};role=s.role;level=-1;peer=null;lastRemote=0;seq=Date.now()*100;prevPing=0;peerAway=false;wasLost=false;
   keep('flight',session);round++;lastSync=performance.now();closeCard();
