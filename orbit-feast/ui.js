@@ -85,12 +85,12 @@ function records(){
 }
 function info(){
  mode='info'
- showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。</p><small>分数决定直径</small><p>起始直径 3 米。前 500 分每分增加 2 厘米，此后每分增加 1 厘米。相同分数的黑洞一样大。被吞后保留分数和直径，2 秒后复活，随后 3 秒双方无法互吞。</p><small>如何吞掉对手</small><p>直径比对方大至少 30%，并让对方中心在你的内圈连续停留 0.34 秒。进度条满时吞噬，离开内圈会清零。绿色名字代表可以追击，红色表示对方能吞你。金色标记只显示排名第一。</p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
+ showDialog(ggbT('都市竞技场'),ggbT('比赛规则'),ggbT('<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。</p><small>吞得越多，长得越大</small><p>从 3 米开局。先找路锥和行人，再沿街卷走汽车，最后吞下整栋楼。每吃一样都能得分，攒够分数，洞口会一下子变大。同一档里的黑洞一样大，高分的黑洞不会更小。</p><small>瞄准对手的中心</small><p>同样大的黑洞相撞会弹开。大洞要罩住小洞的大部分才能吞掉它，大小越接近，越得对准中心。擦边可以逃走。绿名可以追，红名要躲。</p><p>被吞后保留分数和大小，2 秒后复活。复活后的 3 秒内双方无法互吞。</p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。</p><small>地图与署名</small><p>道路、建筑轮廓取自 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>，按 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。</p><p>')+arenas.map(a=>'<a href="'+('./'+a.file+'.bin')+'" download="'+a.file+'.json.gz">'+a.name+'</a> '+a.span*2+ggbT(' 米')).join('　')+ggbT('</p><p>GGB 城市版　·　基于 <a href="https://orbit-feast-6b1128.alivebroom4.chatgpt.site/" rel="noopener" target="_blank">黑洞大作战 5.0</a> 改编</p><details><summary>Three.js 许可</summary><pre style="white-space:pre-wrap;font-size:12px">The MIT License\n\nCopyright © 2010-2023 three.js authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.\n</pre></details><p></p>'))
 }
 function rows(list,full=false){
  return list.map((a,i)=>{
  if(!full&&i>=3&&(a.i!==0||!list.slice(0,3).every(v=>v.i)))return ''
- return '<div class="row '+(!a.i?'me':'')+'"><b>'+(i+1)+'</b><i style="--c:'+cssColor(a.skin)+'"></i>'+a.name+'<span class="diameter">'+a.d.toFixed(2)+' m</span>'+(full?ggbT('<em>击败 ')+a.kos+'</em>':'')+'<strong>'+fmt(a.score)+'</strong></div>'
+ return '<div class="row '+(!a.i?'me':'')+'"><b>'+(i+1)+'</b><i style="--c:'+cssColor(a.skin)+'"></i>'+a.name+'<span class="diameter">'+a.d.toFixed(1)+' m</span>'+(full?ggbT('<em>击败 ')+a.kos+'</em>':'')+'<strong>'+fmt(a.score)+'</strong></div>'
  }).join('')
 }
 function standings(end=false){
@@ -111,9 +111,9 @@ function standings(end=false){
  if(end)$('again').onclick=startMatch
  else{$('resume').onclick=dismiss;$('back').onclick=startMatch}
 }
-function tone(f,duration=.105,gain=.06,ratio=1.45,kind='sine'){
+function tone(f,duration=.105,gain=.06,ratio=1.45,kind='sine',delay=0){
  if(!audio||!soundOn)return
- let t=audio.currentTime,n=audio.createOscillator(),v=audio.createGain()
+ let t=audio.currentTime+delay,n=audio.createOscillator(),v=audio.createGain()
  n.type=kind;n.frequency.setValueAtTime(f,t);n.frequency.exponentialRampToValueAtTime(f*ratio,t+duration)
  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain,t+.012);v.gain.exponentialRampToValueAtTime(.0001,t+duration)
  n.connect(v);v.connect(audio.destination);n.start();n.stop(t+duration+.02)
@@ -131,9 +131,20 @@ function banner(msg,duration=2){
  $('banner').textContent=msg;bannerUntil=clock+duration
 }
 eventSink.emit=(type,a,b,points)=>{
- if(type==='eat'){
+ if(type==='growth'){
+  const note=246.94*2**([0,3,7,10,12,10,7,3][(b-1)%8]/12)
+  tone(162,.23,.135,.32,'sine')
+  tone(note,.17,.074,1.51,'triangle',.025)
+  tone(note*1.5,.24,.058,1.34,'sine',.095)
+  audioAt=clock
+ }else if(type==='eat'){
   scoreUntil=clock+.53;scoreMsg=(chain>=3?ggbT('连吞 ×')+chain+'　':'')+'+'+b
-  if(clock-audioAt>.085){tone(142*2**((chain%9)/12),.145,.072,2.35);audioAt=clock}
+  if(clock-audioAt>.065){
+   if(a.p){tone(128,.28,.112,.36,'triangle');tone(77,.36,.094,.48,'sine',.048)}
+   else if(a.type==='car'||a.type==='bus'){tone(155,.145,.085,.43,'triangle');tone(307,.085,.044,.48,'sine',.04)}
+   else tone(203*2**((Math.min(chain,10)-1)/12),.105,.071,1.96)
+   audioAt=clock
+  }
  }else if(type==='bump')tone(89,.13,.046,.43,'triangle')
  else if(type==='duel'){
   if(!a.i){banner(ggbT('你吞掉了 ')+b.name+'　+'+points,1.8);tone(325,.46,.11,2);tone(488,.4,.06,2.25)}
@@ -230,7 +241,11 @@ function paintHUD(nowUI=performance.now()){
  $('score').textContent=fmt(player.score)
  $('place').textContent=ggbT('排名  #')+(board.indexOf(player)+1)
  $('eaten').textContent=ggbT('击败 ')+player.kos+ggbT(' 次')
- $('mass').textContent=ggbT('直径 ')+player.d.toFixed(2)+' m'
+ $('mass').textContent=ggbT('直径 ')+player.d.toFixed(1)+' m'
+ const burstAge=clock-player.jumpAt
+ const glow=burstAge<.42?Math.sin(Math.PI*(burstAge/.42)**.67):0
+ $('mass').style.transform=glow?'scale('+(1+.12*glow)+')':''
+ $('mass').style.color=glow?'#fff1a6':''
  if(stickX||stickY||Object.values(keys).some(Boolean))firstMove=true
  $('hint').hidden=firstMove||clock>7
  $('hint').textContent=matchMedia('(pointer:fine)').matches?ggbT('WASD · 方向键'):ggbT('拖动摇杆移动')
@@ -241,18 +256,6 @@ function paintHUD(nowUI=performance.now()){
 }
 function labels(){
  let dy=H/fieldHeight,top=leader()
- let hunted=0,hunting=0
- for(const b of actors){
-  if(!b.i)continue
-  if(canHunt(player,b))hunting=Math.max(hunting,player.locks[b.i])
-  if(canHunt(b,player))hunted=Math.max(hunted,b.locks[0])
- }
- const lock=$('capture');lock.hidden=!(hunted||hunting)
- if(!lock.hidden){
-  lock.classList.toggle('bad',hunted>0)
-  lock.firstChild.textContent=hunted?ggbT('快脱身'):ggbT('捕获中')
-  lock.lastChild.style.transform='scaleX('+Math.min(1,(hunted||hunting)/holdNeeded)+')'
- }
  $('pop').textContent=clock<scoreUntil?scoreMsg:''
  $('pop').style.top=(H*.5-player.d*dy*.47-27-(.53-scoreUntil+clock)*32)+'px'
  for(let a of actors){
@@ -264,10 +267,9 @@ function labels(){
    el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=w*viewCos+'px'
    el.classList.toggle('protect',clock<a.shield)
    el.classList.toggle('leader',a===top)
-   el.classList.toggle('locked',actors.some(b=>b.locks[a.i]>0))
    el.classList.toggle('edible',canHunt(player,a))
    el.classList.toggle('danger',canHunt(a,player))
-   const caption=(a===top?'♛ ':'')+a.name+'   '+fmt(a.score)+'  ·  '+a.d.toFixed(2)+' m'
+   const caption=(a===top?'♛ ':'')+a.name+'   '+fmt(a.score)+'  ·  '+a.d.toFixed(1)+' m'
    if(el.firstChild.textContent!==caption)el.firstChild.textContent=caption
    if(a.i){
     const safe=Math.min(80,W*.23)

@@ -132,7 +132,6 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
 .ggb img{width:44px}
 #mass{font-size:11px;color:var(--mint)}
 #tags>div.leader{outline:2px solid #ffdc62;outline-offset:4px}
-#tags>div.locked{outline:3px solid #ff6c54;outline-offset:3px}
 #tags>div.edible span{color:var(--mint)}
 #tags>div.danger span{color:#ff917c}
 #modal section.cities{width:min(94vw,860px);overscroll-behavior:contain;touch-action:pan-y}
@@ -157,13 +156,9 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
 #content .row{gap:6px}
 #content .row strong{width:46px}
 #tags>div,#tags>div.leader{background:none;border:0;box-shadow:none;outline:none}
-#tags>div.locked{outline:2px dashed #ff846e;outline-offset:-4px}
 #tags>div.protect{outline:2px dashed #a6feff;outline-offset:-5px}
 #tags>div.leader span{border-color:#ffd567}
 #tags span{padding:3px 7px;background:#101123ee;font-size:12px;box-shadow:0 2px 6px #08091639}
-#capture{position:absolute;top:61%;left:50%;transform:translate(-50%,0);background:#121631ed;padding:6px 11px;border-radius:10px;overflow:hidden;text-align:center;font-size:13px;font-weight:800;min-width:104px;box-shadow:0 2px 12px #04081847;color:var(--mint)}
-#capture.bad{color:#ff8774}
-#capture i{display:block;height:4px;background:currentColor;transform-origin:left;border-radius:5px;margin-top:3px}
 #stats{gap:1px}#mass{font-weight:700;font-size:12px}
 #score{font-size:24px}
 @media(pointer:fine) and (min-width:850px){#pad{opacity:0}#stats{min-width:138px;padding:11px 15px}#mass,#eaten{font-size:14px}#ranking{width:200px}#ranking .row{height:25px;font-size:13px}#ranking .diameter{font-size:12px}}
@@ -172,6 +167,7 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
  #ranking .row b{width:9px}#tags span{font-size:11px}#content .row{padding:0 6px;font-size:12px;gap:4px}
 }
 @media(max-width:370px){#content .row em{display:none}#mass{font-size:10px}#stats{min-width:72px}#score{font-size:20px}}
+#mass{transform-origin:left center;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -205,7 +201,7 @@ nav{grid-column:2;grid-row:1;margin:auto;width:100%}h1{font-size:min(7vw,12vh)}.
  <div id="timerPanel"><div><svg><use href="#timer"/></svg><strong id="time">03:00</strong></div><i id="timeRatio"></i></div>
  <button id="ranking" aria-label="查看本局排行榜"><small><svg><use href="#cup"/></svg> 实时排名 <svg><use href="#right"/></svg></small><div id="live"></div></button>
  <button class="square" id="pause" aria-label="暂停"><svg><use href="#pauseIcon"/></svg></button>
- <div id="capture" hidden><span></span><i></i></div><div id="banner"></div><div id="pop"></div><div id="revive"></div>
+ <div id="banner"></div><div id="pop"></div><div id="revive"></div>
  <div id="stats"><small id="place"></small><strong id="score">0</strong><div id="eaten"></div><div id="mass"></div></div>
  <canvas id="radar" width="210" height="210"></canvas>
  <div id="pad"><div id="knob"></div></div>
@@ -334,19 +330,17 @@ GGB.start({
  " 吞掉了<small>": "<small>Respawn in ",
  " 秒后复活<\/small>": "s<\/small>",
  " · 榜首": " · Leader",
- "<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。<\/p><small>分数决定直径<\/small><p>起始直径 3 米。前 500 分每分增加 2 厘米，此后每分增加 1 厘米。相同分数的黑洞一样大。被吞后保留分数和直径，2 秒后复活，随后 3 秒双方无法互吞。<\/p><small>如何吞掉对手<\/small><p>直径比对方大至少 30%，并让对方中心在你的内圈连续停留 0.34 秒。进度条满时吞噬，离开内圈会清零。绿色名字代表可以追击，红色表示对方能吞你。金色标记只显示排名第一。<\/p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。<\/p><small>地图与署名<\/small><p>道路、建筑轮廓取自 <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a>，按 <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。<\/p><p>": "<p>Drag to move or use WASD or the arrow keys. Beat six bots in 180 seconds. Most points wins. KOs break ties.<\/p><small>Score sets diameter<\/small><p>Start at 3 m. Each of the first 500 points adds 2 cm. Each point after that adds 1 cm. Equal scores mean equal size. Keep your points and size after a KO. Respawn in 2 seconds with a 3-second shield that blocks attacks both ways.<\/p><small>Catch a rival<\/small><p>You need at least 30% more diameter. Keep the other center inside your inner ring for 0.34 seconds to fill the capture bar. Break contact to reset it. Green names mark prey, red names mark threats. Gold only indicates first place.<\/p><p>Buildings and trees never respawn. People and traffic take at least 26 seconds to return, fixtures at least 46. Add 36 seconds near the starting plaza.<\/p><small>Map credits<\/small><p>Roads and building outlines by <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a> under <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a>. Heights are estimated and compressed. Vehicles, people and props are simulated. Gold lines mark the arena. Download each city below as gzipped JSON.<\/p><p>",
  "直径": "Diameter",
  "分数": "Score",
  "击败": "KOs",
- "捕获中": "Capturing",
- "快脱身": "Escape",
  "对局中": "In play",
- "复活保护": "Shield"
+ "复活保护": "Shield",
+ "<p>拖动屏幕或摇杆移动，电脑使用 WASD 或方向键。和 6 名人机对战 180 秒，按分数排名。同分时比较击败次数。<\/p><small>吞得越多，长得越大<\/small><p>从 3 米开局。先找路锥和行人，再沿街卷走汽车，最后吞下整栋楼。每吃一样都能得分，攒够分数，洞口会一下子变大。同一档里的黑洞一样大，高分的黑洞不会更小。<\/p><small>瞄准对手的中心<\/small><p>同样大的黑洞相撞会弹开。大洞要罩住小洞的大部分才能吞掉它，大小越接近，越得对准中心。擦边可以逃走。绿名可以追，红名要躲。<\/p><p>被吞后保留分数和大小，2 秒后复活。复活后的 3 秒内双方无法互吞。<\/p><p>树木和建筑整局只出现一次。车流和行人至少 26 秒后恢复，固定道具至少 46 秒，出生广场附近再延迟 36 秒。<\/p><small>地图与署名<\/small><p>道路、建筑轮廓取自 <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a>，按 <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a> 提供。建筑高度经估算和压缩，车辆、行人与街景道具为模拟。金色线内为比赛区。下方为各城市的地图数据下载（JSON，gzip 压缩）。<\/p><p>": "<p>Drag to move or use WASD or the arrow keys. Beat six bots in 180 seconds. Most points wins. KOs break ties.<\/p><small>Grow in jumps<\/small><p>Start at 3 m. Scoop up cones and pedestrians, then go for cars, buses and whole buildings. Every catch scores points. At each threshold the rim jumps to its next size. Two holes in the same size band are equally wide. A higher score can never make you smaller.<\/p><small>Aim for the centre<\/small><p>Equal holes bounce apart. To eat a smaller rival, cover most of their hole. The closer the sizes, the more precise your aim must be. Grazing the rim lets them slip away. Chase green names and avoid red ones.<\/p><p>Keep your score and size after a KO. Respawn in 2 seconds with a 3-second shield that blocks attacks both ways.<\/p><p>Buildings and trees never respawn. People and traffic take at least 26 seconds to return, fixtures at least 46. Add 36 seconds near the starting plaza.<\/p><small>Map credits<\/small><p>Roads and building outlines by <a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\" rel=\"noopener\">© OpenStreetMap contributors<\/a> under <a href=\"https://opendatacommons.org/licenses/odbl/1-0/\" target=\"_blank\" rel=\"noopener\">ODbL 1.0<\/a>. Heights are estimated and compressed. Vehicles, people and props are simulated. Gold lines mark the arena. Download each city below as gzipped JSON.<\/p><p>"
 }, async () => {
   for(const file of ['arena','render','ui']){
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='./'+file+'.js?v=7.1';
+      script.src='./'+file+'.js?v=8.0';
       script.onload=resolve;
       script.onerror=reject;
       document.head.append(script);

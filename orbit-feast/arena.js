@@ -30,7 +30,7 @@ const eventSink={emit(){}},rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>
 const cssColor=i=>'#'+skins[i][1].toString(16).padStart(6,'0'),within=(x,y,m=0)=>Math.abs(x-centerX)<span-m&&Math.abs(y-centerY)<span-m
 const alive=a=>a.out<=clock,readyToFight=a=>a.shield<=clock&&alive(a)
 function addObject(o){
- o.id=serial++;o.gone=false;o.hit=o.vx=o.vy=0;o.angle=o.angle||0;o.homeX=o.x;o.homeY=o.y;o.born=-2
+ o.required??=o.s;o.id=serial++;o.gone=false;o.hit=o.vx=o.vy=0;o.angle=o.angle||0;o.homeX=o.x;o.homeY=o.y;o.born=-2
  objects.push(o)
  if(o.path?.length>1){o.leg=o.dir=1;o.bx=o.x;o.by=o.y;dynamic.push(o)}
  return o
@@ -41,7 +41,12 @@ function resetWorld(randomSeed=Date.now()){
  for(let [bi,b] of GEO.buildings.entries()){
  // Fixed arcade units for each footprint. Height never depends on the player's position.
  let s=clamp(1.5+b.s*.72,3.7,52),h=b.h<=15?b.h:15+Math.log1p((b.h-15)/16)*7.9
- addObject({...b,s,h,bi,type:'house'})
+ let outer=0
+ for(const [x,y] of b.p)outer=Math.max(outer,(x-b.x)**2+(y-b.y)**2)
+ const extent=Math.sqrt(outer)
+ // A long footprint cannot be mistaken for a kiosk. Keep its original
+ // collision radius so a distant wing never bounces a hole on the street.
+ addObject({...b,s,h,extent,required:Math.max(s,1.24*extent),bi,type:'house'})
  }
  // Thin dense scenery consistently so replaying the same map is fair.
  const [sx,sy]=arenas[arena].spawn
@@ -73,7 +78,7 @@ function resetWorld(randomSeed=Date.now()){
  props=objects.filter(o=>!o.p&&within(o.x,o.y,16)&&o.s<2.25)
  actors=[]
  for(let [i,name] of pilots.entries()){
- let a={i,name,skin:i?(skin+[0,5,7,2,3,1,4][i])%8:skin,x:0,y:0,score:0,get d(){return diameterCm(this.score)/100},kos:0,deaths:0,count:0,streak:0,locks:Array(7).fill(0),best:0,vx:0,vy:0,out:0,shield:0,bounce:0,think:0,target:null,wander:0}
+ let a={i,name,skin:i?(skin+[0,5,7,2,3,1,4][i])%8:skin,x:0,y:0,score:0,get d(){return diameterCm(this.score)/100},kos:0,deaths:0,count:0,streak:0,jumpAt:-10,best:0,vx:0,vy:0,out:0,shield:0,bounce:0,think:0,target:null,wander:0}
  if(!i)[a.x,a.y]=arenas[arena].spawn
  else{
  let angle=TAU*(i-1)/6+rand()*.42,r=74+rand()*76
@@ -85,10 +90,22 @@ function resetWorld(randomSeed=Date.now()){
  }
  player=actors[0]
 }
-// Score is the only size state, for every player, alive or respawning.
-// Centimetres avoid both rounding ties in the HUD and threshold drift.
-function diameterCm(score){
- return 300+score+Math.min(500,score)
+// Scoring is shared by all 7 actors. A score can map to only one tier.
+// Lookup is constant time even in the item / actor collision loop.
+const scoreSteps=[0,30,78,145,235,355,520,750,1050,1450,1950,2600,3450,4550,5950,7700,9900,12700,16200]
+const sizeStepsCm=[300,390,510,670,870,1120,1420,1780,2220,2740,3360,4100,5000,6100,7400,9000,10900,13200,16000]
+const bands=new Uint8Array(scoreSteps[scoreSteps.length-1]+1)
+scoreSteps.forEach((score,i)=>bands.fill(i,score,scoreSteps[i+1]))
+function band(score){return bands[score]??scoreSteps.length-1}
+function diameterCm(score){return sizeStepsCm[band(score)]}
+function credit(a,points){
+ const start=band(a.score)
+ a.score+=points
+ const end=band(a.score)
+ if(start!==end){
+  a.jumpAt=clock
+  if(!a.i)eventSink.emit('growth',a,end)
+ }
 }
 function ranking(){return [...actors].sort((a,b)=>b.score-a.score||b.kos-a.kos||a.i-b.i)}
 function award(a,o){
@@ -96,7 +113,7 @@ function award(a,o){
  let f=Math.min(1,o.s/Math.max(1,a.d)),points=Math.round(2+14*f+Math.min(22,o.s*.83))
  if(o.type==='tree')points=Math.ceil(points*.55)
  if(o.central&&o.born>=0)points=Math.ceil(points*.75)
- a.score+=points
+ credit(a,points)
  if(!a.i){
  chain=clock-comboAt<1.55?chain+1:1;comboAt=clock;eventSink.emit('eat',o,points)
  }
@@ -148,50 +165,51 @@ function respawn(a){
  a.x=spot.homeX;a.y=spot.homeY;a.out=0;a.shield=clock+3;a.think=0;a.target=null;a.vx=a.vy=0
  eventSink.emit('life',a)
 }
-const holdNeeded=.34
 const leader=()=>ranking()[0]
 function canHunt(a,b){
- return diameterCm(a.score)*10>=13*diameterCm(b.score) && readyToFight(a)&&readyToFight(b)
+ return a.d>b.d && readyToFight(a)&&readyToFight(b)
 }
+// The smaller mouth has to fit almost entirely inside. As the gap widens,
+// a larger part of the attacker's inner disk becomes a valid catch.
+function catchRadius(big,small){return (big.d-.88*small.d)*.5}
 function duel(a,b,dt){
- if(a.d<b.d)[a,b]=[b,a]
- const prior=a.locks[b.i]||0
- a.locks[b.i]=b.locks[a.i]=0
  if(!readyToFight(a)||!readyToFight(b))return
-
- let r=Math.sqrt(sq(a,b))
- if(r>(a.d+b.d)*.5)return
- if(!canHunt(a,b)){
- if(a.bounce>clock||b.bounce>clock)return
- let nx=r?(b.x-a.x)/r:1,ny=r?(b.y-a.y)/r:0
- a.vx-=nx*9;b.vx+=nx*9;a.vy-=ny*9;b.vy+=ny*9
- let push=Math.min(1.6,((a.d+b.d)*.5-r)*.4)
- for(let [obj,sign] of [[a,-1],[b,1]]){
+ if(a.d<b.d)[a,b]=[b,a]
+ const r2=sq(a,b)
+ if(r2>((a.d+b.d)*.5)**2)return
+ if(a.d===b.d){
+  const r=Math.sqrt(r2)
+  let nx=r?(b.x-a.x)/r:1,ny=r?(b.y-a.y)/r:0
+  // Separate even on cooldown so a tie cannot stack into a single hole.
+  const push=Math.min(a.d*.35,(a.d-r)*.5)
+  for(const [obj,sign] of [[a,-1],[b,1]]){
    obj.x=clamp(obj.x+nx*push*sign,centerX-span,centerX+span)
    obj.y=clamp(obj.y+ny*push*sign,centerY-span,centerY+span)
+  }
+  if(a.bounce>clock||b.bounce>clock)return
+  const speed=Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)
+  const kick=4+speed*.58
+  a.vx-=nx*kick;b.vx+=nx*kick;a.vy-=ny*kick;b.vy+=ny*kick
+  a.bounce=b.bounce=clock+.22
+  if(!a.i||!b.i)eventSink.emit('bump')
+  return
  }
- a.bounce=b.bounce=clock+.22;return
- }
- // Stay over the target. Breaking contact clears progress immediately.
- if(r>a.d*.38)return
- a.locks[b.i]=prior+dt
- if(a.locks[b.i]+1e-9<holdNeeded)return
- a.locks[b.i]=0
- b.locks.fill(0)
- for(const other of actors)other.locks[b.i]=0
- let points=86+Math.round(b.d*5),pre=b.d
- duels.push({fromX:b.x,fromY:b.y,toX:a.x,toY:a.y,s:b.d,skin:b.skin,t:0})
- a.kos++;a.streak++;a.best=Math.max(a.streak,a.best);a.score+=points
+ if(r2>catchRadius(a,b)**2)return
+ // Early KOs cannot skip several size bands.
+ const k=band(a.score),cost=(scoreSteps[k+1]??Infinity)-scoreSteps[k]
+ const pre=b.d,points=Math.round(Math.min(19+pre*5,.38*cost))
+ duels.push({a,rx:b.x-a.x,ry:b.y-a.y,s:pre,skin:b.skin,t:0})
+ a.kos++;a.streak++;a.best=Math.max(a.streak,a.best);credit(a,points)
  b.deaths++;b.streak=0;b.out=clock+2;b.vx=b.vy=0;b.target=null
  b.shield=b.out+3;b.killer=a.name
  if(!b.i){comboAt=-9;chain=0}
- burst(a,{x:b.x,y:b.y,s:pre,color:skins[b.skin][1]},33,pre)
+ burst(a,{x:b.x,y:b.y,s:pre,color:skins[b.skin][1]},21,pre)
  eventSink.emit('duel',a,b,points)
 }
 function seek(a){
  let best=Infinity,choice=null,d=a.d
  for(let o of searchable){
- if(o.gone||o.s>=d||!within(o.x,o.y,0))continue
+ if(o.gone||o.required>=d||!within(o.x,o.y,0))continue
  let r=sq(a,o)
  if(r>145*145)continue
  let weight=.25+Math.pow(o.s/d,.75)
@@ -246,7 +264,7 @@ function burst(a,o,n,speed){
 function contact(o,a){
  if(o.gone||!alive(a))return
  let r=Math.sqrt(sq(a,o)),nx=(o.x-a.x)/(r||1),ny=(o.y-a.y)/(r||1),speed=Math.max(0,(a.vx-o.vx)*nx+(a.vy-o.vy)*ny)
- if(o.s>=a.d){
+ if(o.required>=a.d){
  if(r<(a.d+o.s)*.47&&speed>1&&!o.hit){
  let j=speed*(o.p?.63:.4)
  a.vx-=nx*j;a.vy-=ny*j
@@ -258,15 +276,22 @@ function contact(o,a){
  }
  return
  }
- if(r>a.d*.5+o.s*.06){
- // Loose objects slide toward a passing vortex, but buildings stay anchored.
- if(!o.p&&r<a.d*.52+1.95&&speed>0){
- let pull=clamp((a.d*.52+1.95-r)*9,0,14)
- o.vx=-nx*pull;o.vy=-ny*pull
- if(!o.hit)impacts.push(o)
- o.hit=.19
- }
- return
+ const fit=o.required/a.d,vehicle=o.type==='car'||o.type==='bus'
+ // Support disappears when the object's centre of mass clears the lip.
+ // Wide loads need a more central approach. A car tips more easily nose first.
+ const along=vehicle?Math.abs(nx*Math.sin(o.angle)+ny*Math.cos(o.angle)):0
+ const inset=o.p?.30:vehicle?.24-.14*along:fit>.7?.16:.045
+ const edge=a.d*.5-inset*o.required
+ if(r>edge){
+  if(!o.p){
+   const reach=a.d*.5+Math.min(1.25,.38+.08*a.d)+.14*o.s
+   if(r<reach){
+    const pull=(1-Math.min(1,(r-edge)/(reach-edge)))*Math.min(22,9+.48*a.d)*(vehicle?.72:1)
+    if(!o.hit)impacts.push(o)
+    o.vx=-nx*pull;o.vy=-ny*pull;o.hit=.18
+   }
+  }
+  return
  }
  o.gone=true
  if(o.type!=='tree'&&!o.p){
@@ -276,8 +301,15 @@ function contact(o,a){
  // Credit on contact so a last-second catch counts even while debris settles.
  award(a,o)
  if(falls.length<100){
- falls.push({a,o,t:0,turn:(nx*a.vy-ny*a.vx>=0?1:-1)*(1.2+Math.min(2,speed/a.d)),rate:1.5+Math.min(1.35,speed/a.d*.51),lift:speed*.075,z:0,rx:o.x-a.x,ry:o.y-a.y})
- burst(a,o,o.p?19:7,speed)
+  const duration=o.p?.53+.24*fit:vehicle?.35+.18*fit:.215+.135*fit
+  const sign=nx*a.vy-ny*a.vx>=0?1:-1
+  // The leading end of the load falls first. Bulky objects carry momentum
+  // and tumble less than loose litter. Their base vanishes under the rim.
+  falls.push({a,o,t:0,turn:sign*(o.p?.17:vehicle?.54:1.04),
+   rate:1/duration,z:0,rx:o.x-a.x,ry:o.y-a.y,
+   pitch:o.p?.42:vehicle?1.28:1.64,depth:o.p?o.h*.88+o.s*.28:o.s*.96,
+   axis:Math.atan2(-nx,-ny),rim:o.p?Math.min(1,.44*a.d/Math.max(.1,o.extent)):1})
+  if(o.p||vehicle||o.s>1.8)burst(a,o,o.p?13:5,Math.min(speed,10))
  }
 }
 function tick(dt){
@@ -288,10 +320,10 @@ function tick(dt){
  for(let p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vz-=p.g*dt;p.t-=dt}
  sparks=sparks.filter(p=>p.t>0&&p.z>=0)
  for(let j=falls.length-1;j>=0;j--){
- let f=falls[j];f.t+=dt*f.rate;f.lift-=f.o.s*dt*3.9;f.z+=dt*f.lift
+ let f=falls[j];f.t+=dt*f.rate;f.z=-f.depth*f.t*f.t
  if(f.t>=1)falls.splice(j,1)
  }
- for(let u of duels)u.t+=dt*1.75
+ for(let u of duels)u.t+=dt*2.8
  if(duels.length)duels=duels.filter(u=>u.t<1)
  traffic(dt);refresh()
  for(let a of actors){
@@ -318,7 +350,7 @@ function tick(dt){
  if(!alive(a)||Math.abs(o.x-a.x)>a.d+o.s+2||Math.abs(o.y-a.y)>a.d+o.s+2)continue
  let r=sq(a,o)
  if(r>(a.d+o.s)**2*.35&&(o.p||r>(a.d*.52+1.95)**2))continue
- let score=r/(a.d*a.d)+(o.s<a.d?0:4)
+ let score=r/(a.d*a.d)+(o.required<a.d?0:4)
  if(score<best){best=score;closest=a}
  }
  if(closest)contact(o,closest)

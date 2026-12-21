@@ -105,7 +105,11 @@ function cpu(){
   const size=tile.scale.x+.65/sy
   ctx.drawImage(tile.material.map.image,tile.position.x-focusX-size/2,tile.position.z-focusY-size/2,size,size)
  }
- ctx.resetTransform();img=ctx.getImageData(0,0,w,h);data=new Uint32Array(img.data.buffer);zbuf.fill(1)
+ ctx.resetTransform();img=ctx.getImageData(0,0,w,h);data=new Uint32Array(img.data.buffer);
+ // Camera depth along the ground plane varies linearly by screen row.
+ // Clip sinking geometry outside the hole in software just as in WebGL.
+ const cp=vp.elements,zc=cp[2]*focusX+cp[10]*focusY+cp[14],slope=cp[10]/cp[9]
+ for(let y=0;y<h;y++)zbuf.fill(zc+(1-2*y/h)*slope+.0000006,y*w,(y+1)*w)
  veilBuffer.fill(0)
  for(const cut of sight.value){
   let cx=cut.x,cy=h-cut.y,r=cut.z
@@ -893,9 +897,35 @@ function cast(o){
  }else mat.multiplyMatrices(root.matrix,tmp.matrix)
  shadePool.setMatrixAt(shadePool.count++,mat)
 }
+// A tier change never tweens the physical rim. Only the light and camera move.
+function surge(a){
+ const elapsed=clock-a.jumpAt
+ if(elapsed<0||elapsed>.42)return
+ const t=elapsed/.42,u=1-t,hue=skins[a.skin][2]
+ at(a.x,ringHeight(a.d)+.021*a.d,a.y,a.d)
+ const fade=(1-t*t)
+ if(t<.55){
+  const r=.61+.37*Math.min(1,t/.55)
+  part(12,0,.012,0,r,.19*(1-t/.55),r,0xfff9e5)
+ }
+ for(let j=0;j<16;j++){
+  const theta=j*TAU/16+t*.22,odd=j%2
+  const r=.485+(.145+odd*.088)*(1-u**3),len=(odd?.072:.115)*fade
+  part(7,Math.sin(theta)*r,.008+Math.sin(t*PI)*.024,Math.cos(theta)*r,.013*fade,.012*fade,len,j%3?hue:0xffffff,0,theta+.14)
+ }
+}
+const loadAxis=new T.Vector3(),loadRot=new T.Quaternion()
 function model(o,fall){
- let t=fall?fall.t:0,f=1-t*t,a=fall?.a,x=fall?a.x+fall.rx*f:o.x,y=fall?a.y+fall.ry*f:o.y
- const shrink=1-t**3,tilt=fall?t*1.85:o.p?0:o.hit*.28,ratio=o.s/zoom
+ const t=fall?fall.t:0,a=fall?.a,ratio=o.s/zoom
+ let x=o.x,y=o.y
+ const settle=t*t*(3-2*t)
+ if(fall){
+  const slip=o.p?Math.min(t*1.6,1):t
+  const remaining=1-slip*slip*(3-2*slip),spin=fall.turn*t*.62
+  x=a.x+(fall.rx*Math.cos(spin)-fall.ry*Math.sin(spin))*remaining
+  y=a.y+(fall.rx*Math.sin(spin)+fall.ry*Math.cos(spin))*remaining
+ }
+ const shrink=1-t**4,tilt=fall?fall.pitch*settle:o.p?0:o.hit*.28
  if(!fall&&(ratio<(glCtx?.0025:.003)||Math.abs(x-focusX)>fieldHeight*(1+W/H)+o.s||Math.abs(y-focusY)>fieldHeight*(1+W/H)+o.s))return
  let z=fall?fall.z:0
  proj.set(x,z,y).project(camera)
@@ -913,11 +943,21 @@ function model(o,fall){
   if(Math.abs(proj.x)>1+pad*H/W||proj.y>1+pad||proj.y< -1-pad-o.h*1.6/fieldHeight)return
  }
  let h=Math.max(.022,.00013*zoom),lod=ratio>(glCtx?.012:.031)?0:ratio>(glCtx?.008:.016)?1:2
- let turn=o.angle+(fall?fall.turn*t:0)
- if(o.p){
-  at(x,z,y,shrink,turn,tilt);architectural=!tilt;building(o,t,tilt);architectural=false;return
+ let turn=o.angle+(fall?fall.turn*settle:0)
+ at(x,z+(o.p?0:h),y,shrink*(o.p?1:o.s),turn,fall?0:tilt)
+ if(fall){
+  loadAxis.set(Math.cos(fall.axis),0,-Math.sin(fall.axis))
+  loadRot.setFromAxisAngle(loadAxis,tilt)
+  root.quaternion.premultiply(loadRot)
+  if(o.p){
+   const q=Math.min(t/.46,1),k=mix(1,fall.rim,q*q*(3-2*q))
+   root.scale.x*=k;root.scale.z*=k
+  }
+  root.updateMatrix()
  }
- at(x,z+h,y,o.s*shrink,turn,tilt)
+ if(o.p){
+  architectural=!fall;building(o,t,tilt);architectural=false;return
+ }
  if(!fall&&(lod<2||o.type==='person'&&ratio>.009))cast(o)
  street(o,lod,anim)
 }
@@ -947,7 +987,8 @@ function scene(dt){
  focusX=player.x+(lobby?Math.sin(anim*.18)*16:0)
  focusY=player.y+(lobby?Math.cos(anim*.18)*10:0)
  if(!dt||lobby)zoom=dist
- zoom=mix(zoom,dist,1-Math.exp(-dt*6.3))
+ // Let the new size read against the old street scale before reframing.
+ if(clock-player.jumpAt>=.22)zoom=mix(zoom,dist,1-Math.exp(-dt*5.1))
  fieldHeight=zoom*.90
  const half=fieldHeight/2
  camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half
@@ -978,8 +1019,14 @@ function scene(dt){
   part(13,0,0,0,1,.74,1,p.color)
  }
  if(!lobby){
-  for(let a of actors)if(alive(a))holeShape(a.x,a.y,a.d,a.skin,a.shield-clock)
-  for(let f of duels)holeShape(mix(f.fromX,f.toX,f.t),mix(f.fromY,f.toY,f.t),f.s*(1-f.t),f.skin,0,f.t*1.7)
+  for(let a of actors)if(alive(a)){
+   holeShape(a.x,a.y,a.d,a.skin,a.shield-clock)
+   surge(a)
+  }
+  for(let f of duels){
+   const pull=(1-f.t)**2
+   holeShape(f.a.x+f.rx*pull,f.a.y+f.ry*pull,f.s*(1-f.t*f.t),f.skin,0,f.t*1.42)
+  }
  }
  pools.forEach(updatePool);updatePool(shadePool)
  for(const a of actors){
