@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3eaee9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>云轨疾驰 · SKYRAIL | Good Game Boy</title>
+<link rel="icon" href="/ggb.svg">
+<link rel="canonical" href="https://goodgameboy.com/skyrail/">
+<meta name="description" content="在 Good Game Boy 免费玩《云轨疾驰》。在海滨高架铁路换道、跳跃、滑铲，登上车顶，挑战 3D 无尽跑酷。">
+<meta property="og:title" content="云轨疾驰 · SKYRAIL | Good Game Boy">
+<meta property="og:image" content="https://goodgameboy.com/skyrail/cover.webp">
+<script src="/ggb-lang.js?v=1"></script>
+<link rel="preload" as="image" href="sky.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="coinshine" x2=".28" y2="1"><stop stop-color="#fff684"/><stop offset=".54" stop-color="#ffd630"/><stop offset="1" stop-color="#ff9907"/></linearGradient>
+ <linearGradient id="cupshine" x2="0" y2="1"><stop stop-color="#ffeb3c"/><stop offset="1" stop-color="#ff8701"/></linearGradient>
+ <linearGradient id="azure" x2=".28" y2="1"><stop stop-color="#4edbff"/><stop offset="1" stop-color="#1773f6"/></linearGradient>
+ <path id="star" d="M32 11L38 24L53 26L42 37L44 52L32 44L19 52L22 37L11 26L26 24Z"/>
+ <symbol id="coin" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#f8970b" stroke="#703912" stroke-width="3"/><circle cx="32" cy="29" r="26" fill="url(#coinshine)" stroke="#fff086" stroke-width="4"/><circle cx="32" cy="29" r="20" fill="none" stroke="#ec8900" stroke-width="2.8"/><use href="#star" transform="translate(10 8) scale(.69)" fill="#fff8ae" stroke="#eb8b05" stroke-width="3.7" stroke-linejoin="round"/></symbol>
+ <symbol id="cup" viewBox="0 0 64 64"><g stroke-width="3" stroke="#8a450c" stroke-linejoin="round"><path fill="#ffb807" d="M9 18H19L21 34Q9 33 9 18ZM55 18H45L43 34Q55 33 55 18ZM5 11Q-2 40 26 41H38Q66 40 59 11Z" fill-rule="evenodd"/><path fill="#ffc119" d="M28 36H36L39 48H45V54H19V48H25Z"/><path fill="url(#cupshine)" d="M14 7H50Q50 42 32 42Q14 42 14 7"/><path stroke="#ffeb6f" fill="#ffea5a" d="M16 7H48V10H16Z"/><path fill="#f47a08" d="M16 51H48V59H16Z"/></g><use href="#star" transform="translate(14 4) scale(.56)" fill="#fffabe"/></symbol>
+ <symbol id="shirt" viewBox="0 0 64 64"><g stroke="#102e5a" stroke-width="3.5" stroke-linejoin="round"><path fill="url(#azure)" d="M21 6L8 12L2 26L13 33L17 27L15 56Q32 60 49 56L47 27L51 33L62 26L56 12L43 6Q32 14 21 6"/><path fill="#ffbf05" d="M22 6Q32 13 42 6Q42 17 32 19Q22 17 22 6"/><path fill="#00bdff" d="M16 48H48V56H16Z"/></g><path fill="#fff" d="M20 24L28 26L32 32L25 30ZM44 24L36 26L32 32L39 30Z"/><path fill="#ffed5a" d="M32 25L35 29L32 35L29 29Z"/></symbol>
+ <symbol id="tasks" viewBox="0 0 64 64"><g stroke="#102e5a" stroke-width="3.6" stroke-linejoin="round"><rect x="11" y="9" width="43" height="50" rx="6" fill="#ffb518"/><rect x="17" y="14" width="31" height="38" rx="3" fill="#fffde9" stroke-width="2.4"/><path fill="url(#azure)" d="M21 17V9H27Q27 2 32 2Q38 2 38 9H44V17Z"/><path stroke="#159887" d="M21 27L24 30L30 24M21 41L24 44L30 38" fill="none" stroke-linecap="round"/><path d="M34 28H44M34 42H44" stroke-width="3"/></g></symbol>
+ <symbol id="sound" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11H9L17 4V28L9 21H3Z"/><path d="M21 11Q25 16 21 21M25 6Q34 16 25 26" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="3"/></symbol>
+ <symbol id="mute" viewBox="0 0 32 32"><path fill="currentColor" d="M3 11H9L17 4V28L9 21H3Z"/><path d="M21 12L29 20M29 12L21 20" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="3"/></symbol>
+ <symbol id="cog" viewBox="0 0 32 32"><g fill="currentColor"><path d="M13 1H19L20 5L21 6L25 4L29 8L27 12L28 13L32 14V19L28 20L27 21L29 25L25 29L21 27L20 28L19 32H13L12 28L11 27L7 29L3 25L5 21L4 20L0 19V14L4 13L5 12L3 8L7 4L11 6L12 5ZM16 10A6 6 0 1 0 16.01 10Z" fill-rule="evenodd"/></g></symbol>
+ <symbol id="play" viewBox="0 0 32 32"><path d="M6 5Q6 1 10 3L29 14Q32 16 29 18L10 29Q6 31 6 27Z" fill="currentColor"/></symbol>
+ <symbol id="x" viewBox="0 0 32 32"><path d="M7 7L25 25M7 25L25 7" stroke-width="5.5" fill="none" stroke="currentColor" stroke-linecap="round"/></symbol>
+ <symbol id="pause" viewBox="0 0 32 32"><rect x="6" y="4.5" width="7.5" height="23" rx="2" fill="currentColor"/><rect x="19" y="4.5" width="7.5" height="23" rx="2" fill="currentColor"/></symbol>
+</defs>
+</svg>
+<div id="sky"></div><div id="tint"></div>
+<canvas id="view" aria-label="云轨疾驰 3D"></canvas>
+<canvas id="fx"></canvas>
+<div id="menu" class="screen">
+ <div class="top">
+  <div class="cash"><div class="stat"><svg><use href="#cup"/></svg><span id="record">0</span></div><div class="stat"><svg><use href="#coin"/></svg><span id="wallet">0</span></div></div>
+  <div class="tools"><a href="/" class="round" id="arcade" aria-label="返回游戏大厅" title="返回游戏大厅"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M1 15 14 3q2-2 4 0l13 12-3 3-2-2v12H19v-9h-6v9H6V16l-2 2z"/></svg></a><button class="round" id="volume" aria-label="声音"><svg><use href="#sound"/></svg></button><button class="round" id="prefs" aria-label="设置"><svg><use href="#cog"/></svg></button></div>
+ </div>
+ <div class="logo" role="img" aria-label="云轨疾驰 SKYRAIL">
+  <svg viewBox="0 0 740 247">
+   <defs>
+    <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".59" stop-color="#fff"/><stop offset=".60" stop-color="#c7f2ff"/><stop offset="1" stop-color="#f4faff"/></linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff76d"/><stop offset=".56" stop-color="#ffdc07"/><stop offset=".57" stop-color="#ffac02"/><stop offset="1" stop-color="#ffcf09"/></linearGradient>
+    <g id="mark"><text x="86" y="157" font-family="logo" font-size="151" letter-spacing="-8">云轨疾驰</text></g>
+   </defs>
+   <g transform="translate(32,1) skewX(-12)" stroke-linejoin="round">
+    <path d="M8 133L140 89L156 156L688 115L717 140L645 177L211 222L130 198L35 192L87 168L23 161L113 135Z" fill="#08ccec" stroke="#112956" stroke-width="12"/>
+    <path d="M58 154L233 118L118 162L621 126L680 156L503 185L204 195L91 185L124 165Z" fill="#1453ac"/>
+    <use href="#mark" stroke="#102454" stroke-width="30" y="13"/>
+    <use href="#mark" stroke="#0957a4" stroke-width="17" y="12"/>
+    <use href="#mark" stroke="#0a2147" stroke-width="16"/>
+    <text x="86" y="157" font-family="logo" font-size="151" letter-spacing="-8"><tspan fill="url(#ice)">云轨</tspan><tspan fill="url(#sun)">疾驰</tspan></text>
+    <path d="M678 20L683 40L707 45L683 52L674 75L671 53L650 48L672 41Z" fill="#fff"/>
+    <path d="M43 57L79 49L83 61L25 69ZM5 87L98 69L82 87Z" fill="#ffcd14"/>
+   </g>
+   <g transform="rotate(1,365,200)">
+    <path d="M131 180L608 169L571 209L450 228L280 230L169 215Z" fill="#102454"/>
+    <path d="M164 188H251L257 200L180 196ZM194 203L260 206L265 214L208 210ZM580 182L491 186L483 198L563 193ZM550 199L479 203L473 212L532 207Z" fill="#ffcf08"/>
+    <text x="371" y="221" text-anchor="middle" font-family="race" font-size="62" letter-spacing="5" fill="#fff" stroke="#102454" stroke-width="10" paint-order="stroke">SKYRAIL</text>
+   </g>
+  </svg>
+ </div>
+ <div class="dock">
+  <button id="outfits" class="tile"><i><svg><use href="#shirt"/></svg></i><span id="outfitText">装扮</span></button>
+  <button id="start" class="go"><svg><use href="#play"/></svg><span id="playText">开始跑酷</span></button>
+  <button id="quests" class="tile"><i><svg><use href="#tasks"/></svg><b id="bell" hidden></b></i><span id="taskText">任务</span></button>
+ </div>
+ <button id="hint" class="hint"></button>
+</div>
+<div id="hud" class="screen" hidden>
+ <div class="top">
+  <div class="money"><div class="stat"><svg><use href="#coin"/></svg><span id="coins">0</span></div><b id="combo"></b></div>
+  <div class="score"><div id="points">000000</div><span id="meters">0 M</span></div>
+  <button id="hold" class="round" aria-label="暂停"><svg><use href="#pause"/></svg></button>
+ </div>
+ <div id="boosts"></div><div id="prompt"></div>
+ <div id="badges"></div>
+</div>
+<div id="pop" hidden><section role="dialog" aria-modal="true" id="panel"></section></div>
+<div id="splash" role="status"><span>SKYRAIL</span><i></i></div>
+<div id="snack" hidden></div>
+<script src="three.min.js"></script><script src="cpu.js"></script><script src="rail.js"></script>
+<script src="scenery.js"></script><script src="trains.js"></script><script src="runner.js"></script><script src="audio.js"></script><script src="course.js"></script><script src="world.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
