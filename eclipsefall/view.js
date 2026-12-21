@@ -7,7 +7,7 @@ import {scenery} from './scenery.js?v=steel6'
 import {reliquaries} from './reliquary.js?v=steel6'
 import {knight} from './knight.js?v=steel6'
 import {Soft} from './soft.js?v=steel6'
-import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=steel6'
+import {angle,diff,dist,clamp,names,moves,unblock} from './world.js?v=steel7'
 const TAU=Math.PI*2, sin=Math.sin,cos=Math.cos
 let renderer,gl
 export function view(g,cfg){

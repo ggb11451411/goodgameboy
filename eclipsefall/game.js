@@ -1,6 +1,6 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
-import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=steel6'
-import {view} from './view.js?v=steel6'
+import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=steel7'
+import {view} from './view.js?v=steel7'
 import {score,sound,sfx} from './sound.js?v=steel6'
 const $=id=>document.getElementById(id),show=(id,v=true)=>$(id).hidden=!v,txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches

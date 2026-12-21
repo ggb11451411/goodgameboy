@@ -133,6 +133,12 @@ export function mapFor(zone){
 export function fresh(){return {zone:0,stage:0,checkpoint:24,xp:0,level:[0,0,0],weapon:0,found:[],equipped:[],read:[],keys:[],lost:null,ng:0,deaths:0,kills:0,parries:0,seconds:0,ending:0}}
 export function init(save,fx=()=>{}){
  const S=save, M=mapFor(S.zone),has=id=>S.equipped.includes(id)
+ // Earlier saves began inside the watch hall. Keep the sentry ahead of that
+ // checkpoint so the player has a safe approach and the same rear opening.
+ if(S.zone===0&&S.stage===0&&S.checkpoint===0){
+   const watch=M.spawns.find(e=>e.z===1.2)
+   if(watch){watch.z=-4.6;watch.face=0}
+ }
  S.open??=[];S.hoists??=[];S.urns??=[]
  S.bells??=[]
  const bell=M.bell
