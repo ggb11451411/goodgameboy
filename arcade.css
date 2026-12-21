@@ -29,7 +29,7 @@ main{padding:clamp(21px,1.96vw,36px) 0 48px}
 .art,.art img,.art:after,#air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .art{z-index:-2}
 .art img{object-fit:cover;object-position:center 7%;opacity:0;transition:opacity .52s}
-.art img:not(:first-child){object-position:50% 53%}
+.art img[src="/emberblade/cover.webp"]{object-position:50% 53%}
 .art img.current{opacity:1}
 .art:after{content:'';background:linear-gradient(90deg,#06090ecc,#0a0d1391 32%,transparent 68%),linear-gradient(0deg,#090b1099,transparent 34%),linear-gradient(190deg,#17192205,transparent 70%);box-shadow:inset 0 0 0 1px #ffffff17;border-radius:14px}
 #air{z-index:-1;opacity:.61}
@@ -101,7 +101,7 @@ main{padding:16px 0 30px}.row{height:61px}nav{margin-left:6vw;gap:4.4vw;font-siz
 .ranks{font-size:13px;gap:5px}
 .shelf{height:clamp(365px,94vw,430px);align-items:flex-end;border-radius:10px}
 .art img{object-position:74% 0%}
-.art img:not(:first-child){object-position:72% center}
+.art img[src="/emberblade/cover.webp"]{object-position:72% center}
 .art:after{background:linear-gradient(90deg,#04071099,transparent 80%),linear-gradient(0deg,#070b12f5 0%,#080c1385 36%,transparent 78%)}
 .info{margin:0;padding:0 6% 48px;width:100%}
 .kicker{font-size:12px;gap:8px}.kicker i{width:18px}
