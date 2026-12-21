@@ -2,7 +2,7 @@
 // web stream ID. Keep enhanced measurement off for multiplayer invitation URLs.
 (() => {
   'use strict';
-  const id = '';
+  const id = 'G-RP50LZ64CV';
   if (!/^G-[A-Z0-9]{6,20}$/.test(id) || location.origin !== 'https://goodgameboy.com') return;
   const {page, label} = document.currentScript.dataset;
   const lobby = page === 'lobby';
