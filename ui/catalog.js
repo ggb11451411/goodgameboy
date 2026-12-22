@@ -1,0 +1,90 @@
+'use strict'
+// A single catalog powers the shelves, the search index and each detail screen.
+const rooms = {
+ garden: {name:['种田经营','Slow Life'],sub:'SLOW LIFE',groups:[
+  ['小店与田园','Shops & gardens','moon-brew burger-corner tideport canal-guilds'],
+  ['守住家园','Hold the line','frostfire lastlight'],
+  ['歇一会儿','Coffee break','volt24 panic-flush gas-blast']]},
+ dusk: {name:['硬核魂游','Soulslike'],sub:'SOULSLIKE',groups:[
+  ['试刀之地','Trial by steel','eclipsefall emberblade eclipsefall2 iron-vow'],
+  ['深渊同行','Bound together','ashen-couriers ravenhold'],
+  ['回合与谋略','Tactics & cards','drowned-bells saltbound']]},
+ arena: {name:['联机竞技','Multiplayer'],sub:'MULTIPLAYER',groups:[
+  ['好友对战与合作','Play together','iron-vow rushline twin-comets canal-guilds zero-hour ashen-couriers ravenhold eclipsefall2'],
+  ['单机挑战','Solo challenges','skyrail orbit-feast']]}
+}
+// 1 = solo, 2 = online, 3 = both. Never mark AI races as multiplayer.
+const games = {}
+function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
+ games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
+}
+game('moon-brew','herb',1,'月光药铺','Moonbrew','种植炼金','Garden sim',
+ '今晚的客人，想买一瓶月光。','在花园里种下药草，等它们成熟，再照着客人的心愿往坩埚里加料。药铺的灯还亮着，第 21 张配方就等你来试。', 
+ 'Someone wants a bottle of moonlight.','Grow herbs, harvest a handful and mix a potion for the visitor at your counter. Keep the lamp burning until all 21 recipes are in your book.')
+game('burger-corner','burger',1,'汉堡街角','Burger Corner','餐厅经营','Restaurant sim',
+ '肉还没翻面，队伍已经排到街口了。','先煎肉饼，还是先给柜台补货？亲手叠好第一份汉堡，用赚来的钱雇人接班，再把街角小铺开到第六家。', 
+ 'Flip the patty. The line’s out the door.','Stock the counter, work the grill and stack your first burger. Hire someone to take the next shift and turn one busy corner into six restaurants.')
+game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
+ '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
+ 'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
+game('canal-guilds','canal',3,'江南行商','Canal Guilds','商路桌游','Trade & strategy',
+ '只差一匹绸，织坊却被抢了。','派伙计采茶、烧瓷、织绸，赶在商船离岸前交货。约上两三人抢船单、争三城商印，也能先和电脑过几招。',
+ 'One bolt of silk short. Your rival took the loom.','Send workers for tea, silk and porcelain. Fill shipping orders before your rivals and claim the seals of three towns. Play against the computer or at a table of two or three.')
+game('frostfire','ice',1,'极寒余火','Frostfire','生存建造','Survival',
+ '风雪里有人呼救，营火却快熄了。','砍下林子边的树，给火堆续上最后几根柴。走远一点也许能救回一个人，回程时你还看得见火光吗？',
+ 'Someone is out there. Your fire is fading.','Chop wood at the edge of camp and feed the flames. Push into the blizzard to bring a survivor home while you can still see the glow.')
+game('lastlight','beacon',1,'守灯人','Lastlight','手绘塔防','Tower defense',
+ '最后一只幽灵漏过去了。快，划一道光！','幽灵潮就要越过防线。搭配四种防御塔，亲手划一道光封住缺口。守过 30 张地图和五位首领，还能去无尽模式试试极限。',
+ 'A gap in the line. Draw it shut.','Place four kinds of towers and draw walls of light to keep the ghosts off your lighthouse. Face five bosses across 30 maps, then see how long you last in endless mode.')
+game('eclipsefall','sun',1,'葬日','Eclipsefall','3D 魂系动作','3D action RPG',
+ '黑日之下，先活过那一刀。','穿过沉船的暗舱，从门背后打开回到篝火的捷径。听出下一记重斩的节奏，翻滚或弹反，向六境的十二位守誓者夺回黎明。',
+ 'Survive the first swing under a dead sun.','Slip below the wreck and unbar a shortcut back to the fire. Read the next heavy swing, roll or parry, and take dawn back from twelve oathkeepers across six realms.')
+game('emberblade','maple',1,'烬刃','Emberblade','横版动作肉鸽','Action roguelite',
+ '刀锋一碰，就轮到你了。','红枫坂上，迎着来刀弹反，趁敌人失衡追上一串连斩。每次过关都得挑一次强化。这一趟五境，你押雷伤还是押刀法？',
+ 'Steel meets steel. Now it’s your turn.','Parry under the red maples and punish a stagger with a flurry of cuts. Pick an upgrade after each stage. Take lightning or trust your blade across the Five Realms.','五境篇','Five Realms')
+game('eclipsefall2','temple',3,'葬日 II','Eclipsefall II','3D 地牢探索','Dungeon crawler',
+ '死在门后两次了？带个朋友。','血幡一路垂进古寺深处。独闯或邀一位朋友，穿过十八座上下交错的迷宫，在五十四位狱主的刀下找出一条生路。', 
+ 'That door killed you once. Bring a friend.','Follow the blood-red banners into the temple. Trace a path through eighteen vertical labyrinths and face 54 wardens alone or with a partner.','十八狱','Eighteen Hells')
+game('iron-vow','steel',3,'刃契','Iron Vow','冷兵器对决','Melee duel',
+ '再挡一刀，你的架势就碎了。','灰石要塞里，从六名战士中挑一个。用长兵器卡距离，或拿短刀贴身抢攻。和电脑练手，再约朋友打满一场五局三胜。', 
+ 'One more block and your guard breaks.','Choose one of six fighters. Hold the line with a long weapon or get inside their reach with a short blade. Spar against the computer or duel a friend in a best of five.')
+game('ashen-couriers','bond',2,'灰烬信使','Ashen Couriers','双人协作平台','Co-op platformer',
+ '你跳过去了，链子另一头还在下坠。','一人站稳，另一人借锁链荡过断桥。轮流救回失足的搭档，再一起驾驶翼艇，把这封信送过十章六十关。', 
+ 'You made the jump. Your partner didn’t.','Brace yourself and let your partner swing across a broken bridge. Haul each other back from the brink and fly a wing boat together through 60 stages in ten chapters.','共命篇','One Lifeline')
+game('ravenhold','crow',2,'鸦堡','Ravenhold','双人战棋','Co-op tactics',
+ '你举盾的方向，决定弩手能不能活。','骑士顶上窄口，弩手绕到侧翼做好标记。把下一步商量好，两人同时行动，在三十场战斗里拆掉六位首领的防线。',
+ 'The archer lives or dies by your shield.','Block the choke point while your crossbow partner flanks and marks a target. Agree on a move, act together and beat six bosses over 30 battles.')
+game('drowned-bells','bell',1,'溺钟','Drowned Bells','弹反回合制','Timed turn-based RPG',
+ '晚钟少响了一声。巨像抬起了手。','带三人小队走进暮锈港。选完招也别放下手机，敌人的回合照样要找准时机闪避、弹反，才能撑过十二场巨像战。', 
+ 'The bell skips a beat. A colossus stirs.','Lead a trio through the port. Stay sharp after you pick your move. Dodge and parry on the enemy turn across twelve battles against towering foes.')
+game('saltbound','ship',1,'雾海牌局','Saltbound','牌组构筑','Deckbuilder',
+ '第五张牌翻倍。你舍得现在出王牌吗？','先用小牌铺路，把最狠的一击留到第五张。穿越三十片海域，在 270 个航点里打磨牌组，向无潮之王摊牌。',
+ 'Every fifth card hits twice. Count carefully.','Set up a combo with your small cards and save the ace for slot five. Build a deck across 270 stops and 30 seas before facing the king of the still tide.')
+game('twin-comets','comet',2,'双星突围','Twin Comets','双人飞行射击','Co-op shooter',
+ '僚机失控了。掉头去救，还是先护住运输舰？','两个人，一红一蓝两架战机。轮流引开炮火，在密集弹幕里撕出一条航线，穿过六片星域，迎击敌方指挥舰。',
+ 'Your wingmate is down. The convoy is exposed.','Fly Red Wing and Blue Wing together. Trade cover, rescue each other and punch a hole through the barrage on your way to the command ships in six star sectors.')
+game('zero-hour','radio',2,'零点密电','Zero Hour','双人解谜','Co-op puzzles',
+ '你听见一串数字，朋友手里刚好有本密码簿。','两台电台各收到一半线索。把看见的符号说清楚，对上搭档的那一半，再一起破译 100 组谜题。一个人可看不全。',
+ 'You hear numbers. Your friend has the codebook.','Two radios, two different sets of clues. Describe the symbols on your screen and fit the answers together across 100 puzzles. Neither of you has the whole picture.')
+game('rushline','sprint',3,'疾影','Rushline','天台竞速','Rooftop racer',
+ '终点前，身后传来冲刺声。','二段跳飞过楼间缺口，落地滑铲过障碍。把最后一次冲刺留给直道，还是用它撞开朋友？先单人试跑，再上天台约战。',
+ 'One roof to go. Footsteps right behind you.','Double-jump the gap and slide under the next obstacle. Save your dash for the finish or bump your rival out of the way. Run a solo warm-up before racing a friend.')
+game('skyrail','rail',1,'云轨疾驰','Skyrail','极速跑酷','Endless runner',
+ '刚擦过车头，下一列已经进站。','沿海滨高架左右换道，低头滑过横杆，双击踩上滑板。每过一千分列车就更难躲，捡到喷气背包，干脆飞过整条街。', 
+ 'You cleared one train. Here comes another.','Switch lanes along the coast, duck under the barrier and double-tap to ride your board. The pace jumps every 1,000 points. Grab a jetpack for a shortcut over the tracks.')
+game('orbit-feast','void',1,'黑洞大作战','Orbit Feast','城市吞噬','City arena',
+ '三分钟前，你连一棵树都吞不下。','先从路牌和街灯下口，越吃洞口越大，直到整栋楼滑进来。在十五座城市挑张地图，和六个电脑对手抢地盘，三分钟见分晓。',
+ 'From a parking meter to a whole city block.','Start with street signs and lampposts. Grow until entire towers tip into the void. Pick one of fifteen cities and outgrow six computer rivals in three minutes.')
+game('volt24','volt',1,'超载24点','Volt 24','算式卡牌','Math & cards',
+ '算出 24 只算开局，倍率才是正事。','四张牌各用一次，靠加减乘除凑出 24。J、Q、K 分别算 11、12、13。挑对芯片，让接下来的六手牌一手比一手值钱。', 
+ 'Making 24 is easy. Now make it pay.','Use all four cards once to reach 24 with basic arithmetic. J, Q and K are 11, 12 and 13. Pick chips to push your multiplier over six hands.')
+game('panic-flush','plumb',1,'憋不住了！','Panic Flush','物理抛射','Physics puzzle',
+ '马桶就在面前，偏偏中间横着一根水管。','手指往后一拖，把角度压低一点，再加几分力。找出那条刚好能越过障碍、落进马桶的抛物线，连闯 50 关。', 
+ 'So close to the bowl. So many pipes.','Drag back, trim the angle and give it a bit more pressure. Find the arc that clears the plumbing and lands in the bowl across 50 increasingly awkward levels.')
+game('gas-blast','gas',1,'屁力升空','Gas Blast','单指飞行','One-touch flight',
+ '别笑，松口气就掉下去了。','按住放屁升空，松手俯冲。在橡皮鸭、皮搋子和风扇之间反复横跳。飞过 50 关不算完，空中还有 150 卷厕纸等你捡。',
+ 'One little toot. A whole lot of altitude.','Hold to fart your way skyward and release to dive. Weave between ducks, plungers and fans in 50 levels and try to grab all 150 rolls of toilet paper.')
+const onlineOnly=id=>games[id].mode===2
+const modesFor=id=>({
+  1:['单机','Solo'],2:['双人联机','Online duo'],3:['单机 / 联机','Solo / Online']
+})[games[id].mode]

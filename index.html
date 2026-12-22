@@ -1,339 +1,62 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-Hans">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="/ggb-touch.js?v=1"></script>
-<script defer src="/ggb-stats.js" data-page="lobby" data-label="游戏大厅"></script>
-<style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
-<script>document.documentElement.dataset.langPending=""</script>
-<script src="/ggb-lang.js?v=2"></script>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101115">
+<title>Good Game Boy · 游戏大厅</title>
+<meta name="description" content="Good Game Boy 免费网页游戏大厅，手机和电脑都能直接玩。种田经营、硬核魂游、双人联机，挑战《葬日》和《烬刃》，或邀请好友一同闯关。Free browser games for solo and multiplayer.">
 <link rel="canonical" href="https://goodgameboy.com/">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebSite","name":"Good Game Boy","alternateName":["GoodGameBoy","GGB"],"url":"https://goodgameboy.com/"}
 </script>
-<meta name="theme-color" content="#0e1014">
-<meta name="description" content="Good Game Boy 网页游戏大厅。和好友双机突围、破译零点密电、夺回鸦堡。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《汉堡街角》开分店，在《潮汐渔港》出海捕鱼，在《月光药铺》调配药水，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。">
-<title>Good Game Boy · 游戏大厅</title>
 <script>if (['#board','#ranking'].includes(location.hash)) location.replace('/emberblade/'+location.search+location.hash)</script>
-<link rel="icon" href="ggb.svg">
-<link rel="preload" href="/eclipsefall/dusk.webp" as="image" fetchpriority="high">
-<link rel="preload" href="display.woff" as="font" crossorigin>
-<link rel="stylesheet" href="arcade.css?v=guilds-online2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Good Game Boy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/ggb.svg">
+<link rel="stylesheet" href="/ui/app.css">
+<link rel="preload" href="/ui/garden.webp" as="image" fetchpriority="high">
+<link rel="preload" href="/ui/dusk.webp" as="image">
+<link rel="preload" href="/ui/arena.webp" as="image">
+<script src="/ggb-touch.js?v=1"></script>
+<script defer src="/ui/catalog.js"></script>
+<script defer src="/ui/app.js"></script>
+<script defer src="/ggb-stats.js" data-page="lobby" data-label="游戏大厅"></script>
 </head>
 <body>
-<svg width="0" height="0" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-<symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4q0-2.1 2-1l13.4 7.8q2.1 1.2 0 2.4L7 21q-2 1.1-2-1z"/></symbol>
-<symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v1a5 5 0 0 0 4.6 5M17 5h4v1a5 5 0 0 1-4.6 5M12 14v4m-5 3h10m-8 0 1-3h4l1 3"/></symbol>
-<symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5Z"/></symbol>
-<symbol id="soloGame" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 20v-1a7 5 0 0 1 14 0v1"/></symbol>
-<symbol id="pair" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1m0-16a4 4 0 0 1 0 8m2 2q4 1 4 6"/></symbol>
-<symbol id="go" viewBox="0 0 24 24"><path d="M5 19 18 6M6 6h12v12"/></symbol>
-<symbol id="swords" viewBox="0 0 24 24"><path d="m2 2 4 1 13 14-2 2L3 6zm12 18 6-6m-2 4 4 4M2 22l6-6m-4-2 6 6M14 8l5-5 3-1-1 4-5 5M8 14l-3 3 2 2 3-3"/></symbol>
-<symbol id="fire" viewBox="0 0 24 24"><path d="M13 2c1 6-5 6-3 11 2-1 4-3 6-6 4 5 5 12-3 15a8 8 0 0 1-9-9c1 1 2 2 3 2C4 9 11 7 13 2Z"/></symbol>
-<symbol id="hall" viewBox="0 0 24 24"><path d="M6 5h12q3 0 4.5 13C23 22 19 21 16 16H8c-3 5-7 6-6.5 2Q3 5 6 5ZM5.5 10.5H10M7.7 8.3v4.4m7.1-.9h.5m2-2.8h.5"/></symbol>
-</svg>
-<header><div class="row">
-<a class="brand" href="/" aria-label="Good Game Boy"><img src="ggb.svg" width="99" height="36" alt="GGB"><strong>GOOD<br>GAME BOY</strong></a>
-<nav aria-label="主导航">
-<a href="#games" aria-current="page" id="all"><svg><use href="#hall"/></svg>游戏大厅</a>
-<a href="#saved" id="mine"><svg><use href="#bookmark"/></svg>我的收藏</a>
-</nav>
-<a class="ranks" aria-label="烬刃排行榜" href="/emberblade/#board"><svg><use href="#trophy"/></svg><span>烬刃<span class="extra">排行</span>榜</span><svg class="out"><use href="#go"/></svg></a>
-<button id="ggb-language" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span>English</span></button>
-</div></header>
 <main>
-<section class="shelf" aria-label="精选游戏" aria-roledescription="轮播" tabindex="0">
-<div class="art">
-<img src="/eclipsefall/dusk.webp" alt="" fetchpriority="high" class="current">
-<img src="/emberblade/cover.webp" alt="" decoding="async">
-</div>
-<canvas id="air" aria-hidden="true"></canvas>
-<div class="info" aria-live="polite">
-<div class="kicker"><i></i><span>本期精选</span></div>
-<h1>葬日</h1><div class="eng">ECLIPSEFALL</div>
-<p>踏过六境，弹开致命的一击，向黑日下的十二位守誓者拔剑。</p>
-<div class="actions">
-<a id="launch" class="solid" href="/eclipsefall/"><svg><use href="#play"/></svg>开始游戏</a>
-<a id="second" href="/emberblade/#board" hidden><svg><use href="#trophy"/></svg><span>挑战榜单</span></a>
-</div>
-</div>
-<div class="steps">
-<div class="dots"><button aria-label="展示葬日" aria-pressed="true"></button><button aria-label="展示烬刃" aria-pressed="false"></button></div>
-<div class="arrows"><button id="prev" aria-label="上一个游戏"><svg><use href="#right"/></svg></button><button id="next" aria-label="下一个游戏"><svg><use href="#right"/></svg></button></div>
-</div>
-</section>
-<section class="library" aria-labelledby="heading">
-<div class="subhead"><h2 id="heading">全部游戏</h2><span id="total" aria-live="polite">22</span>
-<div class="filters" role="group" aria-label="按游玩方式筛选">
-<button data-filter="all" aria-pressed="true">全部</button>
-<button data-filter="solo" aria-pressed="false">单机</button>
-<button data-filter="online" aria-pressed="false">联机</button>
-</div></div>
-<section class="gameGroup" data-mode="solo" aria-labelledby="soloTitle">
-<div class="modeHead"><h2 id="soloTitle"><svg aria-hidden="true"><use href="#soloGame"/></svg>单机游戏</h2><span>14</span></div>
-<div class="tiles">
-<article data-id="eclipsefall"><a href="/eclipsefall/">
-<div class="pic"><img alt="" src="/eclipsefall/dusk.webp"></div>
-<div class="text"><h3>葬日</h3><p>3D 动作 RPG <b>·</b> 单人冒险</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏葬日" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="emberblade"><a href="/emberblade/">
-<div class="pic"><img alt="" src="/emberblade/cover.webp"></div>
-<div class="text"><h3>烬刃 <small>· 五境篇</small></h3><p>横版动作 <b>·</b> 肉鸽闯关</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏烬刃" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="drowned-bells"><a href="/drowned-bells/">
-<div class="pic"><img alt="" src="/drowned-bells/cover.webp" decoding="async"></div>
-<div class="text"><h3>溺钟</h3><p>回合制战斗 <b>·</b> 即时弹反</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏溺钟" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="volt24"><a href="/volt24/">
-<div class="pic"><img alt="" src="/volt24/cover.svg" decoding="async"></div>
-<div class="text"><h3>超载24点</h3><p>益智算牌 <b>·</b> 6 手冲分</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏超载24点" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="lastlight"><a href="/lastlight/">
-<div class="pic"><img alt="" src="/lastlight/cover.webp" decoding="async"></div>
-<div class="text"><h3>守灯人</h3><p>策略塔防 <b>·</b> 30 张地图</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏守灯人" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="saltbound"><a href="/saltbound/">
-<div class="pic"><img alt="" src="/saltbound/cover.webp" decoding="async"></div>
-<div class="text"><h3>雾海牌局</h3><p>卡牌肉鸽 <b>·</b> 270 个航点</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏雾海牌局" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="orbit-feast"><a href="/orbit-feast/">
-<div class="pic"><img alt="" src="/orbit-feast/cover.jpg"></div>
-<div class="text"><h3>黑洞大作战</h3><p>吞噬竞技 <b>·</b> 15 座城市</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏黑洞大作战" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="skyrail"><a href="/skyrail/">
-<div class="pic"><img alt="" src="/skyrail/cover.webp" decoding="async"></div>
-<div class="text"><h3>云轨疾驰</h3><p>3D 跑酷 <b>·</b> 无尽挑战</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏云轨疾驰" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="frostfire"><a href="/frostfire/">
-<div class="pic"><img alt="" src="/frostfire/cover.webp"></div>
-<div class="text"><h3>极寒余火</h3><p>生存建造 <b>·</b> 营地经营</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏极寒余火" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="burger-corner"><a href="/burger-corner/">
-<div class="pic"><img alt="" src="/burger-corner/cover.webp" decoding="async"></div>
-<div class="text"><h3>汉堡街角</h3><p>餐厅经营 <b>·</b> 六家分店</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏汉堡街角" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="tideport"><a href="/tideport/">
-<div class="pic"><img alt="" src="/tideport/cover.webp" decoding="async"></div>
-<div class="text"><h3>潮汐渔港</h3><p>捕鱼经营 <b>·</b> 双港交易</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏潮汐渔港" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="moon-brew"><a href="/moon-brew/">
-<div class="pic"><img alt="" src="/moon-brew/cover.webp" decoding="async"></div>
-<div class="text"><h3>月光药铺</h3><p>种植炼金 <b>·</b> 21 张配方</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏月光药铺" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="panic-flush"><a href="/panic-flush/">
-<div class="pic"><img alt="" src="/panic-flush/cover.svg"></div>
-<div class="text"><h3>憋不住了！</h3><p>物理闯关 <b>·</b> 50 关</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏憋不住了！" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="gas-blast"><a href="/gas-blast/">
-<div class="pic"><img alt="" src="/gas-blast/cover.svg" decoding="async"></div>
-<div class="text"><h3>屁力升空</h3><p>搞笑飞行 <b>·</b> 50 关</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏屁力升空" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-</div>
-</section>
-<section class="gameGroup" data-mode="online" aria-labelledby="onlineTitle">
-<div class="modeHead"><h2 id="onlineTitle"><svg aria-hidden="true"><use href="#pair"/></svg>联机游戏</h2><span>8</span></div>
-<div class="tiles">
-<article data-id="eclipsefall2" data-modes="solo online"><a href="/eclipsefall2/">
-<div class="pic"><img alt="" src="/eclipsefall2/blood.webp" loading="lazy" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>联机 / 单机</span></div>
-<div class="text"><h3>葬日 II <small>· 十八狱</small></h3><p>3D 动作 RPG <b>·</b> 单机 / 双人联机</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏葬日 II" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="twin-comets"><a href="/twin-comets/">
-<div class="pic"><img alt="" loading="lazy" src="/twin-comets/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>双星突围</h3><p>双机弹幕 <b>·</b> 24 关</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏双星突围" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="zero-hour"><a href="/zero-hour/">
-<div class="pic"><img alt="" loading="lazy" src="/zero-hour/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>零点密电</h3><p>谍报解谜 <b>·</b> 30 份卷宗</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏零点密电" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="ravenhold"><a href="/ravenhold/">
-<div class="pic"><img alt="" loading="lazy" src="/ravenhold/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>鸦堡</h3><p>双人战棋 <b>·</b> 30 场战斗</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏鸦堡" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-
-<article data-id="canal-guilds"><a href="/canal-guilds/">
-<div class="pic"><img alt="" src="/canal-guilds/cover.webp" decoding="async"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>江南行商</h3><p>德式桌游 <b>·</b> 联机 / 单机</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏江南行商" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="ashen-couriers"><a href="/ashen-couriers/">
-<div class="pic"><img alt="" src="/ashen-couriers/shroud.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>灰烬信使</h3><p>3D 冒险 <b>·</b> 双人合作</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏灰烬信使" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="iron-vow"><a href="/iron-vow/">
-<div class="pic"><img alt="" src="/iron-vow/key.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>刃契</h3><p>3D 格斗 <b>·</b> 1 对 1 决斗</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏刃契" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-<article data-id="rushline"><a href="/rushline/">
-<div class="pic"><img alt="" src="/rushline/duo.webp"><span class="mode"><svg><use href="#pair"/></svg>好友联机</span></div>
-<div class="text"><h3>疾影</h3><p>2D 跑酷 <b>·</b> 双人竞速</p></div>
-<svg class="go"><use href="#go"/></svg></a>
-<button aria-label="收藏疾影" aria-pressed="false"><svg><use href="#bookmark"/></svg></button>
-</article>
-</div>
-</section>
-<div id="empty" hidden><svg><use href="#bookmark"/></svg><h3>还没有收藏的游戏</h3><p>点封面上的书签，就能在这台设备上收藏游戏。</p><a href="#games" class="solid">去游戏大厅</a></div>
-<div id="note" role="status"></div>
-</section>
+  <div id="app">
+   <section class="fallback">
+    <h1>Good Game Boy</h1>
+    <article data-id="eclipsefall"><a href="/eclipsefall/">葬日 · Eclipsefall</a></article>
+    <article data-id="emberblade"><a href="/emberblade/">烬刃 · Emberblade</a></article>
+    <article data-id="drowned-bells"><a href="/drowned-bells/">溺钟 · Drowned Bells</a></article>
+    <article data-id="volt24"><a href="/volt24/">超载24点 · Volt 24</a></article>
+    <article data-id="lastlight"><a href="/lastlight/">守灯人 · Lastlight</a></article>
+    <article data-id="saltbound"><a href="/saltbound/">雾海牌局 · Saltbound</a></article>
+    <article data-id="orbit-feast"><a href="/orbit-feast/">黑洞大作战 · Orbit Feast</a></article>
+    <article data-id="skyrail"><a href="/skyrail/">云轨疾驰 · Skyrail</a></article>
+    <article data-id="frostfire"><a href="/frostfire/">极寒余火 · Frostfire</a></article>
+    <article data-id="burger-corner"><a href="/burger-corner/">汉堡街角 · Burger Corner</a></article>
+    <article data-id="tideport"><a href="/tideport/">潮汐渔港 · Tideport</a></article>
+    <article data-id="moon-brew"><a href="/moon-brew/">月光药铺 · Moonbrew</a></article>
+    <article data-id="panic-flush"><a href="/panic-flush/">憋不住了！ · Panic Flush</a></article>
+    <article data-id="gas-blast"><a href="/gas-blast/">屁力升空 · Gas Blast</a></article>
+    <article data-id="eclipsefall2"><a href="/eclipsefall2/">葬日 II · Eclipsefall II</a></article>
+    <article data-id="twin-comets"><a href="/twin-comets/">双星突围 · Twin Comets</a></article>
+    <article data-id="zero-hour"><a href="/zero-hour/">零点密电 · Zero Hour</a></article>
+    <article data-id="ravenhold"><a href="/ravenhold/">鸦堡 · Ravenhold</a></article>
+    <article data-id="canal-guilds"><a href="/canal-guilds/">江南行商 · Canal Guilds</a></article>
+    <article data-id="ashen-couriers"><a href="/ashen-couriers/">灰烬信使 · Ashen Couriers</a></article>
+    <article data-id="iron-vow"><a href="/iron-vow/">刃契 · Iron Vow</a></article>
+    <article data-id="rushline"><a href="/rushline/">疾影 · Rushline</a></article>
+    <a href="/emberblade/#board">烬刃排行榜 · Emberblade leaderboard</a>
+   </section>
+  </div>
 </main>
-<script>
-GGB.start({
- "葬日 II":"Eclipsefall II","· 十八狱":"· Eighteen Hells","收藏葬日 II":"Save Eclipsefall II","单机 / 双人联机":"Solo / 2P co-op",
- "双星突围":"Twin Comets","收藏双星突围":"Save Twin Comets","双机弹幕":"Co-op shooter","24 关":"24 sorties","零点密电":"Zero Hour","收藏零点密电":"Save Zero Hour","谍报解谜":"Spy puzzles","30 份卷宗":"30 cases","鸦堡":"Ravenhold","收藏鸦堡":"Save Ravenhold","双人战棋":"Co-op tactics","30 场战斗":"30 battles",
- "月光药铺":"Moonbrew","种植炼金":"Alchemy","21 张配方":"21 recipes","收藏月光药铺":"Save Moonbrew",
- "潮汐渔港":"Tideport","捕鱼经营":"Fishing sim","双港交易":"Port trade","收藏潮汐渔港":"Save Tideport",
- "汉堡街角":"Burger Corner","餐厅经营":"Diner sim","六家分店":"6 diners","收藏汉堡街角":"Save Burger Corner",
- "溺钟":"Drowned Bells",
- "收藏溺钟":"Save Drowned Bells",
- "回合制战斗":"Turn-based RPG",
- "即时弹反":"Timed parries",
- "超载24点": "Volt 24",
- "收藏超载24点": "Save Volt 24",
- "益智算牌": "Card puzzle",
- "6 手冲分": "6 hands",
- "联机 / 单机":"Online or solo",
- "联机游戏":"Online games",
- "单机游戏":"Solo games",
- "全部":"All",
- "联机":"Online",
- "单机":"Solo",
- "按游玩方式筛选":"Filter by mode",
- "江南行商": "Canal Guilds",
- "收藏江南行商": "Save Canal Guilds",
- "德式桌游": "Eurogame",
- "单人或同屏": "Solo or local",
- "守灯人": "Lastlight",
- "收藏守灯人": "Save Lastlight",
- "策略塔防": "Tower defense",
- "30 张地图": "30 maps",
- "雾海牌局": "Saltbound",
- "收藏雾海牌局": "Save Saltbound",
- "卡牌肉鸽": "Deckbuilder",
- "270 个航点": "270 stops",
- "屁力升空": "Gas Blast",
- "收藏屁力升空": "Save Gas Blast",
- "搞笑飞行": "Comedy flight",
- "云轨疾驰": "Skyrail",
- "收藏云轨疾驰": "Save Skyrail",
- "3D 跑酷": "3D runner",
- "无尽挑战": "Endless",
- "憋不住了！": "Panic Flush",
- "展示憋不住了！": "Show Panic Flush",
- "收藏憋不住了！": "Save Panic Flush",
- "物理闯关": "Physics",
- "50 关": "50 levels",
- "稳住水柱，躲开水管，趁马桶盖合上前接满！": "Steady your stream, dodge the pipes and fill the bowl before the lid slams shut!",
- "灰烬信使": "Ashen Couriers",
- "展示灰烬信使": "Show Ashen Couriers",
- "收藏灰烬信使": "Save Ashen Couriers",
- "3D 冒险": "3D adventure",
- "双人合作": "2P co-op",
- "一人冲刺，一人凌空再跳。点亮日月双印，穿过灰雾中的王城。": "Dash and double jump across the ruined capital. Light both seals to raise the bridge.",
- "葬日": "Eclipsefall",
- "展示葬日": "Show Eclipsefall",
- "收藏葬日": "Save Eclipsefall",
- "3D 动作 RPG": "3D action RPG",
- "单人冒险": "Solo adventure",
- "踏过六境，弹开致命的一击，向黑日下的十二位守誓者拔剑。": "Cross six realms. Parry the killing blow. Face twelve oathkeepers under a black sun.",
- "刃契": "Iron Vow",
- "看准刀路，用假动作和冲撞撕开防守。": "Read the blade. Feint, then charge through their guard.",
- "好友约战": "Duel a friend",
- "黑洞大作战": "Orbit Feast",
- "从街角小物一路吞到整栋大楼，三分钟争夺榜首。": "Swallow street signs, cars and entire buildings. Take the lead in three minutes.",
- "疾影": "Rushline",
- "飞跃天台，冲刺撞开对手，抢先一步踩过终点线。": "Race over rooftops and dash into your rival to take the lead.",
- "输码加入": "Join by code",
- "极寒余火": "Frostfire",
- "搜集物资，守住营火，在漫长极夜里等来破冰船。": "Gather supplies and keep the fire lit until the icebreaker arrives.",
- "烬刃": "Emberblade",
- "踏入红枫坂，弹开来刀，在五境中杀出一条路。": "Parry your way from Maple Pass through the Five Realms.",
- "挑战榜单": "Leaderboard",
- "我的收藏": "Saved",
- "全部游戏": "All games",
- "取消收藏": "Unsave ",
- "收藏": "Save ",
- "当前浏览器只允许临时收藏": "Bookmarks are only available for this session.",
- "Good Game Boy 网页游戏大厅。和好友双机突围、破译零点密电、夺回鸦堡。在《溺钟》中指挥三人小队，闪避、弹反、击破海底巨像。在《超载24点》中凑出 24，叠加倍率冲高分。在《江南行商》中和好友联机抢船单、开分号。在《守灯人》中建塔抵御幽灵潮。在《雾海牌局》中组牌远航。走进《葬日》，挑战十二位守誓者。和好友在《灰烬信使》中合作闯关，在《刃契》中交锋，在《云轨疾驰》中跃上列车，在《疾影》中飞跃天台，在《黑洞大作战》中吞噬街区，在《汉堡街角》开分店，在《潮汐渔港》出海捕鱼，在《月光药铺》调配药水，在《极寒余火》中守住营地，闯过《烬刃》的五境，或挑战《憋不住了！》和《屁力升空》的搞笑关卡。": "Play Twin Comets, Zero Hour, Ravenhold, Drowned Bells, Volt 24, Canal Guilds, Lastlight, Saltbound, Eclipsefall, Ashen Couriers, Iron Vow, Orbit Feast, Skyrail, Rushline, Burger Corner, Tideport, Moonbrew, Frostfire, Emberblade, Panic Flush and Gas Blast in the Good Game Boy browser arcade.",
- "Good Game Boy · 游戏大厅": "Good Game Boy · Arcade",
- "主导航": "Main navigation",
- "游戏大厅": "Arcade",
- "烬刃排行榜": "Emberblade leaderboard",
- "排行": " Ranks",
- "榜": "",
- "精选游戏": "Featured games",
- "轮播": "Carousel",
- "本期精选": "FEATURED",
- "开始游戏": "Play",
- "展示刃契": "Show Iron Vow",
- "展示黑洞大作战": "Show Orbit Feast",
- "展示疾影": "Show Rushline",
- "展示极寒余火": "Show Frostfire",
- "展示烬刃": "Show Emberblade",
- "上一个游戏": "Previous game",
- "下一个游戏": "Next game",
- "好友联机": "Online",
- "3D 格斗": "3D combat",
- "1 对 1 决斗": "1v1 duel",
- "收藏刃契": "Save Iron Vow",
- "吞噬竞技": "Arena",
- "15 座城市": "15 cities",
- "收藏黑洞大作战": "Save Orbit Feast",
- "2D 跑酷": "Parkour",
- "双人竞速": "2P race",
- "收藏疾影": "Save Rushline",
- "生存建造": "Survival",
- "营地经营": "Camp sim",
- "收藏极寒余火": "Save Frostfire",
- "· 五境篇": "· Five Realms",
- "横版动作": "Action",
- "肉鸽闯关": "Roguelike",
- "收藏烬刃": "Save Emberblade",
- "还没有收藏的游戏": "No saved games yet",
- "点封面上的书签，就能在这台设备上收藏游戏。": "Tap the bookmark on a game to save it on this device.",
- "去游戏大厅": "Browse games"
-}, () => import('./arcade.js?v=eclipsefall2-1'));
-</script>
-</body></html>
+<div id="overlay"></div>
+<div id="notice" role="status"></div>
+</body>
+</html>
