@@ -1,12 +1,12 @@
-import {spells,relics,supplies} from './grimoire.js?v=arc1'
-import {armory} from './armory.js?v=arc1'
-import {create} from './sim.js?v=arc1'
+import {spells,relics,supplies} from './grimoire.js?v=flask1'
+import {armory} from './armory.js?v=flask1'
+import {create} from './sim.js?v=flask1'
 import {titles,level} from './levels.js'
-import {controls} from './controls.js?v=arc1'
-import {viewport} from './view.js?v=arc1'
-import {sound} from './sound.js?v=arc1'
-import {interface2D,mapDraw} from './hud.js?v=arc1'
-import {remembered,connect} from './net.js?v=arc1'
+import {controls} from './controls.js?v=flask1'
+import {viewport} from './view.js?v=flask1'
+import {sound} from './sound.js?v=flask1'
+import {interface2D,mapDraw} from './hud.js?v=flask1'
+import {remembered,connect} from './net.js?v=flask1'
 import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
 const T=(cn,eng)=>en?eng:cn,tr=a=>Array.isArray(a)?a[+en]:a||'',pad=i=>String(i).padStart(2,'0')
@@ -46,8 +46,13 @@ function dialog(kind,kicker,title,body,wide=false){
 function dismiss(){
  mode='';modal.hidden=true;card.innerHTML='';card.blur();lastTime=performance.now()
 }
+function resumePlay(){
+ if(mode==='camp')aim.command('leave:0')
+ dismiss()
+}
 function back(){
  const k=mode
+ if(k==='camp'){resumePlay();return}
  if(k==='origin'){
   if(destination==='change'){if(bagFrom==='change'&&s.players[id].camp)camp();else bag(true)}
   else if(destination==='host')cooperate()
@@ -130,7 +135,7 @@ function commitRole(){
 }
 function signature(){
  const p=s.players[id]
- return [s.rev,p.role,p.canRole,p.canEquip,p.slot,p.slots,p.relics,p.flasks,Math.ceil(p.hp),s.spells,s.relics].join('/')
+ return [s.rev,p.role,p.canRole,p.canEquip,p.slot,p.slots,p.relics,p.flasks,p.blueFlasks,p.maxBlue,p.mp,Math.ceil(p.hp),s.spells,s.relics].join('/')
 }
 function bag(keep=false){
  if(!session)return
@@ -185,23 +190,24 @@ function guide(){
  ['左摇杆走路，推满也不耗精。右侧拖动转向。','Move with the stick. Even at full tilt, walking costs no stamina. Drag to turn.'],
  ['法师点「术」施法，「切」换法术，「斩」近战。右上角背包可装配法术与遗物。','As a Mage, use Cast to fire, Cycle to swap, Cut for melee. Equip finds from the bag at top right.'],
  ['斩 · 连击和背刺　弹 · 迎击瞬间轻点弹反','Cut for combos or a backstab. Tap Parry just before impact.'],
- ['轻点「滚」翻滚，按住并移动疾跑。锁 · 锁定　药 · 喝药','Tap Roll to evade, hold it while moving to sprint. Lock faces your target. Heal uses a flask.'],
+ ['轻点「滚」翻滚，按住并移动疾跑。「锁」锁定敌人。刀客点「药」回血，法师点「红」回血、点「蓝」回蓝。','Tap Roll to evade, hold while moving to sprint. Lock faces your target. Blades use Heal. Mages use Red for HP or Blue for MP.'],
  ['点屏幕中央的提示或「用」互动。点「息」休整，点「救」救援。','Tap the on-screen prompt or Act to interact, Aid to revive, Rest at a fire.']
  ]:[
  ['移动 / 视角','Move / Camera','WASD  /  '+T('鼠标或拖动','Mouse or drag')],
  ['斩击 / 弹反','Cut / Parry',T('左键 J  /  右键 F','LMB J  /  RMB F')],
  ['翻滚 / 疾跑','Roll / Sprint',T('轻点空格或 K  /  长按空格、K 或 Shift','Tap Space or K  /  Hold Space, K or Shift')],
  ['锁定 / 换目标','Lock / Cycle',T('Q  /  滚轮','Q  /  Wheel')],
- ['喝药','Heal','R'],
+ ['红瓶回血 / 蓝瓶回蓝','Heal / Restore MP','R  /  T'],
  ['法师施法 / 切换 / 近战','Cast / Cycle / Mage blade',T('左键或 J  /  C  /  X','LMB or J  /  C  /  X')],
  ['背包','Inventory','I'],
  ['互动 · 救援 / 地图 / 菜单','Interact & revive / Map / Menu','E   /   M   /   P']
  ]
  dialog('guide','ECLIPSEFALL   II',guideLabel,(touch?help.map(a=>p(tr(a))).join(''):'<div class="keys">'+help.map(a=>'<span>'+tr(a)+'</span><b>'+a[2]+'</b>').join('')+'</div>')+
- p(T('法师的烬矢命中回 4 法力。法力会逐渐恢复，精力不足也无法施法。刀客和法师可以在余火转职，原有装备与收集保留。','Cinder Dart restores 4 MP on hit. MP regenerates over time. Every cast also needs stamina. Change class at a fire without losing your loadout.'))+
+ p(T('法力不会自动恢复。烬矢只耗精力，命中不回蓝。法师在余火分配红蓝瓶，两种药瓶共用总数。红瓶恢复 48% 生命，蓝瓶恢复 60% 法力。双人各自分配。','MP does not regenerate. Cinder Dart only costs stamina and restores no MP. Mages split a fixed number of flasks at a fire. Red restores 48% HP and blue restores 60% MP. Each player chooses their own split.'))+
+ p(T('在余火处可转职，装备和收集进度保留。休整可补满生命、法力和药瓶。','Change class at a fire and keep your equipment and discoveries. Resting refills HP, MP and flasks.'))+
  p(T('找寻舆图上的 ✦ 法卷与 ✧ 遗物，靠近后互动拾取。双人共享发现，各自配装。脱战后在背包中选择物品，再指定装备栏。','Look for ✦ scrolls and ✧ relics on the map. Interact to collect them. Your party shares discoveries, but equips independently. Out of combat, pick an item in your inventory and choose its slot.'))+
  p(T('靠近小怪背后，出现「背刺」时按斩击。疾跑和翻滚后接斩可变招。打满敌人金色架势条后，近身斩击处决。','Approach a lesser enemy from behind. Attack at the Backstab prompt. Attack out of a sprint or roll for a different strike. Break enemy posture, then cut up close to execute.'))+
- p(T('宝匣里的道具在背包中使用。凝血砂补充一剂血药，碎甲香提高架势伤害，护魂钱能保住全队的血钱。','Use coffer items from your inventory. Blood Salt refills one flask, Sunder Incense increases posture damage, and a Votive Coin protects the party’s coins.'))+
+ p(T('宝匣里的道具在背包中使用。凝血砂补充一瓶红药，碎甲香提高架势伤害，护魂钱能保住全队的血钱。','Use coffer items from your inventory. Blood Salt refills one red flask, Sunder Incense increases posture damage, and a Votive Coin protects the party’s coins.'))+
  p(T('金色可弹反，长按不会持续防御。红色攻击不能弹，收圈时翻滚避开。','Parry gold strikes with a single tap. Holding gives no extra protection. Roll through red strikes as the ring closes.'))+
  p(T('追踪赤白印，绕到门背后开捷径。每狱有两位主线和一位隐藏狱主。击败后场内生火，休整会复活杂兵。死亡后回到遗落处取回血钱。','Seek the seals. Open shortcuts from behind. Each court holds two wardens and a hidden hunt. Victory lights a fire. Resting brings mobs back. Return to the site of death to reclaim coins.'))+
  p(T('双人须一起休整、过境。靠近倒下的同伴互动，留在身边直到救起。进度存于房主当前浏览器，单人另存。','Rest and travel together. Interact near a fallen ally and stay close to revive. Co-op progress stays in the host browser, separate from solo.'))+rows(goBack()),true)
@@ -250,14 +256,36 @@ function bestiary(){
  }).join('')
  dialog('bestiary','THE WARDENS',realm(),p(tr(M.intro))+p(tr(M.guide))+details+p(T('每位隐藏狱主都会永久提高攻击与生命，每击败六位，药瓶上限增加一瓶。','Hidden hunts permanently improve damage and HP. Every six add a flask.'))+rows(goBack()))
 }
-const campState=()=>s.players[id].role+'-'+s.money+'-'+s.lv
+function campState(){
+ const player=s.players[id]
+ return [player.role,player.maxFlasks,player.maxBlue,s.money,s.lv].join('-')
+}
+function flasks(player){
+ if(!player.role)return ''
+ const {maxRed:red,maxBlue:blue,maxFlasks:total}=player
+ const gauge=Array.from({length:total},(_,i)=>'<i class="'+(i<red?'ruby':'azure')+'"></i>').join('')
+ return '<div class="ration"><div>'+T('分配药瓶','Allot flasks')+'<span aria-hidden="true">'+gauge+'</span>'+T('共 '+total+' 瓶',total+' total')+'</div>'+
+  '<div class="pair">'+btn('addRed',T('红瓶','Red')+' × '+red,'＋','ruby',!blue)+
+  btn('addBlue',T('蓝瓶','Blue')+' × '+blue,'＋','azure',!red)+'</div></div>'
+}
+function allot(delta){
+ const player=s.players[id]
+ if(mode!=='camp'||!player.camp||!player.role)return
+ const blue=player.maxBlue+delta
+ if(blue<0||blue>player.maxFlasks)return
+ if(id&&q.some(x=>x.cmd?.startsWith('blue:')))return
+ if(configure('blue:'+blue)&&!id)camp()
+}
 function camp(){
+ const scroll=mode==='camp'?card.scrollTop:0
  campKey=campState()
  const lv=s.lv
  dialog('camp','KINDLED',T('余火','Resting fire'),line(['◈ '+s.money,T('强化消耗  ','Cost  ')+s.cost,T('支线  ','Hunts  ')+s.side+'/18'])+rows(
  '<div class="pair">'+btn('bag',inventoryLabel,'I')+btn('change',T('转职','Class'),kit.roles[s.players[id].role])+'</div>',
- ...[T('生命','Vitality'),T('精力','Stamina'),T('锋芒 · 刀与法术','Power · Blade & magic')].map((a,i)=>btn('up'+i,a+'   '+lv[i]+'/18',(s.players[id].role?['≈11 HP','≈5 SP +4 MP','+9.5%']:['+14 HP','+5 SP','+9.5%'])[i],'',lv[i]>=18||s.money<s.cost)),
+ flasks(s.players[id]),
+ ...[T('生命','Vitality'),T('精力','Stamina'),T('锋芒 · 刀与法术','Power · Blade & magic')].map((a,i)=>btn('up'+i,a+'   '+lv[i]+'/18',(s.players[id].role?['≈10 HP','≈4 SP +4 MP','+9.5%']:['+14 HP','+5 SP','+9.5%'])[i],'',lv[i]>=18||s.money<s.cost)),
  btn('warp',T('巡游诸狱','Travel'),pad(s.furthest+1)+' / 18'),btn('continue',T('离火','Leave fire'),'→','hot')))
+ card.scrollTop=scroll
 }
 function warp(){
  dialog('warp','TRAVEL',T('巡游诸狱','Travel'),p(T('返回旧地会重置杂兵。','Travelling restores lesser enemies.'))+'<div class="grid">'+titles.slice(0,s.furthest+1).map((a,i)=>btn('warp'+i,pad(i+1)+'  '+tr(a),'','',s.zone===i)).join('')+'</div>'+rows(goBack()),true)
@@ -311,7 +339,7 @@ function solo(fresh=false,role=0){
 // The host acknowledges only commands already consumed by a simulation tick.
 const idle=()=>({x:0,z:0,yaw:Math.PI,run:false,lock:-1})
 let remote=idle(),local=idle(),received=0,ack=0,serial=0,q=[],peerEpoch=0
-const keys=['attack','heal','parry','roll','use','cycle','melee']
+const keys=['attack','heal','mana','parry','roll','use','cycle','melee']
 function held(a){
  const clamp=n=>Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0
  return {x:clamp(a.x),z:clamp(a.z),yaw:Number.isFinite(a.yaw)?a.yaw:Math.PI,run:!!a.run,lock:Number.isInteger(a.lock)&&a.lock>=0&&a.lock<g.s.enemies.length?a.lock:-1}
@@ -320,7 +348,7 @@ function command(a){
  let obj={}
  for(const k of keys)if(a[k]===true)obj[k]=true
  if((obj.roll||obj.parry||obj.attack||obj.melee)&&a.dir&&typeof a.dir==='object')Object.assign(obj,held(a.dir))
- if(typeof a.cmd==='string'&&/^(?:(?:up|warp):[0-9]{1,2}|role:[01]|use:[012]|(?:slot|charm):[0-2]:(?:-1|[0-9]{1,2}))$/.test(a.cmd))obj.cmd=a.cmd
+ if(typeof a.cmd==='string'&&/^(?:(?:up|warp):[0-9]{1,2}|role:[01]|blue:[0-6]|leave:0|use:[012]|(?:slot|charm):[0-2]:(?:-1|[0-9]{1,2}))$/.test(a.cmd))obj.cmd=a.cmd
  return obj
 }
 function send(){
@@ -341,6 +369,8 @@ function hasGear(a){
   Array.isArray(a.enemies)&&Array.isArray(a.events)&&Array.isArray(a.bolts)&&
   Array.isArray(a.players)&&a.players.length===2&&a.players.every(p=>
    p&&valid(p.role,2)&&valid(p.slot,3)&&Array.isArray(p.slots)&&p.slots.length===3&&p.slots[0]===0&&
+   valid(p.maxFlasks,7)&&p.maxFlasks>=3&&valid(p.maxBlue,p.role?p.maxFlasks+1:1)&&
+   p.maxRed===p.maxFlasks-p.maxBlue&&valid(p.flasks,p.maxRed+1)&&valid(p.blueFlasks,p.maxBlue+1)&&
    p.slots.every(i=>i===-1||a.spells.includes(i))&&a.spells.includes(p.slots[p.slot])&&
    Array.isArray(p.relics)&&p.relics.length===2&&p.relics.every(i=>i===-1||a.relics.includes(i))&&
    Array.isArray(p.pack)&&p.pack.length===supplies.length&&p.pack.every(n=>valid(n,100)))
@@ -393,8 +423,9 @@ const actions={
  pair:()=>{let c=$('#code').value;if(!/^\d{6}$/.test(c)){notice(T('请输入六位数字','Enter six digits.'));return}roomCode=c;origins('guest',1)},
  bag:()=>bag(),change:()=>{if(mode==='camp')bagFrom='change';origins('change',s.players[id].role)},
  pick0:()=>choose(0),pick1:()=>choose(1),commitRole,
+ addRed:()=>allot(-1),addBlue:()=>allot(1),
  copy:async()=>{try{await navigator.clipboard.writeText(net.code);notice(T('房间码已复制','Copied'))}catch{notice(net.code)}},
- continue:dismiss,back,pause,atlas,bestiary,warp,
+ continue:resumePlay,back,pause,atlas,bestiary,warp,
  leave:()=>dialog('leave','ECLIPSEFALL   II',returnLabel,p(net?T('离开将中断双人战斗。进度由房主保存，房主重进后从篝火出发。','Leaving interrupts co-op. Progress stays with the host, who resumes from a fire.'):T('从已记录的篝火继续。杂兵复活，首领与机关进度保留。','Resume at the last fire. Enemies respawn. Slain wardens and opened routes persist.'))+rows(btn('quit',T('确认返回','Return to title')),goBack())),
  quit:leave,reload:()=>location.reload(),
  screen:async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notice(T('此浏览器不支持全屏，请横屏游玩','Fullscreen is unavailable. Use landscape orientation.'))}}
@@ -465,7 +496,7 @@ function tick(now){
   aim.clear();remote=idle()
   // A wardrobe selection is safe to revalidate at the host after a stall.
   // Drop stale combat inputs instead of rolling or drinking on reconnect.
-  q=q.filter(r=>/^(role|slot|charm):/.test(r.cmd))
+  q=q.filter(r=>/^(role|slot|charm|blue):/.test(r.cmd))
  }
  wasBlocked=frozen
  const a=running()?aim.frame(s,p,dt):{...idle(),yaw:p.yaw}
@@ -506,7 +537,7 @@ function tick(now){
  if(!frozen||net||mode==='options'||resize){
   // Keep the connection and HUD responsive while choosing a kit. If a
   // fight starts, resume drawing immediately even behind the open menu.
-  const loadout=mode==='origin'||mode==='bag'
+  const loadout=mode==='origin'||mode==='bag'||mode==='camp'
   if(resize||!net||(!frozen&&(!loadout||!s.players[id].canEquip)))view.draw(M,s,id,aim,dt,raw)
   hud.draw(M,s,id,aim,view,net,dt)
  }

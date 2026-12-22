@@ -1,8 +1,8 @@
 // Draw the same equipment and skeletons that the player will use in the world.
 // Cache two small stills, releasing the preview context before the journey.
 import * as THREE from '/eclipsefall/three.js'
-import {actor} from './actors.js?v=arc1'
-import {spells,relics,finds,supplies} from './grimoire.js?v=arc1'
+import {actor} from './actors.js?v=flask1'
+import {spells,relics,finds,supplies} from './grimoire.js?v=flask1'
 import {titles} from './levels.js'
 const portraits=[]
 function paintRoles(){
@@ -89,7 +89,7 @@ export function armory({T,tr,esc}){
     (i?T('法杖 · 远攻与辅助','Staff · Range & support'):T('长刀 · 近战与处决','Sword · Close combat'))+
    '</small></button>').join('')+'</div><p class="oath">'+sub+'</p><div class="origin-actions"><button data-do="back">'+T('返回','Back')+'</button><button class="hot" data-do="commitRole">'+submit+'<small>'+roles[selected]+'  ›</small></button></div>'
  }
- const details=i=>i?T('起手法术不耗法力。拾取法卷后可切换招式，近身可用刀背刺。','Your first spell costs no MP. Find scrolls to expand your magic. Backstab up close with your blade.'):
+ const details=i=>i?T('烬矢只耗精力。法力不会自动恢复，在余火分配红蓝瓶，近身可用刀背刺。','Cinder Dart costs only stamina. MP does not regenerate. Allot red and blue flasks at a fire. Backstab with your blade.'):
  T('贴身连斩，弹反破势。拾取的法卷留在背包，转为法师后可施放。','Parry, chain cuts and break enemy posture. Keep every scroll you find for your Mage form.')
  const num=n=>String(n).padStart(2,'0')
  function inventory(s,id,tab,selected,M){
@@ -98,13 +98,13 @@ export function armory({T,tr,esc}){
   const selectedId=owned.includes(selected)?selected:owned.at(-1)
   const item=items[selectedId],target=slots.indexOf(selectedId)
   const button=(key,name,cls='',disabled=false)=>'<button data-do="'+key+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+name+'</button>'
-  const summary='<div class="kit-summary"><div><b>'+roles[p.role]+'</b> '+(p.canRole?button('change',T('转职','Change class')):'')+'</div><span>HP '+Math.ceil(p.hp)+' / '+esc(p.maxHp)+'</span><span>SP '+esc(p.maxSp)+'</span>'+(p.role?'<span>MP '+Math.ceil(p.mp)+' / '+esc(p.maxMp)+'</span>':'')+'<span>'+T('药 ','Flasks ')+esc(p.flasks)+'/'+esc(p.maxFlasks)+'</span><span>◈ '+esc(s.money)+'</span></div>'
+  const summary='<div class="kit-summary"><div><b>'+roles[p.role]+'</b> '+(p.canRole?button('change',T('转职','Change class')):'')+'</div><span>HP '+Math.ceil(p.hp)+' / '+esc(p.maxHp)+'</span><span>SP '+esc(p.maxSp)+'</span>'+(p.role?'<span>MP '+Math.ceil(p.mp)+' / '+esc(p.maxMp)+'</span>':'')+'<span class="ruby">'+T('红瓶 ','Red ')+esc(p.flasks)+'/'+esc(p.maxRed)+'</span>'+(p.role?'<span class="azure">'+T('蓝瓶 ','Blue ')+esc(p.blueFlasks)+'/'+esc(p.maxBlue)+'</span>':'')+'<span>◈ '+esc(s.money)+'</span></div>'
   const tabs='<div class="kit-tabs">'+[T('法术','Spells'),T('遗物','Relics'),T('道具','Items'),T('手记','Journal')].map((v,i)=>button('tab'+i,v+['  '+s.spells.length+'/'+spells.length,'  '+s.relics.length+'/'+relics.length,'',''][i],tab===i?'lit':'')).join('')+'</div>'
   let content
   if(tab===2){
    content='<div class="kit-pack">'+supplies.map((item,j)=>{
-    const used=[p.flasks>=p.maxFlasks,p.incense,s.votive][j]
-    const label=used?(j?T('生效中','Active'):T('已满','Full')):T('使用','Use')
+    const used=[p.flasks>=p.maxRed,p.incense,s.votive][j]
+    const label=used?(j?T('生效中','Active'):p.maxRed?T('已满','Full'):T('无红瓶','No red slot')):T('使用','Use')
     return '<div>'+rune(j,supplies)+'<div><strong>'+tr(item.name)+'  × '+p.pack[j]+'</strong><p>'+tr(item.desc)+'</p></div>'+
      button('consume'+j,label,'',!p.canEquip||!p.pack[j]||used)+'</div>'
    }).join('')+'</div>'
@@ -120,7 +120,7 @@ export function armory({T,tr,esc}){
     report(T('狱主','Wardens'),s.bosses.filter(Boolean).length+' / 3')+report(T('生命 · 精力 · 锋芒','Vitality · Stamina · Power'),s.lv.join('  /  '))+
     report(T('遗落的血钱','Lost coins here'),s.lost?.money||0)+
     (ally?report(T('同伴','Partner'),roles[ally.role]+'  ·  '+Math.ceil(ally.hp)+' HP'):'')+'</div><p>'+
-    T('余火补满血药与法力，杂兵随之复生。死亡不会丢失法卷和遗物。','Rest to refill flasks and MP. Lesser enemies will return. Spells and relics survive death.')+'</p>'
+    T('余火休整会补满红蓝瓶、生命和法力，杂兵随之复生。法师可在余火分配药瓶。死亡不会丢失法卷和遗物。','Rest to refill flasks, HP and MP. Lesser enemies return. Mages can allot flasks at a fire. Spells and relics survive death.')+'</p>'
   }else{
    const bar='<div class="kit-slots '+(tab?'two':'')+'">'+slots.map((n,j)=>{
     const name=n<0?empty:tr(items[n].name)

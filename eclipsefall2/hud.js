@@ -1,4 +1,4 @@
-import {spells,finds} from './grimoire.js?v=arc1'
+import {spells,finds} from './grimoire.js?v=flask1'
 const {sin,cos,hypot,PI,min,max,ceil}=Math
 const gold='#ecc28b',paper='#fff4d7',cyan='#7fe4e1',rust='#e95d42',ink='#090707cb'
 const txt=(a,en)=>Array.isArray(a)?a[+en]:a||''
@@ -119,17 +119,23 @@ export function interface2D(canvas,T,en){
     const on=n===p.slot
     diamond(orb,y+2+n*(small?10:13),on?5:3,runes[i]||'#baa98c',i>=0)
    }
-   text(txt(spell.name,en),x,row,small?13:16,rune,'left',b-48)
-   text(spell.cost+' MP',edge,row,small?12:14,p.mp<spell.cost?'#ff8362':paper,'right',43)
+   const cost=min(b*.3,46),cd=p.cd>0?min(40,b*.23):0
+   text(txt(spell.name,en),x,row,small?13:16,rune,'left',b-cost-cd-5)
+   if(cd)text((ceil(p.cd*10)/10).toFixed(1)+'s',edge-cost-3,row,small?11:14,cyan,'right',cd-2)
+   text(spell.cost+' MP',edge,row,small?12:14,p.mp<spell.cost?'#ff8362':paper,'right',cost)
   }
   const stock=mage?row+(small?17:21):top+(small?36:48),gap=min(11,b*.42/p.maxFlasks)
-  for(let i=0;i<p.maxFlasks;i++)diamond(x+3+i*gap,stock-4,min(4.4,gap*.42),i<p.flasks?'#ffb155':'#a78b73',i<p.flasks)
-  if(mage&&p.cd>0)text((ceil(p.cd*10)/10).toFixed(1)+'s',x+b*.53,stock,small?11:14,cyan,'center',b*.23)
-  if(!mage){
+  const flaskWidth=min(56,b*.30)
+  if(mage){
+   const red=p.flasks,blue=p.blueFlasks??0
+   text((mob?T('红 ','HP '):'R ')+red+'/'+(p.maxRed??p.maxFlasks),x,stock,small?12:15,red?'#ff9a81':'#baa99e','left',flaskWidth-4)
+   text((mob?T('蓝 ','MP '):'T ')+blue+'/'+(p.maxBlue??0),x+flaskWidth,stock,small?12:15,blue?'#84d5ff':'#baa99e','left',flaskWidth-4)
+  }else{
+   for(let i=0;i<p.maxFlasks;i++)diamond(x+3+i*gap,stock-4,min(4.4,gap*.42),i<p.flasks?'#ffb155':'#a78b73',i<p.flasks)
    const weapon=[T('打刀','Katana'),T('斩马刃','Horse cutter'),T('薙刀','Naginata')][p.weapon]
    text(weapon,edge,stock,small?12:14,paper,'right',b*.55)
   }
-  text((s.votive?'✧ ':'')+(p.incense?'↑ ':'')+'◈ '+s.money,mage?edge:x,mage?stock:stock+(small?18:21),small?13:16,gold,mage?'right':'left',mage&&p.cd>0?b*.32:b*.56)
+  text((s.votive?'✧ ':'')+(p.incense?'↑ ':'')+'◈ '+s.money,mage?edge:x,mage?stock:stock+(small?18:21),small?13:16,gold,mage?'right':'left',mage?b-2*flaskWidth:b*.56)
   if(!portrait&&!(boss&&bossTop)){
    const right=tools.left-17,space=min(w*.34,right-edge-14)
    text(String(s.zone+1).padStart(2,'0')+'   /   '+txt(M.name,en),right,top+4,small?13:17,paper,'right',space)
@@ -166,7 +172,8 @@ export function interface2D(canvas,T,en){
   }
   if(aim.lock<0&&!mob&&!boss&&w>800){
    const attack=mage?T('J  施法     C  切换     X  斩击','J  Cast     C  Cycle     X  Cut'):T('J  斩击','J  Cut')
-   text(T('WASD  移动     空格  滚 / 疾跑     ','WASD  Move     Space  Roll / Sprint     ')+attack+T('     F  弹反     Q  锁定     R  药     E  互动     I  背包     M  地图','     F  Parry     Q  Lock     R  Heal     E  Interact     I  Bag     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
+   const flask=mage?T('R  红瓶     T  蓝瓶','R  Red flask     T  Blue flask'):T('R  药','R  Heal')
+   text(T('WASD  移动     空格  滚 / 疾跑     ','WASD  Move     Space  Roll / Sprint     ')+attack+T('     F  弹反     Q  锁定     ','     F  Parry     Q  Lock     ')+flask+T('     E  互动     I  背包     M  地图','     E  Interact     I  Bag     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
   }
   if(!mob&&p.prompt&&p.hp>0){
    const y=h*(portrait?.65:small?.79:.82),b=min(440,w*.86)

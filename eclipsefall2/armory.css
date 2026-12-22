@@ -109,3 +109,21 @@
  #card.inventory .kit-end button{min-height:30px;padding-block:3px}
  .kit-end{padding-bottom:0}
 }
+
+/* Flask allocation at a resting fire */
+#card .ruby{color:#ffaf98}
+#card .azure{color:#a6dfff}
+#card .ration{padding:4px 0 9px;border-bottom:1px solid var(--line);margin-bottom:2px}
+#card .ration>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#edd4b2;margin:0 1px 9px}
+#card .ration>div:first-child span{display:flex;gap:7px}
+#card .ration i{width:8px;height:8px;transform:rotate(45deg);border:1px solid currentColor;background:currentColor;box-shadow:0 0 7px currentColor}
+#card .ration i.ruby{background:#c34836}
+#card .ration i.azure{background:#337bbc}
+#card .ration button{min-height:44px;letter-spacing:.02em;padding:6px 12px;gap:4px;font-variant-numeric:tabular-nums}
+#card .ration button.ruby{border-color:#a05949;background:linear-gradient(105deg,#6322178f,#2e151633)}
+#card .ration button.azure{border-color:#487a98;background:linear-gradient(105deg,#164267ab,#12273733)}
+#card .ration small{font:18px var(--ui);color:inherit}
+#card .ration button:disabled{opacity:1;border-color:var(--line)}
+#card .ration button:disabled small{visibility:hidden}
+#card .ration button:enabled:active{filter:brightness(1.6)}
+@media(max-height:500px){#card .ration button{min-height:36px}}

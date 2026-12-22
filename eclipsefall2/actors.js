@@ -765,23 +765,25 @@ export function actor(kind,variant=0,role=0){
    rig[i+1].quaternion.setFromUnitVectors(down,b).premultiply(q)
    if(k===0)rig[18].position.copy(rig[6].position).addScaledVector(v,d)
  }
- let flask=null
- function raiseFlask(u){
-   if(!flask){
-     let g=cached('flask',()=>{
+ let flask=null,wasBlue=false
+ function raiseFlask(u,blue){
+   if(!flask||wasBlue!==blue){
+     const g=cached(blue?'manaFlask':'flask',()=>{
        const {loft,band,finish}=sculpt(3)
-       loft(blood,0,0,0,[[-.1,.044],[-.07,.067],[-.013,.069],[.034,.034],[.061,.026],[.081,.024]],8)
+       loft(blue?surface(0x134da9,.16,.2,.6):blood,0,0,0,[[-.1,.044],[-.07,.067],[-.013,.069],[.034,.034],[.061,.026],[.081,.024]],8)
        band(brass,0,.062,0,.032,.021,.032,8)
-       band(glow,0,-.029,0,.072,.019,.072,8)
+       band(blue?surface(0x58cbff,.04,.38,3.3):glow,0,-.029,0,.072,.019,.072,8)
        return finish()
      })
-     flask=new T.Mesh(g,mat);rig[11].add(flask)
+     if(flask)flask.geometry=g
+     else{flask=new T.Mesh(g,mat);rig[11].add(flask)}
+     wasBlue=blue
    }
    flask.visible=true;flask.position.set(0,-.074,.041)
    flask.scale.setScalar(min(1,u*4));flask.rotation.z=.37*u
  }
  let stride=.2+variant*.15,last=0,prevX,prevZ,forward=1,strafe=0,wasPinned=false
- function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0,rescue=0}={}){
+ function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0,rescue=0,drinkBlue=false}={}){
    let w=isPlayer&&!mage?weapon:style.weapon
    armament(w)
    let dt=clip(t-last);last=t
@@ -939,7 +941,7 @@ export function actor(kind,variant=0,role=0){
    }
    if(pin){X=lerp(X,.458+.211*jolt,pin);Y=lerp(Y,.877+.544*jolt,pin);Z=lerp(Z,.111-.171*jolt+.241*fold,pin)}
    if(flick&&w===0){X=lerp(X,.392,flick);Y=lerp(Y,1.391,flick);Z=lerp(Z,.209-.431*sweep,flick)}
-   if(drink){raiseFlask(drink);X=lerp(X,.047,drink);Y=lerp(Y,1.686,drink);Z=lerp(Z,.171,drink)}
+   if(drink){raiseFlask(drink,drinkBlue);X=lerp(X,.047,drink);Y=lerp(Y,1.686,drink);Z=lerp(Z,.171,drink)}
    else if(flask)flask.visible=false
    if(kneel){X=lerp(X,.114,kneel);Y=lerp(Y,.919,kneel);Z=lerp(Z,.459,kneel)}
    if(style.beast){X=lerp(.29,X,wind);Y=lerp(.891-.099*step,Y,wind);Z=lerp(.277+.243*step,Z,wind)}

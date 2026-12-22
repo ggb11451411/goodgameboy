@@ -17,6 +17,22 @@
   border-color:var(--rune);background:linear-gradient(155deg,#213444ba,#08080ac9)
 }
 html:lang(zh) #touch.mage button[data-k=cycle]{font-size:17px}
+#touch.mage button[data-k=heal]{--flask:#ff9c82;--tint:#802f24}
+#touch.mage button[data-k=mana]{--flask:#8cd3ff;--tint:#235482}
+#touch.mage button[data-state]{
+  font:600 clamp(12px,calc(var(--u)*.32),16px)/1.1 var(--ser);
+  text-align:center;color:#fff8e9;border-color:var(--flask);
+  background:linear-gradient(155deg,var(--tint),#100e12e6);
+}
+#touch.mage button[data-state]::after{
+  content:attr(data-count);display:block;pointer-events:none;
+  color:var(--flask);font:600 clamp(9px,calc(var(--u)*.23),12px)/1.25 var(--ui)
+}
+#touch.mage button[data-state=full]{background:#10151ac7;color:var(--flask)}
+#touch.mage button[data-state=empty]{
+  background:#111013d6;border:1px dashed #a59a8d;color:#d8d2ca
+}
+#touch.mage button[data-state=empty]::after{color:#d3bca3}
 #touch.mage button[data-k=melee].rear{
   font:600 13px var(--ser);background:#702906e0;border-color:#ffe2a1;
   box-shadow:0 0 12px #ff973489,inset 0 0 0 2px #ffde9cb3;color:#fff4c5

@@ -1,7 +1,7 @@
 // One transparent pass for the whole party. All paths come from the simulated
 // projectile positions, and the ground seals draw underneath enemy telegraphs.
 import * as T from '/eclipsefall/three.js'
-import {spells,relics,finds} from './grimoire.js?v=arc1'
+import {spells,relics,finds} from './grimoire.js?v=flask1'
 const {sin,cos,hypot,max,min,PI}=Math,tau=2*PI
 const pigment=({color})=>new T.Color(color).toArray()
 const inks=spells.map(pigment),gems=relics.map(pigment)

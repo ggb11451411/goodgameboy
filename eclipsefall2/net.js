@@ -1,7 +1,7 @@
 // Two private seats, one world. The host owns simulation and saves. Both
 // transports send full snapshots so a newer packet always supersedes an old one.
 const api='https://ggb-duet.glitteringlatch32.chatgpt.site/api/pair'
-const game='eclipsefall2', tag='ggb.eclipsefall2.pair.1', protocol='ef2-2'
+const game='eclipsefall2', tag='ggb.eclipsefall2.pair.1', protocol='ef2-3'
 const now=()=>performance.now(), valid=c=>typeof c==='string'&&/^\d{6}$/.test(c)
 const limit=side=>side?8192:62000
 const validSeat=s=>valid(s?.code)&&[0,1].includes(s.side)&&typeof s.key==='string'&&s.key.length===36
@@ -41,7 +41,7 @@ function decode(raw,side,code){
  if(typeof raw!=='string'||raw.length>limit(side))return
  try{
   const p=JSON.parse(raw)
-  if(p?.v==='ef2-1'&&p.code===code&&p.side===side)return {outdated:true}
+  if(p?.v!==protocol&&/^ef2-\d+$/.test(p?.v)&&p.code===code&&p.side===side)return {outdated:true}
   if(p?.v===protocol&&p.code===code&&p.side===side&&Number.isSafeInteger(p.seq)&&p.seq>0&&
     Number.isSafeInteger(p.id)&&p.id>0&&Number.isFinite(p.clock)&&typeof p.hidden==='boolean')return p
  }catch{}

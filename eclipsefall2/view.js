@@ -1,6 +1,6 @@
 import * as T from '/eclipsefall/three.js'
-import {actor} from './actors.js?v=arc1'
-import {sigils} from './sigils.js?v=arc1'
+import {actor} from './actors.js?v=flask1'
+import {sigils} from './sigils.js?v=flask1'
 import {scenery} from './scenery.js'
 import {relics} from './relics.js'
 const {PI,sin,cos,hypot,max,min,abs,atan2,exp,random}=Math,tau=PI*2
@@ -150,7 +150,7 @@ function spray(scene){
  let count=0
  blood.frustumCulled=false;blood.count=0;scene.add(blood)
  function event(e){
-  const {x,y,z,type}=e,red=['crit','hurt','death','hit','boss'].includes(type),heal=type==='heal'||type==='revive'
+  const {x,y,z,type}=e,red=['crit','hurt','death','hit','boss'].includes(type),heal=type==='heal'||type==='revive'||type==='mana'
   if(!red&&!heal&&!['block','parry','cast','phase','impact','break','gain','open'].includes(type))return
   const num=type==='boss'||type==='parry'||type==='crit'?80:type==='impact'?10:26
   if(red)for(let j=0;j<6;j++){
@@ -162,7 +162,7 @@ function spray(scene){
   for(let j=0;j<num&&items.length<pool;j++){
    let a=random()*tau,d=(heal?1.2:6)*random(),k=red&&j%4
    items.push({x,y:y+(heal?.1:type==='impact'?.12:1),z,vx:d*sin(a),vy:heal?2+random()*1.4:random()*5,vz:d*cos(a),life:.15+random()*.57,fall:heal?2:15,
-    c:k?[.4+random()*.6,.002,.003]:heal?[.3,1,.81]:type==='parry'?[1,1,.78]:[1,.35+random()*.42,.08]})
+    c:k?[.4+random()*.6,.002,.003]:type==='mana'?[.12,.55+random()*.38,1]:heal?[.3,1,.81]:type==='parry'?[1,1,.78]:[1,.35+random()*.42,.08]})
   }
  }
  function update(dt){

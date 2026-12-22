@@ -2,7 +2,7 @@
 // Exercise the real host simulation without a browser, network, or player saves.
 import assert from 'node:assert/strict'
 import {create} from '../eclipsefall2/sim.js'
-import {spells,relics,finds} from '../eclipsefall2/grimoire.js?v=arc1'
+import {spells,relics,finds} from '../eclipsefall2/grimoire.js?v=flask1'
 import {ground,clear,toward} from '../eclipsefall2/levels.js'
 
 const dt=1/60,clone=o=>JSON.parse(JSON.stringify(o))
@@ -16,6 +16,7 @@ function run(g,frames,input={},partner={}){
  return [...events]
 }
 const mage=(j,duo=false)=>create({roles:[1,0],spells:[0,j],slots:[[0,j,-1]],slot:[1]},duo)
+const bottles=p=>[p.flasks,p.blueFlasks,p.maxRed,p.maxBlue,p.maxFlasks]
 const collect=(g,o)=>{
  const p=g.s.players[0]
  place(p,o)
@@ -33,12 +34,14 @@ const collect=(g,o)=>{
  const original=create().S
  original.worlds[0].props[3]=1
  original.money=519
- for(const k of ['roles','spells','slots','slot','relics','charms'])delete original[k]
+ for(const k of ['roles','spells','slots','slot','relics','charms','blue'])delete original[k]
  const g=create(clone(original),true)
  assert.deepEqual(g.S.roles,[0,1])
  assert.deepEqual(g.S.worlds,original.worlds)
  assert.equal(g.s.money,519)
  assert.deepEqual(g.s.players[1].slots,[0,-1,-1])
+ assert.deepEqual(bottles(g.s.players[0]),[3,0,3,0,3])
+ assert.deepEqual(bottles(g.s.players[1]),[2,1,2,1,3])
  for(const bad of ['charm:0:1','slot:1:1','slot:0:-1','slot:1:0','role:2','up:0','warp:1',null,{},'role:1x']){
   assert.equal(g.configure(1,bad),false)
  }
@@ -47,6 +50,11 @@ const collect=(g,o)=>{
  assert.deepEqual(corrupt.S.slots,[[0,1,-1],[0,-1,-1]])
  assert.deepEqual(corrupt.S.charms,[[-1,0],[5,-1]])
  assert.deepEqual(corrupt.S.slot,[0,0])
+ for(const blue of [undefined,[-1,7],['2',1.5]]){
+  const old=create({roles:[1,1],blue},true)
+  assert.deepEqual(old.S.blue,[1,1])
+  assert.deepEqual(old.s.players.map(bottles),[[2,1,2,1,3],[2,1,2,1,3]])
+ }
 }
 
 // Verify every site sits on a connected floor, clear of traps and doors.
@@ -92,7 +100,7 @@ assert.equal(relics.length,6)
  assert.equal(caster.slot,0)
  assert.ok(g.configure(0,'charm:0:2'))
  assert.equal(blade.maxSp,121)
- assert.equal(caster.maxSp,97)
+ assert.equal(caster.maxSp,82)
  const resumed=create(clone(g.S),true)
  assert.deepEqual(resumed.s.players[1].slots,caster.slots)
  assert.deepEqual(resumed.s.players[0].relics,blade.relics)
@@ -109,7 +117,7 @@ assert.equal(relics.length,6)
   assert.deepEqual([p.hp,p.sp,p.flasks,p.mp],[1,37,1,19])
  }
  assert.ok(g.configure(0,'charm:0:0'))
- assert.equal(p.maxHp,128)
+ assert.equal(p.maxHp,112)
  assert.ok(g.configure(0,'charm:0:-1'))
  assert.equal(p.hp,1)
  p.hp=79
@@ -142,7 +150,7 @@ for(const [id,m] of spells.entries()){
  if(m.cost)assert.ok(p.mp<p.maxMp,m.type)
  if(['ward','mirror','ferry'].includes(m.type))assert.ok(p.ward>0)
  if(m.type==='mirror')assert.ok(e.hp<e.maxHp)
- if(m.type==='mend'){assert.equal(p.flasks,2);assert.ok(p.hp>70)}
+ if(m.type==='mend'){assert.deepEqual(bottles(p),[1,1,2,1,3]);assert.ok(p.hp>70)}
  if(m.type==='lotus')assert.equal(events.filter(e=>e.type==='burst').length,2)
  if(m.type==='venom')assert.ok(e.venom>0&&events.filter(e=>e.type==='hit').length>=3)
  if(m.type==='chord')assert.ok(events.some(e=>e.type==='break'))
@@ -165,10 +173,124 @@ for(const [id,m] of spells.entries()){
  run(g,1,{attack:true})
  assert.ok(p.sp>=stamina&&p.mp===78&&p.casting<0)
  run(g,250)
- assert.ok(p.cd===0&&p.mp===p.maxMp)
+ assert.ok(p.cd===0&&p.mp===78)
  p.mp=0
  run(g,1,{attack:true})
  assert.ok(p.casting<0&&p.mp>=0)
+}
+
+// Mage tuning applies to both unlevelled and upgraded stats. Check the
+// first clean hit, before a follow-up or an execution can change its scale.
+for(const lv of [[0,0,0],[11,6,0]]){
+ const [blade,caster]=create({lv},true).s.players
+ assert.deepEqual([blade.maxHp,blade.maxSp],[130+14*lv[0],105+5*lv[1]])
+ assert.equal(caster.maxHp,Math.round(.68*blade.maxHp))
+ assert.equal(caster.maxSp,Math.round(.78*blade.maxSp))
+}
+for(const [role,spell,damage] of [[0,null,32],[1,null,21],[1,0,25],[1,1,59],[1,6,54],[1,18,146]]){
+ const g=role?mage(spell??0):create(),p=g.s.players[0],e=g.s.enemies[0]
+ place(p,e,1.95)
+ const events=run(g,90,{lock:0,[spell===null?'melee':'attack']:true})
+ assert.equal(events.find(e=>e.type==='hit'&&e.who===0)?.value,damage,'first hit '+role+'/'+spell)
+}
+
+// Resting is the refill point. Idle time, combat time and free projectiles
+// grant no MP, even with the Soul Bell equipped.
+for(const bell of [false,true]){
+ const g=create({roles:[1],relics:[1],charms:[[bell?1:-1,-1]]}),p=g.s.players[0]
+ p.mp=0
+ run(g,360)
+ assert.equal(p.mp,0)
+ place(p,g.s.enemies[0],0,3.5)
+ const events=run(g,140,{attack:true,lock:0})
+ assert.ok(events.some(e=>e.type==='hit'&&e.who===0))
+ assert.equal(p.mp,0)
+}
+{
+ const g=mage(1),p=g.s.players[0]
+ run(g,65,{mana:true})
+ run(g,65,{heal:true})
+ assert.deepEqual(bottles(p),[2,1,2,1,3])
+ p.hp=15;p.mp=7
+ run(g,65,{mana:true})
+ assert.deepEqual([p.hp,p.mp,...bottles(p)],[15,67,2,0,2,1,3])
+ run(g,65,{mana:true})
+ assert.equal(p.mp,67)
+ run(g,65,{heal:true})
+ assert.deepEqual([p.hp,p.mp,...bottles(p)],[15+Math.round(.48*p.maxHp),67,1,0,2,1,3])
+ run(g,1,{use:true})
+ assert.ok(p.camp)
+ assert.deepEqual([p.hp,p.mp,...bottles(p)],[p.maxHp,p.maxMp,2,1,2,1,3])
+}
+// Mana scales from the actual pool. Neither Blood Salt nor a healing spell
+// can turn a blue charge into a red one or bypass a zero red allocation.
+{
+ const g=create({roles:[1],blue:[3],relics:[1],charms:[[1]],packs:[[1,0,0]],
+  spells:[0,5],slots:[[0,5,-1]],slot:[1]}),p=g.s.players[0]
+ p.hp=10;p.mp=0
+ run(g,65,{mana:true})
+ assert.equal(p.mp,Math.round(p.maxMp*.6))
+ assert.equal(g.configure(0,'use:0'),false)
+ run(g,65,{heal:true})
+ run(g,65,{attack:true})
+ assert.deepEqual([p.hp,p.mp,p.pack[0],...bottles(p)],[10,75,1,0,2,0,3,3])
+}
+
+// A room shares flask capacity, never individual allocations or drinks.
+{
+ const g=create(null,true),[p,q]=g.s.players
+ assert.equal(g.configure(1,'blue:0'),false)
+ run(g,1,{use:true},{use:true})
+ assert.ok(p.camp&&q.camp)
+ assert.equal(g.configure(0,'blue:1'),false)
+ for(const cmd of ['blue:','blue:4','blue:6','blue:-1','blue:02','blue:2.5','blue:2x','blue:NaN','blue: 1','blue:1:0']){
+  assert.equal(g.configure(1,cmd),false,cmd)
+ }
+ assert.deepEqual(bottles(q),[2,1,2,1,3])
+ run(g,1,{}, {cmd:'blue:3'})
+ assert.deepEqual(bottles(q),[0,3,0,3,3])
+ assert.equal(g.S.blue[1],3)
+ assert.ok(g.configure(0,'role:1'))
+ assert.ok(g.configure(0,'blue:0'))
+ assert.deepEqual(bottles(p),[3,0,3,0,3])
+ q.mp=80
+ run(g,65,{}, {mana:true})
+ assert.equal(q.mp,q.maxMp)
+ assert.deepEqual(bottles(q),[0,2,0,3,3])
+ assert.deepEqual(bottles(p),[3,0,3,0,3])
+ for(let i=0;i<5;i++){
+  assert.ok(g.configure(1,'role:0'))
+  assert.deepEqual(bottles(q),[2,0,3,0,3])
+  assert.ok(g.configure(1,'role:1'))
+  assert.deepEqual(bottles(q),[0,2,0,3,3])
+ }
+ const resumed=create(clone(g.S),true)
+ assert.deepEqual(resumed.S.blue,[0,3])
+ assert.deepEqual(resumed.s.players.map(bottles),[[3,0,3,0,3],[0,3,0,3,3]])
+}
+// Simulate a partially depleted pool while the fire menu is open.
+// Repeated reallocations cannot generate or destroy remaining charges.
+for(const red of [0,1,2])for(const blue of [0,1]){
+ const g=mage(1),p=g.s.players[0]
+ run(g,1,{use:true})
+ p.flasks=red;p.blueFlasks=blue
+ for(const n of [0,3,2,1,3,0,1]){
+  assert.ok(g.configure(0,'blue:'+n))
+  assert.equal(p.flasks+p.blueFlasks,red+blue)
+  assert.deepEqual([p.maxRed,p.maxBlue],[3-n,n])
+  assert.ok(p.flasks>=0&&p.flasks<=p.maxRed&&p.blueFlasks>=0&&p.blueFlasks<=p.maxBlue)
+ }
+ assert.deepEqual(bottles(p),[red,blue,2,1,3])
+}
+for(const hunts of [0,5,6,11,12,17,18]){
+ const save=clone(progress)
+ save.worlds.forEach((w,i)=>{w.bosses[2]=Number(i<hunts)})
+ const g=create({...save,zone:0},true),[p,q]=g.s.players,b=3+Math.floor(hunts/6)
+ assert.equal(g.s.side,hunts)
+ assert.deepEqual(bottles(p),[b,0,b,0,b])
+ run(g,1,{}, {use:true})
+ assert.ok(g.configure(1,'blue:'+b))
+ assert.deepEqual(bottles(q),[0,b,0,b,b])
 }
 
 // A closed gate blocks a locked bolt along the very same path that opens

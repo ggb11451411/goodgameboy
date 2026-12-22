@@ -239,6 +239,11 @@ function event(e,p=listener,yaw=0){
      tone(b,t,97*r,287*r,.081,.61,.25,reed)
    }
    break
+ case 'mana':
+   b=spatial(e,p,yaw,.73,.55)
+   air(b,t,445,2830,.24,.57,.064)
+   for(const [i,n] of [7,14,19].entries())tap(b,t+i*.103,'pluck',f/73.42*st(n),.17-i*.03)
+   break
  case 'heal':case 'revive':case 'camp':case 'lore':
    b=spatial(e,p,yaw,.8,.55)
    air(b,t,2400,322,.28,.88,.08)

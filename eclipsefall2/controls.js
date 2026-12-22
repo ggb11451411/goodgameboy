@@ -1,4 +1,4 @@
-import {spells} from './grimoire.js?v=arc1'
+import {spells} from './grimoire.js?v=flask1'
 const sin=Math.sin,cos=Math.cos
 const delta=(a,b)=>Math.atan2(sin(a-b),cos(a-b))
 const touch=document.querySelector('#touch'),world=document.querySelector('#world')
@@ -9,12 +9,14 @@ export function controls({T,playing,menu,settings}){
  const buttons=[
  ['attack','斩','Cut',.16,.95],['roll','滚','Roll',1.67,.01],['parry','弹','Parry',1.69,1.63],
  ['lock','锁','Lock',1.29,2.92],['use','取','Act',2.88,1.09],
- ['heal','药','Heal',-1,3.4],['cycle','切','Cycle',-2.38,3.4],['melee','斩','Cut',.01,2.92]]
+ ['heal','药','Heal',-1,3.4],['cycle','切','Cycle',-2.38,3.4],['melee','斩','Cut',.01,2.92],
+ ['mana','蓝','Blue',-3.76,3.4]]
  touch.innerHTML='<button id="interact" hidden></button><div id="stick"><i></i></div>'+buttons.map(([key,zh,en,x,y])=>'<button data-k="'+key+'" style="'+(x>=0?'right:calc(var(--r) + '+x+' * var(--u))':'left:calc(var(--l) + '+(-x-1)+' * var(--u))')+';bottom:calc(var(--b) + '+y+' * var(--u))">'+T(zh,en)+'</button>').join('')
  const stick=touch.querySelector('#stick'),thumb=stick.firstChild,use=touch.querySelector('[data-k=use]')
  const cut=touch.querySelector('[data-k=attack]'),melee=touch.querySelector('[data-k=melee]'),swap=touch.querySelector('[data-k=cycle]')
  const hint=touch.querySelector('#interact'),roll=touch.querySelector('[data-k=roll]')
- use.hidden=melee.hidden=swap.hidden=true
+ const red=touch.querySelector('[data-k=heal]'),blue=touch.querySelector('[data-k=mana]')
+ use.hidden=melee.hidden=swap.hidden=blue.hidden=true
  swap.setAttribute('aria-label',T('切换法术','Cycle spells'))
  document.body.classList.toggle('mobile',input.mobile)
  // A single threshold separates roll and sprint. Cancelling a touch never rolls.
@@ -25,9 +27,9 @@ export function controls({T,playing,menu,settings}){
   if(start!=null&&!cancelled&&!start.sprinting&&at-start.at<holdTime&&playing())trigger('roll')
   if(!holds.size)roll.classList.remove('sprint')
  }
- const bind={KeyJ:'attack',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyF:'parry',KeyC:'cycle',KeyX:'melee'}
+ const bind={KeyJ:'attack',KeyR:'heal',KeyT:'mana',KeyE:'use',KeyQ:'lock',KeyF:'parry',KeyC:'cycle',KeyX:'melee'}
  function trigger(k){
-  if((k==='melee'||k==='cycle')&&melee.hidden)return
+  if((k==='melee'||k==='cycle'||k==='mana')&&melee.hidden)return
   if(k==='lock')cycle=input.lock>=0?-1:1
   else {
    impulses[k]=true
@@ -88,7 +90,7 @@ export function controls({T,playing,menu,settings}){
  world.oncontextmenu=e=>e.preventDefault()
  world.onpointerdown=touch.onpointerdown=press
  // VoiceOver and keyboard activation can deliver click without a pointer.
- for(const node of [use,hint,cut,melee,swap])node.onclick=e=>{
+ for(const node of [use,hint,cut,melee,swap,red,blue])node.onclick=e=>{
   if(!e.detail&&!e.pointerType&&playing()&&!node.hidden)trigger(node.dataset.k||'use')
  }
  addEventListener('pointermove',move)
@@ -124,10 +126,24 @@ export function controls({T,playing,menu,settings}){
  addEventListener('blur',clear)
  input.command=cmd=>{impulses.cmd=cmd}
  let lastSpell=null
+ function flask(node,n,max,full){
+  const state=!n?'empty':full?'full':'ready',mark=state+':'+n+'/'+max
+  if(node.dataset.mark===mark)return
+  const name=node===blue?T('蓝瓶','Blue flask'):T('红瓶','Red flask')
+  const status=!n?T('已用尽','Empty'):full?(node===blue?T('法力已满','MP full'):T('生命已满','HP full')):''
+  node.dataset.mark=mark;node.dataset.state=state
+  node.dataset.count=!n?T('空','Empty'):full?T('满','Full'):n+'/'+max
+  node.setAttribute('aria-label',name+' '+n+'/'+max+(status?' · '+status:''))
+ }
  function buttonsFor(p){
   const mage=p.role===1,blade=mage?melee:cut,ready=p.rear>=0&&p.hp>0
   if(melee.hidden===mage){
-   melee.hidden=swap.hidden=!mage
+   melee.hidden=swap.hidden=blue.hidden=!mage
+   red.textContent=mage?T('红','Red'):T('药','Heal')
+   if(!mage){
+    red.removeAttribute('aria-label')
+    delete red.dataset.mark;delete red.dataset.state;delete red.dataset.count
+   }
    touch.classList.toggle('mage',mage)
    cut.classList.remove('rear','spent')
    cut.removeAttribute('aria-label')
@@ -136,6 +152,8 @@ export function controls({T,playing,menu,settings}){
   const label=ready?T('背刺','Stab'):T('斩','Cut')
   if(blade.textContent!==label){blade.textContent=label;blade.classList.toggle('rear',ready)}
   if(!mage)return
+  flask(red,p.flasks,p.maxRed??p.maxFlasks,p.hp>=p.maxHp)
+  flask(blue,p.blueFlasks??0,p.maxBlue??0,p.mp>=p.maxMp)
   const spell=spells[p.slots[p.slot]]||spells[0]
   if(lastSpell!==spell){
    lastSpell=spell
