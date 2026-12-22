@@ -1,7 +1,7 @@
 (() => {
 'use strict'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
-const {num,fmt,op,solve,deal}=Point24
+const {num,fmt,op,solve}=Point24
 const audio=VoltAudio
 const lowMotion=matchMedia('(prefers-reduced-motion: reduce)')
 const fmtInt=n=>n.toLocaleString('en-US')
@@ -9,28 +9,37 @@ const svg=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>'
 const rank=n=>({1:'A',11:'J',12:'Q',13:'K'}[n]||n)
 const signs=['+','−','×','÷']
 const symbols=['spade','heart','club','diamond']
-const palette=['#5ae6eb','#ff799d','#ffd84c','#bd94ff','#92ec9b','#ffac68']
-const knobs=[
- ['#62e8ed','#1e9eae','M4 12h16M12 4v16',30],
- ['#ff87b6','#cf457f','M4 12h16',40],
- ['#ffd94e','#d8842b','M6 6l12 12M18 6 6 18',1],
- ['#be9bff','#764cc4','M4 12h16M12 4v.3M12 19.7v.3',2]
-]
+
+const M=VoltMissions
+const palette=['#ffd489','#75e7cd','#ff947b','#a6cfec','#fff2c8','#efa86c']
+const tones=['#0b6055','#164d63','#33486e','#675133','#723045','#0b626e','#33424e','#5a3f66','#294778','#6c4129','#302c5c','#246663']
+const knobs=['M4 12h16M12 4v16','M4 12h16','M5.7 5.7l12.6 12.6M5.7 18.3 18.3 5.7','M4 12h16M12 5v.4M12 18.6v.4']
 const KEY='ggb.volt24.v1.'
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}}
 let persist=true
 const write=(k,d)=>{try{localStorage.setItem(KEY+k,JSON.stringify(d))}catch{persist=false}}
-const prefs=Object.assign({sound:true,music:false,fast:false},read('prefs',{}))
+const prefs=Object.assign({sound:true,music:false,fast:false,still:false},read('prefs',{}))
 audio.set(prefs.sound,prefs.music)
 let en=false
 const t=(a,b)=>en?b:a
 const modal=$('dialog')
 const screen=$('#inside')
 const sfx=(name,n=0)=>audio.play(name,n)
-let state,best=Number(read('best',0))||0,selected=[],operator='',hint=null,notice='',busy=false,lastAction=0
+let state,best=Number(read('clubBest',0))||0,selected=[],operator='',hint=null,notice='',busy=false,lastAction=0
 let quick=false,guide=false
 let panel='',focusBack=null,shownScore=null
-const lit=()=>state.hand===6?3:2
+
+const calm=()=>lowMotion.matches||prefs.still
+const hall=n=>Math.floor(((n-1)%48)/4)
+const last=n=>n%4===0
+const titleFor=n=>M.rooms[hall(n)][+en]
+const mission=s=>M.label(s.target,en)
+const bounty=n=>last(n)?100:50
+const streakPoints=s=>s.help?0:Math.min(5,s.streak)*10
+const isDraft=n=>n%2===1
+const bestKey=n=>n>48?'endlessBest':'clubBest'
+const esc=x=>String(x).replace(/[&<>"']/g,a=>'&#'+a.charCodeAt(0)+';')
+const pad=n=>String(n).padStart(2,'0')
 const iconPaths=[
  'M5 4v16M19 4v16M5 8h14M5 16h14',
  'M12 3v18M3 12h18',
@@ -50,24 +59,23 @@ const iconPaths=[
 ]
 const badge=id=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.1" d="'+iconPaths[id]+'"/></svg>'
 const badgeStyle=id=>'style="--t:'+palette[id%palette.length]+'"'
-// Bonuses operate on the three completed reductions. Flat points precede
-// multiplier increments, then independent multipliers fire in draft order.
+// Every entry pays a flat amount. Chips trigger at most once per hand.
 const chips=[
- ['蓄电池','Battery','每手底分 +75','+75 base each hand','base',()=>75],
- ['正电荷','Positive','每用一次 +，底分 +90','+90 base for each +','base',r=>90*r.count('+')],
- ['负电荷','Negative','每用一次 −，底分 +100','+100 base for each −','base',r=>100*r.count('−')],
- ['交叉线','Crosswire','每用一次 ×，倍率 +3','+3 mult for each ×','mult',r=>3*r.count('×')],
- ['分流器','Splitter','每用一次 ÷，倍率 +5','+5 mult for each ÷','mult',r=>5*r.count('÷')],
- ['连锁','Chain','连续两步用同一符号，得分 ×2','Two identical ops in a row → score ×2','times',r=>r.repeat?2:0],
- ['变频器','Mixer','用 3 种不同符号，得分 ×3','Three different ops → score ×3','times',r=>r.kinds===3?3:0],
- ['王冠','Crown','每张 J、Q、K 让倍率 +3','+3 mult for each J, Q or K','mult',r=>3*r.courts],
- ['磁极','Poles','前两步分别算两对牌，底分 +180','Merge two separate pairs → +180 base','base',r=>r.pairs?180:0],
- ['高压','Voltage','中途算出大于 24 的数，得分 ×3','Go above 24 mid-hand → score ×3','times',r=>r.high?3:0],
- ['升压梯','Ramp','手数 × 25 加到底分','+25 base per hand number','base',r=>25*r.hand],
- ['火花','Spark','不用提示，倍率 +2','Skip hints → +2 mult','mult',r=>r.clean?2:0],
- ['超频','Overdrive','完成翻倍挑战，再乘 2','Meet the contract → another ×2','times',r=>r.met?2:0],
- ['偶数机','Even odds','每步结果是偶数，底分 +45','+45 base per even result','base',r=>45*r.evens],
- ['双声道','Stereo','恰好用 2 种符号，得分 ×2','Exactly two different ops → score ×2','times',r=>r.kinds===2?2:0]
+ ['蓄电池','Battery','每手 +20','Every hand +20',20,()=>true],
+ ['正电荷','Positive','用过加法 +30','Use addition +30',30,r=>r.ops.includes('+')],
+ ['负电荷','Negative','用过减法 +30','Use subtraction +30',30,r=>r.ops.includes('−')],
+ ['交叉线','Crosswire','用过乘法 +30','Use multiplication +30',30,r=>r.ops.includes('×')],
+ ['分流器','Splitter','用过除法 +50','Use division +50',50,r=>r.ops.includes('÷')],
+ ['连锁','Chain','连续两步用同一符号 +40','Repeat a symbol in a row +40',40,r=>r.repeat],
+ ['变频器','Mixer','用三种符号 +60','Use three different symbols +60',60,r=>r.kinds===3],
+ ['王冠','Crown','起手含 J、Q 或 K +30','Start with a J, Q or K +30',30,r=>r.court],
+ ['磁极','Poles','前两步各算一对原始牌 +40','Make two separate pairs +40',40,r=>r.pairs],
+ ['高压','Voltage','中途算出大于 24 的数 +50','Go above 24 along the way +50',50,r=>r.high],
+ ['升压梯','Ramp','三步结果都是正整数 +25','Three positive integer results +25',25,r=>r.whole],
+ ['火花','Spark','不用提示 +25','Solve without hints +25',25,r=>r.clean],
+ ['超频','Overdrive','完成本手额外挑战 +40','Meet the bonus goal +40',40,r=>r.met],
+ ['偶数机','Even odds','第一步得偶数 +35','Make an even number first +35',35,r=>r.even],
+ ['双声道','Stereo','恰好用两种符号 +35','Use exactly two symbols +35',35,r=>r.kinds===2]
 ]
 const chipName=id=>chips[id][+en]
 const chipDesc=id=>chips[id][2+Number(en)]
@@ -99,87 +107,61 @@ function board(s=state,count=s.steps.length){
 function evaluate(s=state){
  const {log,cards}=board(s),ops=log.map(x=>x.sign),full=ops.length===3
  const hit=full&&cards[0].value.n===24*cards[0].value.d
- const met=hit&&ops[2]===s.target
- const r={met,clean:!s.help,hand:s.hand,count:v=>ops.filter(o=>o===v).length,kinds:new Set(ops).size,
-  repeat:ops.some((o,i)=>i>0&&ops[i-1]===o),courts:s.ranks.filter(n=>n>10).length,pairs:log[1]?.size===2,
-  high:log.slice(0,2).some(x=>x.value.n>24*x.value.d),evens:log.filter(x=>x.value.d===1&&x.value.n%2===0).length}
- let base=100,mult=1,events=[]
- function add(label,kind,n,id){
-  if(!n)return
-  if(kind==='base')base+=n
-  else if(kind==='mult')mult+=n
-  else mult*=n
-  events.push({label,kind,n,id,base,mult})
+ const met=hit&&M.met(s.target,log)
+ const r={met,ops,clean:!s.help,kinds:new Set(ops).size,
+  repeat:ops.some((o,i)=>i>0&&ops[i-1]===o),court:s.ranks.some(n=>n>10),pairs:log[1]?.size===2,
+  high:log.some(x=>x.value.n>24*x.value.d),whole:log.every(x=>x.value.d===1&&x.value.n>0),
+  even:log[0]?.value.d===1&&log[0].value.n%2===0}
+ const events=[]
+ const add=(label,n,id)=>{if(n)events.push({label,n,id})}
+ if(hit){
+  add(t('凑成 24','Made 24'),100)
+  if(met)add(mission(s),bounty(s.hand))
+  add(t('连击','Streak'),streakPoints(s))
+  for(const id of s.mods)if(chips[id][5](r))add(chipName(id),chips[id][4],id)
  }
- log.forEach(step=>{
-  const i=signs.indexOf(step.sign)
-  add(step.brief+' = '+fmt(step.value),i<2?'base':'mult',knobs[i][3])
- })
- add(t('连击','Streak'),'mult',s.help?0:s.streak)
- for(const k of ['base','mult','times']){
-  for(const id of s.mods)if(chips[id][4]===k&&(k!=='times'||full))add(chipName(id),k,chips[id][5](r),id)
- }
- if(met)add(t('闪电挑战','Contract'),'times',s.hand===6?3:2)
- return {base,mult,score:base*mult,events,met,hit,full,log,cards}
+ return {score:events.reduce((v,e)=>v+e.n,0),events,met,hit,full,log,cards}
 }
-// Catalogue the outcomes of integer routes once per deal. This gives every
-// contract a solution and avoids drafting chips that cannot pay next hand.
-function routes(ranks){
- const results=[],steps=[]
- function visit(xs){
-  if(xs.length===1){
-   if(xs[0]===24)results.push(steps.slice())
-   return
-  }
-  for(let i=0;i<xs.length;i++)for(let j=0;j<xs.length;j++){
-   if(i===j)continue
-   const a=xs[i],b=xs[j]
-   for(const sign of signs){
-    if(i>j&&(sign==='+'||sign==='×'))continue
-    const n=sign==='+'?a+b:sign==='−'?a-b:sign==='×'?a*b:a/b
-    if(!Number.isInteger(n)||n<=0)continue
-    steps.push({i,j,op:sign});visit(replace(xs,i,j,n));steps.pop()
-   }
-  }
- }
- visit(ranks)
- return results
-}
-function challenge(ranks,rng){
- const ends=new Set(routes(ranks).map(path=>path[2].op))
- return shuffle([...ends],rng)[0]
-}
-function draw(s,reroll=false){
- const id=reroll?3-s.swaps:0
+function draw(s,swap=false){
+ const id=swap?2-s.swaps:0
  const rng=rand((s.seed ^ Math.imul(s.hand,2654435761) ^ Math.imul(id,2157952093))>>>0)
- const opening=s.intro&&s.hand===1&&!reroll
- s.ranks=opening?[13,7,8,4]:deal(s.hand,rng,s.seen)
- s.target=opening?'×':challenge(s.ranks,rng)
+ const opening=s.intro&&s.hand===1&&!swap
+ Object.assign(s,M.deal(s.hand,rng,s.seen,opening))
  s.suits=opening?[0,1,2,3]:shuffle([0,1,2,3],rng)
  s.seen.push(key(s.ranks))
+ if(s.seen.length>=1346)s.seen=[]
  s.steps=[];s.help=false;s.phase='play';s.offers=[]
 }
 function fresh(seed=randomSeed(),intro=false){
- const s={seed,intro,hand:1,streak:0,swaps:2,total:0,mods:[],history:[],seen:[],startBest:best}
+ best=Number(read('clubBest',0))||0
+ const s={seed,intro,hand:1,streak:0,swaps:2,total:0,mods:[],history:[],seen:[],startBest:best,stars:0}
  draw(s)
  return s
+}
+function nextHand(s){
+ const next={...s,hand:s.hand+1,seen:s.seen.slice()}
+ if(last(s.hand))next.swaps=2
+ draw(next)
+ return next
 }
 function offers(s){
  const rng=rand(s.seed^Math.imul(s.hand,38114009))
  const deck=shuffle(chips.map((_,i)=>i).filter(i=>!s.mods.includes(i)),rng)
- const easy=deck.find(id=>[0,10,11,13].includes(id))
- const next={...s,hand:s.hand+1,seen:s.seen.slice()}
- draw(next)
- const viable=new Set()
- for(const steps of routes(next.ranks)){
-  const result=evaluate({...next,steps,mods:deck})
-  for(const e of result.events)if(e.id!=null)viable.add(e.id)
+ const next=nextHand(s),viable=new Set()
+ for(const steps of M.paths(next.ranks)){
+  for(const e of evaluate({...next,steps,mods:deck}).events)if(e.id!=null)viable.add(e.id)
  }
- const choices=deck.filter(id=>id!==easy&&viable.has(id))
- if(easy!==undefined)choices.splice(2,0,easy)
- return shuffle(choices.slice(0,3),rng)
+ return deck.filter(id=>viable.has(id)).slice(0,3)
 }
-function save(){write('run',state)}
+function save(){write('clubRun',state)}
+function bonusHint(){
+ // Prefer a path earning the bonus, with commutative moves in either order.
+ const match=(a,b)=>a.op===b.op&&((a.i===b.i&&a.j===b.j)||
+    ('+×'.includes(a.op)&&a.i===b.j&&a.j===b.i))
+ const path=M.paths(state.ranks).find(steps=>state.steps.every((a,i)=>match(a,steps[i]))&&
+   M.met(state.target,board({...state,steps}).log))
+ return path?.slice(state.steps.length)
+}
 function clear(){
  selected=[];operator='';hint=null;notice=''
 }
@@ -187,31 +169,35 @@ function restart(seed,intro=false){
  modal.close();clear();state=fresh(seed,intro);save();guide=false
  sfx('deal');render(true)
 }
+function pips(n,suit){
+ if(n===1&&suit==='spade')return '<svg class="court"><use href="#ace"/></svg>'
+ let points=[]
+ const rows=ys=>ys.forEach(y=>points.push([25,y],[75,y]))
+ if(n===1)points=[[50,50]]
+ if(n===2||n===3){points=[[50,10],[50,90]];if(n===3)points.push([50,50])}
+ if(n===4||n===5){rows([8,92]);if(n===5)points.push([50,50])}
+ if(n>=6&&n<=8){rows([8,50,92]);if(n>=7)points.push([50,30]);if(n===8)points.push([50,70])}
+ if(n>=9){rows([6,35,65,94]);if(n===9)points.push([50,50]);else points.push([50,22],[50,78])}
+ const r=n===1?39:n<=5?19:n<9?15:13
+ return '<svg class="pips" viewBox="0 0 100 140">'+points.map(([x,y])=>
+   '<use href="#'+suit+'" x="'+(x-r)+'" y="'+(1.4*y-r)+'" width="'+2*r+'" height="'+2*r+'" transform="rotate('+(y>50?180:0)+' '+x+' '+1.4*y+')"/>').join('')+'</svg>'
+}
 function cardHtml(c,i,total){
  const n=c.value.n,v=fmt(c.value),idx=selected.indexOf(i),diff=i-(total-1)/2
- const classes=['piece',c.size>1?'made':c.suit%2?'red':'',idx>=0?'selected':'',hint&&(hint.i===i||hint.j===i)?'hinted':''].join(' ')
+ const classes=['piece',c.size>1?'made':c.suit%2?'red':'',idx>=0?'selected':''].join(' ')
  let html=''
  if(c.size===1){
   const corner='<small>'+rank(n)+'</small>'+svg(symbols[c.suit])
-  html='<span class="corner">'+corner+'</span><span class="corner flip">'+corner+'</span><span class="middle">'+
-  (n>10?'<svg class="face"><use href="#r'+n+'"/></svg><b class="rank">'+n+'</b>':
-   '<b class="'+(n===10?'ten':'')+'">'+n+'</b><svg class="pip"><use href="#'+symbols[c.suit]+'"/></svg>')+'</span>'
+  html='<span class="corner">'+corner+'</span><span class="corner flip">'+corner+'</span>'+
+  (n>10?'<svg class="court"><use href="#r'+n+'"/></svg><b class="rank">'+n+'</b>':pips(n,symbols[c.suit]))
  }else{
-  const val=c.value.d===1?'<b class="'+(v.length>2?'wide':'')+'">'+v+'</b>':'<b class="frac"><span>'+n+'</span><span>'+c.value.d+'</span></b>'
-  html='<span class="level">'+'<i></i>'.repeat(c.size)+'</span>'+val+'<span class="expr">'+(c.brief.length>9?t('合并','Merged'):c.brief)+'</span>'
+  const val=c.value.d===1?'<b class="'+(v.length>3?'long':v.length>2?'wide':'')+'">'+v+'</b>':'<b class="frac"><span>'+n+'</span><span>'+c.value.d+'</span></b>'
+  html='<span class="level">'+'<i></i>'.repeat(c.size)+'</span>'+val+'<span class="expr">'+(c.brief.length>8?t('合并','Merged'):c.brief)+'</span>'
  }
  const title=c.size>1?c.expr+' = '+v:rank(n)===n?v:rank(n)+' = '+n
- return '<button class="'+classes+'" data-slot="'+i+'" data-value="'+v+'" aria-label="'+title+'" aria-pressed="'+(idx>=0)+'" data-order="'+(idx+1)+'" style="--tilt:'+(diff*2.8)+'deg;--y:'+(Math.abs(diff)*1.4-.9)+'em">'+html+'</button>'
+ return '<button class="'+classes+'" data-slot="'+i+'" data-value="'+v+'" aria-label="'+title+'" aria-pressed="'+(idx>=0)+'" data-order="'+(idx+1)+'" style="--tilt:'+(diff*3.1)+'deg;--y:'+(Math.abs(diff)*5-2)+'%">'+html+'</button>'
 }
-function formula(base,mult,show=true){
- return '<div class="formula"><b class="base">'+fmtInt(base)+'</b><i>×</i><b class="factor">'+fmtInt(mult)+'</b>'+(show?'<i>=</i><b class="subtotal">'+fmtInt(base*mult)+'</b>':'')+'</div>'
-}
-function score(n){
- const digits=String(n)
- $('#score').innerHTML='<i>'+'0'.repeat(Math.max(0,6-digits.length))+'</i>'+digits
- $('#score').style.fontSize=(digits.length>6?6.15:8)+'em'
-}
-const targetText=()=>t('用 '+state.target+' 收尾','End with '+state.target)
+function score(n){$('#score').textContent=fmtInt(n)}
 function guideMove(){
  if(!guide)return null
  return [{i:0,j:1,op:'−'},{i:1,j:2,op:'−'},{i:0,j:1,op:'×'}][state.steps.length]
@@ -219,11 +205,20 @@ function guideMove(){
 function showChoices(){
  const a=evaluate()
  if(guide)hint=guideMove()
- all('.piece').forEach((el,i)=>{
+ all('#hand .piece').forEach((el,i)=>{
   const order=selected.indexOf(i)
   el.classList.toggle('selected',order>=0)
   el.setAttribute('aria-pressed',String(order>=0))
   el.dataset.order=order+1
+  const operand=selected.length===1&&order<0&&operator
+  const result=operand?op(a.cards[selected[0]].value,operator,a.cards[i].value):null
+  const shown=operand?(result?'= '+fmt(result):t('不能除以 0','No ÷ 0')):''
+  let note=el.querySelector('.answer')
+  if(shown){
+   if(!note){note=document.createElement('span');note.className='answer';el.appendChild(note)}
+   note.textContent=shown
+   note.classList.toggle('small',shown.length>=7)
+  }else note?.remove()
   el.classList.toggle('hinted',!!hint&&order<0&&(!selected.length?i===hint.i:!!operator&&i===hint.j))
  })
  all('.op').forEach((el,i)=>{
@@ -237,11 +232,16 @@ function showChoices(){
   const result=op(a.cards[i].value,operator,a.cards[j].value)
   if(result&&result.n===24*result.d)preview=evaluate({...state,steps:state.steps.concat({i,j,op:operator})})
  }
- $('#calc').innerHTML='<span>'+(preview.hit?t('本手得分','Payout'):t('本手预估','Live score'))+'</span>'+formula(preview.base,preview.mult)
+ const wasHit=shownScore?.hit
+ shownScore=preview
+ const plus=x=>'<b>+'+x+'</b>'
+ $('#calc').innerHTML=(preview.hit?t('本手合计','Total'):t('凑成 24','Make 24'))+plus(preview.hit?preview.score:100)
  $('#calc').classList.toggle('ready',preview.hit)
  $('#quest').classList.toggle('lit',preview.met)
- shownScore=preview
- if(preview!==a)bump($('#calc .subtotal'))
+ $('#quest').innerHTML=preview.hit?
+  '<span>'+(preview.met?t('✓ 已含挑战奖 '+bounty(state.hand)+' 分','✓ Includes '+bounty(state.hand)+' bonus'):t('未达成额外挑战','No goal bonus'))+'</span>':
+  '<span>'+t('额外 · ','Bonus · ')+esc(mission(state))+'</span>'+plus(bounty(state.hand))
+ if(preview.hit&&!wasHit)bump($('#calc b'))
  const msg=$('#message')
  let line=''
  if(notice)line='<span class="error">'+notice+'</span>'
@@ -251,38 +251,58 @@ function showChoices(){
   const move=val(hint.i)+' '+hint.op+' '+val(hint.j)
   line=t('试试','Try')+' <strong>'+move+'</strong> '+(guide?t('跟着亮框点','Follow the glow'):'')
  }else if(selected.length===2)line=val(selected[0])+' <strong>?</strong> '+val(selected[1])+' · '+t('选符号','Pick an op')
+ else if(selected.length===1&&operator&&a.cards.length===2){
+  const i=selected[0],j=1-i,result=op(a.cards[i].value,operator,a.cards[j].value)
+  const operand=k=>a.cards[k].value.d!==1||a.cards[k].value.n<0?'('+val(k)+')':val(k)
+  line=result?'<strong>'+operand(i)+' '+operator+' '+operand(j)+' = '+fmt(result)+'</strong>':'<span class="error">'+t('不能除以 0','Cannot divide by zero')+'</span>'
+ }
  else if(selected.length===1)line='<strong>'+val(selected[0])+' '+(operator||'…')+'</strong> '+(operator?t('再点一张牌','Pick the next card'):t('选一个运算符','Pick an operator'))
  else if(operator)line='<strong>? '+operator+' ?</strong> '+t('依次点两张牌','Pick two cards')
  else if(a.log.length)line=a.log.map(x=>'<span class="step">'+x.brief+' = '+fmt(x.value)+'</span>').join('')+' → <strong>24</strong>'
- else line=t('用完 4 张牌，凑出','Use all 4 cards to make')+' <strong>24</strong>'
+ else line=t('点一张牌，再选运算符','Tap a card, then an operator')
  msg.innerHTML=line
- msg.style.fontSize=line.length>118?'3.42em':''
- const foot=$('#foot button')
+ msg.classList.toggle('dense',msg.textContent.length>27)
+ const foot=$('#foot')
  if(guide)foot.textContent=t('退出教学','Exit tutorial')
- else if(a.full)foot.textContent=t('点这里，整手重算','Tap here to reset this hand')
- else if(a.log.length||selected.length||operator)foot.textContent=t('A = 1　J = 11　Q = 12　K = 13','A = 1　J = 11　Q = 12　K = 13')
- else foot.innerHTML=svg('play')+(isOpening()?t('第一次玩？跟我算一手','Learn with a guided hand'):t('点牌 → 选符号 → 点牌','Card → operator → card'))
+ else if(a.full)foot.textContent=t('重新计算','Reset hand')
+ else if(isOpening()&&!a.log.length)foot.innerHTML=svg('play')+t('跟我算一手','Guided play')
+ else foot.textContent='A 1  ·  J 11  ·  Q 12  ·  K 13'
  $('[data-act=undo]').disabled=!state.steps.length&&!selected.length&&!operator&&!hint
  $('[data-act=reset]').disabled=!state.steps.length&&!selected.length&&!operator&&!hint
 }
 function render(dealing=false){
- const a=evaluate()
+ const a=evaluate(),n=state.hand,r=hall(n),turn=(n-1)%4
+ if(document.body.dataset.hall!==String(r)){
+  document.body.dataset.hall=r
+  const petals=[8,4,2,12,6,9,5,3,7,10,11,16][r]
+  const motifs=['M0-14V-44H9V-54H18V-66H26V-82H0','M0-12L42-44 0-81-42-44Z','M0-11C84-37 66-80 0-84Q41-57 0-11Z','M0-10V-64L12-81H-12L0-64','M0-13Q8-66 40-70Q15-82 0-13','M0-14Q27-38 0-80Q-4-58-14-49Q3-53 0-14Z','M0-17L29-52 0-85-29-52Z','M0-74A31 31 0 1 1 0-12 31 31 0 1 1 0-74','M0-8L19-71-24-31 0-77 24-31-19-71Z','M0-13V-87M-8-44V-66H8V-44Z','M0-14Q25-22 0-81Q-26-22 0-14','M0-8L14-79 0-72-14-79Z']
+  const path=Array.from({length:petals},(_,i)=>'<path transform="rotate('+360*i/petals+')" d="'+motifs[r]+'"/>').join('')
+  $('.table div').innerHTML='<svg class="inlay" viewBox="-96 -96 192 192"><circle r="90"/><circle r="87"/><circle r="11"/>'+path+'</svg>'
+ }
+ document.documentElement.style.setProperty('--felt',tones[r])
+ document.body.dataset.finale=last(n)?'yes':'no'
  score(state.total)
  $('#best').textContent=fmtInt(best)
- $('#round').innerHTML=t('第 <strong>'+state.hand+'</strong> / 6 手','<strong>'+state.hand+'</strong> / 6')
- $('#dots').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<state.hand?'on':'')+'"></i>').join('')
- $('#combo').textContent=t('连击 ','Streak ')+(state.help?0:state.streak)
- $('#quest').innerHTML='<svg class="bolt" viewBox="-14 -16 28 32"><use href="#flash"/></svg><strong>'+targetText()+'</strong><b>×'+lit()+'</b>'
- $('#quest').classList.toggle('lit',a.met)
- $('#mods').innerHTML=Array.from({length:5},(_,i)=>{let id=state.mods[i];return id==null?'<span></span>':'<span class="active" '+badgeStyle(id)+'>'+badge(id)+'</span>'}).join('')
- 
+ $('#room').textContent=(n>48?'∞':pad(r+1))+' · '+titleFor(n)
+ $('#round').innerHTML=pad(n>48?n-48:n)+'<small> / '+(n>48?'∞':48)+'</small>'
+ $('#dots').innerHTML=Array.from({length:4},(_,i)=>'<i class="'+(i<turn?'on':i===turn?'now':'')+'"></i>').join('')
+ $('#charges').innerHTML=[0,1,2].map(i=>'<circle r="72.5" pathLength="360" stroke="'+(i<a.log.length?'#85ffdb':'#22534a')+'" stroke-dasharray="27 333" transform="rotate('+(47+i*30)+')"/>').join('')
+ $('#combo').innerHTML=t('连击','Streak')+' <b>'+state.streak+'</b>'+(state.streak?' <em>+'+streakPoints(state)+'</em>':'')
+ $('#mods').innerHTML=state.mods.length?state.mods.map(id=>'<span class="badge" '+badgeStyle(id)+'>'+badge(id)+'</span>').join(''):badge(12)+t('芯片','Chips')
  $('#hand').innerHTML=a.cards.map((c,i)=>cardHtml(c,i,a.cards.length)).join('')
- $('#ops').innerHTML=knobs.map(([color,shade,d,bonus],i)=>
- '<button class="op" data-op="'+signs[i]+'" aria-label="'+signs[i]+'" style="--tone:'+color+';--shade:'+shade+'" '+(a.full?'disabled':'')+'><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg><small>+'+bonus+' '+(i<2?t('底分','base'):t('倍率','mult'))+'</small></button>').join('')
+ $('#ops').innerHTML=knobs.map((d,i)=>
+ '<button class="op" data-op="'+signs[i]+'" aria-label="'+signs[i]+'" '+(a.full?'disabled':'')+'><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></button>').join('')
  $('#tools').innerHTML=['undo','reset','hint','shuffle'].map((id,i)=>
  '<button class="tool" data-act="'+id+'" '+(i===3&&!state.swaps?'disabled':'')+'>'+svg(id)+[t('撤销','Undo'),t('重算','Reset'),t('提示','Hint'),t('换牌','Swap')][i]+(i===3?'<sup>'+state.swaps+'</sup>':'')+'</button>').join('')
  showChoices()
- if(dealing&&!lowMotion.matches)all('.piece').forEach((el,i)=>el.animate([{transform:'translate(50%,22%) scale(.72) rotate(18deg)',opacity:0},{}],{fill:'backwards',duration:280,delay:i*55,easing:'cubic-bezier(.23,.85,.24,1.13)'}))
+ if(dealing&&!calm()){
+  all('#hand .piece').forEach((el,i)=>{
+   el.animate([{transform:'perspective(650px) translate(55%,-55%) rotateY(100deg) rotate(12deg) scale(.66)',opacity:0},
+    {transform:'perspective(650px) translate(8%,-9%) rotateY(38deg) scale(1.02)',opacity:1,offset:.52},{}],
+    {fill:'backwards',duration:380,delay:i*65,easing:'cubic-bezier(.19,.72,.2,1)'})
+  })
+  $('#orbit').animate([{transform:'rotate(-45deg)'},{transform:'rotate(0deg)'}],{duration:860,easing:'ease-out'})
+ }
 }
 function isOpening(){return state.intro&&state.hand===1&&key(state.ranks)==='4,7,8,13'}
 function pick(i){
@@ -291,6 +311,7 @@ function pick(i){
  notice=''
  if(guide&&i!==(selected.length?hint.j:hint.i)&&!selected.includes(i)){sfx('miss');bump($('#message'));return}
  if(hint&&!guide&&!(i===hint.i||i===hint.j))hint=null
+ if(guide&&selected.includes(i)){clear();showChoices();return}
  if(selected.includes(i))selected=selected.filter(x=>x!==i)
  else{if(selected.length===2)selected=[];selected.push(i)}
  if(selected.length===2&&operator)merge()
@@ -306,13 +327,12 @@ function sign(op){
  else{sfx('op');showChoices()}
 }
 function bump(el,scale=1.15){
- if(el&&!lowMotion.matches)el.animate([{transform:'scale(.91)'},{transform:'scale('+scale+')',offset:.47},{transform:'scale(1)'}],{duration:240})
+ if(el&&!calm())el.animate([{transform:'scale(.91)'},{transform:'scale('+scale+')',offset:.47},{transform:'scale(1)'}],{duration:240})
 }
 function merge(){
  const [i,j]=selected,a=board().cards
  if(!op(a[i].value,operator,a[j].value)){sfx('miss');notice=t('不能除以 0，换个符号','Cannot divide by zero');operator='';showChoices();return}
- const old=all('.piece').map(x=>x.getBoundingClientRect())
- const before=evaluate()
+ const old=all('#hand .piece'),rects=old.map(x=>x.getBoundingClientRect())
  state.steps.push({i,j,op:operator})
  clear()
  const after=evaluate()
@@ -320,19 +340,37 @@ function merge(){
  if(after.hit){commitHand(after);return}
  save()
  render()
- const k=Math.min(i,j),el=all('.piece')[k]
- if(!lowMotion.matches){
-  all('.piece').forEach((x,n)=>{
-   const last=old[n>=Math.max(i,j)?n+1:n],now=x.getBoundingClientRect()
-   if(n!==k)x.animate([{translate:(last.x-now.x)+'px 0'},{}],{duration:186})
-   else x.animate([{transform:'translateX('+((old[i].x+old[j].x)/2-now.x)+'px) scale(.6) rotate(-12deg)',opacity:.5},{transform:'scale(1.13)'},{}],{duration:260,easing:'ease-out'})
-  })
+ const k=Math.min(i,j),el=all('#hand .piece')[k]
+ if(!calm()){
   const pos=el.getBoundingClientRect()
-  burst(pos.left+pos.width/2,pos.top+pos.height/2,12)
+  const x=pos.left+pos.width/2,y=pos.top+pos.height/2
+  for(const idx of [i,j]){
+   const card=old[idx],r=rects[idx]
+   card.className='piece ghost '+(card.classList.contains('made')?'made':card.classList.contains('red')?'red':'')
+   card.setAttribute('aria-hidden','true')
+   card.inert=true
+   card.style.cssText+=';left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px'
+   document.body.appendChild(card)
+   const anim=card.animate([{transform:'none'},{transform:'translate('+(x-r.left-r.width/2)+'px,'+(y-r.top-r.height/2)+'px) scale(.62) rotate('+(idx===i?11:-11)+'deg)',opacity:0}],
+    {duration:198,easing:'ease-in',fill:'forwards'})
+   anim.onfinish=anim.oncancel=()=>card.remove()
+  }
+  all('#hand .piece').forEach((card,n)=>{
+   const last=rects[n>=Math.max(i,j)?n+1:n],now=card.getBoundingClientRect()
+   if(n!==k)card.animate([{translate:(last.x-now.x)+'px 0'},{}],{duration:245,easing:'ease-out'})
+   else card.animate([{transform:'scale(.52) rotate(-9deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.68},{}],{duration:240,delay:92,fill:'backwards',easing:'ease-out'})
+  })
+  const ripple=document.createElement('div')
+  ripple.className='ripple';ripple.style.left=x+'px';ripple.style.top=y+'px'
+  document.body.appendChild(ripple)
+  const ring=ripple.animate([{transform:'scale(.12)',opacity:.94},{transform:'scale(1.16)',opacity:0}],
+   {duration:465,delay:75,easing:'ease-out',fill:'both'})
+  ring.onfinish=ring.oncancel=()=>ripple.remove()
+  burst(x,y,14)
+  bump($('.dial'),1.055)
+  bump($('#message'),1.06)
  }
- if(before.base!==after.base)bump($('#calc .base'))
- if(before.mult!==after.mult)bump($('#calc .factor'))
- if(after.full){sfx('miss');if(!lowMotion.matches)$('#hand').animate([0,6,-6,3,0].map(x=>({translate:x+'px 0'})),{duration:250})}
+ if(after.full){sfx('miss');if(!calm())$('#hand').animate([0,6,-6,3,0].map(x=>({translate:x+'px 0'})),{delay:200,duration:250})}
 }
 function undo(reset=false){
  if(!reset&&(selected.length||operator||(!guide&&hint))){clear();showChoices();sfx('undo');return}
@@ -343,7 +381,7 @@ function undo(reset=false){
 function useHint(){
  if(guide){sfx('hint');showChoices();return}
  const a=board()
- let solution=solve(a.cards.map(c=>c.value)),back=0
+ let solution=bonusHint()||solve(a.cards.map(c=>c.value)),back=0
  while(!solution&&back<state.steps.length){
   back++
   solution=solve(board(state,state.steps.length-back).cards.map(c=>c.value))
@@ -365,33 +403,49 @@ function action(id){
  if(id==='undo')undo()
  if(id==='reset')undo(true)
  if(id==='hint')useHint()
- if(id==='shuffle'&&state.swaps)confirmPanel(t('换一手？','Swap cards?'),t('本局还能换 '+state.swaps+' 次。手数、得分和连击保留。','You have '+state.swaps+' swaps left. Keep your hand number, score and streak.'),'reroll',t('换牌','Swap'))
+ if(id==='shuffle'&&state.swaps)confirmPanel(t('换一手？','Swap cards?'),t('本厅还能换 '+state.swaps+' 次。手数、得分和连击保留。','You have '+state.swaps+' swaps in this hall. Keep your hand number, score and streak.'),'reroll',t('换牌','Swap'))
 }
+// Commit before the animation. A reload resumes the pending choice, never the payout.
 function commitHand(a){
- // Settle once, before any animation. A reload always opens the pending
- // draft or the final tally and never pays the hand twice.
  busy=true;quick=false;guide=false
  const s=state,prev=s.total
  const expr=a.cards[0].expr.slice(1,-1)
  s.total+=a.score
- s.history.push({expr,score:a.score,met:a.met,help:s.help,base:a.base,mult:a.mult})
+ s.history.push({hand:s.hand,expr,score:a.score,met:a.met,help:s.help})
+ if(s.hand>48&&s.history.length>52)s.history.splice(48,1)
+ if(a.met)s.stars++
  if(!s.help)s.streak++
- s.phase=s.hand===6?'end':'draft'
+ s.phase=s.hand===48?'end':last(s.hand)?'room':isDraft(s.hand)?'draft':'next'
  if(s.phase==='draft')s.offers=offers(s)
  best=Math.max(best,s.total)
- write('best',best);save()
- render()
- score(prev)
+ write(bestKey(s.hand),best);save()
  $('main').inert=true
  showPayout(a,expr,prev).finally(()=>{
   busy=false;$('#payout').hidden=true;$('main').inert=false
-  score(s.total);openPanel(s.phase)
+  $('#earned').getAnimations().forEach(anim=>anim.cancel())
+  if(s.phase==='next')advance()
+  else{render();openPanel(s.phase)}
  })
+}
+function advance(){
+ const change=last(state.hand)
+ state=nextHand(state)
+ if(state.hand===49){
+  state.mainTotal=state.total
+  state.total=0
+  state.streak=0
+  best=Number(read('endlessBest',0))||0
+ }
+ clear();save();modal.close();panel='';sfx('deal');render(true)
+ if(change&&!calm()){
+  $('.sky').animate([{opacity:.2},{opacity:1}],{duration:900})
+  bump($('#progress'))
+ }
 }
 let dots=[],anim=0,lastTime=0
 const canvas=$('#fx'),ctx=canvas.getContext('2d')
 function burst(x,y,n=60){
- if(lowMotion.matches||!ctx)return
+ if(calm()||!ctx)return
  const dpr=Math.min(devicePixelRatio||1,2)
  if(canvas.width!==Math.floor(innerWidth*dpr)||canvas.height!==Math.floor(innerHeight*dpr)){
   canvas.width=innerWidth*dpr;canvas.height=innerHeight*dpr
@@ -415,48 +469,57 @@ function paint(now){
  anim=dots.length?requestAnimationFrame(paint):0
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-async function showPayout(a,expr,prev){
- const fast=prefs.fast||lowMotion.matches
- $('#payout').hidden=false
- $('#speed').textContent=t('快速结算 ››','Skip tally ››')
- $('#resultEq').textContent=expr+' = 24'
- $('#trigger').textContent=t('算对了！','Exactly!')
- $('#reels').innerHTML=formula(100,1,false)
- $('#earned').textContent=''
- sfx('hit');burst(innerWidth/2,innerHeight*.43,65)
- await sleep(fast?110:320)
- for(const [i,e] of a.events.entries()){
-  if(quick||fast)break
-  $('#trigger').innerHTML=(e.id==null?'':'<span class="badge" '+badgeStyle(e.id)+'>'+badge(e.id)+'</span>')+'<span>'+e.label+'</span> <b class="'+e.kind+'">'+effect(e)+'</b>'
-  $('#reels').innerHTML=formula(e.base,e.mult,false)
-  bump($('#reels .'+(e.kind==='base'?'base':'factor')),e.kind==='times'?1.34:1.15)
-  sfx('tick',i)
-  if(e.kind==='times')burst(innerWidth/2,innerHeight*.54,36)
-  await sleep(e.kind==='times'?310:200)
- }
- $('#reels').innerHTML=formula(a.base,a.mult,false)
- $('#trigger').textContent=a.met?t('闪电挑战 ×','Contract ×')+lit():t('成功凑出 24','Made 24')
- $('#earned').textContent='+'+fmtInt(a.score)
- sfx('cash')
- burst(innerWidth/2,innerHeight*.62,85)
- bump($('#earned'),1.26)
- const start=performance.now()
- while(!fast&&!quick&&performance.now()-start<420){
-  const progress=(performance.now()-start)/420
-  $('#earned').textContent='+'+fmtInt(Math.round(a.score*(1-Math.pow(1-progress,3))))
-  score(prev+Math.floor(progress*a.score))
-  await sleep(17)
- }
- $('#earned').textContent='+'+fmtInt(a.score)
- await sleep(quick?35:fast?440:570)
+function line(e){
+ return '<div class="row line"><span>'+esc(e.label)+'</span><b>+'+e.n+'</b></div>'
 }
-function effect(e){
- if(e.kind==='times')return '×'+e.n
- return '+'+e.n+' '+(e.kind==='base'?t('底分','base'):t('倍率','mult'))
+async function showPayout(a,expr,prev){
+ const fast=prefs.fast||calm()
+ $('#earned').getAnimations().forEach(anim=>anim.cancel())
+ const payout=$('#payout'),earned=$('#earned')
+ $('#speed').textContent=t('跳过动画  ››','Skip  ››')
+ $('#resultEq').textContent=expr+' = 24'
+ $('#hit').textContent=a.met?t('挑战达成','Bonus earned'):t('正好 24','Exactly 24')
+ $('#earnings').innerHTML=a.events.map(line).join('')
+ earned.textContent='+0'
+ payout.hidden=false
+ payout.classList.toggle('bonus',a.met)
+ sfx('hit')
+ const rows=all('#earnings .row')
+ rows.forEach(r=>r.style.visibility='hidden')
+ if(!fast){
+  burst(innerWidth*.2,innerHeight*.4,28)
+  burst(innerWidth*.8,innerHeight*.4,28)
+  await sleep(150)
+ }
+ let subtotal=0
+ for(const [i,e] of a.events.entries()){
+  const row=rows[i]
+  row.style.visibility='visible'
+  subtotal+=e.n
+  earned.textContent='+'+fmtInt(subtotal)
+  score(prev+subtotal)
+  if(fast||quick)continue
+  row.animate([{opacity:0,transform:'translateY(14px)'},{}],{duration:195})
+  bump(earned,1.09);sfx('tick',i)
+  await sleep(158)
+ }
+ if(!quick&&!fast){
+  if(a.met){
+   burst(innerWidth*.14,innerHeight*.72,40)
+   burst(innerWidth*.86,innerHeight*.72,40)
+  }
+  sfx('cash')
+  const r=earned.getBoundingClientRect(),dest=$('#score').getBoundingClientRect()
+  const flight=earned.animate([{}, {offset:.68,transform:'scale(1.045)'},{transform:'translate('+
+   (dest.x+dest.width/2-r.x-r.width/2)+'px,'+(dest.y+dest.height/2-r.y-r.height/2)+'px) scale(.3)',opacity:0}],
+   {duration:735,easing:'ease-in',fill:'forwards'})
+  flight.onfinish=()=>flight.cancel()
+ }
+ for(let ms=0;!quick&&ms<(fast?360:745);ms+=40)await sleep(40)
 }
 function button(id,label,cl='primary'){return '<button class="'+cl+'" data-do="'+id+'">'+label+'</button>'}
 function present(name,title,html,locked=false){
- panel=name
+ panel=name;modal.dataset.panel=name
  if(!modal.open)focusBack=document.activeElement
  screen.innerHTML=(locked?'':'<button class="close" aria-label="'+t('关闭','Close')+'" data-do="close">'+svg('close')+'</button>')+
  '<h2 id="dlgTitle">'+title+'</h2>'+html
@@ -473,37 +536,67 @@ function chipRow(id,button=false){
  return '<'+tag+' class="pick" data-chip="'+id+'"><span class="badge" '+badgeStyle(id)+'>'+badge(id)+'</span><span><b>'+chipName(id)+'</b><small>'+chipDesc(id)+'</small></span>'+(button?'<strong>›</strong>':'')+'</'+tag+'>'
 }
 function goalCopy(){
- return '<p class="goal"><b>'+targetText()+' · ×'+lit()+'</b><br>'+t('用指定符号做最后一步，整手得分翻倍，最后一手是三倍。其他解法照常得分。','Finish with the shown operator to double your score, or triple it on hand 6. Other solutions still pay.')+'</p>'
+ return '<div class="goals">'+line({label:t('凑成 24','Make 24'),n:100})+
+ line({label:mission(state),n:bounty(state.hand)})+
+ (streakPoints(state)?line({label:t('连击','Streak'),n:streakPoints(state)}):'')+'</div><p>'+
+ t('算出 24 即可过关。完成额外挑战再加分，所有分数直接相加。','Any solution to 24 wins. Meet the optional goal for extra points. All bonuses add up.')+'</p>'
 }
+function historyRows(list){
+ return '<div class="entries">'+list.map(h=>'<div class="entry"><b>'+pad(h.hand)+'</b><span>'+esc(h.expr)+' = 24</span><em>'+(h.met?'✦':'')+'</em><strong>+'+fmtInt(h.score)+'</strong></div>').join('')+'</div>'
+}
+const againActions=()=>'<div class="actions">'+button('again',t('重打同一局','Same deal'),'quiet')+button('new',t('开新局','New run'),'quiet')+'</div>'
 function openPanel(name){
  const s=state
+ const won=s.history.at(-1),room=hall(s.hand)
+ const ok=button('close',t('知道了','Got it'))
  if(name==='draft'){
-  const h=s.history.at(-1)
-  const next={...s,hand:s.hand+1,seen:s.seen.slice()};draw(next)
+  const next=nextHand(s)
   present(name,t('选一枚芯片','Pick a chip'),
-   '<div class="won"><b>+'+fmtInt(h.score)+'</b> '+t('总分 ','Total ')+fmtInt(s.total)+'</div><div class="desc">'+t('本局持续生效，下一手','Lasts this run · Next hand')+' <strong>'+next.ranks.map(rank).join(' · ')+'</strong></div>'+
-   '<div class="picks">'+s.offers.map(id=>chipRow(id,true)).join('')+'</div><p class="caption">'+t('第 '+(s.hand+1)+' 手 / 6','Hand '+(s.hand+1)+' of 6')+'</p>',true)
- }else if(name==='end'){
-  const award=s.total>s.startBest?t('新纪录！','New best!'):t('六手结算','Six hands down')
-  const list=s.history.map((h,i)=>'<div class="entry"><b>'+(i+1)+'</b><span>'+h.expr+' = 24</span><em>'+(h.met?'⚡':'')+'</em><strong>+'+fmtInt(h.score)+'</strong></div>').join('')
-  present(name,award,'<div class="final">'+fmtInt(s.total)+'</div><div class="desc">'+t('闪电挑战 ','Contracts ')+s.history.filter(h=>h.met).length+'/6　'+t('最高分 ','Best ')+fmtInt(best)+'</div><div class="entries">'+list+'</div><div class="actions">'+button('again',t('重打同一副','Same cards'),'quiet')+button('new',t('再来一局','New run'))+'</div><a class="exit" href="/#games">'+svg('back')+t('回游戏大厅','Back to GGB')+'</a>',true)
+   '<div class="won">+'+fmtInt(won.score)+'　·　'+t('下一手 ','Next ')+next.ranks.map(rank).join('　')+'</div>'+
+   '<p class="caption">'+(s.mods.length===3?t('已装备 3 枚。新芯片将替换「'+chipName(s.mods[0])+'」。','Full. Picking a chip replaces '+chipName(s.mods[0])+'.'):
+   t('满足条件就加分，每枚每手限一次，最多装备 3 枚。','Each chip can pay once per hand. Equip up to three.'))+'</p>'+
+   '<div class="picks">'+s.offers.map(id=>chipRow(id,true)).join('')+'</div>'+
+   button('pass',t('跳过，保留现有芯片','Skip and keep current chips'),'quiet'),true)
+ }else if(name==='room'||name==='end'){
+  const end=name==='end',list=end?s.history:s.history.slice(-4),stars=list.filter(h=>h.met).length
+  const title=end?t('十二厅通关','All halls cleared'):titleFor(s.hand)+t(' · 过关',' · Clear')
+  present(name,title,'<div class="final">'+fmtInt(end?s.total:list.reduce((v,h)=>v+h.score,0))+'</div>'+
+   '<div class="desc">'+(end&&s.total>s.startBest?t('新纪录 · ','New best · '):'')+t('额外挑战 ','Bonuses ')+stars+' / '+list.length+'</div>'+
+   (end?'<p>'+t('无尽模式已解锁。保留芯片，积分单独记录。','Endless mode unlocked. Keep your chips and start a separate score.')+'</p>':historyRows(list))+
+   button('next',end?t('进入无尽模式','Play endless'):t('下一厅 · ','Next · ')+titleFor(s.hand+1)+'  ›')+
+   (end?againActions()+'<details><summary>'+t('查看 48 手记录','All 48 hands')+'</summary>'+historyRows(list)+'</details>':'')+
+   '<a class="exit" href="/#games">'+svg('back')+t('回游戏大厅','Back to GGB')+'</a>',true)
   sfx('finish')
+ }else if(name==='map'){
+  const past=s.history.filter(h=>h.hand<=48)
+  const map=M.rooms.map((r,i)=>{
+   const wins=past.filter(h=>h.hand>4*i&&h.hand<=4*i+4)
+   return '<div class="stop '+(room===i&&s.hand<=48?'here':'')+'"><small>'+pad(i+1)+'</small><strong>'+r[+en]+'</strong>'+
+     '<span>'+M.themes[i][+en]+'</span><b>'+wins.map(h=>h.met?'✦':'•').join('')+'</b></div>'
+  }).join('')
+  present(name,t('十二座牌厅','The twelve halls'),'<p>'+t('每厅 4 手，第四手的额外挑战值 100 分。集满 48 手开启无尽模式。','Four hands per hall. The fourth goal earns 100 extra points. Finish 48 hands to play endless mode.')+'</p><div class="map">'+map+'</div>'+
+   (s.hand>48?'<p>'+t('无尽模式 · 第 ','Endless · Hand ')+(s.hand-48)+'</p>':'')+ok)
+ }else if(name==='history'){
+  const old=Number(read('best',0))||0
+  present(name,t('得分记录','Scores'),'<div class="final">'+fmtInt(s.total)+'</div><div class="desc">'+
+   t('主线最高 ','Best run ')+fmtInt(Number(read('clubBest',0))||0)+'　'+t('无尽最高 ','Best endless ')+fmtInt(Number(read('endlessBest',0))||0)+'</div>'+
+   (old?'<p class="caption">'+t('旧版六手纪录 ','Legacy six-hand record ')+fmtInt(old)+'</p>':'')+
+   (s.history.length?'<p>'+t('最近的牌局 · ✦ 额外挑战','Recent hands · ✦ Bonus')+'</p>'+historyRows(s.history.slice(s.hand>48?48:-8).reverse()):'<p>'+t('完成第一手后，这里会保留你的算式。','Finish a hand to see your solutions here.')+'</p>')+ok)
  }else if(name==='settings'){
-  const switches=[['sound',t('音效','Sound effects')],['music',t('背景音乐','Music')],['fast',t('快速结算','Fast scoring')]].map(([id,label])=>'<button class="row setting" data-pref="'+id+'" role="switch" aria-checked="'+prefs[id]+'">'+label+'<i></i></button>').join('')
-  present(name,t('设置','Settings'),switches+'<p class="caption">'+(persist?t('本机自动保存进度','Progress saved on this device'):t('浏览器未开启存储','Storage unavailable'))+'</p>'+button('restart',t('重新开局','Start over'),'quiet'))
+  const switches=[['sound',t('音效','Sound effects')],['music',t('背景音乐','Music')],['fast',t('快速结算','Fast scoring')],['still',t('减少动画','Reduce motion')]].map(([id,label])=>'<button class="row setting" data-pref="'+id+'" role="switch" aria-checked="'+!!prefs[id]+'">'+label+'<i></i></button>').join('')
+  present(name,t('设置','Settings'),switches+'<p class="caption">'+(persist?t('进度自动保存在本机','Saved automatically on this device'):t('浏览器未开启存储','Storage unavailable'))+'</p>'+button('restart',t('重新开局','Start over'),'quiet'))
  }else if(name==='rules'){
-  present(name,t('怎么玩','How to play'),
-   '<p>'+t('先点一张牌，再选加减乘除，最后点第二张牌。两张合成一张，三步用完四张牌，结果要等于 24。','Tap a card, an operator, then another card. Merge all four in three moves to make 24.')+'</p><div class="example">A = 1　J = 11　Q = 12　K = 13</div><p>'+t('例如 K − 7 = 6，8 − 4 = 4，最后 6 × 4 = 24。减法和除法按点牌顺序计算，允许负数和分数。','Try K − 7 = 6, then 8 − 4 = 4. Finish with 6 × 4 = 24. Order matters. Fractions and negatives work.')+'</p><p>'+t('一局 6 手，不限时。每手选一枚芯片，强化后面的牌。点预估分看明细，点芯片查看效果。','Six hands, no timer. Draft a chip between hands. Tap the score preview or your chips for details.')+'</p>'+goalCopy()+
-   '<p>'+t('撤销、重算不限次数。每局可换牌两次。提示会清空连击。','Unlimited undo and reset. Two swaps per run. Hints break your streak.')+'</p><p class="keys">'+t('键盘 1–4 选牌，+ − * / 运算，Z 撤销，R 重算，H 提示。','Keys 1–4 pick cards. + − * / for ops. Z undo, R reset, H hint.')+'</p>'+
-   button('close',t('知道了','Got it')))
+  present(name,t('三步凑成 24','Make 24 in three moves'),
+   '<p>'+t('点一张牌，选运算符，再点另一张。两张合成一张，用完四张牌凑出 24。减法和除法按点牌顺序计算，可以得到负数或分数。','Tap a card, an operator and a second card. Use all four cards to make 24. Order matters for subtraction and division. Fractions and negatives work.')+'</p>'+
+   '<div class="example">A = 1　J = 11　Q = 12　K = 13</div><p>'+t('例如 K − 7 = 6，8 − 4 = 4，最后 6 × 4 = 24。','Try K − 7 = 6, then 8 − 4 = 4 and 6 × 4 = 24.')+'</p>'+goalCopy()+
+   '<p>'+t('每厅 4 手，共 48 手。第 1、3 手后可以选芯片，每厅可换牌两次。撤销、重算不限次数。每连续一手不用提示，下一手多加 10 分，上限 50 分。提示会清空连击。','12 halls of four hands. Draft after hands 1 and 3. Two swaps per hall, unlimited resets and undos. Every hint-free hand adds 10 to the next streak bonus, up to 50. Hints reset the streak.')+'</p><p class="keys">'+t('1–4 选牌，+ − * / 运算，Z 撤销，R 重算，H 提示。','1–4 for cards, + − * / for operators, Z to undo, R to reset, H for hints.')+'</p>'+ok)
  }else if(name==='chips'){
-  present(name,t('闪电与芯片','Contract & chips'),goalCopy()+
-   (s.mods.length?'<div class="picks">'+s.mods.map(id=>chipRow(id)).join('')+'</div>':'<p>'+t('完成第一手即可三选一，最多装备五枚。芯片效果可以叠加。','Choose one of three after each hand. Up to five chips stack.')+'</p>')+button('close',t('继续','Continue')))
+  present(name,t('已装备芯片','Your chips'),(s.mods.length?'<div class="picks">'+s.mods.map(id=>chipRow(id)).join('')+'</div>':'')+'<p>'+t('每厅第 1、3 手后可以三选一。最多装备 3 枚，每枚每手最多加一次分。槽位满时，选新芯片会替换最早装备的一枚。','Choose one of three after hands 1 and 3 of each hall. Each chip pays once per hand. A fourth pick replaces the oldest chip.')+'</p>'+ok)
  }else if(name==='calc'){
   const a=shownScore||evaluate()
-  present(name,t('计分明细','Score breakdown'),'<div class="bigFormula">'+formula(a.base,a.mult)+'</div><p>'+t('每手从 100 × 1 开始。加减涨底分，乘除涨倍率。不用提示，每连过一手，下一手倍率再加 1。','Start at 100 × 1. Add and subtract for base, multiply and divide for mult. Each hand without hints adds +1 mult to your streak for the next hand.')+'</p>'+
-   a.events.map(e=>'<div class="row line"><span>'+e.label+'</span><b class="'+e.kind+'">'+effect(e)+'</b></div>').join('')+
-   '<p>'+t('预估只显示已触发的效果。凑出 24 时，先结算底分和倍率，再叠乘芯片和挑战奖励。','The preview counts active effects. Make 24 to cash in. Base and mult apply first, then chips and the contract multiply the total.')+'</p>'+button('close',t('继续','Continue')))
+  present(name,t('本手计分','This hand'),a.hit?'<div class="final">+'+fmtInt(a.score)+'</div>'+a.events.map(line).join('')+ok:
+   goalCopy()+'<p>'+t('每连续一手不用提示，下一手多加 10 分，最多加 50 分。','Each hint-free hand adds 10 points to the next streak bonus, up to 50.')+'</p>'+
+   (s.mods.length?'<div class="picks">'+s.mods.map(id=>chipRow(id)).join('')+'</div>':'')+ok)
  }
 }
 function closePanel(){
@@ -515,11 +608,18 @@ screen.onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
  const id=b.dataset.do,mod=Number(b.dataset.chip),pref=b.dataset.pref
- if(state.phase==='draft'&&state.offers.includes(mod)){
-  state.mods.push(mod);state.hand++;draw(state)
-  clear();save();modal.close();sfx('upgrade');render(true)
+ if(state.phase==='draft'&&(state.offers.includes(mod)||id==='pass')){
+  if(id!=='pass'){
+   if(state.mods.length===3)state.mods.shift()
+   state.mods.push(mod)
+   sfx('upgrade')
+  }
+  advance()
+  if(id!=='pass')bump($('#mods'),1.25)
+ }else if(id==='next'&&['room','end'].includes(state.phase)){
+  advance()
  }else if(pref&&Object.hasOwn(prefs,pref)){
-  prefs[pref]=!prefs[pref];b.setAttribute('aria-checked',prefs[pref])
+  prefs[pref]=!prefs[pref];document.body.classList.toggle('still',calm());b.setAttribute('aria-checked',prefs[pref])
   audio.set(prefs.sound,prefs.music);write('prefs',prefs);sfx('tap')
  }else if(id==='close')closePanel()
  else if(id==='reroll'){
@@ -541,13 +641,16 @@ modal.onclick=e=>{
 $('#foot').onclick=()=>{
  if(guide){guide=false;clear();render();return}
  if(state.steps.length===3){undo(true);return}
- if(!state.steps.length&&isOpening()){
+ if(isOpening()&&state.steps.length===0){
   clear();guide=true;sfx('hint');showChoices()
  }else openPanel('rules')
 }
 $('#payout').onclick=()=>{quick=true}
 $('#rules').onclick=()=>openPanel('rules')
-$('#mods').onclick=$('#quest').onclick=()=>openPanel('chips')
+$('#mods').onclick=()=>openPanel('chips')
+$('#progress').onclick=()=>openPanel('map')
+$('.tally').onclick=()=>openPanel('history')
+$('#quest').onclick=()=>openPanel('calc')
 $('#calc').onclick=()=>openPanel('calc')
 $('#settings').onclick=()=>openPanel('settings')
 $('#hand').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.slot)}
@@ -568,20 +671,40 @@ window.addEventListener('keydown',e=>{
  else return
  e.preventDefault()
 })
+// Retain the untouched six-hand archive and its separate best. Re-score any
+// completed hands from a live legacy run under the new flat point system.
+function resume(){
+ const current=read('clubRun',null)
+ if(current&&['draft','play','end','room','next'].includes(current.phase))return current
+ const old=read('run',null)
+ if(old&&['play','draft'].includes(old.phase)){
+  const s={...old,mods:old.mods.slice(-3),stars:0,startBest:0,total:0}
+  s.history=old.history.map(({expr,met,help},i)=>{
+   const score=100+(met?bounty(i+1):0)
+   s.total+=score
+   if(met)s.stars++
+   return {hand:i+1,expr,met,help,score}
+  })
+  if(s.phase==='draft')s.offers=offers(s)
+  return s
+ }
+ return fresh(randomSeed(),true)
+}
 function launch(){
  en=document.documentElement.lang.startsWith('en')
- $('#totalTxt').textContent=t('总分','SCORE')
+ document.body.classList.toggle('still',calm())
+ $('#totalTxt').textContent=t('总分','Score')
  $('#mods').setAttribute('aria-label',t('查看芯片','View chips'))
- $('#calc').setAttribute('aria-label',t('计分明细','Score breakdown'))
- $('#foot').innerHTML='<button></button>'
- state=read('run',null)
- if(!state||!['draft','play','end'].includes(state.phase))state=fresh(randomSeed(),!read('played',false))
- write('played',true)
- save()
- render(true)
- if(state.phase!=='play')openPanel(state.phase)
+ state=resume()
+ best=Math.max(state.total,Number(read(bestKey(state.hand),0))||0)
+ if(state.phase==='next')advance()
+ else{
+  save()
+  render(true)
+  if(state.phase!=='play')openPanel(state.phase)
+ }
  window.ggbIsPlaying=()=>!!lastAction&&performance.now()-lastAction<120000&&state.phase!=='end'&&(!modal.open||panel==='draft')
 }
-if(window.GGB)GGB.start({'游戏大厅':'Back to GGB','玩法':'How to play','设置':'Settings','超载24点 · Volt 24 | Good Game Boy':'Volt 24 | Good Game Boy','A 算 1，J、Q、K 算 11、12、13。四张牌凑出 24，选芯片，叠倍率，六手冲高分。':'Make 24 with four playing cards. Build a stack of chips and chase a high score over six hands.'},launch)
+if(window.GGB)GGB.start({'游戏大厅':'Back to GGB','玩法':'How to play','设置':'Settings','超载24点 · Volt 24 | Good Game Boy':'Volt 24 | Good Game Boy','四张牌凑出 24 得 100 分，挑战 12 座牌厅、48 手牌，通关后解锁无尽模式。':'Score 100 for making 24. Clear 48 hands across 12 halls, then play endless mode.'},launch)
 else{delete document.documentElement.dataset.langPending;launch()}
 })()
