@@ -49,8 +49,8 @@ game('iron-vow','steel',3,'刃契','Iron Vow','冷兵器对决','Melee duel',
  '再挡一刀，你的架势就碎了。','灰石要塞里，从六名战士中挑一个。用长兵器卡距离，或拿短刀贴身抢攻。和电脑练手，再约朋友打满一场五局三胜。', 
  'One more block and your guard breaks.','Choose one of six fighters. Hold the line with a long weapon or get inside their reach with a short blade. Spar against the computer or duel a friend in a best of five.')
 game('ashen-couriers','bond',2,'灰烬信使','Ashen Couriers','双人协作平台','Co-op platformer',
- '你跳过去了，链子另一头还在下坠。','一人站稳，另一人借锁链荡过断桥。轮流救回失足的搭档，再一起驾驶翼艇，把这封信送过十章六十关。', 
- 'You made the jump. Your partner didn’t.','Brace yourself and let your partner swing across a broken bridge. Haul each other back from the brink and fly a wing boat together through 60 stages in ten chapters.','共命篇','One Lifeline')
+ '一人坠落，两人同死。','在渡船上换位掌舵，逃过身后崩塌的栈道，再同时跳起敲响古钟。十章六十关，断链或阵亡都会让两人回到上一个共同落脚点。',
+ 'One fall takes you both.','Trade places to steer the ferry, outrun a collapsing bridge and leap together to toll the bells. If either courier dies, both return to the last shared checkpoint.','共命篇','One Lifeline')
 game('ravenhold','crow',2,'鸦堡','Ravenhold','双人战棋','Co-op tactics',
  '你举盾的方向，决定弩手能不能活。','骑士顶上窄口，弩手绕到侧翼做好标记。把下一步商量好，两人同时行动，在三十场战斗里拆掉六位首领的防线。',
  'The archer lives or dies by your shield.','Block the choke point while your crossbow partner flanks and marks a target. Agree on a move, act together and beat six bosses over 30 battles.')
@@ -58,14 +58,14 @@ game('drowned-bells','bell',1,'溺钟','Drowned Bells','弹反回合制','Timed 
  '晚钟少响了一声。巨像抬起了手。','带三人小队走进暮锈港。选完招也别放下手机，敌人的回合照样要找准时机闪避、弹反，才能撑过十二场巨像战。', 
  'The bell skips a beat. A colossus stirs.','Lead a trio through the port. Stay sharp after you pick your move. Dodge and parry on the enemy turn across twelve battles against towering foes.')
 game('saltbound','ship',1,'雾海牌局','Saltbound','牌组构筑','Deckbuilder',
- '第五张牌翻倍。你舍得现在出王牌吗？','先用小牌铺路，把最狠的一击留到第五张。穿越三十片海域，在 270 个航点里打磨牌组，向无潮之王摊牌。',
- 'Every fifth card hits twice. Count carefully.','Set up a combo with your small cards and save the ace for slot five. Build a deck across 270 stops and 30 seas before facing the king of the still tide.')
+ '甲板下只剩四口气，还往下潜吗？','在三十片海域打磨牌组，靠第五张牌翻倍逆转海战。战斗间隙潜捞沉船、避开暗礁，还能熔掉旧牌强化主力。',
+ 'Four breaths left. Dive again?','Explore 30 seas and make every fifth card echo. Dive for wrecks, pilot through reefs and melt a spare card to forge another.')
 game('twin-comets','comet',2,'双星突围','Twin Comets','双人飞行射击','Co-op shooter',
  '僚机失控了。掉头去救，还是先护住运输舰？','两个人，一红一蓝两架战机。轮流引开炮火，在密集弹幕里撕出一条航线，穿过六片星域，迎击敌方指挥舰。',
  'Your wingmate is down. The convoy is exposed.','Fly Red Wing and Blue Wing together. Trade cover, rescue each other and punch a hole through the barrage on your way to the command ships in six star sectors.')
 game('zero-hour','radio',2,'零点密电','Zero Hour','双人解谜','Co-op puzzles',
- '你听见一串数字，朋友手里刚好有本密码簿。','两台电台各收到一半线索。把看见的符号说清楚，对上搭档的那一半，再一起破译 100 组谜题。一个人可看不全。',
- 'You hear numbers. Your friend has the codebook.','Two radios, two different sets of clues. Describe the symbols on your screen and fit the answers together across 100 puzzles. Neither of you has the whole picture.')
+ '你掌方向，我管升降。','两座电台，共用一套机关。比对雷达亮点，拼回失踪的录音，再让两条波形重合。三十份卷宗，共一百组谜题。',
+ 'You steer. I handle the lift.','Share controls across two stations. Match the contact on both radars, splice the missing tape and align two waveforms across 30 cases and 100 puzzles.')
 game('rushline','sprint',3,'疾影','Rushline','天台竞速','Rooftop racer',
  '终点前，身后传来冲刺声。','二段跳飞过楼间缺口，落地滑铲过障碍。把最后一次冲刺留给直道，还是用它撞开朋友？先单人试跑，再上天台约战。',
  'One roof to go. Footsteps right behind you.','Double-jump the gap and slide under the next obstacle. Save your dash for the finish or bump your rival out of the way. Run a solo warm-up before racing a friend.')

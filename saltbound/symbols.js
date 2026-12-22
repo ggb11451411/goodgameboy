@@ -1,4 +1,5 @@
 const paths={
+ expedition:'M12 2L22 12 12 22 2 12ZM12 6L15 14 12 12 9 14ZM12 12V18',
  home:'M21 12H3m7-7-7 7 7 7',
  back:'M15 4 7 12l8 8',
  next:'M8 4l8 8-8 8',

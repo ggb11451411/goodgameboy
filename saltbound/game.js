@@ -1,8 +1,10 @@
+import {stops,missions,decide,settle,missionId} from './crossings.js?v=shoal1'
+import {landmass,portPage} from './ports.js?v=shoal1'
 import {TOTAL,volumes,beyond,volume,isBoss,bossId,trialText,finale} from './campaign.js?v=270'
 import {heroes,waters,cards,relics,suit,suits,ranks} from './cards.js?v=270'
-import {foes,tales,has,heal,intent,playCard,endTurn} from './battle.js?v=270'
-import {voyage,locations,options,enter,finishNode,resolve,collect,events,rest,buy,take,score,eventEffect,migrate,restartSea,enlist,pending} from './voyage.js?v=270'
-import {icon as I,rose} from './symbols.js?v=270'
+import {foes,tales,has,heal,intent,playCard,endTurn} from './battle.js?v=shoal1'
+import {voyage,locations,options,enter,finishNode,resolve,collect,events,rest,buy,take,score,eventEffect,migrate,restartSea,enlist,pending} from './voyage.js?v=shoal1'
+import {icon as I,rose} from './symbols.js?v=shoal1'
 import {unlock,soundSetting,scene,fx} from './sound.js?v=270'
 
 const $=q=>document.querySelector(q),bar=$('#bar'),stage=$('#stage'),sheet=$('#sheet'),content=$('#content'),game=$('#game')
@@ -67,7 +69,7 @@ function paint(keep=false){
  ${main?btn('lang',t('EN','中文'),'ib language'):''}
  ${small('mute',user.muted?'mute':'sound',t('切换声音','Toggle audio'))}
  ${small('help','help',t('航海手册','How to play'))}`
- const pages={title:home,setup:choose,map:chartPage,battle:combat,reward:rewardPage,port:market,haven:haven,event:eventPage,chest:treasure,landfall:landfall,charter:charter,lost:result,won:result}
+ const pages={expedition:()=>portPage(s,{t,name,desc,btn,heading,trail,I}),title:home,setup:choose,map:chartPage,battle:combat,reward:rewardPage,port:market,haven:haven,event:eventPage,chest:treasure,landfall:landfall,charter:charter,lost:result,won:result}
  stage.innerHTML=pages[v]();stage.scrollTop=keep?old:0
  if(v==='battle'){fitBadges();updatePreview()}
 }
@@ -111,14 +113,7 @@ function choose(){
  <div class="pair foot">${btn('starter',I('deck')+t('初始牌组','Starter deck'))}${btn('start',t('启航','Embark')+I('next'),'primary')}</div>
  </section>`
 }
-const island=`<svg class="coast" preserveAspectRatio="none" viewBox="0 0 900 360"><defs>
- <pattern id="rhumb" width="50" height="50" patternUnits="userSpaceOnUse"><path stroke="#98bbad" opacity=".12" d="M0 50V0H50" fill="none"/></pattern>
- <g id="land"><path d="M-20 -10H310L284 8 261 12 247 25 231 26 219 31 190 21 156 27 132 21 108 36 103 55 87 61 90 77 80 86 66 82 60 93 37 88 34 109 13 115 26 137 14 152 10 173 -10 192Z"/><path d="M126 64l13-15 21 2 6 6-25 12zm-67 52 12 5-12 18-5-6z"/></g></defs>
- <rect width="100%" height="100%" fill="url(#rhumb)"/>
- <g stroke="#d2b572" opacity=".23" fill="none"><path d="M32 0l868 260M0 180l830 180M190 360 900 40M810 0 0 253M0 345 760 0M50 0l350 360M445 0l455 360"/></g>
- ${['','translate(900 360) rotate(180)','translate(900 0) scale(-.56 .55)','translate(0 360) scale(.64 -.62)'].map(x=>`<g transform="${x}" stroke-linejoin="round"><use href="#land" fill="none" stroke="#87a899" stroke-width="22" opacity=".09"/><use href="#land" fill="none" stroke="#87a899" stroke-width="10" opacity=".18"/><use href="#land" fill="#314c44" stroke="#9e966e" opacity=".7"/></g>`).join('')}
- </svg>`
-const nodeName=n=>['fight','elite','boss'].includes(n.kind)?name(foes[n.id]):name(locations[n.kind])
+const nodeName=n=>n.kind==='expedition'?name(stops[n.id]):['fight','elite','boss'].includes(n.kind)?name(foes[n.id]):name(locations[n.kind])
 function mapDrawing(readonly=false){
  const base=s.act*9,rows=s.route.slice(base,base+9),enabled=options(s)
  const pos=n=>[6.4+(n.step-base)*10.9,18+32*n.lane+Math.sin(n.step*13+n.lane*2+s.seed)*4.2]
@@ -133,16 +128,16 @@ function mapDrawing(readonly=false){
   }
   nodes+=`<button type="button" class="node ${cl} ${n.kind}" style="left:${x}%;top:${y}%" aria-label="${nodeName(n)}" title="${nodeName(n)}" ${av&&!readonly?'data-a="enter:'+n.lane+'"':'disabled'}>${I(done?'check':n.kind)}</button>`
  }
- return `<div class="parchment">${island}${rose}<svg class="routes">${links}</svg>${nodes}</div>`
+ return `<div class="parchment">${landmass(s.act)}${rose}<svg class="routes">${links}</svg>${nodes}</div>`
 }
-const hints=()=>({fight:t('胜利后选牌、拿金币','Cards and coin'),elite:t('强敌 · 额外遗物','Hard fight · Relic'),boss:t('守海者 · 击败它','Guardian of the sea'),port:t('购牌、精简、修理','Trade and refit'),haven:t('恢复生命或强化','Heal or forge'),event:t('风险与机遇','A difficult choice'),chest:t('挑选一件遗物','Choose a relic')})
+const hints=()=>({expedition:t('亲自操纵','Hands on'),fight:t('胜利后选牌、拿金币','Cards and coin'),elite:t('强敌 · 额外遗物','Hard fight · Relic'),boss:t('守海者 · 击败它','Guardian of the sea'),port:t('购牌、精简、修理','Trade and refit'),haven:t('恢复生命或强化','Heal or forge'),event:t('风险与机遇','A difficult choice'),chest:t('挑选一件遗物','Choose a relic')})
 function chartPage(){
  const choices=options(s),first=s.step===0
  return `<section class="page chart">
  ${heading(trail(),name(waters[s.act]))}
  ${mapDrawing()}
  <p class="hint">${first?t('点亮的航点可以前往。赢下第一场海战，航线就会分岔。','Sail to a lit port. Your route splits after the first battle.'):volume(s)?desc(region()):t('选择下一站，同一列只能前往一处。','Choose one stop in the next column.')}</p>
- <div class="choices">${choices.map(n=>btn('enter:'+n.lane,`${I(n.kind)}<span><strong>${nodeName(n)}</strong><small>${hints()[n.kind]}</small></span>${I('next')}`,'choice '+n.kind)).join('')}</div>
+ <div class="choices">${choices.map(n=>btn('enter:'+n.lane,`${I(n.kind)}<span><strong>${nodeName(n)}</strong><small>${n.kind==='expedition'?desc(stops[n.id]):n.mission!=null?t('可替代击杀 · ','Alternate win · ')+name(missions[missionId(s,n)]):hints()[n.kind]}</small></span>${I('next')}`,'choice '+n.kind)).join('')}</div>
  </section>`
 }
 
@@ -200,6 +195,7 @@ function combat(){
  <strong>${name(m.name)}</strong>
  <b>${m.d?I('fight')+m.d+(m.h>1?' × '+m.h:''):m.canceled?I('check'):I('helm')}</b>
  <small>${rule(m)}</small></button>
+ ${b.contract?`<strong class="contract">${t('或','OR')} · ${name(missions[b.contract.type])} ${b.contract.progress}/${b.contract.need}</strong>`:''}
  <div class="forecast"></div>
  </div>
  ${fighter(true)}
@@ -235,7 +231,7 @@ function updatePreview(){
 function rewardPage(){
  const w=s.win
  return `<section class="page reward">
- ${heading(w.special?t('来自深处的礼物','GIFT FROM THE DEEP'):t('海战胜利','VICTORY')+'  ·  '+name(foes[s.b.id]),t('挑选一张牌','Choose a card'))}
+ ${heading(w.special?t('来自深处的礼物','GIFT FROM THE DEEP'):(w.objective?t('目标达成','OBJECTIVE MET'):t('海战胜利','VICTORY'))+'  ·  '+name(foes[s.b.id]),t('挑选一张牌','Choose a card'))}
  ${w.special?'':`<div class="grants">${money('+'+w.gold)}${w.heal?'<span class="health">'+I('hp')+'+'+w.heal+'</span>':''}${w.item!=null?btn('relics',I('chest')+name(relics[w.item]),'flat'):''}</div>`}
  <div class="spread">${w.offers.map((id,i)=>card(id,'take:'+i)).join('')}</div>
  ${btn('take:-1',t('跳过，获得 ','Skip for ')+money(15),'secondary')}
@@ -501,6 +497,14 @@ function handle(action,e){
  case 'fullRetry':begin(s.seed);return
  case 'route':modal(name(waters[s.act]),mapDrawing(true)+`<div class="legend">${Object.entries(locations).map(([k,v])=>'<span>'+I(k)+name(v)+'</span>').join('')}</div><p>${desc(region())}</p>`+btn('atlas',I('compass')+t('十卷海图','World chart'),'primary'),'wide');return
  case 'relics':modal(t('随身遗物','Relics'),`<div class="relicList">${s.stores.map((n,i)=>n?`<div class="relic">${trinket(47+i)}<b>×${n}</b></div>`:'').join('')+s.relics.slice().reverse().map(id=>`<div class="relic">${trinket(id)}</div>`).join('')||t('在遗宝、精英战和黑市中寻找遗物。','Find relics in caches, elite battles and markets.')}</div>`);return
+ case 'settle':settle(s,finishNode);break
+ case 'trip':{
+   if(s.screen!=='expedition')return
+   decide(s,i)
+   if(s.trip.complete)fx('shop')
+   paint(!s.trip.complete&&s.trip.i===5)
+   return
+ }
  case 'enter':{
   enter(s,i)
   if(s.screen==='battle'){

@@ -17,16 +17,66 @@ export const chapters=[
 // Each letter identifies a traversal. Lower case paths mirror the
 // approach and exchange the order of pressure plates and fork elevations.
 export const book=[
- ['结誓','Sworn','DJ'],['缺口','The Breach','jD'],['日月石','Two Seals','JS'],['搭桥人','Bridge Watch','HDj'],['横断锁眼','Thread the Eye','CJH'],['沉钟','Buried Bell','sCB'],
- ['第一炉','First Fire','AD'],['壁龛','Niche','Jah'],['断索','Loose Ends','ACs'],['压铸','Cast Iron','hAJ'],['凿穿余烬','Through Ash','SaCH'],['摇篮之火','Crucible','HAjB'],
- ['霜阶','Rime Steps','FJ'],['岔枝','Forked Bough','sFh'],['云上井','Skywell','fCA'],['换岗','Change of Guard','HFas'],['掠影','Black Feathers','SfJc'],['夜栖','Roost','AfSB'],
- ['两岸','Two Banks','XcJ'],['交错','Crossroads','sxH'],['背向日光','Backlit','CAXf'],['摇摆圣像','Swaying Idol','Msx'],['界碑','Boundary','XhFm'],['镜里的人','Reflections','fXMB'],
- ['驳船','Barge','LSc'],['暗流','Undertow','lJxL'],['回潮','Spring Tide','HMlA'],['水门','Floodgate','PcfL'],['高悬船锚','Weigh Anchor','LpXm'],['铁船墓场','Ship Grave','PlxMB'],
- ['落雷','Thunderhead','TSJ'],['风口','Crosswind','hlTP'],['避雷针','Light Rod','tFXC'],['雷池','Storm Basin','MtpL'],['密雨','Downpour','TAXtm'],['塔顶风暴','Storm Eye','ltPhB'],
- ['齿轮','Gears','VhL'],['研磨','Grinding Stone','vAPx'],['磨刀雨','Blade Rain','XtVC'],['交替刃','Counterturn','RfvH'],['逆风轮','Headwinds','VpmrT'],['锈铁王冠','Rust Crown','rXLVB'],
- ['追月','Moonchase','KMlX'],['暮祷','Vespers','kVRP'],['失重','Weightless','LFKvt'],['暗面','Dark Side','prkMT'],['窄门','Narrow Gate','WKlRv'],['举月','Moonrise','kwMTB'],
- ['盲钟','Blind Bell','OWkV'],['双重禁制','Double Bind','KOxtP'],['烛光','Candlelight','oMlRW'],['护城河','Royal Moat','PkOwv'],['深夜行军','Night March','WTrXK'],['不灭之灯','Watchfire','vOKwB'],
- ['断剑','Broken Steel','RAwKt'],['悬王廊','High Court','pfXro'],['追魂','The Pursuit','MWoVk'],['陨落双星','Falling Stars','KvrPW'],['最后的誓言','Last Promise','oXtmKR'],['归于一烬','One Ember','WkORMB']
+ ['钟庭 · 初誓','Oath at the Belfry','DC'],
+ ['悬河渡船','The Hanging Ferry','N'],
+ ['崩裂长堤','The Breaking Causeway','I'],
+ ['鸣钟接火','Chimes and Embers','GE'],
+ ['逆风井','Up the Flue','US'],
+ ['沉钟','Buried Bell','HqB'],
+ ['第一炉','First Fire','AQ'],
+ ['铸火接力','Forge Relay','eU'],
+ ['双人鸣钟','Twin Toll','GsA'],
+ ['压铸','Cast Iron','IqH'],
+ ['凿穿余烬','Through Ash','CaN'],
+ ['摇篮之火','Crucible','EuB'],
+ ['乘风而起','Ride the Wind','UF'],
+ ['岔枝','Forked Bough','iT'],
+ ['渡空舟','Cross the Void','nC'],
+ ['换岗','Change of Guard','GfJ'],
+ ['掠影','Black Feathers','qES'],
+ ['夜栖','Roost','YUB'],
+ ['两岸','Two Banks','XE'],
+ ['交错','Crossroads','gX'],
+ ['护送魂火','Carry the Soul','YAh'],
+ ['摇摆圣像','Swaying Idol','MqF'],
+ ['界碑','Boundary','NI'],
+ ['镜里的人','Reflections','KxB'],
+ ['沉船渡口','Wreck Crossing','nL'],
+ ['暗流','Undertow','Iy'],
+ ['回潮','Spring Tide','pNe'],
+ ['水门','Floodgate','CuLP'],
+ ['高悬船锚','Weigh Anchor','YiQ'],
+ ['铁船墓场','Ship Grave','GnB'],
+ ['落雷','Thunderhead','TQ'],
+ ['风口','Crosswind','uIt'],
+ ['避雷针','Light Rod','eFXC'],
+ ['雷池','Storm Basin','PNg'],
+ ['密雨','Downpour','YtA'],
+ ['塔顶风暴','Storm Eye','iOMB'],
+ ['齿轮','Gears','RV'],
+ ['悬摆','The Pendulum','Qap'],
+ ['磨刀雨','Blade Rain','XiC'],
+ ['交替刃','Counterturn','EfvH'],
+ ['逆风轮','Headwinds','NpRT'],
+ ['锈铁王冠','Rust Crown','gLQB'],
+ ['追月','Moonchase','KmN'],
+ ['暮祷','Vespers','kVq'],
+ ['失重','Weightless','UgKvt'],
+ ['暗面','Dark Side','YrkM'],
+ ['窄门','Narrow Gate','WlEi'],
+ ['举月','Moonrise','kUTB'],
+ ['盲钟','Blind Bell','Owk'],
+ ['双重禁制','Double Bind','QoxP'],
+ ['烛光','Candlelight','eYlR'],
+ ['护城河','Royal Moat','PiOv'],
+ ['深夜行军','Night March','WTrNg'],
+ ['不灭之灯','Watchfire','vEqB'],
+ ['断剑','Broken Steel','RauKt'],
+ ['悬王廊','High Court','pFXyO'],
+ ['追魂','The Pursuit','IhGvK'],
+ ['陨落双星','Falling Stars','KnrPW'],
+ ['最后的誓言','Last Promise','eXtmUR'],
+ ['归于一烬','One Ember','WqOYGB'],
 ]
 export const rival=n=>(n-1)%6===5
 export const chapter=n=>Math.floor((n-1)/6)
@@ -49,13 +99,59 @@ export function route(n){
  for(let i=0;i<plan.length;i++){
    const id=plan[i],key=id.toUpperCase(),flip=id===key?1:-1
    const {x:start,y:h}=blocks[base]
-   const width=6.6,stage={key,base,flip,pads:[],spins:[],index:i}
+   const width=6.6,stage={key,start,y:h,base,flip,pads:[],spins:[],index:i}
    const stone=(x,y,z,w,d,kind,extra)=>floor(start+x,h+y,z*flip,w,d,kind,{part:i,...extra})
    const pad=(who,x,y,z)=>stage.pads.push({who,x:start+x,y:h+y,z:z*flip})
    const blade=(x,z,r,v)=>stage.spins.push({x:start+x,y:h,z:z*flip,r,speed:v*flip})
    const bridge=(x,y,z,w,d)=>stone(x,y,z,w,d,'wood',{gate:true})
    let end=15,rise=0
    switch(key){
+    case 'N':{
+     end=26+ch*.8
+     stage.legs=3+Number(ch>=2)+Number(ch>=6)
+     stage.moor=start+6.38;stage.travel=end-12.76
+     stage.deck=stone(6.38,0,0,6.64,5.96,'wood',{barge:true})
+     break
+    }
+    case 'I':{
+     const count=4+Math.floor(ch/3)
+     end=6.35+4.88*(count-1)+6.35;stage.run=end
+     const routes=[[0,1.24,-.55,-1.28,0,1.3,.4],[1,-.86,-1,1.15,.5,-1.44,0],[-1,0,1.27,0,-1.26,0,1.37]]
+     for(let j=0;j<count;j++){
+       const x=6.35+4.88*j
+       stone(x,j%2?.32:0,routes[n%3][j],4.08,4.85-ch*.095,'wood',{breakAt:x+4.63})
+     }
+     break
+    }
+    case 'G':{
+     stage.bells=[]
+     const count=2+(ch>=5?1:0)
+     for(let j=0;j<count;j++)stage.bells.push(stone(7.3+6.45*j,.12*j,(j%2?-1:1)*(ch>=2?1.32:.48),6.13,6.21,'clock'))
+     end=14.48+6.45*(count-1)
+     break
+    }
+    case 'E':{
+     const count=4+(ch>=4?1:0)
+     end=19;stone(9.5,0,0,12.8,9.8,'clock')
+     stage.beacons=Array.from({length:count},(_,j)=>({
+       x:start+4.64+j*9.47/(count-1),y:h,z:flip*(j%2?-1:1)*(1.78+((n+j*2)%4)*.48),who:(j+n+Number(flip<0))%2
+     }))
+     break
+    }
+    case 'U':
+     end=18.45;rise=2.68
+     stone(6.81,0,-.64,4.56,4.95,'clock',{vent:true})
+     stone(12.32,rise,1.06,4.37,4.32,'wood')
+     break
+    case 'Q':
+     end=18.6
+     stage.x=start+9.3;stage.speed=1.12+ch*.052;stage.offset=flip*n*.72
+     stone(9.3,0,0,12.34,4.52,'wood',{pendulum:true})
+     break
+    case 'Y':
+     end=22;stage.length=15.8;stage.waves=ch>6?3:2
+     stone(11,0,0,15.82,9.3,'clock',{procession:true})
+     break
     case 'D':
      pad(0,1.35,0,1.85);pad(1,1.35,0,-1.85)
      bridge(7.6,0,0,8.9,3.62)
@@ -147,11 +243,12 @@ export function route(n){
  }
  // Each seal is a purposeful detour near a stable landing. The third is earned
  // for completing a stage without a shared death.
- for(const idx of [0,Math.max(1,trials.length-1)]){
+ for(const [side,idx] of [[-1,0],[1,trials.length-1]]){
    const seg=trials[idx],p=blocks[seg.exit]
-   shards.push({x:p.x-.93,y:p.y+1,z:seg.flip*(idx?2.71:-2.71)})
+   shards.push({x:p.x-.93,y:p.y+1,z:seg.flip*(side*2.71)})
  }
- return {n,ch,blocks,trials,shards,theme:spec[4],limit:spec[5],grace:ch<2?2.35:ch<7?1.98:1.68}
+ const skyline=n===2?4:n===3?6:n===4?7:n===5?2:ch
+ return {n,ch,skyline,blocks,trials,shards,theme:[0,1,4,3,2,3,5,4,2,5][skyline],limit:spec[5],grace:ch<2?2.35:ch<7?1.98:1.68}
 }
 
 // An undelivered letter is opened at the end of each flight.

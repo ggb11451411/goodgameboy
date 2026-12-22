@@ -106,7 +106,7 @@ export function boot(G){
    else if(r.packet)state=JSON.parse(r.packet)?.data?.s
    if(state&&!boardSafe(state,total))throw Error('update')
    cmd=Math.max(Date.now()*10,state?.ack||0)
-   pair=new Pair(id,seat,()=>side?{q:queue,d:drive}:{s:state},receive,fail)
+   pair=new Pair(id,seat,()=>side?{q:queue,d:drive,edition:m.edition}:{s:state,edition:m.edition},receive,fail)
    enter()
   }catch(e){fail(e.message)}
  }
@@ -116,6 +116,7 @@ export function boot(G){
   refresh()
  }
  function receive(data){
+  if(m.edition&&data.edition!==m.edition){fail('update');return}
   if(side){
    if(!boardSafe(data.s,total))return
    state=data.s;queue=queue.filter(x=>x[0]>state.ack)

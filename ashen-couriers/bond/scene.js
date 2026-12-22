@@ -1,11 +1,13 @@
+import {landmark,effects,landing,guardian} from './works.js?v=bond3'
 // Keep the couriers' original knight meshes, lit stonework and 3D renderer.
 import {Painter,build,PI,tau,cos,sin,mult,mix} from '../engine.js?perf=1'
 import {Air} from '../atmosphere.js?perf=1'
-import {gate,gates} from './flight.js'
+import {gate,gates} from './flight.js?v=bond3'
 import {plane,eclipse,spark,distant,character,themes,terrain,circle,pad,stamp,propeller,lightning} from '../models.js'
-import {lang,clamp,floorAt} from './campaign.js'
-import {exposed,current,exists,onPad,eye,gap,limit,cuts,formation,blades,pulse,storm,surface} from './oath.js'
+import {lang,clamp,floorAt} from './campaign.js?v=bond3'
+import {exposed,current,exists,onPad,eye,gap,limit,cuts,formation,blades,pulse,storm,surface} from './oath.js?v=bond3'
 const el=id=>document.getElementById(id)
+const sunder=(g,k)=>g.state.dead>0&&Math.abs(k-.5)<(1.09-g.state.dead)*.65
 const amber=0xffb859,frost=0x98daff,red=0xff542f,gilt=0xc78c49,white=0xffedb8
 const rings=[amber,frost,white,red,0x977860,0x98ffe2].map(c=>circle(1,.045,c))
 const shadow=build(m=>{
@@ -40,6 +42,7 @@ const links=[amber,0xf5d086,white,0xc0dfeb,frost,red].map(c=>build(m=>{
 const trail=build(m=>m.box(0,0,0,.049,.039,.47,0xd7bc91))
 const flare=build(m=>m.box(0,.02,0,.045,.028,.94,0xff6749))
 const crown=[0,1,2,3,4,5,6,7,8,9].map(n=>build(m=>{
+ if(guardian(m,n))return
  const bronze=n%3===0?0xb9945f:n%3===1?0x986444:0x8196b2,base=n%3===0?0x474451:0x353941
  const hot=n===2||n===4||n===7?frost:red
  m.orb(0,.39,0,1.65,1.84,1.34,base,14,10)
@@ -83,7 +86,8 @@ export class Scene{
  init(g){
    this.map=g.map
    const th=this.map.theme
-   el('field').dataset.zone=g.map.ch
+   el('field').dataset.zone=g.map.skyline
+   this.land=landmark(g.map.skyline,g.map.n)
    this.meshes=[];this.cam=null;this.ping=[-10,-10];this.mist=[]
    this.isles=[distant(th,0),distant(th,1)]
  }
@@ -104,7 +108,7 @@ export class Scene{
      const col=hot?5:f>.83?0:Math.min(4,Math.floor(k*5))
      const yaw=Math.atan2(b[0]-a[0],b[2]-a[2])
      const pitch=Math.atan2(a[1]-b[1],Math.hypot(a[0]-b[0],a[2]-b[2]))
-     R.draw(links[col],x,y,z,yaw,1.07,pitch,(i%2)*PI*.5+.29*sin(t*2+k*PI))
+     if(!sunder(g,k))R.draw(links[col],x,y,z,yaw,1.07,pitch,(i%2)*PI*.5+.29*sin(t*2+k*PI))
      if(i%4===1)this.air.glow(x,y,z,.57,hot?0:2,hot||tension?.37:.106)
    }
    for(let k of [0,.5]){
@@ -118,15 +122,22 @@ export class Scene{
    const cx=Math.round(cam.x/17)
    for(let j=cx-1;j<=cx+1;j++){
      const x=17*j+6.5,z=-13+(j%2)*1.54
-     if(Math.abs(cam.x-x)<23)R.draw(this.isles[Math.abs(j)%2],x,-4.22+sin(j*7+th)*1.69,z,.49*cos(j*3.141),1.31,0,0,.6)
+     if(Math.abs(cam.x-x)<23){
+       const sail=g.map.skyline===4
+       if(Math.abs(j)%2===1){
+         R.draw(this.isles[Math.abs(j%3)%2],x,-3.4+sin(j*3.4),-12,.6,1.38,0,0,.56)
+         continue
+       }
+       R.draw(this.land,x+(sail?-3:0),-1.94+sin(j*7+th)*1.12+(sail?.26*sin(g.t+j):0),-8.59+(j%2)*1.33,.13*cos(j*3.141),1.13,0,sail?.063*sin(.6*g.t+j):0,.29)
+     }
    }
  }
  warden(g,seg){
    const s=g.state,j=g.map.ch,R=this.R,{x,z,y}=seg.eye,t=g.t
-   const rise=s.open?-5:3.83+.32*sin(t*1.61)
+   const rise=s.open?-5:2.38+.29*sin(t*1.61)
    if(!s.open){
      const {hot,warning,phase,side,type}=pulse(g)
-     R.draw(crown[j],x,y+rise,-6.79,.13*sin(t*.83),1+.058*sin(t*1.48),warning?.11:-.022,.024*sin(t))
+     R.draw(crown[j],x,y+rise,-6.79,.13*sin(t*.83),1+.058*sin(t*1.48),warning?.11:-.022,j===6?t*.48:j===0?.24*sin(t*2):.024*sin(t))
      R.draw(rings[4],x,y+rise,-7,0,3.27,PI/2)
      for(let k=0;k<18;k++){
        let a=k*tau/18+.14*t
@@ -210,7 +221,7 @@ export class Scene{
    const span=Math.abs(p.x-q.x),deep=Math.abs(p.z-q.z),boss=seg.key==='B'&&!s.open&&p.x>seg.eye.x-8.7
    const focus=map.blocks[seg.exit].x
    const x=(p.x+q.x)*.5+(boss?.47:clamp((focus-Math.max(p.x,q.x))*.34,0,narrow?1.4:2.13))
-   const y=(Math.max(p.y,-.28)+Math.max(q.y,-.28))*.32+(boss?2.03:1.19)
+   const y=(Math.max(p.y,-.28)+Math.max(q.y,-.28))*.32+(boss?2.56:1.19)
    const pitch=boss?.554:.563
    const width=Math.max(narrow?10.86:13.2,8.45+span*1.18+deep*.45,boss?15:0)
    const cam={x,y,z:(p.z+q.z)*.29,d:1.21*Math.max(boss?13.55:9.35+deep*.36+Math.min(4,Math.abs(p.y-q.y))*.46,width/ratio),pitch,focal:1.21}
@@ -222,11 +233,16 @@ export class Scene{
      const block=map.blocks[j]
      if(Math.abs(block.x-this.cam.x)>this.cam.d*ratio*.526+block.w*.5+2.5)continue
      if(!exists(block,s)){
+       if(block.breakAt!=null){
+         const delta=s.elapsed-block.breakAt
+         if(block.part===s.stage&&delta<2.9)R.draw(this.meshes[j]??=landing(block,map.skyline,map.n)||terrain(block,th,j),block.x,block.y-1.21*delta*delta,block.z,0,1,.17*delta,.48*delta)
+         continue
+       }
        for(let i=0;i<block.w/.65;i++)R.draw(trail,block.x-block.w*.5+.32+.65*i,block.y-.1,block.z,PI/2,.76)
        continue
      }
      const l=floorAt(block,t)
-     let mesh=this.meshes[j]??=terrain(block,th,j)
+     let mesh=this.meshes[j]??=landing(block,map.skyline,map.n)||terrain(block,th,j)
      R.draw(mesh,l.x,l.y,l.z)
      for(let [x,y,z,v]of mesh.lights)air.glow(l.x+x,l.y+y,l.z+z,v,l.owner||0,.47,v>1.4?3:1)
      if(l.owner!=null){
@@ -248,6 +264,7 @@ export class Scene{
        air.glow(l.x,l.y+.04,l.z,r,s.open?1:0,.14,2)
      }
    }
+   effects(this,g,seg)
    if(seg.key==='B')this.warden(g,seg)
    for(const b of blades(g))R.draw(propeller,b.x,b.y+.027,b.z,t*b.speed,b.r*.991)
    const node=eye(g)
@@ -290,12 +307,11 @@ export class Scene{
        const h=floorAt(map.blocks[idx],t).y
        R.draw(shadow,a.x,h+(raised?.181:.089),a.z,0,clamp(.93-(a.y-h)*.15,.46,.93))
      }
-     if(a.hang)R.draw(rings[3],a.x,a.y-.05,a.z,0,.74)
      if(a.skill&&this.frame%2===1)this.burst(a,i+2,1)
-     character(R,i,raised?{...a,y:a.y+.16}:a,t)
+     character(R,i,s.dead?{...a,g:false,y:a.y-3.3*(1.04-s.dead)**2,angle:a.angle+(1-s.dead)*1.09}:raised?{...a,y:a.y+.16}:a,t)
      if(a.shield>0||a.skill)air.glow(a.x,a.y+.93,a.z,1.13,i,.32)
      const mate=ps[1-i],close=Math.abs(a.x-mate.x)<1.5&&Math.abs(a.z-mate.z)<4.06
-     const mark=a.hang?lang('救我','Help!'):this.ping[i]>t?lang('这里','Here'):i?lang('霜','Frost'):lang('烬','Ember')
+     const mark=this.ping[i]>t?lang('这里','Here'):i?lang('霜','Frost'):lang('烬','Ember')
      pin(R,'name'+i,a.x+(close?(i?.58:-.58):0),a.y+2.41+(close&&i?.29:0),a.z,true,(role===i?'◆ ':'')+mark)
    }
    for(let j=this.mist.length-1;j>=0;j--){

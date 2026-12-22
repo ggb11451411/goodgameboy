@@ -8,11 +8,11 @@
 <script type="importmap">{"imports":{"./engine.js":"./engine.js?perf=1"}}</script>
 <script defer src="/ggb-stats.js" data-page="ashen-couriers" data-label="灰烬信使"></script>
 <script src="/ggb-lang.js?v=2"></script>
-<meta name="description" content="与好友扮演两名信使，穿越断桥和迷雾。六位联机码，十章六十关，锁链救援与双人翼艇。">
+<meta name="description" content="与好友扮演两名信使，穿越断桥和迷雾。六位联机码，十章六十关，一人坠落，两人同死与双人翼艇。">
 <meta name="theme-color" content="#121418">
 <title>灰烬信使 · 共命篇 | Ashen Couriers · Good Game Boy</title>
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./bond/bond.css">
+<link rel="stylesheet" href="./bond/bond.css?v=bond3">
 <link rel="preload" as="image" href="./shroud.webp">
 </head>
 <body>
@@ -54,7 +54,7 @@
  <button id="swap" hidden>切换角色</button>
  <div id="touch">
   <div id="joystick"><div id="nub"></div></div>
-  <button id="signal"><svg><use href="#chain"/></svg><span>救援</span></button>
+  <button id="signal"><svg><use href="#chain"/></svg><span>示意</span></button>
   <button id="skill"><svg><use href="#power"/></svg><span>冲刺</span></button>
   <button id="jump"><svg><use href="#rise"/></svg>跳跃</button>
  </div>
@@ -67,6 +67,6 @@
 <div id="error" hidden role="status">载入失败，请刷新重试</div>
 <script>
 GGB.start({
- "十章 · 六十关":"10 chapters · 60 levels","共命篇":"SOULBIND","返回 GGB 首页":"Back to GGB","房间已满，最多两人":"Room full.","请输入六位联机码":"Enter a six-character code.","GGB 首页":"GGB home","创建房间":"Create room","输入联机码":"Join by code","选择关卡":"Choose level","操作指南":"How to play","本地游玩":"Local play","切换角色":"Swap","声音":"Sound","暂停":"Pause","跳跃":"Jump","冲刺":"Dash","救援":"Rescue","关闭":"Close","载入失败，请刷新重试":"Load failed. Refresh to retry.","房间已关闭或过期，请重新建房":"Room expired. Create another.","版本不同，请刷新页面":"Refresh to update the game.","请输入六位房间号":"Enter a six-character code.","建房繁忙，请稍后重试":"Try again in a moment.","暂时连不上房间，请重试":"Could not connect. Try again.","房间服务暂时不可用":"Rooms are unavailable right now.","好友已离开或连接中断":"Friend left or connection lost.","房间连接中断，请重新创建":"Connection lost. Create a new room."
-},()=>import('./bond/play.js?perf=1').catch(e=>{console.error(e);document.getElementById('error').hidden=false}))
+ "十章 · 六十关":"10 chapters · 60 levels","共命篇":"SOULBIND","返回 GGB 首页":"Back to GGB","房间已满，最多两人":"Room full.","请输入六位联机码":"Enter a six-character code.","GGB 首页":"GGB home","创建房间":"Create room","输入联机码":"Join by code","选择关卡":"Choose level","操作指南":"How to play","本地游玩":"Local play","切换角色":"Swap","声音":"Sound","暂停":"Pause","跳跃":"Jump","冲刺":"Dash","示意":"Ping","关闭":"Close","载入失败，请刷新重试":"Load failed. Refresh to retry.","房间已关闭或过期，请重新建房":"Room expired. Create another.","版本不同，请刷新页面":"Refresh to update the game.","请输入六位房间号":"Enter a six-character code.","建房繁忙，请稍后重试":"Try again in a moment.","暂时连不上房间，请重试":"Could not connect. Try again.","房间服务暂时不可用":"Rooms are unavailable right now.","好友已离开或连接中断":"Friend left or connection lost.","房间连接中断，请重新创建":"Connection lost. Create a new room."
+},()=>import('./bond/play.js?v=bond3').catch(e=>{console.error(e);document.getElementById('error').hidden=false}))
 </script></body></html>

@@ -1,5 +1,6 @@
-import {pilots,steer,fly} from './flight.js'
-import {route,clamp,dist,floorAt,lang} from './campaign.js'
+import {freshTrials,ordeal,pendulum,carry} from './trials.js?v=bond3'
+import {pilots,steer,fly} from './flight.js?v=bond3'
+import {route,clamp,dist,floorAt,lang} from './campaign.js?v=bond3'
 export const fixed=1/120
 export const norm=(x,z)=>{const m=Math.max(1,Math.hypot(x,z));return {x:x/m,z:z/m}}
 const ease=(a,b,d)=>a+clamp(b-a,-d,d)
@@ -7,14 +8,15 @@ const blank={x:0,z:0}
 export function spawn(map,index,role){
  const block=map.blocks[map.trials[index].base]
  return {x:block.x-(role?.11:1.68),y:block.y,z:role?-1.25:1.25,u:0,v:0,w:0,angle:1.32,g:true,ground:map.trials[index].base,grace:.12,
-   dash:0,cool:0,used:false,buffer:0,pose:0,skill:false,stun:0,shield:.93,hang:false,swing:null,call:0}
+   dash:0,cool:0,used:false,buffer:0,pose:0,skill:false,stun:0,shield:.93,down:0,call:0}
 }
 export function start(level,solo=false){
  const map=route(level)
  return {map,solo,t:0,players:[spawn(map,0,0),spawn(map,0,1)],state:{flight:false,airT:0,ring:0,score:0,miss:0,stage:0,open:false,press:0,elapsed:0,charge:0,hits:0,bossT:0,
-   strain:0,hang:0,dead:0,death:'',revive:0,epoch:0,falls:0,shards:0,clear:0,win:false}}
+   ...freshTrials(),strain:0,dead:0,death:'',epoch:0,falls:0,shards:0,clear:0,win:false}}
 }
 export function exists(l,s){
+ if(l.breakAt!=null&&(l.part<s.stage||l.part===s.stage&&s.elapsed>l.breakAt))return false
  return !l.gate||l.part<s.stage||(l.part===s.stage&&(s.open||s.press===1))
 }
 export function solid(l,s,role){
@@ -24,7 +26,7 @@ export function surface(g,p,who,y,time=g.t){
  let id=-1,top=-99
  for(let j=0;j<g.map.blocks.length;j++){
   const l=floorAt(g.map.blocks[j],time)
-  if((!solid(l,g.state,who)&&j!==p.rescuedOn)||l.y>y+.143||l.y<top)continue
+  if(!solid(l,g.state,who)||l.y>y+.143||l.y<top)continue
   const dx=Math.abs(p.x-l.x)-l.w/2,dz=Math.abs(p.z-l.z)-l.d/2
   if(dx<.12&&dz<.12&&dx+dz<.083){id=j;top=l.y}
  }
@@ -84,7 +86,7 @@ export function blades(g){
  return b?[b]:seg.spins
 }
 export function cuts([a,b],node,line){
- if(!node||a.hang||b.hang)return false
+ if(!node||a.down||b.down)return false
  const u=b.x-a.x,v=b.z-a.z,d=u*u+v*v
  if(d<4.55**2||line&&Math.abs(line[0]*u+line[1]*v)<Math.sqrt(d)*.8)return false
  const k=((node.x-a.x)*u+(node.z-a.z)*v)/d
@@ -115,44 +117,26 @@ function underAttack(g,p){
  const x=p.x-seg.eye.x,z=p.z
  return Math.abs(x)<=6.35&&exposed(g,x,z,a)
 }
+function down(g,p,type){
+ if(p.down)return
+ p.down=type;p.g=false;p.u=p.v=p.w=p.dash=0;p.skill=false
+ g.fx?.(type===1?'fall':'hit',p)
+}
 function hit(g,p){
  if(p.shield>0||p.dash||p.stun)return
- p.u=-3.92;p.w=p.z>0?-1.38:1.38;p.v=5.35;p.shield=1.61;p.stun=.26;p.g=false;p.ground=-1;p.grace=0
- g.fx?.('hit',p)
-}
-// A fall never repositions an avatar. A rescue is a short ballistic arc and
-// only a confirmed team death starts a new position history.
-export function reel(p,q){
- if(!p.hang||!q.g)return false
- p.swing={a:[p.x,p.y,p.z],b:[q.x,q.y,q.z],t:0}
- p.hang=false;p.shield=2;p.g=false;p.used=true;return true
+ down(g,p,2)
 }
 export function move(g,who,input=blank,dt=fixed){
  const {map,state:s,players,t}=g,seg=current(g),p=players[who],q=players[1-who]
- if(s.dead||s.win||p.hang)return
+ if(s.dead||s.win||p.down)return
  if(s.flight)return steer(g,who,input,dt)
  const fx=name=>g.fx?.(name,p)
  const d=norm(input.x||0,input.z||0),dx=d.x,dz=d.z
- if(p.swing){
-   const r=p.swing,k=clamp((r.t+=dt)/.82,0,1)
-   const pos=i=>r.a[i]+(r.b[i]-r.a[i])*k
-   p.x=pos(0);p.z=pos(2);p.y=pos(1)+Math.sin(k*Math.PI)*3.85
-   if(k>=1){
-     p.swing=null;p.v=p.u=p.w=0;p.used=false;p.grace=.15
-     // Rescue onto a colour-locked surface is safe until the next jump.
-     const i=surface(g,p,1-who,p.y)
-     if(i>=0&&map.blocks[i].owner===1-who&&Math.abs(map.blocks[i].y-p.y)<.16){
-       p.g=true;p.ground=i;p.rescuedOn=i
-     }
-   }
-   return
- }
  if(input.call)p.call++
  p.pose=Math.max(0,p.pose-dt);p.cool=Math.max(0,p.cool-dt)
  p.stun=Math.max(0,p.stun-dt);p.shield=Math.max(0,p.shield-dt)
  const ground=map.blocks[p.ground]
- if(!p.g||p.ground!==p.rescuedOn)p.rescuedOn=null
- if(p.g&&(!ground||!solid(ground,s,who)&&p.ground!==p.rescuedOn)){p.g=false;p.ground=-1}
+ if(p.g&&(!ground||!solid(ground,s,who))){p.g=false;p.ground=-1}
  if(p.g&&ground?.freq){
    const l=floorAt(ground,t),prev=floorAt(ground,t-dt)
    p.x+=l.x-prev.x;p.z+=l.z-prev.z;p.y+=l.y-prev.y
@@ -164,9 +148,9 @@ export function move(g,who,input=blank,dt=fixed){
  if(p.g){p.grace=.13;p.used=false}else p.grace-=dt
  p.buffer=input.jump?.148:Math.max(0,p.buffer-dt)
  if(p.buffer>0&&(p.g||p.grace>0)&&!p.stun&&!p.dash){
-   p.v=8.85;p.g=false;p.grace=p.buffer=0;p.ground=-1;fx('jump')
+   p.v=p.g&&ground?.vent?15.3:8.85;if(p.v>10)fx('gust');p.g=false;p.grace=p.buffer=0;p.ground=-1;fx('jump')
  }else if(who&&(input.skill||input.jump)&&!p.used&&!p.stun){
-   p.v=p.g?12.42:9.37;p.g=false;p.grace=p.buffer=0;p.ground=-1;p.used=true;p.pose=.49;fx('gust')
+   p.v=p.g?(ground?.vent?15.3:12.42):9.37;p.g=false;p.grace=p.buffer=0;p.ground=-1;p.used=true;p.pose=.49;fx('gust')
  }
  if(!who&&input.skill&&!p.cool&&!p.used&&!p.stun){
    const a=Math.hypot(dx,dz)>.1?Math.atan2(dx,dz):Math.PI/2
@@ -186,12 +170,12 @@ export function move(g,who,input=blank,dt=fixed){
  }
  // A taut chain resists outward running but never cancels a jump or snaps a player.
  const length=dist(p,q),out=((p.x-q.x)*p.u+(p.z-q.z)*p.w)/Math.max(.1,length)
- if(out>0&&length>limit(g)*.86&&p.g&&!q.hang){
+ if(out>0&&length>limit(g)*.86&&p.g&&!q.down){
    const a=clamp((length/limit(g)-.86)*3.3,0,.55)*out/length
    p.u-=(p.x-q.x)*a;p.w-=(p.z-q.z)*a
  }
  p.x+=p.u*dt;p.z+=p.w*dt
- const sealed=!s.open&&['D','S','X','K','A','F','C','M','O','B'].includes(seg.key)
+ const sealed=!s.open&&['N','G','E','Y','D','S','X','K','A','F','C','M','O','B'].includes(seg.key)
  const right=sealed?seg.edge-.18:map.blocks[seg.exit].x+2.91
  p.x=clamp(p.x,map.blocks[seg.base].x-3.12,right)
  const idx=surface(g,p,who,old)
@@ -202,6 +186,10 @@ export function move(g,who,input=blank,dt=fixed){
  }else{p.g=false;p.ground=-1}
  p.skill=p.pose>0
  if(!(g.solo&&who!==g.control&&p.g)){
+   if(seg.key==='Q'){
+     const a=pendulum(seg,t)
+     if(Math.hypot(a.x-p.x,a.z-p.z,a.y-p.y-.74)<1.06)hit(g,p)
+   }
    for(const b of blades(g)){
      const a=t*b.speed,x=p.x-b.x,z=p.z-b.z
      if(Math.abs(x*Math.sin(a)+z*Math.cos(a))<.25&&Math.hypot(x,z)<b.r+.1&&p.y-b.y<.43&&p.y>=b.y-.2)hit(g,p)
@@ -209,19 +197,20 @@ export function move(g,who,input=blank,dt=fixed){
    if(p.g&&l?.storm!=null&&storm(l,t)>3.94)hit(g,p)
    if(underAttack(g,p))hit(g,p)
  }
- if(p.y<map.blocks[seg.base].y-2.85){
-   p.hang=true;p.g=false;p.u=p.v=p.w=p.pose=p.dash=0;p.skill=false;fx('fall')
- }
+ if(p.y<map.blocks[seg.base].y-2.85)down(g,p,1)
 }
 export function die(g,reason='reset'){
  const s=g.state
  if(s.dead||s.win)return
- s.death=reason;s.dead=1.3;s.falls++;g.fx?.('die',g.players[0])
+ s.death=reason;s.dead=1.04;s.falls++
+ for(const p of g.players){p.down=p.down||3;p.u=p.v=p.w=p.dash=0;p.skill=false}
+ g.fx?.('die',g.players[0])
 }
 export function restart(g){
  const s=g.state,epoch=s.epoch+1
- Object.assign(s,{dead:0,death:'',epoch,strain:0,hang:0,press:0,elapsed:0,open:false,hits:0,bossT:0,pattern:0,targets:null,charge:0,clear:0})
+ Object.assign(s,{dead:0,death:'',epoch,strain:0,...freshTrials(),press:0,elapsed:0,open:false,hits:0,bossT:0,pattern:0,targets:null,charge:0,clear:0})
  if(s.flight)Object.assign(s,{airT:0,ring:0,score:0,miss:0})
+ carry(g,null,s)
  g.players=s.flight?pilots():[0,1].map(i=>spawn(g.map,s.stage,i))
  g.fx?.('back',g.players[0])
 }
@@ -234,13 +223,8 @@ export function team(g,dt=fixed){
    return
  }
  if(s.flight)return fly(g,dt)
- if(ps.some(p=>p.hang)){
-   s.hang+=dt
-   if(ps.every(p=>p.hang)||s.hang>(g.solo?5.6:3.65))return die(g,'fall')
-   return
- }
- s.hang=0
- if(ps.some(p=>p.swing))return
+ const victim=ps.find(p=>p.down)
+ if(victim)return die(g,victim.down===1?'fall':'strike')
  const excess=gap(g)-limit(g)
  s.strain=clamp(s.strain+(excess>0?1:-3.5)*dt,0,map.grace+.01)
  if(s.strain>=map.grace)return die(g,'chain')
@@ -254,6 +238,9 @@ export function team(g,dt=fixed){
  if(!s.open){
    const pads=seg.pads.map(p=>onPad(ps[p.who],p))
    switch(seg.key){
+    case 'N':case 'I':case 'E':case 'G':case 'Y':
+      ordeal(g,seg,dt,die);if(s.dead)return
+      break
     case 'H':
       s.press=pads[0]?1:0
       s.open=pads[0]&&pads[1]
@@ -286,7 +273,7 @@ export function team(g,dt=fixed){
     }
     default: s.open=pads.every(Boolean)
    }
-   if(s.open){s.press=0;s.elapsed=0;if(seg.pads.length||seg.eye)g.fx?.('open',exit)}
+   if(s.open){s.press=0;if(seg.key!=='I')s.elapsed=0;if(seg.pads.length||seg.eye)g.fx?.('open',exit)}
  }
  const last=s.stage===map.trials.length-1
  const together=ps.every(p=>p.g&&Math.abs(p.y-exit.y)<.21&&Math.abs(p.x-exit.x)<(last?2.08:2.73)&&Math.abs(p.z)<(last?1.98:3.11))
@@ -299,7 +286,7 @@ export function team(g,dt=fixed){
    if(!s.falls)s.shards|=4
    s.win=true;g.fx?.('win',exit)
  }else{
-   Object.assign(s,{stage:s.stage+1,open:false,press:0,charge:0,bossT:0,hits:0,elapsed:0,clear:0})
+   Object.assign(s,{stage:s.stage+1,...freshTrials(),open:false,press:0,charge:0,bossT:0,hits:0,elapsed:0,clear:0})
    g.fx?.('save',exit)
  }
 }
@@ -308,7 +295,7 @@ export function advance(g,inputs,dt=fixed){
    g.t+=dt
    for(let j=0;j<2;j++){
      move(g,j,inputs[j],dt)
-     if(inputs[j]?.call&&reel(g.players[1-j],g.players[j]))g.fx?.('save',g.players[j])
+     if(inputs[j]?.call)g.fx?.('ping',g.players[j])
    }
  }
  team(g,dt)

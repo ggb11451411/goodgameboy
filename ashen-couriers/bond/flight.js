@@ -1,7 +1,7 @@
-import {clamp} from './campaign.js'
+import {clamp} from './campaign.js?v=bond3'
 // The pilot steers left/right. The second courier controls lift.
 export function pilots(){
- return [0,1].map(()=>({x:0,y:3,z:0,u:0,v:0,w:0,angle:Math.PI,g:false,skill:false,hang:false,swing:null,call:0,shield:0}))
+ return [0,1].map(()=>({x:0,y:3,z:0,u:0,v:0,w:0,angle:Math.PI,g:false,skill:false,down:0,call:0,shield:0}))
 }
 export const gates=g=>3+Math.floor(g.map.ch/4)
 export function gate(g){

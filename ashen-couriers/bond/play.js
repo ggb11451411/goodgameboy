@@ -1,10 +1,10 @@
-import {pilots,gates} from './flight.js'
-import {spawn,start,advance,current,limit,gap,die,fixed} from './oath.js'
-import {clamp,lang as L,region,title,letter,enemy,rival,book} from './campaign.js'
-import {Pair} from './linkplay.js'
-import {Scene} from './scene.js?perf=1'
+import {pilots,gates} from './flight.js?v=bond3'
+import {spawn,start,advance,current,limit,gap,die,fixed} from './oath.js?v=bond3'
+import {clamp,lang as L,region,title,letter,enemy,rival,book} from './campaign.js?v=bond3'
+import {Pair} from './linkplay.js?v=bond3'
+import {Scene} from './scene.js?v=bond3'
 import {enter} from './room.js'
-import {objective,how,roleName} from './guide.js'
+import {objective,how,roleName} from './guide.js?v=bond3'
 const $=k=>document.getElementById(k)
 const text=(k,v)=>{const e=$(k);if(e.textContent!==v)e.textContent=v}
 const show=(k,v=true)=>$(k).hidden=!v
@@ -79,7 +79,8 @@ function fx(key,p){
  case 'open':chord(220,329,440,659);scene.burst(p,0,26);break
  case 'collect':chord(587,880);scene.burst(p);break
  case 'save':chord(329,440,659);scene.burst(p,3,24);music();break
- case 'die':sound(260,29,1.15,.12,0,'triangle');sound(91,36,1.2,.12,.12);break
+ case 'toll':chord(294,440,587,880);scene.burst(p,2,23);break
+ case 'die':release();for(const a of g.players)scene.burst(a,4,28);sound(260,29,1.15,.12,0,'triangle');sound(91,36,1.2,.12,.12);break
  case 'back':scene.cam=null;scene.mist=[];chord(220,329);release();break
  case 'win':chord(196,294,392,587,784);break
  }
@@ -186,7 +187,7 @@ function labels(){
  show('swap',mode==='solo')
  text('area',title(g.map.n));text('number',two(g.map.n))
  text('controls',mode==='dual'?L('烬卫  WASD  空格 / E / F　　 霜卫  方向键  K / L / J','Ember  WASD  Space / E / F     Frost  Arrows  K / L / J'):
-   L('WASD  移动　空格  跳跃　E  ','WASD  Move    Space  Jump    E  ')+(frost?L('高跳','Vault'):L('冲刺','Dash'))+L('　F  救援','    F  Rescue')+(mode==='solo'?L('　Q  切换','    Q  Swap'):''))
+   L('WASD  移动　空格  跳跃　E  ','WASD  Move    Space  Jump    E  ')+(frost?L('高跳','Vault'):L('冲刺','Dash'))+L('　F  示意','    F  Ping')+(mode==='solo'?L('　Q  切换','    Q  Swap'):''))
 }
 let buzz=0
 function hud(){
@@ -203,9 +204,8 @@ function hud(){
  text('objective',objective(g,me,mode))
  text('length',d.toFixed(1)+' / '+radius.toFixed(1)+' m')
  $('bar').style.transform='scaleX('+clamp(d/radius,0,1).toFixed(3)+')'
- const hanging=g.players.some(p=>p.hang)
- $('tether').classList.toggle('hot',d>radius*.86||hanging)
- const remain=hanging?(g.solo?5.6:3.65)-s.hang:s.strain>0?map.grace-s.strain:0
+ $('tether').classList.toggle('hot',d>radius*.86||!!s.dead)
+ const remain=s.strain>0?map.grace-s.strain:0
  text('time',remain>0?remain.toFixed(1)+'s':'')
  if(remain>0&&g.t>buzz){sound(462,235,.16,.058);buzz=g.t+clamp(remain*.32,.133,.55)}
  }
@@ -219,7 +219,7 @@ function hud(){
    }
  }
  text('status',room?(room.direct?L('直连','Direct'):L('转发','Relay'))+' · '+(room.ping||'—')+' ms':'')
- const f=freeze|| (s.dead?(s.death==='wind'?L('翼艇失速 · 重新起飞','Stalled · Relaunching'):s.death==='chain'?L('锁链断裂','Chain broken'):s.death==='fall'?L('双双坠落','Lost to the abyss'):L('返回落脚点','Returning to checkpoint')):'')
+ const f=freeze|| (s.dead?(s.death==='wind'?L('翼艇失速 · 重新起飞','Stalled · Relaunching'):s.death==='chain'?L('锁链断裂','Chain broken'):s.death==='fall'?L('一人坠落 · 两人同殒','One falls, both perish'):s.death==='strike'?L('命脉已断 · 两人同殒','Struck down together'):s.death==='ruin'?L('被崩塌吞没 · 两人同殒','Buried together'):L('返回落脚点','Returning to checkpoint')):'')
  show('fade',!!f)
  if(f&&$('fade').firstChild.textContent!==f)$('fade').firstChild.textContent=f
 }
@@ -242,7 +242,7 @@ function launch(n,kind,id=run+1,origin=null){
  if(!live){live=true;requestAnimationFrame(loop)}
  if(origin)info(g.state.flight?L('重连成功，重新起飞','Reconnected. Relaunching'):L('重连成功，已返回共同落脚点','Reconnected at the shared checkpoint'),2700)
  else if(n===1)info(kind==='solo'?L('踩住金印，切换到霜卫踩蓝印','Hold gold. Swap to Frost and hold blue'):
-   L('保持距离在锁链上限内','Stay within the chain limit'),2300)
+   L('一人倒下，两人同死。别落下队友。','One falls, both die. Stay together.'),2300)
  else info(two(n)+'　'+region(n)+' · '+title(n),1850)
 }
 let lastSave=''
@@ -359,13 +359,13 @@ async function connect(code){
    }
    $('cancel').onclick=home
    link.run(()=>{
-     if(!g)return {bond:2,run:0}
+     if(!g)return {bond:2,edition:3,run:0}
      const packet=pair.packet(performance.now(),!!modal&&modal!=='win')
      if(!link.host)packet.finished=g.state.win
      return packet
    },data=>{
      if(room!==link)return
-     if(data.bond!==2){
+     if(data.bond!==2||data.edition!==3){
        home();error(L('游戏版本不同，请双方刷新页面','Version mismatch. Both players should refresh.'));return
      }
      link.active=true

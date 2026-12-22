@@ -1,3 +1,4 @@
+import {record} from './crossings.js?v=shoal1'
 import {beyond,extras,lore,finale,volume,isBoss,isElite,cleared} from './campaign.js?v=270'
 import {cards} from './cards.js?v=270'
 export function random(s){
@@ -213,6 +214,7 @@ export function playCard(s,index){
  if(echo&&s.hero===0)b.block+=4
  if(echo&&has(s,7))b.block+=6
  if(echo&&has(s,18))draw(s,1)
+ record(b,id,echo,b.block-oldBlock)
  b.played++;s.plays++
  if(b.played===3&&has(s,14)){b.hp-=6;hits.push(6)}
  b.hp=Math.max(0,b.hp)
@@ -237,6 +239,8 @@ export function endTurn(s){
  if(m.heal)b.hp=Math.min(b.max,b.hp+m.heal)
  b.rage+=(m.rage||0)+(volume(s)===5&&b.turn%3===0?1:0)+(b.turn%3===0&&s.mode?s.mode+1:0);b.guard=m.guard||0;b.fog=m.fog||0
  b.block=Math.min(b.keep,b.block);b.weak=Math.max(0,b.weak-1);b.mark=Math.max(0,b.mark-1)
+ record(b,null,false,0)
+ if(b.hp<=0)return report
  b.discard.push(...b.hand);b.hand=[]
  startTurn(s)
  return report

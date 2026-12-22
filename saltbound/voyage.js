@@ -1,9 +1,10 @@
+import {redraw,contract,expedition} from './crossings.js?v=shoal1'
 import {volume,bossId,isBoss,isElite,TOTAL} from './campaign.js?v=270'
 import {encounters} from './encounters.js?v=270'
 import {heroes,cards,relics,suit} from './cards.js?v=270'
-import {shuffle,random,has,heal,startBattle,shiftForm} from './battle.js?v=270'
+import {shuffle,random,has,heal,startBattle,shiftForm} from './battle.js?v=shoal1'
 export const locations={
- fight:['遭遇','Battle'],elite:['精英','Elite'],boss:['首领','Boss'],haven:['灯塔','Haven'],port:['黑市','Market'],event:['奇遇','Mystery'],chest:['遗宝','Cache']
+ expedition:['远征','Expedition'],fight:['遭遇','Battle'],elite:['精英','Elite'],boss:['首领','Boss'],haven:['灯塔','Haven'],port:['黑市','Market'],event:['奇遇','Mystery'],chest:['遗宝','Cache']
 }
 export const events=[
  ['潮下的钟','Sunken Bell','钟在水下敲了十三下。潜水员递给你一根将断的绳。','Thirteen bells ring underwater. A diver offers you a fraying rope.',14,
@@ -59,7 +60,7 @@ export function voyage(hero,mode,seed,daily=''){
    }))
   }
  }
- expand(s);checkpoint(s)
+ expand(s);redraw(s);checkpoint(s)
  return s
 }
 // Use a separate random stream for the new maps. It must not change any
@@ -101,16 +102,26 @@ function land(s){
  if(s.step%27===0){
   const start=12+(volume(s)-1)*3
   // Regional encounters are drawn first, in a repeatable shuffled order.
-  s.events=shuffle(s,range(12)).concat(shuffle(s,[start,start+1,start+2]))
+  const last=s.eventHistory||[]
+  const older=range(start).filter(j=>!last.includes(j))
+  s.events=shuffle(s,older).concat(shuffle(s,[start,start+1,start+2]))
   s.screen='charter'
  }else s.screen='landfall'
  checkpoint(s)
 }
 export function migrate(s){
- if(s?.v===2)return s
+ if(s?.v===2){
+   // Keep every fork of the current sea intact, including saved battles.
+   if(!s.crossings&&s.route?.length===TOTAL){
+     redraw(s,s.act+1)
+     if(s.checkpoint?.state)s.checkpoint.state.crossings=1
+   }
+   return s
+ }
  if(s?.v!==1||s.route?.length!==27)return null
  s.v=2;s.stores=[0,0,0];s.retries=0
  expand(s)
+ redraw(s,Math.min(30,s.act+1))
  if(s.screen==='won'&&s.step===27){
   delete s.recorded
   land(s)
@@ -179,7 +190,8 @@ export function enter(s,lane){
   if(n?.kind==='elite'){n.kind='event';n.id=14}
  }
  switch(node.kind){
- case 'fight': case 'elite':case 'boss': startBattle(s,node.id);break
+ case 'fight': case 'elite':case 'boss': startBattle(s,node.id);contract(s);break
+ case 'expedition':expedition(s,node.id);break
  case 'haven':s.screen='haven';break
  case 'chest':s.screen='chest';s.items=relicDraw(s,3);break
  case 'port':
@@ -188,8 +200,8 @@ export function enter(s,lane){
   for(const n of relicDraw(s,1))s.shop.push({k:'relic',n,p:price(s,n<47?115:39)})
   s.shop.push({k:'cut',p:price(s,40)},{k:'forge',p:price(s,45)},{k:'heal',p:price(s,29)});break
  case 'event':
-  if(!s.events.length)s.events=shuffle(s,range(12))
-  s.event=s.events.pop();s.screen='event';break
+  if(!s.events.length)s.events=shuffle(s,range(12+volume(s)*3).filter(j=>j!==s.event))
+  s.event=s.events.pop();s.eventHistory=[...(s.eventHistory||[]),s.event].slice(-10);s.screen='event';break
  }
 }
 export function finishNode(s){
@@ -213,7 +225,7 @@ export function resolve(s){
  if(has(s,11)||random(s)<Math.min(.48,.15+.06*s.act))offers[0]+=48
  const item=elite?relicDraw(s,1)[0]:null
  if(item!=null)collect(s,item)
- s.win={gold,heal:s.hp-hp,offers,item,boss}
+ s.win={objective:!!b.contract&&b.contract.progress>=b.contract.need,gold,heal:s.hp-hp,offers,item,boss}
  s.screen='reward'
 }
 export function take(s,i){
