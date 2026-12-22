@@ -89,27 +89,42 @@ export function garden(area){
  let x=rd()*1194-597,y=rd()*449-125;box(x,y,2,2,q[5]);box(x+3,y-1,1,2,q[5]+'b8')
  if(j%7===0)box(x+2,y-2,2,2,j%3?'#f7bce2':'#fff59d')
  }
- for(let j=-22;j<23;j++)for(let i=-2;i<=2;i++){
+ for(let j=-25;j<26;j++)for(let i=-2;i<=2;i++){
  let d=i*11,A=[{x:j*15,y:16+d},{x:d,y:j*12}]
  for(let a of A){if(a.y< -78)continue;let x=a.x+rd()*3,y=a.y+rd()*3;rect(x-7,y-5,15,11,q[1],3);rect(x-6,y-5,13,9,j%2?'#74587f':'#82638d',3);box(x-3,y-4,6,1,'#a182ac')}
  }
  for(let i of [-1,1]){
- wood(-331,i<0?-86:126,663,7,2)
- for(let j=-330;j<331;j+=22){let y=i<0?-86:126;tile(j-3,y-8,7,22,'#844967','#492443','#d0937d');box(j-2,y-7,4,2,lav)}
- for(let j=0;j<8;j++){tree((335+rd()*32)*i,-62+j*32,q,1.55,j%2);cap(i*(300+rd()*20),-47+j*28,herbColors[j%5],1.1)}
- for(let j=0;j<12;j++){let x=i*(94+rd()*182);cap(x,110-rd()*20,herbColors[j%4],rd()+.48)}
- for(let j=0;j<6;j++)cap(i*(60+j*23),-65+rd()*8,herbColors[j%4])
- for(let j of [134,237])pole(i*j,116)
- for(let j of [126,251])pole(i*j,-68)
+ wood(-382,i<0?-86:126,765,7,2)
+ for(let j=-374;j<=374;j+=22){let y=i<0?-86:126;tile(j-3,y-8,7,22,'#844967','#492443','#d0937d');box(j-2,y-7,4,2,lav)}
+ for(let j=0;j<10;j++){tree((403+rd()*28)*i,-62+j*32,q,1.55,j%2);cap(i*(367+rd()*20),-47+j*28,herbColors[j%5],1.1)}
+ for(let j=0;j<14;j++){let x=i*(89+rd()*252);cap(x,119-rd()*12,herbColors[j%4],rd()+.48)}
+ for(let j of [114,244,352])pole(i*j,124)
+ for(let j of [139,274,358])pole(i*j,-78)
+ for(let j=0;j<40;j++){
+  let x=i*(60+rd()*295),y=-73+rd()*161
+  leaf(x,y,j%2?1:-1,q[5],q[3])
+ }
  }
  shop(0,-76,q)
- for(let x=-600;x<=600;x+=24){tree(x,222+sin(x)*12,q,1+rd()*.56,x%5===0);tree(x+10,255+rd()*16,q,1.35,x%5===0);tree(x,351+sin(x)*33,q,1.8,x%6===0)}
+ for(let x=-600;x<=600;x+=24){
+  let bank=abs(x)<110?85:0
+  tree(x,235+sin(x)*12+bank,q,1+rd()*.56,x%5===0)
+  tree(x+10,267+rd()*16+bank,q,1.35,x%5===0)
+  tree(x,363+sin(x)*33,q,1.8,x%6===0)
+ }
+ for(let j of [-1,1]){pole(j*62,174);crate(j*52,170);cap(j*77,172,herbColors[area],1.2)}
  for(let x of [-98,-50,135])cap(x,118,mint)
  }))
 }
 export function bed(a,t,ready,pct,i){
  at(a.x,a.y-7,()=>{
  shadow(0,0,30,8);tile(-28,-21,56,25,'#7f4053','#4a2746','#d78d65',black);rect(-25,-19,50,16,'#49223c',2)
+ for(let j=-18;j<=18;j+=12){
+ let color=herbColors[i]
+ if(ready)at(j-1,-16+cos(t*2+j),()=>herb(0,0,i),.8,.86)
+ else at(j-1,-16,()=>herb(0,0,i),.22+pct*.5,.2+pct*.51)
+ if(ready)box(j-2,-28,2,2,color)
+ }
  for(let j=-18;j<=18;j+=12){
  oval(j,-10,5,3,'#9e5258')
  if(ready){at(j,-10+sin(t*2+j),()=>herb(0,0,i),j%4?.88:1,1)}
@@ -146,4 +161,21 @@ export function cat(a,t){
  for(let i of [-1,1]){box(i*4-1,-12,3,4,gold);box(i*4,-11,1,2,ink);box(i*5-1,-2,3,2,ivory)}
  box(-1,-9,3,1,'#ffa395')
  },a.dir,1)
+}
+
+export function cartSprite(a,t,full){
+ at(a.x,a.y,()=>{
+  shadow(0,6,42,7)
+  for(let dir of [-1,1]){
+   let x=dir*25
+   oval(x,5,9,9,black);oval(x,5,7,7,'#c67d5b');oval(x,5,5,5,'#432845');oval(x,5,2,2,gold)
+   box(x-1,-30,3,30,black);box(x,-30,1,30,gold)
+  }
+  wood(-31,-10,63,14,1)
+  for(let j=-2;j<3;j++)at(j*10,-11,()=>herb(0,0,(j+4)%6),.84,.74)
+  for(let j=-3;j<=3;j++)tile(j*10-5,-33,11,12,j%2?'#e6526c':ivory,'#ae5361','#ffdf94')
+  tile(-17,-10,35,12,'#412548',black,'#fcb362')
+  sign('BLOOM',0,-8,gold)
+  if(full){glow(0,-19,42,'#ffd66266');star(0,-40+sin(t*4)*2)}
+ })
 }
