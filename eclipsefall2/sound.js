@@ -150,11 +150,42 @@ function duck(until){
 function event(e,p=listener,yaw=0){
  if(!c||!volume||sleeping||!e||c.state!=='running'||globalThis.document?.hidden)return
  const k=e.type,t=c.currentTime+.003,r=random(.91,1.08)
- if(t-(last[k]??-1)<({impact:.093,hit:.042,hurt:.06,cast:.145,gain:.19,swing:.04,open:.125}[k]||.024))return
+ if(t-(last[k]??-1)<({impact:.093,hit:.042,hurt:.06,cast:.145,gain:.19,swing:.04,open:.125,burst:.097,magic:.042}[k]||.024))return
  last[k]=t
  const f=profile[0]
  let b
  switch(k){
+ case 'magic':case 'burst':{
+   // Let the cast and the arriving bolt carry the same pitch across a room.
+   const id=e.value,heavy=id===18||id===17,kind=[2,5,10,14].includes(id)
+   const hz=f*st([12,0,7,19,3,14,24,5,8,10,19,3,7,17,12,2,8,0,-5][id]??7)
+   b=spatial(e,p,yaw,heavy?1.08:.79,.46)
+   if(k==='magic'){
+     air(b,t,420,heavy?880:3020,.36,.25,.046,1.34)
+     tone(b,t,hz*1.53,hz*(kind?3:2),.117,.297,.022,choir)
+     tap(b,t,'pluck',hz/147,.16)
+     if(heavy)tone(b,t,104,45,.36,.551,.05)
+   }else if(kind){
+     tone(b,t,hz,hz*1.003,.093,1.12,.12,choir)
+     tone(b,t+.09,hz*1.5,hz*1.51,.073,1.32,.16)
+     tap(b,t,'bronze',hz/211,.16)
+   }else{
+     air(b,t,heavy?610:3410,140,.42,heavy?.61:.185,.004)
+     tone(b,t,hz*2,hz*.45,.114,.27)
+     if(heavy||id===1||id===4||id===12||id===7)drum(b,t+.009,heavy?.6:.93,heavy?.72:.47)
+     if(id===6||id===13)tap(b,t,'blade',1.66*r,.25)
+   }
+   break
+ }
+ case 'learn':
+   b=spatial(e,p,yaw,.96,.6)
+   tap(b,t,'bronze',f/117.5,.32)
+   for(const [j,h] of [7,14,15,19].entries()){
+    const hz=f*st(h)
+    tap(b,t+j*.095,'pluck',hz/147,.21)
+    tone(b,t+j*.095,hz,hz*1.003,.052,1.36,.18,choir)
+   }
+   break
  case 'swing':{
    const w=world?.players?.[e.who]?.weapon??p?.weapon??0,s=[1,.69,.85][w]||1
    b=spatial(e,p,yaw,1)

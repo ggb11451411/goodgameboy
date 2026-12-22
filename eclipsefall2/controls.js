@@ -1,3 +1,4 @@
+import {spells} from './grimoire.js?v=arc1'
 const sin=Math.sin,cos=Math.cos
 const delta=(a,b)=>Math.atan2(sin(a-b),cos(a-b))
 const touch=document.querySelector('#touch'),world=document.querySelector('#world')
@@ -8,12 +9,13 @@ export function controls({T,playing,menu,settings}){
  const buttons=[
  ['attack','斩','Cut',.16,.95],['roll','滚','Roll',1.67,.01],['parry','弹','Parry',1.69,1.63],
  ['lock','锁','Lock',1.29,2.92],['use','取','Act',2.88,1.09],
- ['heal','药','Heal',-1,3.4]]
+ ['heal','药','Heal',-1,3.4],['cycle','切','Cycle',-2.38,3.4],['melee','斩','Cut',.01,2.92]]
  touch.innerHTML='<button id="interact" hidden></button><div id="stick"><i></i></div>'+buttons.map(([key,zh,en,x,y])=>'<button data-k="'+key+'" style="'+(x>=0?'right:calc(var(--r) + '+x+' * var(--u))':'left:calc(var(--l) + '+(-x-1)+' * var(--u))')+';bottom:calc(var(--b) + '+y+' * var(--u))">'+T(zh,en)+'</button>').join('')
  const stick=touch.querySelector('#stick'),thumb=stick.firstChild,use=touch.querySelector('[data-k=use]')
- const cut=touch.querySelector('[data-k=attack]')
+ const cut=touch.querySelector('[data-k=attack]'),melee=touch.querySelector('[data-k=melee]'),swap=touch.querySelector('[data-k=cycle]')
  const hint=touch.querySelector('#interact'),roll=touch.querySelector('[data-k=roll]')
- use.hidden=true
+ use.hidden=melee.hidden=swap.hidden=true
+ swap.setAttribute('aria-label',T('切换法术','Cycle spells'))
  document.body.classList.toggle('mobile',input.mobile)
  // A single threshold separates roll and sprint. Cancelling a touch never rolls.
  function down(id,at){holds.set(id,{at,since:performance.now()})}
@@ -23,8 +25,9 @@ export function controls({T,playing,menu,settings}){
   if(start!=null&&!cancelled&&!start.sprinting&&at-start.at<holdTime&&playing())trigger('roll')
   if(!holds.size)roll.classList.remove('sprint')
  }
- const bind={KeyJ:'attack',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyF:'parry'}
+ const bind={KeyJ:'attack',KeyR:'heal',KeyE:'use',KeyQ:'lock',KeyF:'parry',KeyC:'cycle',KeyX:'melee'}
  function trigger(k){
+  if((k==='melee'||k==='cycle')&&melee.hidden)return
   if(k==='lock')cycle=input.lock>=0?-1:1
   else {
    impulses[k]=true
@@ -85,8 +88,8 @@ export function controls({T,playing,menu,settings}){
  world.oncontextmenu=e=>e.preventDefault()
  world.onpointerdown=touch.onpointerdown=press
  // VoiceOver and keyboard activation can deliver click without a pointer.
- for(const node of [use,hint])node.onclick=e=>{
-  if(!e.detail&&!e.pointerType&&playing()&&!node.hidden)trigger('use')
+ for(const node of [use,hint,cut,melee,swap])node.onclick=e=>{
+  if(!e.detail&&!e.pointerType&&playing()&&!node.hidden)trigger(node.dataset.k||'use')
  }
  addEventListener('pointermove',move)
  for(let ev of ['pointerup','pointercancel','lostpointercapture'])addEventListener(ev,release)
@@ -97,7 +100,7 @@ export function controls({T,playing,menu,settings}){
  addEventListener('keydown',e=>{
   const k=e.code
   if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='INPUT'&&k!=='Escape')return
-  if(['Escape','KeyM','KeyP','Tab'].includes(k)){if(menu(k==='KeyM'||k==='Tab'?'atlas':'pause'))e.preventDefault();return}
+  if(['Escape','KeyM','KeyP','Tab','KeyI'].includes(k)){if(menu(k==='KeyI'?'bag':k==='KeyM'||k==='Tab'?'atlas':'pause'))e.preventDefault();return}
   if(!playing())return
   if(['Space','ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(k))e.preventDefault()
   keys.add(k)
@@ -120,7 +123,31 @@ export function controls({T,playing,menu,settings}){
  input.reset=p=>{clear();input.lock=-1;input.yaw=p.yaw;input.pitch=.195}
  addEventListener('blur',clear)
  input.command=cmd=>{impulses.cmd=cmd}
+ let lastSpell=null
+ function buttonsFor(p){
+  const mage=p.role===1,blade=mage?melee:cut,ready=p.rear>=0&&p.hp>0
+  if(melee.hidden===mage){
+   melee.hidden=swap.hidden=!mage
+   touch.classList.toggle('mage',mage)
+   cut.classList.remove('rear','spent')
+   cut.removeAttribute('aria-label')
+   lastSpell=null
+  }
+  const label=ready?T('背刺','Stab'):T('斩','Cut')
+  if(blade.textContent!==label){blade.textContent=label;blade.classList.toggle('rear',ready)}
+  if(!mage)return
+  const spell=spells[p.slots[p.slot]]||spells[0]
+  if(lastSpell!==spell){
+   lastSpell=spell
+   cut.setAttribute('aria-label',T('施放','Cast ')+T(...spell.name))
+   touch.style.setProperty('--rune','#'+spell.color.toString(16).padStart(6,'0'))
+  }
+  const cast=p.cd>0?(Math.ceil(p.cd*10)/10).toFixed(1)+'s':T('术','Cast')
+  if(cut.textContent!==cast)cut.textContent=cast
+  cut.classList.toggle('spent',p.cd>0||p.mp<spell.cost||p.sp<spell.sp||spell.type==='mend'&&!p.flasks)
+ }
  input.frame=(s,p,dt)=>{
+  buttonsFor(p)
   let b=input.lock>=0?s.enemies[input.lock]:null
   const range=e=>Math.hypot(e.x-p.x,e.z-p.z,(e.y-p.y)*1.7)
   if(!b||b.hp<=0||range(b)>24||p.hp<=0||cycle===-1){input.lock=-1;b=null}
@@ -150,13 +177,10 @@ export function controls({T,playing,menu,settings}){
   let run=!!(key('ShiftLeft')||key('ShiftRight'))
   for(const start of holds.values())if(performance.now()-start.since>=holdTime){run=true;start.sprinting=true}
   roll.classList.toggle('sprint',run&&len>=.13)
-  const ready=p.rear>=0&&p.hp>0
-  const label=ready?T('背刺','Stab'):T('斩','Cut')
-  if(cut.textContent!==label){cut.textContent=label;cut.classList.toggle('rear',ready)}
   const available=!!(p.prompt&&p.hp>0)
   if(use.hidden===available)use.hidden=hint.hidden=!available
   if(available){
-   const title=p.target==='revive'?T('救','Aid'):p.target==='fire'?T('息','Rest'):T('用','Act')
+   const title=p.target==='revive'?T('救','Aid'):p.target==='fire'?T('息','Rest'):p.target==='find'?T('拾','Take'):T('用','Act')
    const caption=Array.isArray(p.prompt)?T(...p.prompt):p.prompt
    if(use.textContent!==title)use.textContent=title
    if(hint.textContent!==caption){hint.textContent=caption;use.setAttribute('aria-label',caption)}

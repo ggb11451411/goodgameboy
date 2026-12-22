@@ -1,9 +1,23 @@
+import {spells,finds} from './grimoire.js?v=arc1'
 const {sin,cos,hypot,PI,min,max,ceil}=Math
 const gold='#ecc28b',paper='#fff4d7',cyan='#7fe4e1',rust='#e95d42',ink='#090707cb'
 const txt=(a,en)=>Array.isArray(a)?a[+en]:a||''
+const runes=spells.map(a=>'#'+a.color.toString(16).padStart(6,'0'))
 export function interface2D(canvas,T,en){
  const c=canvas.getContext('2d'),pulse=document.querySelector('#pulses')
- let w,h,pixel,hit=0,toast=null,chapter=null,nums=[]
+ let w,h,pixel,hit=0,toast=null,chapter=null,nums=[],tools,safeLeft
+ const role=o=>o.role===1?T('法师','Mage'):T('刀客','Blade')
+ const ward=o=>T('护身 ','Ward ')+ceil(o.ward)+'s'
+ const effects=[['lotus',T('莲','Lotus'),runes[7]],['curse',T('咒','Curse'),runes[8]],['venom',T('毒','Venom'),runes[11]],['slow',T('缓','Slow'),runes[16]]]
+ function afflictions(enemy,cx,y,space){
+  if(!enemy.lotus&&!enemy.curse&&!enemy.venom&&!enemy.slow)return false
+  const active=effects.filter(([k])=>enemy[k]>0),width=min(en?66:46,space/active.length)
+  active.forEach(([k,title,col],i)=>{
+   const time=k==='lotus'?(ceil(enemy[k]*10)/10).toFixed(1):ceil(enemy[k])
+   text(title+' '+time+'s',cx+(i-(active.length-1)/2)*width,y,12,col,'center',width-4)
+  })
+  return true
+ }
  const text=(a,x,y,s=14,color=paper,align='center',limit=w,font='"Songti SC",Georgia,serif')=>{
    c.font=s+'px '+font;c.textAlign=align;c.fillStyle=color;c.shadowBlur=4;c.shadowColor='black';c.shadowOffsetY=1
    c.fillText(String(a),x,y,limit);c.shadowBlur=0;c.shadowOffsetY=0
@@ -37,13 +51,17 @@ export function interface2D(canvas,T,en){
  }
  function draw(M,s,id,aim,view,net,dt){
   const now=performance.now()
-  if(innerWidth!==w||innerHeight!==h){
+  if(innerWidth!==w||innerHeight!==h||!tools?.width){
    w=innerWidth;h=innerHeight;pixel=min(devicePixelRatio,2)
    canvas.width=w*pixel;canvas.height=h*pixel;c.setTransform(pixel,0,0,pixel,0,0)
+   tools=document.querySelector('#tools').getBoundingClientRect()
+   safeLeft=parseFloat(getComputedStyle(canvas).getPropertyValue('--arc-left'))||0
   }
   c.clearRect(0,0,w,h)
   const p=s.players[id],other=s.players[1-id],small=h<540||w<710,mob=aim.mobile,portrait=w<h
-  const left=max(small?18:32,w*.043),top=small?22:32,b=min(small?188:286,w*(portrait?.4:.29))
+  const mage=p.role===1,active=mage?p.slots[p.slot]:0,spell=spells[active]||spells[0]
+  const top=max(small?22:32,tools.top+10),x=max(small?18:32,w*.043,safeLeft+12)+20
+  const b=min(small?188:286,w*(portrait?.4:.29),tools.left-x-10),bossTop=small||mob||portrait
   const label=(e,o)=>view.project(e,o)
   pulse.style.opacity=String(min(1,hit+(p.hp>0&&p.hp/p.maxHp<.24?.21+.07*sin(s.t*4):0)));hit=max(0,hit-dt*1.9)
   let boss=null,closest=1e6
@@ -56,7 +74,7 @@ export function interface2D(canvas,T,en){
     if(pt){
      const y=max(45,pt[1]-26)
      diamond(pt[0],y+13,4,gold)
-     text(mob?T('背刺','BACKSTAB'):T('背刺 · 斩击','BACKSTAB · Cut'),pt[0],y,16,'#ffdb94')
+     text(mob?T('背刺','BACKSTAB'):mage?T('X · 背刺','X · BACKSTAB'):T('背刺 · 斩击','BACKSTAB · Cut'),pt[0],y,16,'#ffdb94')
     }
    }
    if(d>20||!locked&&!e.active&&e.hp>=e.maxHp)continue
@@ -65,11 +83,15 @@ export function interface2D(canvas,T,en){
     const [x,y]=pt
     bar(x-30,y,60,4,e.hp/e.maxHp,'#aa281d','#ff8c52')
     bar(x-30,y+8,60,2,e.poise/e.maxPoise,'#dbb767','#fee89e')
+    if(locked)afflictions(e,x,y-6,140)
    }
    if(locked||e.broken>0){
     let point=label(e,e.boss>=0?1.95:1.18);if(!point)continue
     const [x,y]=point;diamond(x,y,9,ink);diamond(x,y,5,e.broken>0?rust:paper);diamond(x,y,9,paper,false)
-    if(e.broken>0)text(T('处决','RIPOSTE'),x,y-24,16,gold)
+    if(e.broken>0)text(mage?(mob?T('斩 · 处决','Cut · RIPOSTE'):T('X · 处决','X · RIPOSTE')):T('处决','RIPOSTE'),x,y-24,16,gold)
+    if(locked&&mage&&spell.range>0&&spell.type!=='ferry'&&d>spell.range){
+     text(T('超出射程','Out of range')+' · '+ceil(d)+' m',x,y+25,12,'#ffb887')
+    }
    }
   }
   for(const n of nums){
@@ -82,22 +104,46 @@ export function interface2D(canvas,T,en){
    c.globalAlpha=1
   }
   nums=nums.filter(n=>n.life>0)
-  const x=left+12
-  diamond(x-8,top+7,13,'#211210');diamond(x-8,top+7,12,gold,false);diamond(x-8,top+7,8,rust)
-  bar(x+8,top,b,small?7:10,p.hp/p.maxHp,'#aa1f1f','#f97354')
-  bar(x+8,top+(small?13:17),b*.86,small?4:6,p.sp/p.maxSp,'#4a8562','#93c992')
-  text(ceil(p.hp)+' / '+p.maxHp,x+8+b,top-6,11,paper,'right')
-  for(let i=0;i<p.maxFlasks;i++)diamond(x+6+i*11,top+(small?32:44),4.4,i<p.flasks?'#ffb155':'#a78b73',i<p.flasks)
-  const weapon=[T('打刀','Katana'),T('斩马刃','Horse cutter'),T('薙刀','Naginata')][p.weapon]
-  if(!small||!boss)text(weapon,x+8+b,top+(small?36:48),small?12:14,paper,'right')
-  text('◈  '+s.money,x+4,top+(small?54:69),small?13:16,gold,'left')
-  if(!portrait&&!(boss&&small)){
-   text(String(s.zone+1).padStart(2,'0')+'   /   '+txt(M.name,en),w-126-max(0,left-35),top+4,small?13:17,paper,'right',w*.26)
-   text(T('主线 ','Wardens ')+(Number(s.bosses[0])+Number(s.bosses[1]))+'/2    '+T('支线 ','Hunt ')+(+s.bosses[2])+'/1',w-126-max(0,left-35),top+24,12,gold,'right')
+  const edge=x+b,orb=x-16,rune=runes[active]||cyan
+  diamond(orb,top+7,13,'#211210');diamond(orb,top+7,12,gold,false);diamond(orb,top+7,8,mage?rune:rust)
+  bar(x,top,b,small?7:10,p.hp/p.maxHp,'#aa1f1f','#f97354')
+  bar(x,top+(small?13:17),b*.86,small?4:6,p.sp/p.maxSp,'#4a8562','#93c992')
+  text(p.ward>0?ward(p):role(p),x,top-6,small?11:13,p.ward>0||mage?cyan:gold,'left',b*.47)
+  text(ceil(p.hp)+' / '+p.maxHp,edge,top-6,small?11:13,paper,'right',b*.5)
+  const row=top+(small?45:62)
+  if(mage){
+   const y=top+(small?24:31)
+   bar(x,y,b-51,small?4:6,p.mp/p.maxMp,'#3372a9','#94d8f9')
+   text(Math.floor(p.mp)+'/'+p.maxMp,edge,y+6,small?11:13,'#bde2ff','right',46)
+   for(const [n,i] of p.slots.entries()){
+    const on=n===p.slot
+    diamond(orb,y+2+n*(small?10:13),on?5:3,runes[i]||'#baa98c',i>=0)
+   }
+   text(txt(spell.name,en),x,row,small?13:16,rune,'left',b-48)
+   text(spell.cost+' MP',edge,row,small?12:14,p.mp<spell.cost?'#ff8362':paper,'right',43)
   }
+  const stock=mage?row+(small?17:21):top+(small?36:48),gap=min(11,b*.42/p.maxFlasks)
+  for(let i=0;i<p.maxFlasks;i++)diamond(x+3+i*gap,stock-4,min(4.4,gap*.42),i<p.flasks?'#ffb155':'#a78b73',i<p.flasks)
+  if(mage&&p.cd>0)text((ceil(p.cd*10)/10).toFixed(1)+'s',x+b*.53,stock,small?11:14,cyan,'center',b*.23)
+  if(!mage){
+   const weapon=[T('打刀','Katana'),T('斩马刃','Horse cutter'),T('薙刀','Naginata')][p.weapon]
+   text(weapon,edge,stock,small?12:14,paper,'right',b*.55)
+  }
+  text((s.votive?'✧ ':'')+(p.incense?'↑ ':'')+'◈ '+s.money,mage?edge:x,mage?stock:stock+(small?18:21),small?13:16,gold,mage?'right':'left',mage&&p.cd>0?b*.32:b*.56)
+  if(!portrait&&!(boss&&bossTop)){
+   const right=tools.left-17,space=min(w*.34,right-edge-14)
+   text(String(s.zone+1).padStart(2,'0')+'   /   '+txt(M.name,en),right,top+4,small?13:17,paper,'right',space)
+   text(T('主线 ','Wardens ')+(Number(s.bosses[0])+Number(s.bosses[1]))+'/2    '+T('支线 ','Hunt ')+(+s.bosses[2])+'/1',right,top+24,12,gold,'right',space)
+  }
+  let bottom=max(stock+(mage?0:22),tools.bottom)
   if(other){
-   bar(x+8,top+(small?67:85),b*.67,5,other.hp/other.maxHp,'#308c92',cyan)
-   text((net.direct?'P2P':'⇆')+'  '+net.code,x+8,top+(small?88:107),12,cyan,'left')
+   const len=min(tools.width,tools.right-edge-12),left=tools.right-len,ay=tools.bottom+21
+   const tag=other.hp<=0?T('倒地','Down'):other.ward>0?ward(other):role(other)
+   text(tag,left,ay-6,12,cyan,'left',len*.47)
+   text((net.direct?'P2P':'⇆')+' '+net.code,tools.right,ay-6,11,paper,'right',len*.49)
+   bar(left,ay,len,5,other.hp/other.maxHp,'#308c92',cyan)
+   if(other.role===1)bar(left,ay+10,len,3,other.mp/other.maxMp,'#3372a9','#94d8f9')
+   bottom=max(bottom,ay+14)
    let l=label(other,2.42)
    if(l&&l[0]>12&&l[0]<w-12&&l[1]>12&&l[1]<h-12)text(other.hp<=0?'✚':'◆',...l,17,cyan)
    else{
@@ -107,14 +153,21 @@ export function interface2D(canvas,T,en){
    if(p.rescue>0||other.rescue>0)bar(w/2-65,h*.61,130,6,max(p.rescue,other.rescue),'#338c8e',cyan)
   }
   if(boss){
-   const len=min(w*(portrait?.74:small?.46:.52),680),bx=w/2-len/2,by=small?top+(portrait?79:42):h-61
+   const stack=portrait||tools.left-edge<180
+   const len=min(680,bossTop?stack?w*.78:tools.left-edge-32:w*.52)
+   const bx=(bossTop&&!stack?tools.left+edge:w)/2-len/2,by=bossTop?stack?bottom+32:top+20:h-61
+   if(bossTop)bottom=max(bottom,by+22)
    const name=txt(M.bosses[boss.boss].name,en)
    text((boss.boss===2?T('隐  /  ','HUNT  /  '):'')+name,bx,by-9,small?15:21,paper,'left',len*.58)
    text(boss.broken>0?T('破势','Broken'):txt(boss.skill,en)||['','I','II'][boss.phase],bx+len,by-9,small?12:16,boss.phase===2?'#ff997b':gold,'right',len*.4)
    bar(bx,by,len,small?6:10,boss.hp/boss.maxHp,'#92211c','#ff8961')
    bar(bx,by+(small?12:17),len,3,boss.poise/boss.maxPoise,'#c88a48','#ffe6a1')
+   afflictions(boss,bx+len/2,by+(small?30:36),len)
   }
-  if(aim.lock<0&&!mob&&!boss&&w>800)text(T('WASD  移动     空格  滚 / 疾跑     J  斩击     F  弹反     Q  锁定     R  药     E  互动     M  地图','WASD  Move     Space  Roll / Sprint     J  Cut     F  Parry     Q  Lock     R  Heal     E  Interact     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
+  if(aim.lock<0&&!mob&&!boss&&w>800){
+   const attack=mage?T('J  施法     C  切换     X  斩击','J  Cast     C  Cycle     X  Cut'):T('J  斩击','J  Cut')
+   text(T('WASD  移动     空格  滚 / 疾跑     ','WASD  Move     Space  Roll / Sprint     ')+attack+T('     F  弹反     Q  锁定     R  药     E  互动     I  背包     M  地图','     F  Parry     Q  Lock     R  Heal     E  Interact     I  Bag     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
+  }
   if(!mob&&p.prompt&&p.hp>0){
    const y=h*(portrait?.65:small?.79:.82),b=min(440,w*.86)
    band(y,b,34);text('[ E ]    '+txt(p.prompt,en),w/2,y+5,small?14:16,gold,'center',b*.92)
@@ -125,7 +178,7 @@ export function interface2D(canvas,T,en){
    if(f>3.7)chapter=null
    else{
     c.globalAlpha=max(0,min(1,f*4,(3.7-f)*1.6))
-    const y=h*(boss?.34:portrait?.25:.24)
+    const y=max(bottom+(small?32:45),h*(boss?.34:portrait?.25:.24))
     band(y,w*.75,small?60:96,.5);text(chapter.main,w/2,y,small?23:36,chapter.red?'#ffab85':paper,'center',.79*w)
     text(chapter.sub,w/2,y+(small?20:29),small?12:16,gold,'center',w*.8);c.globalAlpha=1
    }
@@ -179,6 +232,18 @@ export function mapDraw(canvas,M,s,id,layer,yaw){
   if(o.type==='exit')glyph(o,'⇥',paper)
  })
  if(s.lost)glyph(s.lost,'◈','#fcd25f')
+ for(const f of finds(M)){
+   const spell=f.kind==='spell'
+   if((spell?s.spells:s.relics).includes(f.id))continue
+   // The first scroll is very close to the starting fire. A short leader
+   // keeps its symbol clear of both the fire and the facing arrow.
+   const x=X(f.x),y=Y(f.z),dx=x<w/2?14:-14,dy=y<h/2?14:-14
+   c.save();c.globalAlpha=active(f)?1:.25
+   c.strokeStyle=spell?cyan:gold;c.lineWidth=1
+   c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke()
+   c.fillStyle='#131111';c.beginPath();c.arc(x+dx,y+dy,9,0,PI*2);c.fill();c.stroke()
+   c.fillStyle=c.strokeStyle;c.fillText(spell?'✦':'✧',x+dx,y+dy);c.restore()
+ }
  s.players.forEach((p,i)=>{
    c.save();c.translate(X(p.x),Y(p.z));c.rotate(PI-(i===id?yaw:p.yaw))
    c.beginPath();c.moveTo(0,-10);c.lineTo(-6,6);c.lineTo(0,3);c.lineTo(6,6);c.closePath();c.fillStyle=id===i?'#fff':cyan;c.strokeStyle='#000';c.globalAlpha=1;c.fill();c.stroke();c.restore()

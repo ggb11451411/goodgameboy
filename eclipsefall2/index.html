@@ -1,24 +1,26 @@
 <!doctype html>
-<html lang="zh-Hans" data-lang-pending>
+<html lang="zh-Hans" translate="no" data-lang-pending>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090809">
 <title>葬日 II · 十八狱 | Eclipsefall II — Good Game Boy</title>
-<meta name="description" content="独行或与好友结伴，踏入血幡古寺。探索十八座立体迷宫，迎战五十四位狱主。单机与六位码双人合作 3D 动作 RPG。">
+<meta name="description" content="扮演刀客或法师，收集法卷与遗物，独行或与好友结伴。探索十八座立体迷宫，迎战五十四位狱主。单机与六位码双人合作 3D 动作 RPG。">
 <link rel="canonical" href="https://goodgameboy.com/eclipsefall2/">
 <link rel="icon" href="/ggb.svg">
 <link rel="preload" href="blood.webp" as="image" fetchpriority="high">
 <script src="/ggb-touch.js?v=1" data-game></script>
 <script src="/ggb-lang.js?v=2"></script>
 <script defer src="/ggb-stats.js" data-page="eclipsefall2" data-label="葬日 II"></script>
-<link rel="stylesheet" href="ink.css?v=duel2">
+<link rel="stylesheet" href="ink.css?v=arc1">
+<link rel="stylesheet" href="arc-controls.css?v=arc1">
+<link rel="stylesheet" href="armory.css?v=arc1">
 </head>
 <body>
 <canvas id="world"></canvas><div id="shade"></div><canvas id="hud"></canvas>
 <div id="pulses"></div>
 <div id="touch"></div>
-<div id="tools"><button data-do="atlas" id="atlas">圖</button><button data-do="pause" aria-label="Menu" id="pause">Ⅱ</button></div>
+<div id="tools"><button data-do="bag" id="bag" aria-label="背包"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6V4l1.5-1h4l1.5 1v2M4 7l2-1h12l2 1 1 13-9 1-9-1z"/><path d="m4 9 8 4 8-4M7 12v7m10-7v7"/><path fill="#221915" d="m12 11 2 3-2 3-2-3Z"/></svg></button><button data-do="atlas" id="atlas">圖</button><button data-do="pause" aria-label="Menu" id="pause">Ⅱ</button></div>
 <main id="splash">
 <div class="vapor"></div>
 <header><a href="/" id="back"><b>‹</b> Good Game Boy</a><div><button id="ggb-language"><span>English</span></button><button data-do="options" id="options"></button></div></header>
@@ -32,5 +34,5 @@
 <footer><small id="place"></small><span id="edition">XVIII &nbsp; / &nbsp; MMXXVI</span></footer>
 </main>
 <div id="modal" hidden><section id="card" tabindex="-1"></section></div><div id="notice" hidden role="status"></div>
-<script>GGB.start({},()=>import('./main.js?v=duel2').catch(err=>{console.error(err);const note=document.getElementById('notice');note.hidden=false;note.innerText=document.documentElement.lang=='en'?'Load failed. Tap to retry.':'资源未能载入，点此重试';note.onclick=()=>location.reload()}))</script>
+<script>GGB.start({"葬日 II · 十八狱 | Eclipsefall II — Good Game Boy":"Eclipsefall II · Eighteen Hells | Good Game Boy","背包":"Inventory"},()=>import('./main.js?v=arc1').catch(err=>{console.error(err);const note=document.getElementById('notice');note.hidden=false;note.innerText=document.documentElement.lang=='en'?'Load failed. Tap to retry.':'资源未能载入，点此重试';note.onclick=()=>location.reload()}))</script>
 </body></html>

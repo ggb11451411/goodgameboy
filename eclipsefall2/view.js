@@ -1,5 +1,6 @@
 import * as T from '/eclipsefall/three.js'
-import {actor} from './actors.js?v=duel2'
+import {actor} from './actors.js?v=arc1'
+import {sigils} from './sigils.js?v=arc1'
 import {scenery} from './scenery.js'
 import {relics} from './relics.js'
 const {PI,sin,cos,hypot,max,min,abs,atan2,exp,random}=Math,tau=PI*2
@@ -183,16 +184,17 @@ export function viewport(canvas,opts){
  const camera=new T.PerspectiveCamera(59,1,.08,550)
  const shadowTex=inkTexture(true),shade=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:shadowTex})
  const quad=new T.PlaneGeometry(1,1).rotateX(-PI/2)
- let scene,M,land,objects,areas,fx,figures=[],w=0,h=0,Q=-1,recoil=0,dynamic=1,slow=0,cp=null,range=5.2
+ let scene,M,land,objects,areas,fx,magic,figures=[],w=0,h=0,Q=-1,recoil=0,dynamic=1,slow=0,cp=null,range=5.2
  const body=v(),eye=v(),dst=v(),up=v(),tmp=v()
  function clear(){
-  land?.dispose();objects?.dispose();areas?.dispose();fx?.dispose()
+  land?.dispose();objects?.dispose();areas?.dispose();fx?.dispose();magic?.dispose()
   for(const f of figures)if(f){f.dispose?.()}
-  figures=[];cp=null;scene=null;land=objects=areas=fx=null
+  figures=[];cp=null;scene=null;land=objects=areas=fx=magic=null
  }
  function init(map,zone){
   clear();M=map;scene=new T.Scene();Q=opts.quality;renderer.shadowMap.enabled=Q>0
   land=scenery(scene,M,zone,Q);objects=relics(scene,M);areas=marks(scene);fx=spray(scene)
+  magic=sigils(scene,M)
   dynamic=1;slow=0;w=0
  }
  function resize(){
@@ -234,8 +236,11 @@ export function viewport(canvas,opts){
     if(f){f.root.visible=false;f.shadow.visible=false}
     continue
    }
+   if(f&&e.kind==='player'&&f.role!==(e.role||0)){
+    scene.remove(f.root,f.shadow);f.dispose();f=null
+   }
    if(!f){
-    f=figures[i]=actor(e.kind,e.variant)
+    f=figures[i]=actor(e.kind,e.variant,e.role)
     f.root.position.set(e.x,e.y,e.z);f.root.rotation.y=e.yaw
     f.shadow=mesh(quad,shade);const r=e.boss>=0?3.6:1.72;f.shadow.scale.setScalar(r)
     scene.add(f.root,f.shadow)
@@ -273,7 +278,8 @@ export function viewport(canvas,opts){
   if(stab)dst.lerp(tmp.copy(body).addScaledVector(v(sin(p.yaw),-.24,cos(p.yaw)),.6),stab)
   camera.lookAt(dst);camera.updateMatrixWorld()
   land.update(s.t,p,camera);objects.update(s.t,s,p,camera);areas.update(s,figures);fx.update(dt)
+  magic.update(s,figures,camera,dt)
   renderer.render(scene,camera)
  }
- return {draw,clear,project,event(e){fx?.event(e);if(e.type==='hurt'||e.type==='crit'||e.type==='parry')recoil=.13},camera}
+ return {draw,clear,project,event(e){fx?.event(e);magic?.event(e);if(e.type==='hurt'||e.type==='crit'||e.type==='parry')recoil=.13},camera}
 }

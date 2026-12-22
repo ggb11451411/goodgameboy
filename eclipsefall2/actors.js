@@ -12,6 +12,7 @@ const iron=surface(0x41464c,.58,.38), dark=surface(0x202126,.43,.48), coal=surfa
 const brass=surface(0xc4904e,.55,.36), bronze=surface(0x71452b,.4,.48)
 const blood=surface(0x770c16,.11,.26), ivory=surface(0xe0c699,.18,.47), tooth=surface(0xffebbb,.11,.44)
 const hide=surface(0x3d241f),black=surface(0x131119), red=surface(0x912125,.06,.65), glow=surface(0xff4411,.04,.38,3.3)
+const jade=surface(0x7fe4d9,.11,.33,1.8),moon=surface(0xcad6c9,.56,.32,.14)
 function tint(c,m){return [c[0]*m,c[1]*m,c[2]*m,...c.slice(3)]}
 let grain
 function weathering(){
@@ -140,7 +141,7 @@ function sculpt(seed){
 const shoulderX=.244,shoulderY=1.457,hipY=.947,neckY=1.585
 function buildBody(role,id,style){
  const player=role==='player',boss=!player&&role!=='mob',elite=player||boss
- const {body,armor,cloth,edge,bone,eyes,fan,face,crown,trail,arms,weapon}=style
+ const {body,armor,cloth,edge,bone,eyes,fan,face,crown,trail,arms,weapon,mage}=style
  const {bind,loft,oval,line,band,tube,ring,sheet,rnd,finish}=sculpt(17+id*8+(player?4:0))
  const shade=tint(cloth,.44),trim=tint(edge,.52)
  const ribs=face===1||face===2||face===7,fur=face===3||face===4
@@ -154,7 +155,11 @@ function buildBody(role,id,style){
    let x=s*.121,i=12+z*3
    bind(i)
    loft(black,x,0,0,[[.43,.065,.086,0,.01],[.578,.097,.098],[.78,.125,.123],[.948,.089,.104]],8)
-   if(elite){
+   if(mage){
+     // Split riding robe. Each side follows its own thigh through the stride.
+     loft(shade,x,0,0,[[.289,.177,.206,s*.043,-.04],[.615,.16,.187,s*.027,-.022],[.93,.117,.149]],16,.14)
+     band(trim,x+s*.043,.307,-.04,.18,.024,.207,16)
+   }else if(elite){
      for(let k=0;k<(player?4:3);k++){
        let h=.858-k*.066
        loft(k===1?trim:armor,x,h,0,[[-.05,.137,.184,s*.017,0,.81],[.018,.134,.174,s*.008,0,1.35],[.05,.114,.157]],10)
@@ -206,7 +211,10 @@ function buildBody(role,id,style){
    let x=s*shoulderX,i=s<0?6:9
    bind(i)
    loft(body,x,0,0,[[1.123,.058,.067],[1.218,.082,.081],[1.341,.091,.105],[1.445,.091,.108],[1.49,.061,.078]],8)
-   if(!ribs||elite){
+   if(mage){
+     loft(cloth,x,0,0,[[1.105,.126,.143],[1.272,.131,.153],[1.43,.14,.146],[1.491,.079,.101]],14,.18)
+     band(trim,x,1.125,0,.127,.039,.143,14)
+   }else if(!ribs||elite){
      // Lamellar sleeves hang from the shoulder and follow the upper arm.
      for(let j=0;j<(elite?4:2);j++){
        let y=1.49-j*.061,f=(j===0?.91:1.12-j*.066),X=x+s*(j===0?.003:.027)
@@ -250,7 +258,21 @@ function buildBody(role,id,style){
      oval(k===5?edge:trim,sin(a)*.22,1.38+.119*(1-cos(a)),cos(a)*.188,.018,.021,.019,5,3)
    }
  }
- if(player) {
+ if(mage){
+   // Layers of cloth gather over the mail. Twin clasps pin the stole.
+   loft(shade,0,0,0,[[1.357,.396,.242],[1.441,.369,.216],[1.57,.212,.18],[1.65,.145,.159]],22,.105)
+   for(let i=0;i<3;i++){
+     const w=.415-i*.081,d=.256-i*.027,h=1.379+i*.089
+     loft(cloth,0,h,0,[[0,w,d,0,0,.67],[.029,w-.005,d-.002],[.121,w-.113,d-.041]],22,.095)
+     band(i?trim:edge,0,h+.009,0,w,.012,d,22)
+   }
+   for(let j of both){
+     sheet(cloth,[[j*.072,1.562,.197],[j*.049,1.39,.256],[j*.016,1.073,.18]],[[j*.185,1.563,.128],[j*.153,1.39,.227],[j*.117,1.073,.159]],7,.01)
+     line(edge,[j*.043,1.391,.26],[j*.02,1.073,.18],.006,.004)
+     ring(edge,j*.088,1.425,.252,.043,.009,13)
+     oval(eyes,j*.088,1.425,.253,.016,.028,.013,6,3)
+   }
+ }else if(player) {
    // Left-side scabbard and prayer cord.
    line(black,[.203,1.117,.355],[.401,.623,-.777],.043,.03,8)
    for(let a of [0,.043,.33,.946,.981])line(brass,[.203+.198*a,1.117-.494*a,.355-1.132*a],[.207+.198*a,1.107-.494*a,.332-1.132*a],.044-.012*a,.044-.012*a,8)
@@ -273,7 +295,22 @@ function buildBody(role,id,style){
        sheet(j%2?shade:cloth,[[x*.44-w,y,-.137],[x-w,1.304,z],[x-w-.025,1.002,z-.048],[x*1.32-w-.061,y-L+rnd()*.254-.113+(s>0?.124:0),z-.167]],[[x*.44+w,y,-.137],[x+w,1.304,z],[x+w-.025,1.002,z-.048],[x*1.32+w-.059,y-L+rnd()*.317-.114+(s>0?.148:0),z-.167]],4,.019)
      }
    }
-   if(elite){
+   if(mage){
+     // A sutra hangs from a moon clasp down the centre of the trailing robe.
+     for(let j of both){
+       sheet(shade,[[j*.051,1.386,-.254],[j*.057,1.092,-.327],[j*.035,.756,-.394],[j*.112,.148,-.532]],[[j*.307,1.386,-.208],[j*.29,1.092,-.301],[j*.343,.756,-.364],[j*.474,.264,-.506]],10,.025)
+       tube(edge,[[j*.186,1.463,-.245,.009],[j*.113,1.313,-.32,.007],[0,1.24,-.361,.007]],5)
+       tube(trim,[[j*.071,1.19,-.36,.006],[j*.083,.805,-.427,.008],[j*.106,.293,-.532,.004]],5)
+     }
+     ring(edge,0,1.212,-.362,.087,.012,25)
+     ring(moon,0,1.212,-.362,.061,.005,21)
+     oval(eyes,0,1.212,-.365,.017,.046,.017,6,4)
+     for(let j=0;j<8;j++){
+       let y=1.086-.089*j,z=-.39-.018*j,d=j%2?-1:1
+       line(j%3?edge:eyes,[d*.038,y,z],[-d*.034,y-.039,z-.009],.008,.004,4)
+       line(edge,[0,y+.018,z],[0,y-.059,z-.014],.005,.003,4)
+     }
+   }else if(elite){
      ring(edge,0,1.293,-.275,.111,.009,22)
      for(let j=-1;j<=1;j++)line(edge,[.051*j,1.215,-.277],[.051*j,1.379-abs(j)*.058,-.277],.008,.006,4)
      for(let j=0;j<7;j++)line(edge,[-.04,1.109-j*.044,-.284-j*.003],[.04,1.145-j*.044,-.284-j*.003],.009,.004,4)
@@ -379,7 +416,19 @@ function buildBody(role,id,style){
        }
      }
    }
-   if(crown===0||player){
+   if(mage){
+     // Deep pointed hood with an open face and separately piped seams.
+     loft(cloth,0,H,0,[[.051,.17,.173,0,-.019],[.15,.16,.18,0,-.046],[.224,.102,.153,0,-.098],[.278,.016,.042,0,-.201]],18,.067)
+     loft(shade,0,H,-.097,[[-.182,.146,.108],[-.051,.152,.134],[.101,.137,.133],[.174,.112,.112]],16,.071)
+     for(const s of both){
+       sheet(cloth,[[s*.062,H+.178,.129],[s*.093,H+.096,.173],[s*.102,H-.024,.156],[s*.038,H-.226,.242]],[[s*.01,H+.22,-.189],[s*.008,H+.147,-.232],[s*.01,H-.024,-.233],[s*.038,H-.226,-.219]],12,.012)
+       loft(cloth,s*.122,H,-.047,[[-.201,.096,.172],[-.12,.074,.189],[-.022,.068,.197],[.126,.053,.177],[.17,.017,.118]],14,.137)
+       tube(edge,[[0,H+.123,.188,.01],[s*.087,H+.081,.174,.011],[s*.106,H-.023,.164,.011],[s*.086,H-.121,.198,.009],[s*.026,H-.233,.23,.005]],6)
+       tube(trim,[[0,H+.278,-.233,.008],[s*.096,H+.178,-.212,.006],[s*.12,H+.032,-.25,.005],[s*.146,H-.162,-.222,.009]],4)
+     }
+     loft(black,0,H,.033,[[-.185,.093,.111],[-.084,.103,.141],[-.008,.101,.139]],11)
+     line(edge,[0,H+.126,.19],[0,H+.047,.173],.014,.004,5)
+   }else if(crown===0||player){
      // Lacquered helmet, neck lames, swept gilt horns.
      loft(armor,0,H,0,[[.039,.141,.15],[.07,.138,.151],[.127,.112,.129],[.167,.062,.071],[.176,.029,.049]],14)
      band(edge,0,H+.054,0,.143,.013,.155,14)
@@ -426,7 +475,7 @@ function buildBody(role,id,style){
      let a=j*TAU/21
      line(cloth,[sin(a)*.146,H+.071,cos(a)*.138],[sin(a)*.198,H-.228-rnd()*.161,cos(a)*.214],.009,.005,4)
    }
-   if(player||face===5||face===8||crown===10){
+   if(player&&!mage||face===5||face===8||crown===10){
      bind(3)
      oval(black,0,H+.15,-.076,.079,.102,.084)
      band(edge,0,H+.179,-.068,.074,.032,.08,9)
@@ -519,6 +568,31 @@ function buildBody(role,id,style){
 // A weapon's +Z runs from the front hand to the point.
 function blade(type){
  const {tube,line,oval,ring,finish}=sculpt(203+type)
+ if(type===14){
+   // Bronze crozier housing a sliver of moonstone. The reverse point is
+   // sharpened for a thrust, while the crescent frames the casting focus.
+   line(black,[0,0,-.887],[0,0,.811],.023,.031,9)
+   for(let k=0;k<18;k++){
+     let z=-.82+.089*k
+     line(k%4?bronze:brass,[0,0,z],[0,0,z+.024],.032,.03,9)
+   }
+   line(moon,[0,0,-.781],[0,0,-.975],.042,.004,6)
+   for(let k=0;k<4;k++){
+     let a=PI*.5*k,f=sin(a),g=cos(a)
+     tube(brass,[[.029*f,.029*g,.414,.008],[.047*f,.047*g,.617,.014],[.034*f,.034*g,.759,.017],[.072*f,.072*g,.831,.002]],5)
+   }
+   for(let j of [-1,1]){
+     tube(brass,[[0,0,.706,.027],[j*.085,0,.851,.042],[j*.158,0,.94,.034],[j*.166,0,1.067,.017],[j*.079,0,1.211,.002]],8)
+     tube(moon,[[j*.11,0,.85,.014],[j*.179,0,.937,.016],[j*.18,0,1.077,.008],[j*.079,0,1.211,.001]],5)
+     line(moon,[j*.143,0,.938],[j*.236,0,1.131],.021,.001)
+     tube(jade,[[j*.026,0,.787,.006],[j*.103,0,.9,.008],[j*.132,0,1.018,.003]],5)
+   }
+   let wheel=[]
+   for(let k=0;k<=28;k++)wheel.push([.099*cos(k*TAU/28),0,1.013+.099*sin(k*TAU/28),.007])
+   tube(moon,wheel,4)
+   tube(jade,[[0,0,.896,.001],[0,0,.996,.042],[0,0,1.178,.001]],5)
+   return finish()
+ }
  let pole=[2,3,5,8,9,12,13].includes(type),rear=pole?-.671:type===4?-.152:-.326,front=pole?.813:.126
  let guard=type===1?.125:.082
  if(type===6){
@@ -598,7 +672,10 @@ const minions=[
  [0,6,0,11,3,.76,1],[10,1,0,9,0,0,1.28],[1,11,0,13,6,.59,.94],[1,4,0,3,4,.96,.87],
  [9,10,0,4,7,.64,.84],[1,6,0,5,5,.86,.99],[0,11,0,6,9,.67,.95],[4,1,0,8,1,0,1.31]
 ]
-function costume(kind,variant){
+function costume(kind,variant,mage){
+ if(mage)return {mage,face:14,crown:14,fan:0,weapon:14,trail:1.296,build:.91,scale:1,
+  body:surface(0x192432),armor:surface(0x263443,.52,.39),cloth:surface(variant?0x394777:0x21505d,.06,.78),
+  edge:variant?moon:surface(0xdeb879,.59,.39,.18),bone:ivory,eyes:jade}
  const ally=kind==='player',mob=kind==='mob',lesser=kind==='side',zone=lesser?variant:variant>>1
  const [face,crown,fan,weapon,palette,trail,build]=ally?[0,0,0,0,variant?8:0,.933,1]:mob?minions[variant%8]:fig[zone*3+(lesser?2:variant%2)]
  let [c,a,e,b]=[
@@ -617,8 +694,9 @@ function costume(kind,variant){
 const clip=x=>max(0,min(1,x))
 function ease(x){x=clip(x);return x*x*(3-2*x)}
 const cached=(key,build)=>{if(!prototypes.has(key))prototypes.set(key,build());return prototypes.get(key)}
-export function actor(kind,variant=0){
- const root=new T.Group(),model=new T.Group(),isPlayer=kind==='player',style=costume(kind,variant)
+export function actor(kind,variant=0,role=0){
+ const isPlayer=kind==='player',mage=isPlayer&&role===1
+ const root=new T.Group(),model=new T.Group(),style=costume(kind,variant,mage)
  root.add(model)
  const rig=[],s=style.scale,shape=style.build
  function joint(parent,x,y,z){
@@ -643,7 +721,7 @@ export function actor(kind,variant=0){
    const h=style.serpent?.338:.843
    for(let k=0;k<7;k++)joint(k?21+k:0,0,k?-h/8:h-hipY,k?-.264:0)
  }
- const mat=metal(),mesh=new T.SkinnedMesh(cached(kind+variant,()=>buildBody(kind,variant,style)),mat)
+ const mat=metal(),mesh=new T.SkinnedMesh(cached((mage?'mage':kind)+variant,()=>buildBody(kind,variant,style)),mat)
  mesh.castShadow=mesh.receiveShadow=true;mesh.boundingSphere=mesh.geometry.boundingSphere.clone()
  model.add(mesh);model.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(rig)
@@ -703,8 +781,8 @@ export function actor(kind,variant=0){
    flask.scale.setScalar(min(1,u*4));flask.rotation.z=.37*u
  }
  let stride=.2+variant*.15,last=0,prevX,prevZ,forward=1,strafe=0,wasPinned=false
- function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0}={}){
-   let w=isPlayer?weapon:style.weapon
+ function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0,rescue=0}={}){
+   let w=isPlayer&&!mage?weapon:style.weapon
    armament(w)
    let dt=clip(t-last);last=t
    let moving=min(1,abs(speed)/2.1),run=action==='run'?1:clip((abs(speed)-3.6)/2.9)
@@ -735,9 +813,10 @@ export function actor(kind,variant=0){
    const parrying=action==='parry'
    const flick=parrying?ease(u/.186)*(1-ease((u-.689)/.311)):0,sweep=parrying?ease((u-.101)/.583):0
    let slash=action==='attack'||action==='spin',thrust=action==='thrust',slam=action==='slam',cast=action==='cast',spin=action==='spin'
-   const kneel=isPlayer&&cast?ease(u/.225)*(1-ease((u-.79)/.21)):0
-   if(isPlayer)cast=false
-   let release=ease((u-.377)/.337)
+   const prayer=mage&&cast&&!rescue
+   const kneel=isPlayer&&cast&&!prayer?ease(u/.225)*(1-ease((u-.79)/.21)):0
+   if(isPlayer&&!prayer)cast=false
+   let release=prayer?ease((u-.355)/.212):ease((u-.377)/.337)
    let attack=slash||thrust||slam||cast,wind=attack?ease(u/.295)*(1-ease((u-.731)/.269)):0
    let strike=wind*release,charge=wind-strike,lunging=wind*sin(release*PI),liftArm=(cast||slam)?charge:0
    let kick=(.44+.22*run)*step*forward,cut=slash?wind*(release*2-1):0
@@ -790,6 +869,12 @@ export function actor(kind,variant=0){
    let x=-.38,y=.971+.016*breath+.055*run-.061*step,z=.31-.179*step
    let pitch=pole?-.711:heavy?-.451:.327,yaw=-.981-.394*run,bank=.164
    if(pole||heavy){x=-.257;y=1.073;z=.411-.057*step;yaw=-.51}
+   if(mage){
+     x=-.406;y=1.133-.082*step+.012*breath;z=.316-.164*step
+     pitch=-1.417+.15*moving+.724*run+.024*breath
+     yaw=-.39-1.5*run
+     bank=.02*breath
+   }
    if(w===6){pitch=.07;yaw=-.24;z=.475;y=1.267}
    if(slash){
      x=lerp(x,-.093+.375*(release*2-1),wind);y=lerp(y,1.67-.572*release,wind);z=lerp(z,.437+.179*lunging,wind)
@@ -799,7 +884,14 @@ export function actor(kind,variant=0){
      x=lerp(x,-.27+.171*release,wind);y=lerp(y,1.249+.116*release,wind);z=lerp(z,.097+.542*release,wind)
      yaw=lerp(yaw,.462-.892*release,wind);pitch=lerp(pitch,-.071,wind)
    }
-   if(slam||cast){
+   if(prayer){
+     // Lift the staff, then drive its tip forward at the .55 release frame.
+     x=lerp(x,-.48+.283*release,wind);y=lerp(y,1.598-.199*release,wind)
+     z=lerp(z,.114+.528*release,wind)
+     yaw=lerp(yaw,-.49+.48*release,wind)
+     pitch=lerp(pitch,-1.81+1.605*release,wind)
+     bank+=.884*charge
+   }else if(slam||cast){
      x=lerp(x,cast?-.539:-.092,wind);y=lerp(y,1.174+.821*(1-release),wind)
      z=lerp(z,.233+.344*release,wind)
      yaw=lerp(yaw,cast?-.313:.042,wind);pitch=lerp(pitch,-2.08+2.68*(slam?ease((u-.325)/.324):release),wind)
@@ -826,7 +918,11 @@ export function actor(kind,variant=0){
      bank+=stab*.451+wrench*.91
    }
    if(isPlayer)bladeMesh.position.z=w===2?-.321*stab:0
-   if(rolling){x-=.118*roll;y+=.132*roll;z+=.047*roll;pitch-=.217*roll;yaw-=1.074*roll}
+   if(rolling){
+     x-=.118*roll;y+=.132*roll;z+=.047*roll
+     if(mage){pitch=lerp(pitch,0,roll);yaw=lerp(yaw,-PI/2,roll)}
+     else {pitch-=.217*roll;yaw-=1.074*roll}
+   }
    if(style.beast){x=lerp(-.29,x,wind);y=lerp(.891+.099*step,y,wind);z=lerp(.277-.243*step,z,wind)}
    if(kneel){x=lerp(x,-.476,kneel);y=lerp(y,1.159,kneel);yaw=lerp(yaw,-1.865,kneel)}
    hand(0,x,y,z)
@@ -835,6 +931,8 @@ export function actor(kind,variant=0){
    if(w===1||w===2||w===8||w===9){
       v.set(0,0,w===2&&stab?.033+.147*stab:-.188).applyQuaternion(rig[18].quaternion).add(rig[18].position)
       X=v.x;Y=v.y+hipY+.045;Z=v.z
+   }else if(prayer){
+     X=lerp(X,.037+.565*release,wind);Y=lerp(Y,1.468-.226*release,wind);Z=lerp(Z,.416-.274*release,wind)
    }else if(attack){X=lerp(X,cast?.594:.479,wind);Y=lerp(Y,1.269+.48*liftArm,wind);Z=lerp(Z,cast?.252:.117-.171*release,wind)}
    if(stab){
      X=lerp(X,.154,stab);Y=lerp(Y,1.427+.129*drive-.169*recoil,stab);Z=lerp(Z,.631-.391*recoil,stab)
@@ -849,7 +947,7 @@ export function actor(kind,variant=0){
    mat.emissive.setRGB(flash*.96+fury*(.083+.038*breath),flash*.17,flash*.058)
  }
  update({})
- return {root,update,dispose(){
+ return {root,role,update,focus:mage?out=>rig[18].localToWorld(out.set(0,0,1.013)):null,dispose(){
    skeleton.dispose();mat.dispose()
    // Guardian geometry is unique per encounter. Drop it when leaving a court.
    if(kind==='boss'||kind==='side'){

@@ -1,4 +1,5 @@
 import {level,move,ground,toward,clear} from './levels.js'
+import {spells,relics,finds,supplies,cofferGift} from './grimoire.js?v=arc1'
 import {technique} from './skills.js'
 const {sin,cos,hypot,atan2,PI,min,max,abs,round,ceil}=Math
 const clamp=(v,a,b)=>Math.min(b,max(a,v)),finite=v=>Number.isFinite(v)?v:0
@@ -16,19 +17,57 @@ const moves=[
 const mobVital=[1,1.2,1.1,.78,.89,1.07,.84,1.34]
 const attacking=new Set(['attack','thrust','spin','slam'])
 const labels={fire:['休整与强化','Rest & strengthen'],revive:['援救同伴','Revive partner'],door:['开门','Open gate'],break:['击碎血陶','Break urn'],lever:['扳动机关','Pull lever'],chest:['打开宝匣','Open coffer'],lore:['读碑','Read tablet'],exit:['通往下一境','Cross over']}
-const cmds=['parry','roll','heal','attack']
+const cmds=['parry','roll','heal','melee','attack']
+const worn=(p,id)=>p.relics.includes(id)
+const focus=p=>worn(p,4)&&p.hp>0&&p.hp<p.maxHp*.4?1.2:1
+const weight=p=>(worn(p,5)?1.22:1)*(p.incense?1.25:1)
+const vitals={hp:'maxHp',sp:'maxSp'}
+const book=o=>o.kind==='spell'?spells[o.id]:relics[o.id]
+function migrate(S,duo){
+ // Numeric IDs only. Preserve old world and prop arrays, equipped weapons, bloodstain and levels.
+ const known=(a,table)=>Array.isArray(a)?a.filter(i=>Number.isInteger(i)&&i>=0&&i<table.length):[]
+ S.spells=[...new Set([0,...known(S.spells,spells)])]
+ S.relics=[...new Set(known(S.relics,relics))]
+ const seats=[0,1]
+ // Once only, credit the contents of coffers already opened in a legacy save.
+ const credit=supplies.map(()=>0)
+ if(!Array.isArray(S.packs)){
+  S.worlds.slice(0,18).forEach((world,zone)=>{
+   if(!world)return
+   const map=level(zone)
+   map.props.forEach((o,j)=>{if(o.type==='chest'&&world.props[j])credit[cofferGift(map,zone,j)]++})
+  })
+ }
+ S.packs=seats.map(i=>supplies.map((_,n)=>{
+  const count=S.packs?.[i]?.[n]
+  return Number.isSafeInteger(count)?clamp(count,0,99):credit[n]
+ }))
+ S.votive=S.votive===true
+ S.roles=seats.map(i=>[0,1].includes(S.roles?.[i])?S.roles[i]:duo?i:0)
+ function pair(owned,a){
+  const first=owned.includes(a?.[0])?a[0]:-1
+  return [first,owned.includes(a?.[1])&&a[1]!==first?a[1]:-1]
+ }
+ S.slots=seats.map(i=>[0,...pair(S.spells.slice(1),[S.slots?.[i]?.[1],S.slots?.[i]?.[2]])])
+ S.charms=seats.map(i=>pair(S.relics,S.charms?.[i]))
+ S.slot=seats.map(i=>[1,2].includes(S.slot?.[i])&&S.slots[i][S.slot[i]]>0?S.slot[i]:0)
+}
 const base=()=>({zone:0,furthest:0,lv:[0,0,0],money:0,weapons:[0,0],worlds:[],lost:null,deaths:0,kills:0,parries:0,won:false})
 function body(o,kind,variant){
  return {...loc(o),yaw:o.yaw||0,hp:0,maxHp:0,kind,variant,action:'idle',u:0,speed:0,weapon:0,phase:1,flash:0}
 }
 export function create(save=null,duo=false){
  const S={...base(),...save}
- const g={S,step}
+ migrate(S,duo)
+ const g={S,step,configure(index,cmd){
+  if(!Number.isInteger(index)||!s.players[index]||typeof cmd!=='string')return false
+  return configure(s.players[index],cmd)
+ }}
  const state=new WeakMap()
- let M,s,w,dt,seq=0,sequence=0,warningId=0,pending=[],clock=0
+ let M,s,w,drops,dt,boltId=0,seq=0,sequence=0,warningId=0,pending=[],clock=0
  function persist(){
   s.rev=++sequence
-  Object.assign(s,{lv:S.lv,money:S.money,cost:760+S.lv.reduce((n,v)=>n+v,0)*35,kills:S.kills,deaths:S.deaths,parries:S.parries,furthest:S.furthest,won:S.won,lost:S.lost?.zone===s.zone?S.lost:null,anchor:w.anchor})
+  Object.assign(s,{votive:S.votive,lv:S.lv,money:S.money,cost:760+S.lv.reduce((n,v)=>n+v,0)*35,kills:S.kills,deaths:S.deaths,parries:S.parries,furthest:S.furthest,won:S.won,lost:S.lost?.zone===s.zone?S.lost:null,anchor:w.anchor})
  }
  function event(type,o,who=-1,value=0,text=null){
   s.events.push({id:++seq,t:clock,type,...loc(o),who,value,text})
@@ -37,16 +76,42 @@ export function create(save=null,duo=false){
  function award(o,n){S.money+=n;event('gain',o,-1,n);persist()}
  function setStats(p,fill=false){
   let h=130+S.lv[0]*14+s.clears*2+s.side*3,st=105+S.lv[1]*5,b=3+Math.floor(s.side/6)
-  p.hp=fill?h:(p.hp<=0?0:p.hp+h-p.maxHp);p.maxHp=h
-  p.sp=fill?st:min(st,p.sp+st-p.maxSp);p.maxSp=st
+  if(p.role){h=round(.8*h);st=round(.92*st)}
+  if(worn(p,0))h+=24
+  if(worn(p,2))st+=16
+  p.maxMp=p.role?100+S.lv[1]*4+s.clears+(worn(p,1)?25:0):0
+  if(fill){
+   p.mp=p.maxMp;p.hp=h;p.sp=st;p.cd=p.ward=0
+   const a=state.get(p)
+   a.mpWait=0;a.mirror=0;a.cds.fill(0);a.reserves={};a.mana=null
+  }else{
+   p.hp=min(p.hp,h);p.sp=min(p.sp,st);p.mp=min(p.mp,p.maxMp)
+  }
+  p.maxHp=h;p.maxSp=st
   p.flasks=fill?b:p.flasks+b-p.maxFlasks;p.maxFlasks=b
+ }
+ // Share a single underlying fraction across both charm and class swaps.
+ // Repeated conversions between rounded gauges must not generate HP or SP.
+ function refit(p){
+  const saved=state.get(p).reserves
+  for(const k in vitals){
+   const cap=p[vitals[k]]
+   if(cap!==saved[k]?.cap||p[k]!==saved[k]?.value)saved[k]={ratio:p[k]/cap}
+  }
+  setStats(p)
+  for(const k in vitals){
+   const stat=saved[k]
+   stat.cap=p[vitals[k]]
+   stat.value=p[k]=max(k==='hp'&&stat.ratio>0?1:0,round(stat.ratio*stat.cap))
+  }
  }
  function spawn(j){
   const o=w.anchor<0?M.start:M.bosses[w.anchor],p=body(o,'player',j)
   if(w.anchor>=0)p.yaw+=PI
   move(M,p,(j?1:-1)*1.05*cos(p.yaw)+1.1*sin(p.yaw),(j?-1:1)*1.05*sin(p.yaw)+1.1*cos(p.yaw),s.props)
-  Object.assign(p,{lock:-1,rear:-1,prompt:null,camp:false,target:'',rescue:0,weapon:S.weapons[j]||0})
-  state.set(p,{inv:1.13,regen:0,timer:0,repeat:0,queue:'',intent:null,combo:0,end:0,parry:0,cool:0,acid:0,roll:0})
+  Object.assign(p,{pack:S.packs[j],incense:false,role:S.roles[j],slots:S.slots[j],slot:S.slot[j],relics:S.charms[j],casting:-1,canEquip:true,canRole:true,
+   lock:-1,rear:-1,prompt:null,camp:false,target:'',rescue:0,weapon:S.weapons[j]||0})
+  state.set(p,{cds:Array(spells.length).fill(0),inv:1.13,regen:0,timer:0,repeat:0,queue:'',intent:null,combo:0,end:0,parry:0,cool:0,acid:0,roll:0})
   setStats(p,true);return p
  }
  function spawnEnemy(o,boss=-1){
@@ -60,20 +125,20 @@ export function create(save=null,duo=false){
   return e
  }
  function enemies(){
-  pending=[];s.warnings=[]
+  pending=[];s.warnings=[];s.bolts=[]
   s.enemies=M.mobs.map(o=>spawnEnemy(o)).concat(M.bosses.map((o,j)=>spawnEnemy(o,j)))
   s.enemies.forEach((e,i)=>state.get(e).idx=i)
  }
  function enter(z,travel=false){
   S.zone=z;S.furthest=max(S.furthest,z)
-  M=g.M=level(z)
+  M=g.M=level(z);drops=finds(M)
   w=S.worlds[z]??={props:Array(M.props.length).fill(0),bosses:[0,0,0],anchor:-1}
   const events=s?.events??[]
-  s=g.s={zone:z,t:clock,duo,events,wipe:0,props:w.props,bosses:w.bosses,side:0,clears:0}
+  s=g.s={zone:z,spells:S.spells,relics:S.relics,t:clock,duo,events,wipe:0,props:w.props,bosses:w.bosses,side:0,clears:0}
   for(const a of S.worlds)if(a){s.clears+=a.bosses[0]+a.bosses[1];s.side+=a.bosses[2]}
   if(travel)w.anchor=-1
   s.players=duo?[spawn(0),spawn(1)]:[spawn(0)]
-  enemies();persist()
+  enemies();s.players.forEach(permissions);persist()
   if(travel)event('zone',M.start,-1,z,M.name)
  }
  function act(o,name,len){
@@ -94,13 +159,64 @@ export function create(save=null,duo=false){
   if(s.players.some(q=>q.hp<=0)){say(p,'请先救助同伴','Revive your partner first');return}
   if(!s.players.some(q=>q.camp)){
    w.anchor=n;enemies()
-   for(const q of s.players)setStats(q,true)
+   for(const q of s.players){q.incense=false;setStats(q,true)}
    persist()
   }
   p.camp=true
   event('camp',p,p.variant,0,labels.fire)
  }
+ function atFire(p){
+  const close=o=>dist(p,o)<=3.6&&visible(p,o)
+  return close(M.start)||M.bosses.some((o,n)=>s.bosses[n]&&close(o))
+ }
+ function permissions(p){
+  p.canEquip=p.hp>0&&state.get(p).timer<=0&&peaceful()
+  p.canRole=p.canEquip&&atFire(p)
+ }
+ function configure(p,cmd){
+  permissions(p)
+  if(!p.canEquip)return false
+  // Never trust the remote UI to enforce spell ownership or legal slot ranges.
+  if(/^use:[012]$/.test(cmd)){
+   const n=Number(cmd[4])
+   if(!p.pack[n]||n===0&&p.flasks>=p.maxFlasks||n===1&&p.incense||n===2&&S.votive)return false
+   if(n===0)p.flasks++
+   if(n===1)p.incense=true
+   if(n===2)S.votive=true
+   p.pack[n]--
+   const item=supplies[n].name
+   event('msg',p,n===2?-1:p.variant,0,['已使用 · '+item[0],'Used · '+item[1]])
+  }else if(/^role:[01]$/.test(cmd)){
+   if(!p.canRole)return false
+   const next=Number(cmd[5])
+   if(next===p.role)return true
+   const a=state.get(p)
+   if(p.role)a.mana=p.mp
+   S.roles[p.variant]=p.role=next
+   refit(p)
+   if(p.role)p.mp=min(p.maxMp,a.mana??p.maxMp)
+   p.cd=p.role?a.cds[p.slots[p.slot]]:0
+  }else{
+   const m=/^(slot|charm):([0-2]):(-1|[0-9]{1,2})$/.exec(cmd)
+   if(!m)return false
+   const magic=m[1]==='slot',i=Number(m[2]),id=Number(m[3])
+   const arr=magic?p.slots:p.relics,known=magic?S.spells:S.relics
+   if(i>=arr.length||magic&&(!i||!id)||id!==-1&&!known.includes(id))return false
+   const old=arr.indexOf(id)
+   if(id!==-1&&old>=0)arr[old]=arr[i]
+   arr[i]=id
+   if(p.slots[p.slot]<0)p.slot=S.slot[p.variant]=0
+   p.cd=p.role?state.get(p).cds[p.slots[p.slot]]:0
+   if(!magic)refit(p)
+  }
+  persist()
+  return true
+ }
  function command(p,cmd){
+  if(typeof cmd==='string'&&/^(role|slot|charm|use):/.test(cmd)){
+   if(!configure(p,cmd))say(p,'暂时无法更换','Cannot change that now')
+   return
+  }
   if(!p.camp||!peaceful()||typeof cmd!=='string')return
   let n=Number(cmd.split(':')[1])
   if(!Number.isInteger(n)||n<0)return
@@ -144,6 +260,7 @@ export function create(save=null,duo=false){
   let q=s.players[1-p.variant]
   if(q?.hp<=0&&dist(p,q)<2.85&&visible(p,q))type='revive'
   else {
+   drops.forEach((o,j)=>{if(!collected(o))test(o,'find',j,3.1)})
    test(M.start,'fire',-1,3.6)
    M.bosses.forEach((o,j)=>{if(s.bosses[j])test(o,'fire',j,3.6)})
    for(let j=0;j<M.props.length;j++){
@@ -153,9 +270,29 @@ export function create(save=null,duo=false){
    }
   }
   p.target=type;p.prompt=labels[type]||null;a.interact=idx
+  if(type==='find'){
+   const o=drops[idx],name=book(o).name
+   p.prompt=[(o.kind==='spell'?'拾取法术 · ':'拾取遗物 · ')+name[0],'Take '+name[1]]
+  }
   if(type==='door')p.prompt=locked(p,M.props[idx])||labels.door
   if(type==='exit'&&s.zone===17)p.prompt=M.props[idx].text
   if(p.camp&&(type!=='fire'||!peaceful()))p.camp=false
+ }
+ const collected=o=>(o.kind==='spell'?S.spells:S.relics).includes(o.id)
+ function collect(p,o){
+  if(collected(o))return
+  const magic=o.kind==='spell',name=book(o).name
+  ;(magic?S.spells:S.relics).push(o.id)
+  for(const q of s.players){
+   const arr=magic?q.slots:q.relics,i=arr.indexOf(-1)
+   if(i<0)continue
+   arr[i]=o.id
+   if(!magic)refit(q)
+  }
+  persist()
+  event('learn',o,p.variant,o.id,name)
+  s.events.at(-1).kind=o.kind
+  event('msg',o,-1,o.id,[(magic?'习得法术 · ':'寻获遗物 · ')+name[0],(magic?'Spell learned · ':'Relic found · ')+name[1]])
  }
  function take(p,j){
   const o=M.props[j],t=o.type,fresh=!s.props[j]
@@ -187,8 +324,12 @@ export function create(save=null,duo=false){
   }else if(t==='lore')award(o,72+7*s.zone)
   else if(t==='chest'){
    award(o,248+28*s.zone)
-   for(const q of s.players)q.flasks=min(q.maxFlasks,q.flasks+1)
-   say(p,'血钱入袋 · 补充一剂血药','Blood coins and one flask')
+   const n=cofferGift(M,s.zone,j),name=supplies[n].name
+   for(const q of s.players){
+    q.flasks=min(q.maxFlasks,q.flasks+1)
+    q.pack[n]++
+   }
+   event('msg',o,-1,0,['宝匣 · '+name[0]+' ×1  已入背包','Coffer · '+name[1]+' ×1 acquired'])
   }
  }
  // A press is independent of the combat buffer. Pin the intended prop so
@@ -211,6 +352,7 @@ export function create(save=null,duo=false){
   a.intent=null;a.queue='';p.camp=false
   if(p.target==='revive'){act(p,'cast',1.4);p.rescue=.01}
   else if(p.target==='fire')camp(p,a.interact)
+  else if(p.target==='find')collect(p,drops[a.interact])
   else take(p,a.interact)
   return true
  }
@@ -284,7 +426,7 @@ export function create(save=null,duo=false){
    e.yaw+=delta(p.yaw,e.yaw)*min(1,dt*15)
   }else if(!a.done){
    a.done=true
-   const val=round((96+blades[p.weapon][0]*1.55)*edgeScale())
+   const val=round((96+blades[p.weapon][0]*1.55)*edgeScale()*focus(p)*cursed(e))
    e.hp-=val;e.flash=1
    event('crit',e,p.variant,val,['背刺','Backstab'])
    if(e.hp<=0)kill(p,e)
@@ -298,7 +440,7 @@ export function create(save=null,duo=false){
   for(const e of s.enemies){
    if(e.hp<=0||e.action==='pinned'||dist(p,e)>range+(e.boss>=0?.44:0)||!inCone(e,sweep?2.96:thrust?.82:half)||!visible(p,e))continue
    const b=state.get(e),crit=e.broken>0
-   const val=round(power*edgeScale()*a.mult*(crit?3.35:1))
+   const val=round(power*edgeScale()*a.mult*focus(p)*cursed(e)*(crit?3.35:p.role?.75:1))
    e.hp-=val;e.flash=1;e.active=true;b.prey=p.variant;b.rage=2.3
    event(crit?'crit':'hit',e,p.variant,val)
    if(e.hp<=0){kill(p,e);continue}
@@ -306,15 +448,190 @@ export function create(save=null,duo=false){
     e.poise=0;e.broken=0;b.cast=null;e.skill=null
     pending=pending.filter(o=>o.e!==e)
     act(e,'hurt',.59);b.stagger=2.7;a.inv=max(a.inv,.36)
-   }else stagger(e,post*a.mult)
+   }else stagger(e,post*a.mult*weight(p))
   }
   M.props.forEach((o,j)=>{if(o.type==='break'&&!s.props[j]&&dist(p,o)<range&&inCone(o,half+.14)&&visible(p,o))take(p,j)})
  }
+ // Spells and all hit registration run on the host. Only bolt positions and
+ // stable IDs go on the wire, never references to the target or spell state.
+ const cursed=e=>e.curse>0?1.3:1
+ const targetable=e=>e.hp>0&&e.action!=='pinned'
+ function heal(q,n){
+  q.hp=min(q.maxHp,q.hp+round(q.maxHp*n))
+  event('heal',q,q.variant)
+ }
+ function magicHit(p,e,power,post){
+  if(!targetable(e))return
+  const a=state.get(e),value=round(power*cursed(e))
+  e.hp-=value;e.flash=1;e.active=true;a.prey=p.variant;a.rage=2.3
+  event('hit',e,p.variant,value)
+  if(e.hp<=0)kill(p,e)
+  else if(post>0)stagger(e,post*weight(p))
+ }
+ function cycle(p,a){
+  if(!p.role)return
+  for(let i=1;i<3;i++){
+   const n=(p.slot+i)%3,id=p.slots[n]
+   if(id<0)continue
+   p.slot=S.slot[p.variant]=n;p.cd=a.cds[id];persist()
+   return
+  }
+  say(p,'拾取沿途的法术卷轴','Find scrolls along the way')
+ }
+ function chant(p,a,b){
+  const id=p.slots[p.slot],m=spells[id],ally=s.players[1-p.variant]
+  if(a.cds[id]>.001){say(p,'法术未就绪','Spell on cooldown');return}
+  if(p.mp<m.cost){say(p,'法力不足 · 切换烬矢','Low MP. Switch to Cinder Dart.');return}
+  if(m.type==='mend'&&!p.flasks){say(p,'血药已尽','Out of flasks');return}
+  if(m.type==='ferry'&&ally?.hp<=0&&(dist(p,ally)>m.range||!visible(p,ally))){
+   say(p,'请靠近倒下的同伴','Move closer to your fallen ally');return
+  }
+  if(!spend(p,m.sp))return
+  a.locked=b;a.done=false;a.roll=0;a.end=0
+  p.yaw=b?face(p,b):a.aim;p.casting=id
+  act(p,'cast',m.len)
+ }
+ function release(p,a){
+  const id=p.casting,m=spells[id],type=m.type,yaw=p.yaw,q=s.players[1-p.variant]
+  const allies=s.players.filter(o=>o===p||o.hp>0&&dist(p,o)<=m.radius&&visible(p,o))
+  if(type==='mend'&&(!p.flasks||allies.every(o=>o.hp>=o.maxHp))){
+   say(p,'无需治疗','No healing needed');return
+  }
+  if(type==='ferry'&&q?.hp<=0&&(dist(p,q)>m.range||!visible(p,q)))return
+  p.mp-=m.cost;a.mpWait=1.5
+  a.cds[id]=m.cd;p.cd=a.cds[p.slots[p.slot]]
+  event('magic',p,p.variant,id)
+  const burst=o=>event('burst',o,p.variant,id)
+  if(type==='mend'||type==='ward'){
+   if(type==='mend')p.flasks--
+   for(const ally of allies){
+    if(type==='mend')heal(ally,.63)
+    else ally.ward=max(6,ally.ward)
+    burst(ally)
+   }
+   return
+  }
+  if(type==='mirror'){p.ward=max(p.ward,4);a.mirror=4;burst(p);return}
+  if(type==='ferry'){
+   if(q?.hp<=0){resurrect(q,.5);burst(q)}
+   else {p.ward=max(6,p.ward);p.sp=p.maxSp;burst(p)}
+   return
+  }
+  const power=m.power*edgeScale()*focus(p)
+  const reach=max(m.range,m.radius)
+  const near=s.enemies.filter(e=>targetable(e)&&dist(p,e)<=reach&&visible(p,e))
+  const arc=e=>abs(delta(face(p,e),yaw))
+  const rank=e=>arc(e)*7+dist(p,e)
+  const targets=near.filter(e=>arc(e)<.78||xz(p,e)<1.4).sort((a,b)=>rank(a)-rank(b))
+  const lock=near.includes(a.locked)?a.locked:null,lead=lock||targets[0]
+  if(lead)p.yaw=face(p,lead)
+  if(type==='tide'||type==='chord'){
+   burst(p)
+   for(const e of near)magicHit(p,e,power,m.poise)
+   if(type==='tide'&&near.length)heal(p,min(3,near.length)*.03)
+   return
+  }
+  if(type==='needle'||type==='gust'){
+   for(const e of near){
+    const angle=abs(delta(face(p,e),p.yaw))
+    if(type==='needle'?angle>PI/2||xz(p,e)*sin(angle)>1.28:angle>1.25)continue
+    magicHit(p,e,power,m.poise);burst(e)
+    if(type==='gust'&&e.boss<0&&e.hp>0)stride(e,face(p,e),2.7)
+   }
+   return
+  }
+  function launch(target,angle,spread=0){
+   const bolt={x:p.x,y:p.y+1.21,z:p.z,spell:id,who:p.variant,id:++boltId}
+   const mult=type==='maw'?1+1.8*(1-p.hp/p.maxHp):1
+   state.set(bolt,{p,target,angle,spread,foot:p.y,left:m.range,damage:power*mult})
+   s.bolts.push(bolt)
+  }
+  if(type==='eyes'){
+   for(let i=-2;i<=2;i++)launch(lock||targets[(i+2)%max(1,targets.length)],p.yaw+i*.18,i*.19)
+  }else if(type==='salt'){
+   for(let i=-3;i<=3;i++)launch(null,p.yaw+i*.158)
+  }else launch(lead,p.yaw)
+ }
+ function impact(b,o,hit){
+  const {p,damage}=state.get(b),m=spells[b.spell]
+  event('burst',o,p.variant,b.spell)
+  if(m.type==='lotus'&&!hit)return
+  if(m.type==='lotus'){
+   s.events.at(-1).seed=true
+   hit.lotus=2;state.get(hit).seed={p,damage,id:b.spell};return
+  }
+  for(const e of s.enemies){
+   if(!targetable(e)||e!==hit&&(!m.radius||dist(o,e)>m.radius||!visible(o,e)))continue
+   const a=state.get(e),heavy=m.type==='spine'&&(e.hp<e.maxHp*.3||e.broken>0)
+   magicHit(p,e,damage*(heavy?3:1),m.poise)
+   if(m.type==='dart')p.mp=min(p.maxMp,p.mp+4)
+   if(!e.hp)continue
+   if(m.type==='curse')e.curse=8
+   if(m.type==='slow')e.slow=7
+   if(m.type==='venom'){
+    if(!e.venom)a.tock=1
+    e.venom=6;a.poison={p,power:damage*.59}
+   }
+  }
+ }
+ function advance(b){
+  const a=state.get(b),m=spells[b.spell],t=a.target
+  const d=min(a.left,dt*(m.type==='eclipse'?16:24))
+  const aim=t&&targetable(t)
+  if(aim){
+   const drift=a.spread*max(0,1-(m.range-a.left)/3)
+   a.angle=face(b,t)+drift
+  }
+  const start={...loc(b),y:a.foot},x=b.x+d*sin(a.angle),z=b.z+d*cos(a.angle),y=ground(M,x,a.foot,z)
+  // Walk bolts over the same connected decks as players. A closed gate,
+  // broken span or different storey stops the spell before it can deal damage.
+  if(abs(y-a.foot)>.75||!visible(start,{x,y,z})){
+   impact(b,start,null);return false
+  }
+  b.x=x;b.z=z;a.foot=y;a.left-=d
+  b.y=y+(aim&&t.boss>=0?1.63:1.15)
+  const o={x,y,z}
+  for(const e of s.enemies){
+   if(!targetable(e)||dist(o,e)>(e.boss>=0?1.12:.72)||!visible(o,e))continue
+   impact(b,e,e);return false
+  }
+  if(a.left<=.001){impact(b,o,null);return false}
+  return true
+ }
+ function afflictions(e){
+  const a=state.get(e)
+  if(e.lotus>0){
+   e.lotus=max(0,e.lotus-dt)
+   if(!e.lotus){
+    const {p,damage,id}=a.seed
+    event('burst',e,p.variant,id)
+    for(const q of s.enemies)if(targetable(q)&&dist(q,e)<=spells[id].radius&&visible(q,e))magicHit(p,q,damage,spells[id].poise)
+    a.seed=null
+   }
+  }
+  if(e.hp<=0)return
+  if(e.curse>0)e.curse=max(0,e.curse-dt)
+  if(e.slow>0)e.slow=max(0,e.slow-dt)
+  if(e.venom>0){
+   e.venom=max(0,e.venom-dt);a.tock-=dt
+   if(a.tock<=.0001){a.tock+=1;magicHit(a.poison.p,e,a.poison.power,0)}
+  }
+ }
+ function resurrect(q,fraction){
+  q.hp=round(q.maxHp*fraction);q.sp=q.maxSp
+  const a=state.get(q);a.inv=2.02;a.timer=0;q.action='idle'
+  event('revive',q,q.variant)
+ }
  function dead(p){
   const a=state.get(p);a.queue='';a.intent=null
-  p.hp=0;p.rear=-1;p.camp=false;p.prompt=null;p.rescue=0;act(p,'dead',1.12);event('death',p,p.variant)
+  p.hp=0;p.casting=-1;p.ward=a.mirror=0;p.canEquip=p.canRole=false;p.rear=-1;p.camp=false;p.prompt=null;p.rescue=0;act(p,'dead',1.12);event('death',p,p.variant)
   if(s.players.some(q=>q.hp>0))return
   s.wipe=3.1;S.deaths++
+  if(S.votive){
+   S.votive=false;persist()
+   event('msg',p,-1,0,['护魂钱已碎 · 血钱保留','Votive Coin spent · coins kept'])
+   return
+  }
   S.lost=S.money?{...loc(p),zone:s.zone,money:S.money}:null
   S.money=0;persist()
  }
@@ -323,13 +640,18 @@ export function create(save=null,duo=false){
   if(a.inv>0||p.action==='backstab'||p.hp<=0||s.wipe)return
   if(e&&!red&&p.action==='parry'&&a.parry>0&&abs(delta(face(p,e),p.yaw))<1.86){
    S.parries++;persist();a.inv=.43;a.parry=0
+   if(worn(p,3))heal(p,.06)
    p.sp=min(p.maxSp,p.sp+17);stagger(e,e.maxPoise*(e.boss<0?1:.61));event('parry',p,p.variant);return
   }
   a.parry=0
+  p.casting=-1
+  const reflect=e&&a.mirror>0?value*2:0
+  if(p.ward>0)value=max(1,round(value*.48))
   p.hp-=value;p.flash=1;p.camp=false;p.rescue=0;a.inv=e?.62:1.05
   event('hurt',p,p.variant,value)
   if(p.hp<=0)dead(p)
   else act(p,'hurt',.298)
+  if(reflect){a.mirror=0;event('burst',e,p.variant,10);magicHit(p,e,reflect,20)}
  }
  function tick(o,a){
   o.flash=max(0,o.flash-dt*7)
@@ -347,7 +669,9 @@ export function create(save=null,duo=false){
    p.yaw=walk?angle:(b?p.yaw+PI:p.yaw)
    act(p,'roll',.536);a.inv=.348;a.roll=.88
    event('roll',p,p.variant)
-  }else if(c==='attack'){
+  }else if(c==='attack'&&p.role){
+   chant(p,a,b)
+  }else if(c==='attack'||c==='melee'){
    const target=rearTarget(p,true)
    if(target>=0){pin(p,a,s.enemies[target]);return}
    const [,,,len,cost]=blades[p.weapon]
@@ -379,6 +703,13 @@ export function create(save=null,duo=false){
   tick(p,a)
   if(p.hp<=0)return
   a.inv-=dt;a.regen-=dt;a.parry-=dt;a.cool-=dt;a.roll-=dt;a.repeat-=dt
+  a.mpWait=max(0,a.mpWait-dt);a.mirror=max(0,a.mirror-dt);p.ward=max(0,p.ward-dt)
+  for(let j=0;j<a.cds.length;j++)if(a.cds[j]>0)a.cds[j]=max(0,a.cds[j]-dt)
+  if(p.role){
+   if(!a.mpWait&&p.mp<p.maxMp)p.mp=min(p.maxMp,p.mp+dt*((peaceful()?12:5)+(worn(p,1)?3:0)))
+   p.cd=a.cds[p.slots[p.slot]]
+   if(one&&input.cycle)cycle(p,a)
+  }
   if(one&&input.cmd){command(p,input.cmd);if(p!==s.players[p.variant])return}
   const x=clamp(finite(input.x),-1,1),z=clamp(finite(input.z),-1,1),len=hypot(x,z)
   if(a.wind&&p.sp>=min(36,p.maxSp*.32))a.wind=false
@@ -394,10 +725,10 @@ export function create(save=null,duo=false){
   }
   // Queue a counter as the roll ends, or dodge after a committed blade
   // has passed its hit frame. Neither branch cancels pre-hit commitment.
-  if(p.action==='roll'&&p.u>.78&&a.queue==='attack')a.timer=0
-  if(attacking.has(p.action)&&a.done&&p.u>.73&&a.queue==='roll'&&p.sp>=23)a.timer=0
+  if(p.action==='roll'&&p.u>.78&&(a.queue==='attack'||a.queue==='melee'))a.timer=0
+  if((attacking.has(p.action)||p.casting>=0)&&a.done&&p.u>.73&&a.queue==='roll'&&p.sp>=23)a.timer=0
   if(a.timer<=0){
-   a.victim=null
+   a.victim=null;p.casting=-1
    p.yaw=b?face(p,b):walk&&a.parry<=0&&!input.parry?angle:Number.isFinite(input.yaw)?input.yaw:p.yaw
    p.action=walk?running?'run':'walk':'idle'
    const used=a.intent&&use(p,a)
@@ -421,6 +752,8 @@ export function create(save=null,duo=false){
    stride(p,p.yaw,dt*(p.u<.67?9.76:3.43))
   }else if(p.action==='heal'){
    if(!a.done&&p.u>=.64){p.flasks--;p.hp=min(p.maxHp,p.hp+round(p.maxHp*.48));event('heal',p,p.variant);a.done=true}
+  }else if(p.action==='cast'&&p.casting>=0){
+   if(!a.done&&p.u>=.55){a.done=true;release(p,a)}
   }else if(p.action==='cast'){
    let q=s.players[1-p.variant]
    if(!q||q.hp>0||dist(p,q)>3){a.timer=0;p.rescue=0}
@@ -433,12 +766,10 @@ export function create(save=null,duo=false){
    p.rescue=0
    let q=s.players[1-p.variant]
    if(q&&q.hp<=0&&dist(p,q)<3&&p.hp>0){
-    q.hp=round(q.maxHp*.45);q.sp=q.maxSp
-    let b=state.get(q);b.inv=2.02;b.timer=0;q.action='idle'
-    event('revive',q,q.variant)
+    resurrect(q,.45)
    }
   }
-  if(a.regen<=0&&a.timer<=0)p.sp=min(p.maxSp,p.sp+dt*36)
+  if(a.regen<=0&&a.timer<=0)p.sp=min(p.maxSp,p.sp+dt*(worn(p,2)?44:36))
   if(p.hp<=0)return
   if(s.lost&&dist(p,s.lost)<2.61&&visible(p,s.lost)){
    let n=s.lost.money;S.lost=null;award(p,n);say(p,'寻回血钱','Blood coins reclaimed')
@@ -575,7 +906,7 @@ export function create(save=null,duo=false){
   if(next){
    e.yaw+=delta(face(e,next),e.yaw)*min(1,dt*10)
    if(d>max(1.56,range*.67)||next!==p){
-    e.action='walk';e.speed=big?3.51+e.phase*.44:2.96+e.variant%3*.27
+    e.action='walk';e.speed=(big?3.51+e.phase*.44:2.96+e.variant%3*.27)*(e.slow>0?.35:1)
     stride(e,face(e,next),e.speed*dt)
    }
   }
@@ -604,9 +935,11 @@ export function create(save=null,duo=false){
    player(p,inputs[i]||{},one)
    if(s!==snap||s.wipe)return
   }
+  s.enemies.forEach(afflictions)
+  if(s.bolts.length)s.bolts=s.bolts.filter(advance)
   s.enemies.forEach(enemy)
   resolve();separate()
-  for(const p of s.players)p.rear=rearTarget(p)
+  for(const p of s.players){p.rear=rearTarget(p);permissions(p)}
  }
  function step(delta,inputs=[]){
   const len=clamp(finite(delta),0,.25),n=max(1,ceil(len*65));dt=len/n

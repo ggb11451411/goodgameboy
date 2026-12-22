@@ -1,0 +1,111 @@
+/* Class portraits and the pilgrim's inventory */
+#card.origins-panel{width:min(620px,94vw);background:linear-gradient(120deg,#221919f7,#0d1116fc);padding:clamp(15px,3.6vmin,30px)}
+#card .origins,.origin-actions{display:grid;grid-template-columns:1fr 1fr;gap:clamp(9px,2vw,16px)}
+#card .origins button{--a:#f6b77c;--shade:#ab4126;--mist:#632515;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start;min-width:0;padding:0 0 14px;background:linear-gradient(180deg,#0f0f13,#080809b0);text-align:center;overflow:hidden}
+#card .origins .path1{--a:#a5ecff;--shade:#297b97;--mist:#163853}
+#card .effigy{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(155px,min(32vh,44vw),285px);background:radial-gradient(ellipse at 52% 55%,var(--shade),var(--mist) 36%,transparent 76%);mask-image:linear-gradient(#000 90%,transparent)}
+#card .effigy:before,#card .effigy:after{content:'';position:absolute;aspect-ratio:1;width:min(76%,23vh);top:48%;left:50%;transform:translate(-50%,-50%);z-index:-1;border-radius:50%;border:1px solid var(--a);opacity:.32}
+#card .effigy:after{transform:translate(-50%,-50%) scale(.9);border:3px double var(--a)}
+.effigy canvas{position:absolute;left:50%;height:100%;top:0;transform:translateX(-50%);transition:transform .25s;filter:drop-shadow(0 3px 5px #0008)}
+#card .origins button[aria-pressed=true]{border-color:var(--a);box-shadow:inset 0 0 0 3px #101115,inset 0 0 0 4px var(--mist),0 0 16px #0006}
+#card .origins button[aria-pressed=true]:after{content:'';position:absolute;top:14px;right:14px;transform:rotate(45deg);background:var(--a);width:8px;height:8px;outline:1px solid var(--a);outline-offset:2px;box-shadow:0 0 15px var(--a)}
+#card .origins button[aria-pressed=true] canvas{transform:translateX(-50%) scale(1.05)}
+#card .origins span{font:clamp(21px,4vmin,29px) var(--ser);letter-spacing:.1em;color:var(--a)}
+#card .origins small{color:#d5cabb;font-size:clamp(11px,2.6vmin,13px);padding-inline:4px}
+#card .oath{margin:14px 0;line-height:1.55;min-height:3.1em}
+#card .origin-actions button{min-height:44px;justify-content:center}
+#card.inventory{width:min(820px,94vw);padding:clamp(14px,3vmin,28px);background:radial-gradient(ellipse at 6% 0,#31251df0,transparent 50%),linear-gradient(124deg,#151517fa,#0c0f13fc);--soft:#a7907350}
+#card.inventory h2{display:none}
+#card.inventory button{justify-content:center;gap:6px;font-size:13px;letter-spacing:0;padding:7px 9px}
+#card.inventory button:enabled:hover,#card.inventory button.lit{background:linear-gradient(110deg,#71412661,#3b282477);border-color:#d7af7d;color:#ffdda7}
+.kit-summary,.kit-summary>div,.kit-tabs,.kit-end,.kit-set{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kit-summary{flex-wrap:wrap;font-size:13px;color:#d7c5ac;margin:6px 0 12px}
+.kit-summary b{font:24px var(--ser);color:#ffe4bb}
+#card.inventory .kit-summary button{font-size:12px;min-height:31px;padding:4px 8px}
+.kit-tabs{border-bottom:1px solid var(--soft);margin-bottom:11px;gap:4px}
+#card.inventory .kit-tabs button{flex:1;background:none;white-space:nowrap;border:0;border-bottom:2px solid transparent;color:#c0ac95}
+#card.inventory .kit-tabs button.lit{border-color:#d6ae81;background:linear-gradient(0deg,#cb9f6933,transparent);color:#ffdfa8}
+.kit-slots,.kit-items,.kit-grid,.journal{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kit-slots.two,.journal{grid-template-columns:repeat(2,minmax(0,1fr))}
+#card.inventory .kit-slots button{min-height:52px;overflow-wrap:anywhere;border-style:solid;opacity:1;padding:5px;line-height:1.25}
+#card.inventory .kit-slots button:disabled{color:#a29885;border-style:dashed}
+#card.inventory .kit-slots button.current:after{content:'';position:absolute;bottom:-1px;width:50%;height:2px;background:#92dff6;box-shadow:0 0 9px #92dff6}
+.kit-items{margin:12px 0;grid-template-columns:1.2fr 1fr;gap:14px}
+.kit-detail{grid-column:2;grid-row:1;align-self:start;background:#09090c69;border:1px solid var(--soft);padding:15px;overflow-wrap:anywhere}
+.kit-detail small,.kit-end small{font-size:12px;color:#c8b79e}
+.kit-detail h3{font:23px var(--ser);margin:7px 0;display:flex;align-items:center;gap:9px}
+.rune{width:27px;height:27px;flex:none;filter:drop-shadow(0 0 4px #bbf3ff30)}
+.kit-detail .rune{height:39px;width:39px}
+.kit-cost{font:13px var(--ui);color:#a6dce9}
+#card .kit-detail p{line-height:1.55;margin:9px 0 12px}
+#card .kit-set button{flex:1;flex-wrap:wrap;min-height:43px}
+#card .kit-set small{font-size:11px}
+.kit-grid{grid-column:1;grid-row:1;align-content:start;overflow:auto;max-height:min(37vh,345px);touch-action:pan-y;scrollbar-color:#82694d #0f0f10;padding:2px}
+#card .kit-grid button{display:flex;flex-direction:column;min-height:71px;justify-content:center;text-align:center;background:radial-gradient(ellipse at top,#24242a80,#0d0e12);line-height:1.2;overflow-wrap:anywhere;font-size:12px}
+.kit-grid i{color:#e9bf86;position:absolute;right:4px;top:2px;font-size:9px}
+.kit-end{padding-top:9px;border-top:1px solid var(--soft)}
+.kit-end button{min-width:75px}
+.journal>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--soft);padding:9px;color:#c8b79e;font-size:13px}
+.journal b{font-weight:450;color:#ffe3b2}
+@media(max-width:650px){
+ #card.inventory h4{font-size:10px;letter-spacing:.14em}
+ #card.inventory .kit-summary{font-size:11px;justify-content:flex-start;gap:5px 12px}
+ .kit-summary>div{width:100%;justify-content:space-between}
+ #card.inventory .kit-tabs button{font-size:12px;padding-inline:1px}
+ #card.inventory .kit-slots button{flex-direction:column;gap:2px;font-size:11px;text-align:center;min-height:62px}
+ .kit-slots small{position:absolute;left:5px;top:4px;font-size:10px}
+ .kit-items,.journal{grid-template-columns:1fr;gap:8px}
+ .kit-detail{grid-area:auto;padding:10px 12px}
+ .kit-detail h3{font-size:19px;margin:3px 0}
+ .kit-detail .rune{width:29px;height:29px}
+ #card .kit-detail p{font-size:13px;margin:7px 0}
+ .kit-grid{grid-area:auto;max-height:23vh}
+ .kit-end{position:sticky;bottom:-14px;background:#101011fa;padding-block:8px}
+ .journal>div{padding:6px}
+ #card .origin-actions button{padding:7px;gap:6px;font-size:14px}
+}
+@media(max-height:560px) and (min-width:530px){
+ #card.origins-panel{width:min(640px,92vw);padding:12px 18px}
+ #card.origins-panel h4{display:none}
+ #card.origins-panel h2{font-size:18px;margin:0 0 7px}
+ #card .origins button{padding:0 10px 0 40%;justify-content:center;height:40vh}
+ #card .effigy{height:100%;width:47%;position:absolute;left:0;top:0;mask-image:linear-gradient(90deg,#000 80%,transparent)}
+ #card .oath{font-size:12px;margin:7px 0}
+ #card .origin-actions button{min-height:37px}
+ #card.inventory h4{display:none}
+ #card.inventory{padding:10px 15px}
+ .kit-summary{margin:0 0 5px}
+ #card .kit-tabs button{min-height:32px}
+ .kit-tabs{margin-bottom:6px}
+ .kit-items{margin:6px 0}
+ .kit-detail{padding:8px 10px}
+ .kit-detail h3{font-size:18px;margin:2px}
+ .kit-detail .rune{width:26px;height:26px}
+ #card .kit-detail p{font-size:12px;margin:6px 0}
+ .kit-end{position:sticky;bottom:-10px;background:#101011fa;padding:5px 0}
+}
+.kit-pack>div{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding-block:12px;border-bottom:1px solid var(--soft)}
+.kit-pack>div:last-child{border:0}
+#card .kit-pack p{margin:4px 0;line-height:1.45;font-size:13px}
+#card .kit-pack button{min-width:60px}
+#card.inventory .kit-end{position:static;background:transparent}
+@media(max-width:380px){
+ #card.inventory .kit-tabs button{font-size:11px}
+ .kit-tabs{gap:0}
+}
+@media(max-height:560px) and (min-width:530px){
+ #card.inventory .kit-set button{min-height:34px;padding:4px}
+ #card.inventory .kit-slots button{min-height:41px}
+ .kit-pack>div{padding-block:7px}
+ .kit-items{margin:5px 0;gap:6px}
+ #card .kit-detail h3{font-size:17px}
+ .kit-end{padding-block:5px}
+}
+@media(max-height:560px) and (min-width:651px){
+ #card.inventory .kit-tabs button{min-height:30px;padding-block:3px}
+ #card.inventory .kit-set button{min-height:30px;padding-block:4px}
+ #card.inventory .kit-detail{padding:6px 9px}
+ .kit-detail small{font-size:11px}
+ #card.inventory .kit-end button{min-height:30px;padding-block:3px}
+ .kit-end{padding-bottom:0}
+}
