@@ -16,16 +16,20 @@ export function view(g,cfg){
  else if(!renderer)renderer=new T.WebGLRenderer({canvas,context:gl,antialias:true})
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.07,420),weather=realm(scene,S.zone,M)
  const urns=reliquaries(scene,S.zone,M),mechanisms=fixtures(scene,g)
- let w,h,scale,shoulder=0,tilt=.186,yaw=p.yaw,shake=0,flash=0,hurt=0,clock=0,lag=0,heat=[],fly=[],adaptive=1,frame=0
+ let w,h,scale,shoulder=0,tilt=.186,yaw=p.yaw,shake=0,flash=0,hurt=0,clock=0,heat=[],fly=[],lastQuality=-1
+ const budget=window.GGBFrameBudget()
  const v={soft:!gl,look:(x,y)=>{yaw+=x;tilt=clamp(tilt+y,.05,.71)},get yaw(){return yaw}}
  v.resize=()=>{
-   w=innerWidth;h=innerHeight;scale=Math.min(devicePixelRatio,1.75)
+   if(lastQuality!==cfg.quality){lastQuality=cfg.quality;budget.reset()}
+   const adaptive=budget.scale
+   w=innerWidth;h=innerHeight;scale=Math.min(devicePixelRatio,1.75)*Math.max(.66,adaptive)
    overlay.width=w*scale;overlay.height=h*scale;ctx.setTransform(scale,0,0,scale,0,0)
    if(gl){
      renderer.shadowMap.enabled=cfg.quality>0&&adaptive>.72
      renderer.shadowMap.type=T.PCFShadowMap
    }
    if(gl)renderer.setPixelRatio(Math.min(devicePixelRatio,cfg.quality===0?1:cfg.quality===1?1.4:2,Math.sqrt((cfg.quality===0?8e5:cfg.quality===1?18e5:38e5)/w/h))*adaptive)
+   if(!gl)renderer.limit=Math.max(155000,291000*adaptive*adaptive)
    renderer.setSize(w,h);cam.aspect=w/h;cam.fov=w/h<.87?69:57;cam.updateProjectionMatrix()
  }
  v.resize()
@@ -92,7 +96,7 @@ export function view(g,cfg){
    const seal=add(new T.TorusGeometry(.8,.048,6,32),0xffbf66,0,2.08,0,group)
    return {o,bar,seal,q,end}
  }))
- const vector=new T.Vector3()
+ const vector=new T.Vector3(),normal=new T.Vector3()
  function project(o,y=0){
    vector.set(o.x,y+(o.base??(o.layer!=null?o.y:0)),o.z).project(cam)
    if(vector.z>1||vector.z< -1)return null
@@ -148,13 +152,13 @@ export function view(g,cfg){
      if(!pt)continue
      const r=Math.min(135,h/(1.17*d)),u=clock+o.z
      const [x,y]=pt
-     if(x< -r||x>w+r)continue
+     if(x< -r||x>w+r||y< -2*r||y>h+2*r)continue
      ctx.save();ctx.globalCompositeOperation='lighter'
      glow(pt,r*1.75,'#ff5b15',.49+.04*sin(u*12));glow(pt,r*.84,'#ff8720',.72)
      if(o.hearth){ctx.save();ctx.translate(x,y);ctx.scale(1.7,.83);glow([0,0],r*.86,'#ff7016',.94);glow([0,0],r*.63,'#ffb937',.98);ctx.restore()}
      glow([x,y-r*.12],r*.38,'#ffbe4f')
      ctx.translate(x,y);ctx.scale(r,r)
-     for(let i=0;i<(o.hearth?17:6);i++){
+     for(let i=0;i<(budget.level>=2?(o.hearth?10:4):(o.hearth?17:6));i++){
        const a=u*9+i*11,b=(o.hearth?.48:.074)*sin(i*3.84),height=(1-Math.abs(b))*(.38+.14*cos(a)+.12*sin(a*1.26))
        const hot=ctx.createLinearGradient(0,.115,0,-height)
        hot.addColorStop(0,'#ffca4acd');hot.addColorStop(.39,'#ff8c23a0');hot.addColorStop(1,'#ff531000')
@@ -171,11 +175,12 @@ export function view(g,cfg){
      ctx.restore()
    }
  }
- function effects(dt){
+ function effects(dt,rear){
    ctx.clearRect(0,0,w,h);firelight()
-   for(const {o,type,group,col,y} of props)if(group.visible&&Math.abs(o.y-p.y)<2.9&&g.clearPath(p,o)){
-     const d=dist(p,o),pt=project(o,y)
-     if(!pt)continue
+   for(const {o,type,group,col,y} of props)if(group.visible&&Math.abs(o.y-p.y)<2.9){
+     const pt=project(o,y)
+     if(!pt||!g.clearPath(p,o))continue
+     const d=dist(p,o)
      glow(pt,clamp(h*1.3/(d+4),12,105),col,.79)
      for(let n=0;n<9;n++){
        const t=(clock*.6+n*.15)%1
@@ -194,10 +199,10 @@ export function view(g,cfg){
    }
    if(!g.boss&&b.stage===S.stage&&!b.active&&dist(b,p)<15&&g.clearPath(p,b))label(project(b,2.72),b.lit?ggbT('余音已歇'):ggbT('失落钟堂'),'#efcc89')
    for(const o of M.fixtures)if(o.kind==='sun'&&!o.done&&dist(o,p)<4&&g.clearPath(p,o))label(project(o,2.68),ggbT('金像 · 斩击'),'#ffd785')
-   const rear=g.backTarget()
    for(const {e,r} of actors){
-     if(!e.kind||e.hp<=0||Math.abs(e.y-p.y)>3.1||dist(e,p)>19||!g.clearPath(p,e)||g.boss&&e!==g.boss)continue
+     if(!e.kind||e.hp<=0||Math.abs(e.y-p.y)>3.1||dist(e,p)>19||g.boss&&e!==g.boss)continue
      const pt=project(e,r*2.4),aim=project(e,1.12*r)
+     if((!pt&&!(g.lock===e&&aim))||!g.clearPath(p,e))continue
      if(g.lock===e&&aim){
        ctx.beginPath();ctx.arc(...aim,5,0,TAU);ctx.fillStyle='#fff3d9';ctx.strokeStyle='#443422';ctx.lineWidth=1.5;ctx.fill();ctx.stroke()
      }
@@ -237,16 +242,12 @@ export function view(g,cfg){
    if(flash>.002){ctx.fillStyle='rgba(255,225,140,'+flash+')';ctx.fillRect(0,0,w,h)}
    flash*=Math.exp(-dt*11);hurt=Math.max(0,hurt-dt)
  }
- v.draw=dt=>{
+ v.draw=(dt,rear=g.backTarget())=>{
    clock+=dt;shake*=Math.exp(-dt*14)
-   if(!gl&&++frame===55&&clock>2.9){renderer.limit=183000;v.resize()}
-   if(gl&&cfg.quality===1&&++frame>45&&frame<360){
-     lag+=dt>.03?1:-.25;lag=Math.max(0,lag)
-     if(lag>40&&adaptive>.69){adaptive*=.82;lag=0;v.resize()}
-   }
+   if((!gl||cfg.quality===1)&&budget.sample(dt))v.resize()
    const target=g.lock
    if(target)yaw+=diff(angle(p,target),yaw)*(1-Math.exp(-dt*9))
-   const critical=p.action==='backstab'||p.action==='execute',rear=g.backTarget()
+   const critical=p.action==='backstab'||p.action==='execute'
    const focus=critical?p.target:rear||target
    // Slide the camera to the sword side so the helmet cannot hide a close victim.
    const close=critical?1:focus?clamp((4.8-dist(p,focus))*.36,0,.77):0
@@ -292,14 +293,14 @@ export function view(g,cfg){
      const f=e.move&&e.wind&&['cast','attack','heavy'].includes(e.action)?(e.time<e.wind?.5*e.time/e.wind:.5+.5*(e.time-e.wind)/(e.dur-e.wind)):e.time/e.dur
      root.position.set(e.x,e.y-(e.hp<=0?Math.max(0,f-.77)*2:0),e.z);root.rotation.y=-e.yaw
      const ramp=M.stairs.find(s=>e.y>s.y+.01&&e.y<s.y+5.99&&Math.abs((e.x-s.x)*s.dz-(e.z-s.z)*s.dx)<s.w/2)
-     shade.quaternion.setFromUnitVectors(vector.set(0,0,1),ramp?new T.Vector3(-6*ramp.dx,ramp.len,-6*ramp.dz).normalize():new T.Vector3(0,1,0))
+     shade.quaternion.setFromUnitVectors(vector.set(0,0,1),ramp?normal.set(-6*ramp.dx,ramp.len,-6*ramp.dz).normalize():normal.set(0,1,0))
      shade.position.set(e.x,e.y+(ramp?.084:.022),e.z);pose(g.t,e.action==='broken'?'hit':e.action,e.action==='broken'?.53:f,e.action==='run'||e.action==='sprint'?e.speed:0,e.variant,e.strafe||0,e.move)
      e.flare=Math.max(0,(e.flare||0)-dt)
      const evade=e===p&&p.action==='dodge'&&p.inv>0
      body.material.emissive.setHex(e.flare?0xff8138:evade?0x406075:e.phase?0x421006:0)
      body.material.emissiveIntensity=e.flare?e.flare*4:evade?.21+.55*sin(Math.PI*p.time/.4):.65
    }
-   renderer.render(scene,cam);effects(dt)
+   renderer.render(scene,cam);effects(dt,rear)
  }
  v.dispose=()=>{
    scene.traverse(o=>{o.shadow?.dispose();o.geometry?.dispose();o.skeleton?.dispose();if(o.material){o.material.uniforms?.n?.value?.dispose();o.material.map?.dispose();o.material.normalMap?.dispose();o.material.dispose()}})

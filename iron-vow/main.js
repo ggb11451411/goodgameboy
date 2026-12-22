@@ -3,7 +3,7 @@ import {heroes} from './roster.js'
 import {enter} from './link.js'
 import {Challenger,Referee,mirror} from './versus.js'
 let room=null,remote=null,hostGame=null,visitor=null,series=0,locked=false,joining=0,bot=-1
-import {build,render,resolution,clang,adjust} from './stage.js'
+import {build,render,resolution,clang,adjust} from './stage.js?perf=1'
 import {Duel,parryWindow,fakeWindow,cueTime,canRush,dodgeCost,rushCost} from './duel.js'
 import {Practice,lessons} from './practice.js'
 import {unlock,volume,sound,suspend,score} from './sound.js'
@@ -419,7 +419,7 @@ function atmosphere(dt){
  }
  ctx.globalAlpha=1
 }
-let last=performance.now(),acc=0,bench=0,samples=0
+let last=performance.now(),acc=0
 const tick=1/120
 // Keep the duel clock moving if a visible embedded browser delays animation callbacks.
 // There is only ever one animation callback and one cancellable timer outstanding.
@@ -479,10 +479,7 @@ function frame(now){
    if(playing())markers(pos)
  }
  atmosphere(dt)
- if(mode!=='home'){
-   bench+=performance.now()-now;samples++
-   if(samples>=36){adjust(bench/samples);samples=bench=0}
- }
+ if(mode==='arena'&&!panel)adjust(dt)
 }
 requestAnimationFrame(animateFrame)
 

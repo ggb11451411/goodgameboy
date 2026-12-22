@@ -1,6 +1,6 @@
 // Keep the couriers' original knight meshes, lit stonework and 3D renderer.
-import {Painter,build,PI,tau,cos,sin,mult,mix} from '../engine.js'
-import {Air} from '../atmosphere.js'
+import {Painter,build,PI,tau,cos,sin,mult,mix} from '../engine.js?perf=1'
+import {Air} from '../atmosphere.js?perf=1'
 import {gate,gates} from './flight.js'
 import {plane,eclipse,spark,distant,character,themes,terrain,circle,pad,stamp,propeller,lightning} from '../models.js'
 import {lang,clamp,floorAt} from './campaign.js'
@@ -77,7 +77,7 @@ function pin(R,key,x,y,z,show=true,txt=''){
 }
 export class Scene{
  constructor(){
-   this.R=new Painter(el('play'));this.air=new Air(this.R);this.frame=0
+   this.budget=window.GGBFrameBudget();this.R=new Painter(el('play'));this.air=new Air(this.R);this.frame=0
    this.isles=[];this.mist=[];this.ping=[-10,-10]
  }
  init(g){
@@ -201,6 +201,8 @@ export class Scene{
  }
  draw(g,role,dt){
    if(g.map!==this.map)this.init(g)
+   // Both the platform and flight passes use the same responsive buffer.
+   if(window.ggbIsPlaying?.()&&this.budget.sample(dt))this.R.renderScale=this.budget.scale
    if(g.state.flight)return this.flight(g,dt)
    el('aim').hidden=true
    const {R,air}=this,{players:ps,map,state:s,t}=g,[p,q]=ps,seg=current(g),th=map.theme
@@ -303,10 +305,5 @@ export class Scene{
      R.draw(spark[a.color],a.x,a.y,a.z,t*4,Math.min(.108,a.life*.38))
    }
    R.end();air.render()
-   if(this.frame%60===0&&this.frame>0){
-     if(this.ms>34)R.quality=Math.max(.38,R.quality*.83)
-     if(this.ms<19)R.quality=Math.min(1,R.quality+.078)
-   }
-   this.ms=(this.ms||17)*.94+dt*60
  }
 }

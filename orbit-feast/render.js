@@ -33,8 +33,9 @@ const extraForms=[
 ]
 const pools=[],tmp=new T.Object3D(),mat=new T.Matrix4(),root=new T.Object3D(),ink=new T.Color(),proj=new T.Vector3(),origin=new T.Vector3()
 let W=390,H=844,D=1,zoom=65,anim=0,fieldHeight=60,viewCos=.8,viewYaw=.485
+const cityBudget=window.GGBFrameBudget()
 function sizeScene(){
- W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio,Math.sqrt(1840000/(W*H)))
+ W=innerWidth;H=innerHeight;D=Math.min(2,devicePixelRatio,Math.sqrt(1840000/(W*H)))*cityBudget.scale
  renderer.setSize(Math.round(W*D),Math.round(H*D),false)
 }
 function batch(i){
@@ -1192,11 +1193,19 @@ function model(o,fall){
  }
  const shrink=1-t**4,tilt=fall?fall.pitch*settle:o.hit*.28
  if(!fall&&(ratio<(glCtx?.0025:.003)||Math.abs(x-focusX)>fieldHeight*(1+W/H)+o.s||Math.abs(y-focusY)>fieldHeight*(1+W/H)+o.s))return
+ // Exact orthographic bounds on the ground plane before touching Three.
+ // Falling objects still use their full 3D trajectory.
+ let margin=ratio*3+.04
+ if(!fall){
+  const dx=x-focusX,dy=y-focusY,pad=fieldHeight*(margin+.001)*.5
+  if(Math.abs(dx*viewCosYaw-dy*viewSinYaw)>fieldHeight*.5*W/H+pad||
+     Math.abs((dx*viewSinYaw+dy*viewCosYaw)*viewCos)>fieldHeight*.5+pad)return
+ }
  let z=fall?fall.z:0
  proj.set(x,z,y).project(camera)
- let margin=ratio*3+.04
  if(proj.z>1||proj.z< -1||Math.abs(proj.x)>1+margin*H/W||Math.abs(proj.y)>1+margin)return
  let h=Math.max(.022,.00013*zoom),lod=ratio>(glCtx?.012:.031)?0:ratio>(glCtx?.008:.016)?1:2
+ if(!fall&&cityBudget.level>=2&&ratio<.018)lod=Math.min(2,lod+1)
  let turn=o.angle+(fall?fall.turn*settle:0)
  at(x,z+h,y,shrink*o.s,turn,fall?0:tilt)
  if(fall){
@@ -1246,7 +1255,7 @@ function scene(dt){
  camera.lookAt(origin);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  pools.forEach(m=>m.count=0);shadePool.count=0
  for(const m of visibleHomes)m.visible=m.shade.visible=false
- visibleHomes=[]
+ visibleHomes.length=0
  for(const m of wells)m.visible=false
  wellCount=0
  surfaceAround(focusX,focusY,aspect,lobby)

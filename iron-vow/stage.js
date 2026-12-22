@@ -5,6 +5,7 @@ const {min,max,cos,sin,abs,PI,atan2,hypot,random}=Math
 const world=document.getElementById('world'),c=world.getContext('2d',{alpha:false})
 const cam=new PerspectiveCamera(42,1,.03,60)
 let width,height,aspect,engine,prev=null,angle=0,fx=[],arcs=[],quality=1,autoHeight=840
+const budget=window.GGBFrameBudget()
 const mapCanvas=document.createElement('canvas'),pano=new Image()
 pano.onload=()=>{
  let {width:w,height:h}=pano
@@ -17,18 +18,18 @@ export function build(){
  if(engine)return
  engine=createEngine()
 
- autoHeight=engine.accelerated?1050:800
+ autoHeight=engine.accelerated?1080:900
 }
-export function resolution(q){quality=q;prev=null}
-export function adjust(ms){
- if(quality!==1)return
- if(ms>28&&autoHeight>456)autoHeight=Math.max(456,Math.floor(autoHeight*.85))
- else if(ms<12&&autoHeight<min(innerHeight*devicePixelRatio,engine.accelerated?1080:900))autoHeight+=40
+export function resolution(q){quality=q;budget.reset();prev=null}
+export function adjust(dt){
+ if(quality===1)budget.sample(dt)
 }
 function size(){
  aspect=innerWidth/innerHeight
  const target=quality===0?570:quality===1?autoHeight:1280
- height=Math.round(min(innerHeight*min(devicePixelRatio,2),target,target*1.98/aspect));width=Math.round(height*aspect)
+ // Scale the actual viewport, not just a cap that small screens never reach.
+ const full=min(innerHeight*min(devicePixelRatio,2),target,target*1.98/aspect)
+ height=Math.round(full*budget.scale);width=Math.round(height*aspect)
  if(world.width!==width||world.height!==height){
    world.width=engine.canvas.width=width;world.height=engine.canvas.height=height
  }
@@ -45,7 +46,7 @@ function ellipse(x,y,w,h,tone){
  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
 }
 const soil=new Image(),plane=document.createElement('canvas'),dirt=plane.getContext('2d')
-let earth,patch
+let earth,patch,groundPixels
 soil.onload=()=>{
  const tmp=document.createElement('canvas');tmp.width=tmp.height=1024
  const tx=tmp.getContext('2d');tx.drawImage(soil,0,0,1024,1024)
@@ -55,12 +56,13 @@ soil.src='soil.webp'
 function ground(anchor,F){
  if(!earth)return
  const M=cam.matrixWorld.elements,e=cam.projectionMatrix.elements
- let W=Math.min(width,1024),scale=W/width,top=Math.floor(anchor*scale),H=Math.floor(height*scale)-top
+ let W=Math.min(width,Math.round(1024*budget.scale)),scale=W/width,top=Math.floor(anchor*scale),H=Math.floor(height*scale)-top
  if(H<1)return
- if(plane.width!==W||plane.height!==H||!patch){plane.width=W;plane.height=H;patch=dirt.createImageData(W,H)}
- const out=new Uint32Array(patch.data.buffer)
+ if(plane.width!==W||plane.height!==H||!patch){plane.width=W;plane.height=H;patch=dirt.createImageData(W,H);groundPixels=new Uint32Array(patch.data.buffer)}
+ const out=groundPixels
+ const ox=(1-e[8])*width*.5/F
  for(let y=0;y<H;y++){
-   let v=(height*(1+e[9])*.5-(y+top)/scale)/F,ox=(1-e[8])*width*.5/F
+   let v=(height*(1+e[9])*.5-(y+top)/scale)/F
    let z=cam.position.y/(M[9]-M[5]*v),s=z*176
    let X=cam.position.x*176+(v*M[4]-M[8]-ox*M[0])*s,Z=cam.position.z*176+(v*M[6]-M[10]-ox*M[2])*s
    let dx=M[0]*s/(F*scale),dz=M[2]*s/(F*scale)

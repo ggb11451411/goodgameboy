@@ -2,7 +2,7 @@ import {pilots,gates} from './flight.js'
 import {spawn,start,advance,current,limit,gap,die,fixed} from './oath.js'
 import {clamp,lang as L,region,title,letter,enemy,rival,book} from './campaign.js'
 import {Pair} from './linkplay.js'
-import {Scene} from './scene.js'
+import {Scene} from './scene.js?perf=1'
 import {enter} from './room.js'
 import {objective,how,roleName} from './guide.js'
 const $=k=>document.getElementById(k)

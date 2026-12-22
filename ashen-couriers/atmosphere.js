@@ -15,7 +15,7 @@ export class Air{
  begin(level,t){
   const {W,H}=this.R;
   this.lights.length=0;this.t=t;this.level=level;
-  const dpr=Math.min(1.36,window.devicePixelRatio||1,Math.sqrt(1450000/(W*H)));
+  const dpr=Math.min(1.36,window.devicePixelRatio||1,Math.sqrt(1450000/(W*H)))*Math.max(.76,this.R.renderScale??1);
   if(this.canvas.width!==Math.round(W*dpr)||this.canvas.height!==Math.round(H*dpr)){
    this.canvas.width=Math.round(W*dpr);this.canvas.height=Math.round(H*dpr);
   }
@@ -84,7 +84,7 @@ export class Air{
     }
    }
   }
-  for(let i=0;i<this.cinders.length;i++){
+  for(let i=0,count=this.cinders.length*(R.renderScale??1);i<count;i++){
    const [u,v,j,b,h]=this.cinders[i],k=(.55+b)*Math.min(1.8,W/1150+.15);
    const x=((u+.011*t*(.5+h)+.012*cos(t*.93+j*7))%1)*W,y=(1-((v+t*.041*(.47+b))%1))*H;
    if(level===4&&i%4){

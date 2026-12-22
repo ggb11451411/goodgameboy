@@ -128,12 +128,12 @@ class Painter{
     this.tex=tex;
    }
   }).catch(()=>{});
-  this.buf=new Float32Array(8*90000);this.ind=new Uint32Array(340000);this.quality=1;
+  this.buf=new Float32Array(8*90000);this.ind=new Uint32Array(340000);this.quality=1;this.renderScale=1;
  }
  resize(){
   let oldW=this.W,oldH=this.H;
   this.W=Math.max(1,this.el.clientWidth);this.H=Math.max(1,this.el.clientHeight);
-  const scale=Math.min(devicePixelRatio||1,2,Math.sqrt((this.gl?2560000:790000)*this.quality/(this.W*this.H)));
+  const scale=Math.min(devicePixelRatio||1,2,Math.sqrt((this.gl?2560000:790000)*this.quality/(this.W*this.H)))*this.renderScale;
   const w=Math.round(this.W*scale),h=Math.round(this.H*scale);
   if(w===this.w&&h===this.h&&this.W===oldW&&this.H===oldH)return;
   this.w=this.el.width=w;this.h=this.el.height=h;
@@ -151,7 +151,18 @@ class Painter{
  }
  draw(mesh,x=0,y=0,z=0,rot=0,s=1,pitch=0,roll=0,haze=0){
   let {v,i}=mesh,{x:cx,y:cy,z:cz,d}=this.cam;
-  let m=axes(rot,pitch,roll,s),{w,h,f,S,C}=this;
+  const {w,h,f,S,C}=this;
+  if(v.length>=240){
+   if(mesh.boundRadius===undefined){
+    let max2=0;
+    for(let j=0;j<v.length;j+=6)max2=Math.max(max2,v[j]**2+v[j+1]**2+v[j+2]**2);
+    mesh.boundRadius=Math.sqrt(max2)+.001;
+   }
+   const radius=mesh.boundRadius*Math.abs(s),dy=y-cy,dz=z-cz;
+   const far=Math.max(.05,d-dy*S-dz*C+radius);
+   if(Math.abs(x-cx)>radius+w*.5*far/f||Math.abs(dy*C-dz*S)>radius+h*.5*far/f)return;
+  }
+  const m=axes(rot,pitch,roll,s);
   let a=this.vc,n=a/8,b=this.ic;const bytes=8*v.length/6;
   if(a+bytes>this.buf.length){let arr=new Float32Array((a+bytes)*2);arr.set(this.buf);this.buf=arr}
   if(b+i.length>this.ind.length){let arr=new Uint32Array((b+i.length)*2);arr.set(this.ind);this.ind=arr}

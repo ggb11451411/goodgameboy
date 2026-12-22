@@ -3,9 +3,9 @@ import {armory} from './armory.js?v=flask1'
 import {create} from './sim.js?v=flask1'
 import {titles,level} from './levels.js'
 import {controls} from './controls.js?v=flask1'
-import {viewport} from './view.js?v=flask1'
+import {viewport} from './view.js?v=flask1&perf=1'
 import {sound} from './sound.js?v=flask1'
-import {interface2D,mapDraw} from './hud.js?v=flask1'
+import {interface2D,mapDraw} from './hud.js?v=flask1&perf=1'
 import {remembered,connect} from './net.js?v=flask1'
 import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
@@ -538,7 +538,7 @@ function tick(now){
   // Keep the connection and HUD responsive while choosing a kit. If a
   // fight starts, resume drawing immediately even behind the open menu.
   const loadout=mode==='origin'||mode==='bag'||mode==='camp'
-  if(resize||!net||(!frozen&&(!loadout||!s.players[id].canEquip)))view.draw(M,s,id,aim,dt,raw)
+  if(resize||!net||(!frozen&&(!loadout||!s.players[id].canEquip)))view.draw(M,s,id,aim,dt,frozen?0:raw)
   hud.draw(M,s,id,aim,view,net,dt)
  }
 }

@@ -3,9 +3,9 @@ import {ledger,trophy} from './trophies.js?v=vow9'
 import {atlas as drawAtlas} from './atlas.js?v=vow9'
 const ggbT = globalThis.GGB?.t ?? (text => text);
 import {init,fresh,lands,weapons,rings,names,angle,diff,dist,clamp,unblock} from './world.js?v=hearth10'
-import {view} from './view.js?v=hearth10'
+import {view} from './view.js?v=hearth10&perf=1'
 import {score,sound,sfx,suspendAudio} from './sound.js?v=vow9'
-const $=id=>document.getElementById(id),show=(id,v=true)=>$(id).hidden=!v,txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
+const $=id=>document.getElementById(id),show=(id,v=true)=>{const el=$(id);if(el.hidden!==!v)el.hidden=!v},txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches
 let volatile=false
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
@@ -161,9 +161,9 @@ function onEvent(type,d){
  if(type==='loot')modal(ggbT('遗物 · ')+rings[d][0],'<p>'+rings[d][1]+'</p><p class="desc">'+(S.equipped.includes(d)?ggbT('已自动装备'):ggbT('可在暂停菜单的「兵器与遗物」中切换'))+'</p>',[[ggbT('收下'),close,'primary']],close)
  if(type==='lore')modal(ggbT('碑文'),'<p>'+(g.rumour()||lands[S.zone][2])+ggbT('</p><p class="desc">获得 ')+(125+S.zone*40)+ggbT(' 余烬</p>'),[[ggbT('离开'),close]],close)
 }
-function updateHUD(){
+function updateHUD(rear){
  const {p,boss:b,interact:o}=g
- const backstab=!!g.backTarget(),running=p.action==='sprint'
+ const backstab=!!rear,running=p.action==='sprint'
  const caption=backstab?'背刺':p.rollUntil>g.t?'滚攻':running?'跑攻':'斩击'
  txt('attackText',ggbT(caption));mainButton.classList.toggle('ready',backstab)
  txt('rollText',ggbT(running?'疾跑':'翻滚'))
@@ -360,7 +360,7 @@ function loop(now){
  if(S.zone===0&&!g.emerged&&g.p.z<-7&&S.anchor.z>0){g.emerged=true;banner(lands[0][0],lands[0][1],1.88)}
  const sprint=g.p.action==='sprint'
  if((sprint||g.p.action==='run')&&g.t-lastStep>(sprint?.192:.277)){sfx(sprint?'sprint':'step',S.weapon);lastStep=g.t}
- score(g.boss?.kind||0,S.zone,g.p);updateHUD();V.draw(dt)
+ score(g.boss?.kind||0,S.zone,g.p);const rear=g.backTarget();updateHUD(rear);V.draw(dt,rear)
  if(g.down&&(deadTime-=dt)<=0)modal(ggbT('身殒'),'<p class="desc">'+(S.lost?S.lost.xp+ggbT(' 余烬遗落在死亡地点'):ggbT('重整旗鼓，再向前一步'))+'</p>',[[ggbT('在余火重生'),start,'primary'],[ggbT('返回标题'),home]])
  if(g.t-saving>22){save();saving=g.t}
 }

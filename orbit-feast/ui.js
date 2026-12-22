@@ -227,6 +227,22 @@ function controls(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()})
  window.onblur=interrupt
 }
+// Cache the fixed road paths by city. Dynamic players and bounds stay live.
+let radarCity,roadTiles
+function roadsForRadar(){
+ if(radarCity===GEO)return roadTiles
+ const tiles=new Map()
+ for(const road of GEO.roads){
+  if(road.type==='footway'||!road.p.length)continue
+  const [[x,y]]=road.p,key=Math.floor(x/64)+','+Math.floor(y/64)
+  if(!tiles.has(key))tiles.set(key,{path:new Path2D(),x:Math.floor(x/64)*64+32,y:Math.floor(y/64)*64+32})
+  const tile=tiles.get(key)
+  tile.path.moveTo(x,y)
+  for(const [px,py] of road.p)tile.path.lineTo(px,py)
+ }
+ radarCity=GEO;roadTiles=Array.from(tiles.values())
+ return roadTiles
+}
 function minimap(){
  let ctx=radar
  ctx.clearRect(0,0,210,210)
@@ -234,16 +250,13 @@ function minimap(){
  let range=Math.min(span*1.3,95+player.d*3.4),s=100/range
  ctx.rotate(.485)
  if(range<3500){
- ctx.strokeStyle='#ffffff48';ctx.lineWidth=2
- ctx.beginPath()
- for(let r of GEO.roads){
- if(r.type==='footway')continue
- let [[x,y]]=r.p
- if(Math.abs(x-player.x)>range+140||Math.abs(y-player.y)>range+140)continue
- ctx.moveTo((x-player.x)*s,(y-player.y)*s)
- for(let p of r.p)ctx.lineTo((p[0]-player.x)*s,(p[1]-player.y)*s)
+ ctx.save();ctx.scale(s,s);ctx.translate(-player.x,-player.y)
+ ctx.strokeStyle='#ffffff48';ctx.lineWidth=2/s
+ const roads=new Path2D()
+ for(const tile of roadsForRadar()){
+  if(Math.abs(tile.x-player.x)<=range+172&&Math.abs(tile.y-player.y)<=range+172)roads.addPath(tile.path)
  }
- ctx.stroke()
+ ctx.stroke(roads);ctx.restore()
  }
  ctx.strokeStyle='#ffffff2e';ctx.lineWidth=2
  for(let r of [45,92]){ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke()}
@@ -256,34 +269,40 @@ function minimap(){
  ctx.restore()
 }
 let previousRows=''
+const pointerFine=matchMedia('(pointer:fine)')
+function hudText(id,value){
+ const el=$(id)
+ if(el.textContent!==value)el.textContent=value
+}
 function paintHUD(nowUI=performance.now()){
  let sec=Math.max(0,Math.ceil(seconds-clock)),board=ranking()
- $('time').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
+ hudText('time',String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'))
  $('timerPanel').classList.toggle('rush',sec<=15)
  $('timeRatio').style.transform='scaleX('+(1-clock/seconds)+')'
  if(sec<prevSec&&sec<=10&&sec>0)tone(sec<4?840:600,.135,.08,1)
  prevSec=sec
  const updated=rows(board)
  if(updated!==previousRows){$('live').innerHTML=updated;previousRows=updated}
- $('score').textContent=fmt(player.score)
- $('place').textContent=ggbT('排名  #')+(board.indexOf(player)+1)
- $('eaten').textContent=ggbT('击败 ')+player.kos+ggbT(' 次')
- $('mass').textContent=ggbT('直径 ')+player.d.toFixed(1)+' m'
+ hudText('score',fmt(player.score))
+ hudText('place',ggbT('排名  #')+(board.indexOf(player)+1))
+ hudText('eaten',ggbT('击败 ')+player.kos+ggbT(' 次'))
+ hudText('mass',ggbT('直径 ')+player.d.toFixed(1)+' m')
  const burstAge=clock-player.jumpAt
  const glow=burstAge<.42?Math.sin(Math.PI*(burstAge/.42)**.67):0
  $('mass').style.transform=glow?'scale('+(1+.12*glow)+')':''
  $('mass').style.color=glow?'#fff1a6':''
  if(stickX||stickY||Object.values(keys).some(Boolean))firstMove=true
  $('hint').hidden=firstMove||clock>7
- $('hint').textContent=matchMedia('(pointer:fine)').matches?ggbT('WASD · 方向键'):ggbT('拖动摇杆移动')
- if(clock>=bannerUntil)$('banner').textContent=''
- if(alive(player)&&clock<player.shield)$('banner').textContent=ggbT('复活保护　')+Math.ceil(player.shield-clock)+ggbT(' 秒')
- $('revive').innerHTML=alive(player)?'':ggbT('被 ')+player.killer+ggbT(' 吞掉了<small>')+Math.ceil(player.out-clock)+ggbT(' 秒后复活</small>')
- if(nowUI-lastUI>70||mode==='over'||clock===0){minimap();lastUI=nowUI}
+ hudText('hint',pointerFine.matches?ggbT('WASD · 方向键'):ggbT('拖动摇杆移动'))
+ if(alive(player)&&clock<player.shield)hudText('banner',ggbT('复活保护　')+Math.ceil(player.shield-clock)+ggbT(' 秒'))
+ else if(clock>=bannerUntil)hudText('banner','')
+ if(alive(player))hudText('revive','')
+ else $('revive').innerHTML=ggbT('被 ')+player.killer+ggbT(' 吞掉了<small>')+Math.ceil(player.out-clock)+ggbT(' 秒后复活</small>')
+ if(nowUI-lastUI>(cityBudget.level>=2?125:70)||mode==='over'||clock===0){minimap();lastUI=nowUI}
 }
 function labels(){
  let dy=H/fieldHeight,top=leader()
- $('pop').textContent=clock<scoreUntil?scoreMsg:''
+ hudText('pop',clock<scoreUntil?scoreMsg:'')
  $('pop').style.top=(H*.5-player.d*dy*.47-27-(.53-scoreUntil+clock)*32)+'px'
  for(let a of actors){
   let el=$('tags').children[a.i]
@@ -310,6 +329,7 @@ window.ggbIsPlaying = () => !!(mode==='play' && alive(player));
 function frame(ts){
  let dt=Math.max(0,(ts-lastFrame)/1000)
  if(mode==='play'||(mode==='lobby'&&dt>=(glCtx?.04:.085))){
+  if(mode==="play"&&cityBudget.sample(dt))sizeScene()
   lastFrame=ts;advance(dt)
   if(mode==='play'||mode==='over'){
    scene(Math.min(.09,dt));labels()

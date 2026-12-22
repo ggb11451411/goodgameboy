@@ -51,8 +51,9 @@ export function interface2D(canvas,T,en){
  }
  function draw(M,s,id,aim,view,net,dt){
   const now=performance.now()
-  if(innerWidth!==w||innerHeight!==h||!tools?.width){
-   w=innerWidth;h=innerHeight;pixel=min(devicePixelRatio,2)
+  const density=min(devicePixelRatio,2)*view.hudScale
+  if(innerWidth!==w||innerHeight!==h||pixel!==density||!tools?.width){
+   w=innerWidth;h=innerHeight;pixel=density
    canvas.width=w*pixel;canvas.height=h*pixel;c.setTransform(pixel,0,0,pixel,0,0)
    tools=document.querySelector('#tools').getBoundingClientRect()
    safeLeft=parseFloat(getComputedStyle(canvas).getPropertyValue('--arc-left'))||0

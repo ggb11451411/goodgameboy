@@ -3,8 +3,9 @@
 const $=id=>document.getElementById(id),audio=window.railAudio,view=$('view'),fx=$('fx'),ctx=fx.getContext('2d'),
  int=v=>Math.floor(v).toLocaleString('en-US'),icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>',
  text=(id,val)=>{const el=$(id);if(el.textContent!==String(val))el.textContent=String(val)};
+const budget=window.GGBFrameBudget();
 const key='skyrail.save.v1';
-const profile={coins:0,earned:0,record:0,distance:0,skin:0,owns:[0],boardSkin:0,boards:[0],rides:0,saves:0,flights:0,runs:0,claimed:[],music:true,sfx:true,shake:false,hd:true,english:false,mute:false,dodges:0,roofs:0,turns:0,items:0,total:0};
+const profile={coins:0,earned:0,record:0,distance:0,skin:0,owns:[0],boardSkin:0,boards:[0],rides:0,saves:0,flights:0,runs:0,claimed:[],music:true,sfx:true,shake:false,hd:true,adaptive:true,english:false,mute:false,dodges:0,roofs:0,turns:0,items:0,total:0};
 let canSave=true;
 try{let saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)Object.assign(profile,saved)}catch(e){canSave=false}
 // Keep existing saves. Retire the old always-on camera effect, including for returning players.
@@ -89,7 +90,7 @@ function settings(){
  const row=(k,cn,en)=>'<div class="row">'+tr(cn,en)+button(k,profile[k]?tr('开','On'):tr('关','Off'),'pill'+(profile[k]?' on':''))+'</div>';
  modalPanel('settings',tr('设置','Settings'),
  '<div class="row">语言 / Language'+button('english',tr('中文','English'),'pill blue')+'</div>'+
- row('music','背景音乐','Music')+row('sfx','游戏音效','Sound effects')+row('hd','高清画面','High resolution')+row('shake','碰撞轻震','Impact shake')+
+ row('music','背景音乐','Music')+row('sfx','游戏音效','Sound effects')+row('hd','高清画面','High resolution')+row('adaptive','动态分辨率','Dynamic resolution')+row('shake','碰撞轻震','Impact shake')+
  '<div class="row">'+tr('最远距离','Longest run')+'<b>'+int(profile.distance)+' m</b></div>'+
  button('help',tr('玩法说明','How to play'),'action blue')+
  (!canSave?'<p>'+tr('此浏览器无法保存进度','Saving is unavailable in this browser')+'</p>':''))
@@ -209,7 +210,8 @@ function result(){
 }
 $('panel').addEventListener('click',e=>{
  const op=e.target.closest('[data-op]')?.dataset.op;if(!op)return;tap();
- if(['music','sfx','english','shake','hd'].includes(op)){
+ if(['music','sfx','english','shake','hd','adaptive'].includes(op)){
+  if(op==="adaptive"||op==="hd"){budget.reset();world.resolution(1)}
   profile[op]=!profile[op];if(op==='music'||op==='sfx')profile.mute=false;
   if(op==='english'){
    for(const storage of ['localStorage','sessionStorage']){
@@ -286,7 +288,12 @@ function burst(x,y,count,color){
   particles.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-65,t:.21+Math.random()*.19,color:i%3?color:'#fffccd',r:1.6+Math.random()*4})
  }
 }
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let fxDirty=false;
 function effects(dt){
+ const visible=particles.length>0||flashTime>0||run.boost>0;
+ if(!visible&&!fxDirty)return;
+ fxDirty=visible;
  ctx.clearRect(0,0,innerWidth,innerHeight);
  for(let p of particles){
   p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt;p.vy+=dt*410;
@@ -294,7 +301,7 @@ function effects(dt){
   const a=p.r;ctx.fillRect(p.x-a*.25,p.y-a,a*.5,a*2);ctx.fillRect(p.x-a,p.y-a*.25,a*2,a*.5)
  }
  particles=particles.filter(p=>p.t>0);ctx.globalAlpha=1;
- if(run.boost>0&&phase==='play'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(run.boost>0&&phase==='play'&&!reduceMotion.matches){
   ctx.strokeStyle='#ffffffe6';
   for(let i=0;i<23;i++){
    const a=i*67.1,f=(clock*(1+i%6/10)+i*.728)%1,dx=innerWidth*Math.cos(a),dy=innerHeight*Math.sin(a);
@@ -393,8 +400,11 @@ function frame(now){
  const menu=phase==='menu';
  if(!resize&&(phase==='pause'||phase==='dead'||(menu&&now-lastDraw<(modal&&modal!=='preview'?360:world.gpu?32:58))))return;
  const dt=Math.min(.097,Math.max(0,(now-lastTime)/1000));lastTime=lastDraw=now;
+ if(phase==='play'&&profile.adaptive&&budget.sample(dt)){
+  world.resolution(budget.scale);resize=true
+ }
  if(resize){
-  const ratio=Math.min(1.6,devicePixelRatio||1);fx.width=innerWidth*ratio;fx.height=innerHeight*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);resize=false
+  const ratio=Math.min(1.6,devicePixelRatio||1)*Math.max(.72,budget.scale);fx.width=innerWidth*ratio;fx.height=innerHeight*ratio;ctx.setTransform(ratio,0,0,ratio,0,0);resize=false
  }
  age+=dt;
  if(phase==='play'){

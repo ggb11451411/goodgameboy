@@ -184,7 +184,8 @@ export function viewport(canvas,opts){
  const camera=new T.PerspectiveCamera(59,1,.08,550)
  const shadowTex=inkTexture(true),shade=new T.MeshBasicMaterial({transparent:true,depthWrite:false,map:shadowTex})
  const quad=new T.PlaneGeometry(1,1).rotateX(-PI/2)
- let scene,M,land,objects,areas,fx,magic,figures=[],w=0,h=0,Q=-1,recoil=0,dynamic=1,slow=0,cp=null,range=5.2
+ let scene,M,land,objects,areas,fx,magic,figures=[],w=0,h=0,Q=-1,recoil=0,cp=null,range=5.2
+ const budget=window.GGBFrameBudget()
  const body=v(),eye=v(),dst=v(),up=v(),tmp=v()
  function clear(){
   land?.dispose();objects?.dispose();areas?.dispose();fx?.dispose();magic?.dispose()
@@ -195,11 +196,12 @@ export function viewport(canvas,opts){
   clear();M=map;scene=new T.Scene();Q=opts.quality;renderer.shadowMap.enabled=Q>0
   land=scenery(scene,M,zone,Q);objects=relics(scene,M);areas=marks(scene);fx=spray(scene)
   magic=sigils(scene,M)
-  dynamic=1;slow=0;w=0
+  budget.reset();w=0
  }
  function resize(){
   w=innerWidth;h=innerHeight;camera.aspect=w/h;camera.fov=w/h<.83?74:59;camera.updateProjectionMatrix()
-  renderer.setPixelRatio(min(devicePixelRatio,[1,1.45,2][Q],Math.sqrt([620000,1380000,3400000][Q]/(w*h)))*dynamic)
+  renderer.shadowMap.enabled=Q>0&&budget.level<3
+  renderer.setPixelRatio(min(devicePixelRatio,[1,1.45,2][Q],Math.sqrt([620000,1380000,3400000][Q]/(w*h)))*budget.scale)
   renderer.setSize(w,h,false)
  }
  function project(a,offset=0){
@@ -226,8 +228,7 @@ export function viewport(canvas,opts){
  function draw(M0,s,id,aim,dt,raw){
   if(!scene||M!==M0||Q!==opts.quality)init(M0,s.zone)
   const p=s.players[id],everyone=[...s.players,...s.enemies]
-  if(raw>.041&&raw<.45)slow++;else slow=max(0,slow-1)
-  if(slow>35&&dynamic>.65){dynamic-=.105;slow=0;w=0}
+  if(Q===1&&budget.sample(raw))w=0
   if(w!==innerWidth||h!==innerHeight)resize()
   for(let i=0;i<everyone.length;i++){
    const e=everyone[i],d=dist(p,e)
@@ -281,5 +282,5 @@ export function viewport(canvas,opts){
   magic.update(s,figures,camera,dt)
   renderer.render(scene,camera)
  }
- return {draw,clear,project,event(e){fx?.event(e);magic?.event(e);if(e.type==='hurt'||e.type==='crit'||e.type==='parry')recoil=.13},camera}
+ return {draw,clear,project,get hudScale(){return Math.max(.72,budget.scale)},event(e){fx?.event(e);magic?.event(e);if(e.type==='hurt'||e.type==='crit'||e.type==='parry')recoil=.13},camera}
 }

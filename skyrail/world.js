@@ -49,11 +49,14 @@ window.makeWorld=function(canvas,sky,layer){
   scene.add(m);active.set(o,m);return m
  }
  function recycle(o,m){scene.remove(m);active.delete(o);const key=m.userData.id;if(!pool.has(key))pool.set(key,[]);pool.get(key).push(m)}
+ const present=new Set();
  function objects(run,menu,time){
-  const present=new Set();
+  present.clear();
   for(let o of run.objects){
    const d=(o.pos??o.d)-run.d;
-   if(d>(o.len?116:76)||d+o.len< -6)continue;
+   // Only shorten decorative coin visibility under load. Trains, gates and
+   // power-ups retain their original warning distance at every speed.
+   if(d>(o.len?116:o.kind==='coin'&&scale<.8?62:76)||d+o.len< -6)continue;
    if(d<-.76&&(o.kind==='gate'||o.kind==='duck'))continue;
    if(menu&&(o.kind==='boost'||o.kind==='coin'&&o.lane===0))continue;
    if(run.boost&&o.kind==='coin'&&!o.air&&d>0&&d<run.speed*run.boost)continue;
@@ -84,8 +87,9 @@ window.makeWorld=function(canvas,sky,layer){
   }
   return portrait
  }
+ const pt=new T.Vector3();
  function project(x,y,z){
-  const pt=new T.Vector3(x,y,z).project(camera);
+  pt.set(x,y,z).project(camera);
   return [(pt.x*.5+.5)*innerWidth,(.5-pt.y*.5)*innerHeight]
  }
  function draw(run,dt,time,menu,crash,opts,impact=0,tryBoard=-1){
