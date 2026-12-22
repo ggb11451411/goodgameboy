@@ -76,8 +76,8 @@ game('orbit-feast','void',1,'黑洞大作战','Orbit Feast','城市吞噬','City
  '三分钟前，你连一棵树都吞不下。','先从路牌和街灯下口，越吃洞口越大，直到整栋楼滑进来。在十五座城市挑张地图，和六个电脑对手抢地盘，三分钟见分晓。',
  'From a parking meter to a whole city block.','Start with street signs and lampposts. Grow until entire towers tip into the void. Pick one of fifteen cities and outgrow six computer rivals in three minutes.')
 game('volt24','volt',1,'超载24点','Volt 24','算式卡牌','Math & cards',
- '四张牌，三步，刚好 24。','凑出 24 就得 100 分。穿过 12 座牌厅，用不同解法拿额外奖励，挑选芯片冲高分。完成 48 手后还可以继续挑战无尽模式。',
- 'Four cards. Three moves. Exactly 24.','Make 24 to earn 100 points. Find bonus solutions and draft chips across 48 hands in 12 halls. Play on in endless mode after the finale.')
+ '四张牌，三步，连锁暴击。','同一手牌，解法决定倍率。点亮双条件，叠加暴击，排列强化牌让倍率反复触发。打完 12 章 48 手，带着整套强化进入无尽模式。',
+ 'Four cards. Three moves. Chain the crits.','Make 24 and hit both goals to double your next critical. Draft and rearrange powers to retrigger multipliers across 48 hands, then carry your build into endless mode.')
 game('panic-flush','plumb',1,'憋不住了！','Panic Flush','物理抛射','Physics puzzle',
  '马桶就在面前，偏偏中间横着一根水管。','手指往后一拖，把角度压低一点，再加几分力。找出那条刚好能越过障碍、落进马桶的抛物线，连闯 50 关。', 
  'So close to the bowl. So many pipes.','Drag back, trim the angle and give it a bit more pressure. Find the arc that clears the plumbing and lands in the bowl across 50 increasingly awkward levels.')

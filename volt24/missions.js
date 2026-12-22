@@ -3,10 +3,10 @@
 (() => {
   'use strict'
   const rooms = [
-    ['金阶','Gilt Stairs'], ['镜廊','Mirror Hall'], ['双月','Twin Moons'],
-    ['钟楼','Bell Tower'], ['绯幕','Velvet'], ['青焰','Blue Flame'],
-    ['黑曜','Obsidian'], ['回声','Echo'], ['星轨','Starfall'],
-    ['高塔','Spire'], ['午夜','Midnight'], ['天穹','Zenith']
+    ['初燃','Ignition'], ['逆流','Riptide'], ['双刃','Twin Blades'],
+    ['雷鸣','Thunder'], ['封印','Sealed'], ['昼夜','Equinox'],
+    ['临界','Breakpoint'], ['残响','Echo'], ['追猎','The Hunt'],
+    ['凌空','Skyward'], ['日蚀','Eclipse'], ['天裂','Skybreaker']
   ]
   const themes = [
     ['选对符号','Choose an operator'], ['重复与变化','Repeats & variety'], ['两两配对','Pair the cards'],
@@ -133,7 +133,7 @@
       case 'repeat': return text('连续两步用同一符号','Same symbol twice in a row')
       case 'outer': return text('首尾两步用同一符号','Same first and last operator')
       case 'sameStart': return text('前两步都用 '+a,'Use '+a+' on steps 1 and 2')
-      case 'pair': return text('先把四张牌两两配对','Merge two separate pairs')
+      case 'pair': return text('先两两配对','Form two pairs')
       case 'pairEnd': return text('先两两配对，'+a+' 收尾','Form two pairs, end with '+a)
       case 'pairPoint': return text('两两配对，一对得 '+a,'Two pairs, one makes '+a)
       case 'firstValue': return text('第一步算出 '+a,'Make '+a+' on step 1')
@@ -209,5 +209,5 @@
     return best
   }
 
-  globalThis.VoltMissions={deal,met,label,rooms,themes,paths}
+  globalThis.VoltMissions={deal,met,label,rooms,themes,paths,logOf,options}
 })()
