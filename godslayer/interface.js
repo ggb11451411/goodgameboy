@@ -55,10 +55,11 @@ panel.onclick=e=>{
 function toggleLang(){en=!en;db.lang=en?'en':'zh';save();home()}
 function sound(){db.sound=!db.sound;if(audio)master.gain.value=db.sound?.46:0;save();audioStart()}
 function home(){
+ const checkpoint=saved()?db.run.depth+(['gate','boss','shop'].includes(db.run.stage)?1:0):0;
  page('home',()=>'<div class="top"><a href="/">'+icon('back')+' GGB</a><div>'+
   btn(en?'中':'EN',toggleLang,'')+btn(icon(db.sound?'sound':'mute'),()=>{sound();home()},'',false,'aria-label="Audio"')+btn(icon('gear'),()=>settings(home),'',false,'aria-label="Settings"')+'</div></div>'+
   '<div class="title"><div class="sunmark">'+seal+'</div><h1>'+L('弑神录|GODSLAYER')+'</h1><div class="sub">'+L('GODSLAYER|弑 神 录')+'</div><div class="menu">'+
-  btn(icon(0)+(saved()?L('继续征途|Continue')+'  ·  '+numerals[Math.floor(db.run.depth/8)]+' – '+(db.run.depth%8+1):L('踏上征途|Begin ascent')),saved()?resume:forge,'primary')+
+  btn(icon(0)+(saved()?L('继续征途|Continue')+'  ·  '+numerals[Math.floor(checkpoint/8)]+' – '+(checkpoint%8+1):L('踏上征途|Begin ascent')),saved()?resume:forge,'primary')+
   btn(icon('soul')+L('烬火祭坛|Altar'),legacy)+btn(icon('book')+L('行刑手记|Journal'),journal)+
   '</div></div><div class="foot"><span class="crest">'+icon('fire')+'GOOD GAME BOY</span><span>'+L('轮回 |FALLS ')+String(db.deaths).padStart(2,'0')+'　·　'+cash()+'</span></div>')
 }
@@ -102,10 +103,13 @@ function battle(){
  clearInput();buttons.length=0;mode='battle';panel.innerHTML='';canvas.hidden=false;$('back').hidden=true;$('embers').hidden=true;
  $('hud').hidden=false;$('hud').classList.toggle('left',db.left&&mobile);
  $('actions').innerHTML=[7,6,5,4].map(i=>'<button class="skill" id="a'+i+'" data-key="'+i+'" aria-label="'+L(actionNames[i])+'">'+icon([null,null,null,null,0,'dash',R.w===0?'M2 9l8-7-3 7 3 3-8 9 3-8zM13 9l8-7-3 7 3 3-8 9 3-8z':R.w,'fire'][i])+'<b></b><em>'+keyName(db.bindings[i])+'</em></button>').join('');
- $('tutorial').textContent=R.depth===0&&!db.best?(mobile?L('拖动摇杆移动 · 按住大剑攻击|Move with the stick · Hold the sword'):L('移动 |Move ')+db.bindings.slice(0,4).map(keyName).join(' ')+'　'+L('长按左键攻击|Hold LMB to attack')):'';
- prev='';draw()
+ $('tutorial').textContent=R.depth===0&&!db.best?(mobile?L('拖动摇杆移动 · 按住大剑攻击|Move with the stick · Hold the sword'):L('移动 |Move ')+[0,2,1,3].map(i=>keyName(db.bindings[i])).join(' ')+'　'+L('长按左键攻击|Hold LMB to attack')):'';
+ prev='';draw();if(!running){last=performance.now();running=true;requestAnimationFrame(anim)}
 }
+let nextHud=0;
 function hud(){
+ if(prev&&clock<nextHud)return;
+ nextHud=clock+.05;
  const h=Math.ceil(R.hp)+' / '+R.max+(P.shield>0?'  ◈ '+P.shield:'')+(R.lives?'  ✦ '+R.lives:'');
  if($('healthtext').textContent!==h)$('healthtext').textContent=h;
  $('hp').style.transform='scaleX('+R.hp/R.max+')';$('wr').style.transform='scaleX('+P.u/100+')';
@@ -340,11 +344,12 @@ let last=0;
 function anim(ms){
  let real=(ms-last)/1000;last=ms;
  if(mode==='battle'){
-  if(db.quality===0&&frame.sample(real))resize();
-  let step=Math.min(.069,real);clock+=step;
+  if(db.quality===0&&frame.sample(Math.min(real,.24)))resize();
+  let step=Math.min(.115,real);clock+=step;
   while(step>0){let dt=Math.min(.01667,step);tick(dt);step-=dt}
   if(mode==='battle'){draw();score()}
  }
- requestAnimationFrame(anim)
+ if(mode==='battle')requestAnimationFrame(anim);else running=false
 }
-home();requestAnimationFrame(anim);
+let running=false;
+home();
