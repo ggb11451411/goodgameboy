@@ -127,3 +127,33 @@
 #card .ration button:disabled small{visibility:hidden}
 #card .ration button:enabled:active{filter:brightness(1.6)}
 @media(max-height:500px){#card .ration button{min-height:36px}}
+#card .ration>div:first-child .vial{height:clamp(26px,5vh,42px);filter:drop-shadow(0 0 5px #d8843744)}
+#card .ration>div:first-child span{gap:1px}
+#card .ration p,#card .smith-note{font-size:13px;color:#d7c1a4;line-height:1.45;margin:9px 0 2px}
+#card .kit-tabs button{min-width:0}
+#card .kit-slots.plates{grid-template-columns:repeat(4,minmax(0,1fr))}
+#card .plates button{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;background:radial-gradient(ellipse at top,#4136296b,#0e0c0c69)}
+#card .plates strong{font:15px var(--ser);color:#f1d6a6}
+#card .plates span{font-size:12px;color:#d4cabc;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#card .smith-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;color:#dfcfb6}
+#card .smith-stats>div{text-align:center;border-inline-end:1px solid #b68f4b44}
+#card .smith-stats>div:last-child{border:0}
+#card .smith-stats span{display:block;font:12px var(--ui);margin-bottom:4px}
+#card .smith-stats b{font:19px Georgia;color:#ffeacb}
+#card .smith-stats em{margin-left:4px;font:13px var(--ui)}
+#card .smith-stats .better{color:#9ce3b1}
+#card .smith-stats .worse{color:#ff9987}
+#card .smith .kit-detail:only-child{grid-column:1/-1}
+#card .smith .kit-cost{margin-bottom:10px}
+@media(max-width:650px){
+ #card.inventory .kit-tabs button{font-size:clamp(11px,3vw,14px);padding-inline:0;flex:1}
+ #card.inventory .kit-tabs button:nth-child(-n+2){flex:1.4}
+ #card .plates strong{font-size:13px}
+ #card .plates strong:lang(en){font:clamp(10px,3.1vw,13px) var(--ui)}
+ #card .plates button{padding:4px 1px}
+ #card .smith-stats b{font-size:16px}
+ #card .smith-stats em{font-size:12px}
+ #card .smith .kit-detail h3{font-size:18px}
+ #card .smith .kit-detail{padding:10px}
+ #card .ration>div:first-child .vial{height:30px}
+}

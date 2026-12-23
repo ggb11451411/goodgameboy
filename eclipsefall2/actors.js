@@ -1,4 +1,5 @@
 // Votive figures. All geometry lives in bind space and is batched per skeleton.
+import {gear,CROW,GUARD,BELL} from './harness.js?v=temple4'
 import * as T from '/eclipsefall/three.js'
 const {sin,cos,PI,sqrt,max,min,abs}=Math,TAU=2*PI, lerp=(a,b,u)=>a+(b-a)*u
 const V=(...v)=>new T.Vector3(...v),down=V(0,-1,0)
@@ -668,16 +669,101 @@ const fig=[
  [6,11,1,5,7,1.15,1.16],[7,3,8,7,0,0,1.18],[0,1,6,2,1,.86,1.13],
  [1,7,4,3,6,1.35,.87],[10,7,11,1,0,1.39,1.35],[13,2,11,11,1,.82,.87]
 ]
+// Fit plates to the character's bind pose. One skinned draw call for all four
+// slots, rebuilt only when a piece changes, on the owner's and partner's rig.
+function armourGeometry(ids,mage){
+ const {bind,loft,oval,band,tube,line,ring,sheet,finish}=sculpt(512)
+ for(const id of ids){
+  const g=gear[id];if(!g)continue
+  const plate=surface(g.steel,.6,.31),edging=surface(g.trim,.63,.32,.22)
+  const glint=surface(g.trim,.45,.22,g.rare?1.65:.54),lining=tint(plate,.52)
+  const p=g.pattern,spines=g.rare?3:1
+  if(g.slot===0){
+   bind(2)
+   // Fluted crown, cheek plates, coif and the swept profile of the donor.
+   loft(plate,0,1.70,-.026,[[.003,.201,.225],[.06,.213,.23],[.19,.17,.209],[.28,.082,.15,0,-.065],[.318,.015,.037,0,-.136]],16,.052)
+   band(edging,0,1.753,-.025,.218,.021,.234,16)
+   for(let s of [-1,1]){
+    for(let j=0;j<3;j++){
+     const y=1.75-j*.056
+     loft(j%2?plate:lining,s*.163,y,-.043,[[-.069,.056,.186,s*.014,-.022],[0,.048,.18]],8)
+     line(edging,[s*.18,y-.049,.106],[s*.197,y-.064,-.214],.008)
+    }
+    for(let k=0;k<spines;k++){
+     const h=.04+p*.054+k*.047
+     tube(k?plate:edging,[[s*.11,1.79,.144-k*.105,.044],[s*(.224+.027*p),1.87+h*.25,.106-k*.12,.029],[s*(.31+.032*k),1.916+h,.018-k*.16,.002]])
+    }
+   }
+   line(glint,[0,1.728,-.267],[0,1.974,-.26],.017,.003)
+   oval(glint,0,1.817,.189,.028,.055,.02)
+  }else if(g.slot===1){
+   bind(1)
+   for(let j=0;j<5;j++){
+    const h=1.09+j*.076,w=.233+j*.016,d=.186+j*.013
+    loft(j%2?plate:lining,0,h,0,[[-.02,w,d],[.052,w+.004,d+.008],[.081,w-.016,d-.008]],14,.045)
+    band(edging,0,h-.009,0,w+.005,.012,d+.003,14)
+   }
+   for(const s of [-1,1]){
+    bind(s<0?6:9)
+    for(let j=0;j<3;j++){
+     const x=s*(.271+.028*j),y=1.484-.068*j,w=.169+.012*p-j*.009
+     loft(plate,x,y,0,[[-.044,w,.202],[.024,w-.016,.174],[.078,w*.65,.126],[.104,.031,.057]],12,.047)
+     band(edging,x,y-.042,0,w+.003,.016,.207,12)
+     oval(glint,x+s*w*.72,y,-.124,.024,.024,.022)
+    }
+    bind(4)
+    tube(edging,[[s*.348,1.487,-.18,.024],[s*.182,1.386,-.316,.019],[0,1.277,-.38,.009]])
+    for(let j=0;j<spines;j++){
+     const x=s*(.074+.068*j),len=.48+p*.113-j*.076
+     sheet(j%2?lining:plate,[[x,1.38,-.334],[x*1.15,1.16,-.399],[x*1.4,1.38-len,-.48]],[[x+s*.059,1.38,-.32],[x*1.15+s*.07,1.16,-.395],[x*1.4+s*.029,1.32-len,-.489]],5,.007)
+     line(edging,[x,1.17,-.414],[x*1.4,1.38-len,-.492],.009,.003)
+    }
+   }
+   ring(edging,0,1.276,-.403,.117,.014)
+   ring(glint,0,1.276,-.405,.072,.012,4)
+   oval(glint,0,1.276,-.403,.031,.051,.016)
+  }else for(let s of [-1,1]){
+   const arm=g.slot===2,x=s*(arm?shoulderX:.121),y=arm?.844:.133,w=arm?.095:.111
+   bind((arm?7:13)+(s>0?3:0))
+   loft(plate,x,y,.007,[[0,w*.84,w],[.084,w,w+.012],[.225,w*1.16,w*1.14],[.303,w,w]],10,.078)
+   for(let j=0;j<4;j++)band(j%2?edging:lining,x,y+.03+j*.076,.007,w*(.99+j*.073),.022,w*1.18,10)
+   oval(plate,x,y+.264,.102,.104,.107,.064)
+   line(glint,[x,y+.16,.13],[x,y+.35,.141],.018,.003)
+   for(let k=0;k<spines;k++)line(edging,[x+s*w,y+.256-.044*k,.042],[x+s*(w+.064+.017*p-.014*k),y+.305-.04*k,-.036],.025,.001)
+   if(!arm){
+    bind(s<0?14:17)
+    loft(plate,x,.079,.115,[[-.025,.096,.135],[.026,.091,.124],[.066,.081,.064,0,-.027]],9)
+    band(edging,x,.061,.119,.097,.013,.141)
+   }
+  }
+ }
+ return finish()
+}
+function towerShield(){
+ const {loft,line,oval,ring,finish}=sculpt(836)
+ loft(bronze,0,0,0,[[-.85,.21,.074],[-.58,.48,.106],[.43,.55,.126],[.68,.48,.11],[.81,.076,.063]],12)
+ loft(iron,0,0,.023,[[-.79,.187,.079],[-.56,.443,.111],[.427,.52,.124],[.65,.435,.112],[.77,.08,.065]],12)
+ for(const s of [-1,1]){
+  line(brass,[0,-.787,.119],[s*.43,.474,.119],.021)
+  line(brass,[s*.43,.474,.119],[0,.72,.099],.021)
+  for(let k=0;k<6;k++)oval(brass,s*(.367+.01*k),-.45+.175*k,.103,.031,.031,.036)
+ }
+ ring(brass,0,.085,.163,.248,.027)
+ oval(bronze,0,.085,.152,.203,.203,.119)
+ oval(glow,0,.085,.258,.044,.091,.026)
+ return finish()
+}
 const minions=[
  [0,6,0,11,3,.76,1],[10,1,0,9,0,0,1.28],[1,11,0,13,6,.59,.94],[1,4,0,3,4,.96,.87],
- [9,10,0,4,7,.64,.84],[1,6,0,5,5,.86,.99],[0,11,0,6,9,.67,.95],[4,1,0,8,1,0,1.31]
+ [9,10,0,4,7,.64,.84],[1,6,0,5,5,.86,.99],[0,11,0,6,9,.67,.95],[4,1,0,8,1,0,1.31],
+ [4,8,6,7,8,.24,.81],[0,1,0,11,1,.62,1.23],[9,5,4,3,9,1.15,.98]
 ]
 function costume(kind,variant,mage){
  if(mage)return {mage,face:14,crown:14,fan:0,weapon:14,trail:1.296,build:.91,scale:1,
   body:surface(0x192432),armor:surface(0x263443,.52,.39),cloth:surface(variant?0x394777:0x21505d,.06,.78),
   edge:variant?moon:surface(0xdeb879,.59,.39,.18),bone:ivory,eyes:jade}
  const ally=kind==='player',mob=kind==='mob',lesser=kind==='side',zone=lesser?variant:variant>>1
- const [face,crown,fan,weapon,palette,trail,build]=ally?[0,0,0,0,variant?8:0,.933,1]:mob?minions[variant%8]:fig[zone*3+(lesser?2:variant%2)]
+ const [face,crown,fan,weapon,palette,trail,build]=ally?[0,0,0,0,variant?8:0,.933,1]:mob?minions[variant]:fig[zone*3+(lesser?2:variant%2)]
  let [c,a,e,b]=[
  [0x941b1c,0x373b43,0xc5914a,0x863531],[0xae651f,0x66482f,0xf4c26a,0x7f5d44],
  [0xaca396,0x655c54,0xf5e1bc,0xead0c1],[0x352429,0x4d4c4b,0xa88b5f,0x705453],
@@ -728,6 +814,31 @@ export function actor(kind,variant=0,role=0){
  mesh.bind(skeleton)
  model.scale.set(s*shape,s,s*sqrt(shape))
  const [pelvis,chest,neck,hair,cape,apron]=rig
+ const flying=kind==='mob'&&variant===CROW
+ const shield=kind==='mob'&&variant===GUARD?new T.Mesh(cached('towerShield',towerShield),mat):null
+ if(shield){chest.add(shield);shield.castShadow=true}
+ if(kind==='mob'&&variant===BELL){
+  const bell=new T.Mesh(cached('bell',()=>{
+   const {loft,band,oval,finish}=sculpt(99)
+   loft(bronze,0,0,0,[[-.287,.304],[-.213,.244],[.109,.192],[.205,.149],[.257,.068]],12)
+   for(const y of [-.261,-.19,.148])band(brass,0,y,0,y>0?.184:y<-.25?.296:.244,.024)
+   oval(glow,0,-.284,0,.057,.083,.052)
+   return finish()
+  }),mat)
+  rig[11].add(bell);bell.position.y=-.31
+ }
+ let plates=null,loadout=''
+ function refit(ids){
+  const signature=ids.join(',')
+  if(signature===loadout)return
+  loadout=signature
+  if(plates){model.remove(plates);plates.geometry.dispose();plates=null}
+  if(ids.every(n=>n<0))return
+  plates=new T.SkinnedMesh(armourGeometry(ids,mage),mat)
+  plates.bind(skeleton,mesh.bindMatrix);plates.castShadow=plates.receiveShadow=true
+  plates.boundingSphere=plates.geometry.boundingSphere.clone()
+  model.add(plates)
+ }
  let equipment=-1,bladeMesh,second
  function armament(w){
    if(equipment===w)return
@@ -783,7 +894,8 @@ export function actor(kind,variant=0,role=0){
    flask.scale.setScalar(min(1,u*4));flask.rotation.z=.37*u
  }
  let stride=.2+variant*.15,last=0,prevX,prevZ,forward=1,strafe=0,wasPinned=false
- function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0,rescue=0,drinkBlue=false}={}){
+ function update({t=0,action='idle',u=0,speed=0,weapon=0,flash=0,phase=1,x:px,z:pz,yaw:facing=0,rescue=0,drinkBlue=false,armor=null,lift:altitude=0,guard=false}={}){
+   if(isPlayer&&armor)refit(armor)
    let w=isPlayer&&!mage?weapon:style.weapon
    armament(w)
    let dt=clip(t-last);last=t
@@ -829,6 +941,11 @@ export function actor(kind,variant=0,role=0){
      -.214*step+.473*cut-.348*(thrust?charge:0)+.421*(thrust?strike:0)+flick*(.426-.916*sweep)-.41*stab+.579*drive-.246*recoil+.113*pin,
      -.076*step-.102*wind-.197*flinch-.126*roll+.116*stab-.164*wrench+.171*jolt-.13*fold)
    neck.rotation.set(-.08-.13*run-.023*breath+.223*flinch+.516*roll-.414*drink+.218*kneel+.124*stab-.381*jolt+.186*fold,-chest.rotation.y*.8+.033*sin(t*1.38),.055*step)
+   if(shield){
+    const brace=guard?1:0
+    shield.position.set(.64-.53*brace,.22+.04*brace,.12+.46*brace)
+    shield.rotation.set(.2*(1-brace),1.17*(1-brace),-.15*(1-brace))
+   }
    if(style.serpent||style.beast){
      const lunge=style.serpent?.218:.549,flex=sin(2.1*t+variant)
      pelvis.position.y=hipY-(style.serpent?.035:.191)-.033*step-.51*dead
@@ -865,6 +982,16 @@ export function actor(kind,variant=0,role=0){
      rig[i+1].rotation.x=bend
      rig[i+2].rotation.x=-(lean+bend)*.69+.118*run
      rig[19+j].rotation.set(.127*breath-.37*wind,-side*(.118*sin(t*1.94)+.18*wind),side*(.055*sin(t*2.67)+.239*wind))
+   }
+   if(flying){
+    const up=clip(altitude/1.25)
+    for(let j=0;j<2;j++){
+     const side=j*2-1
+     rig[19+j].rotation.set(.18*up,side*(.8*(1-up)+.18),side*(up*(.25+.58*sin(t*8.2))-.57*(1-up)))
+     rig[12+3*j].rotation.x-=.66*up
+     rig[13+3*j].rotation.x+=.81*up
+    }
+    chest.rotation.x+=.18*up
    }
    rig[21].rotation.z=[2,4,7,11,14].includes(style.fan)?t*(.134+.29*fury):.037*breath
    let pole=[2,3,5,8,9,12,13].includes(w),heavy=w===1||w===8||w===9
@@ -945,12 +1072,13 @@ export function actor(kind,variant=0,role=0){
    else if(flask)flask.visible=false
    if(kneel){X=lerp(X,.114,kneel);Y=lerp(Y,.919,kneel);Z=lerp(Z,.459,kneel)}
    if(style.beast){X=lerp(.29,X,wind);Y=lerp(.891-.099*step,Y,wind);Z=lerp(.277+.243*step,Z,wind)}
+   if(guard&&shield){X=.207;Y=1.26;Z=.472}
    hand(1,X,Y,Z)
    mat.emissive.setRGB(flash*.96+fury*(.083+.038*breath),flash*.17,flash*.058)
  }
  update({})
  return {root,role,update,focus:mage?out=>rig[18].localToWorld(out.set(0,0,1.013)):null,dispose(){
-   skeleton.dispose();mat.dispose()
+   plates?.geometry.dispose();skeleton.dispose();mat.dispose()
    // Guardian geometry is unique per encounter. Drop it when leaving a court.
    if(kind==='boss'||kind==='side'){
      prototypes.delete(kind+variant);mesh.geometry.dispose()

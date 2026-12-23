@@ -1,9 +1,10 @@
 // Draw the same equipment and skeletons that the player will use in the world.
 // Cache two small stills, releasing the preview context before the journey.
+import {gear,parts,protection} from './harness.js?v=temple4'
 import * as THREE from '/eclipsefall/three.js'
-import {actor} from './actors.js?v=flask1'
-import {spells,relics,finds,supplies} from './grimoire.js?v=flask1'
-import {titles} from './levels.js'
+import {actor} from './actors.js?v=temple4'
+import {spells,relics,finds,supplies} from './grimoire.js?v=temple4'
+import {titles} from './levels.js?v=temple4'
 const portraits=[]
 function paintRoles(){
  const targets=document.querySelectorAll('.effigy canvas')
@@ -89,7 +90,7 @@ export function armory({T,tr,esc}){
     (i?T('法杖 · 远攻与辅助','Staff · Range & support'):T('长刀 · 近战与处决','Sword · Close combat'))+
    '</small></button>').join('')+'</div><p class="oath">'+sub+'</p><div class="origin-actions"><button data-do="back">'+T('返回','Back')+'</button><button class="hot" data-do="commitRole">'+submit+'<small>'+roles[selected]+'  ›</small></button></div>'
  }
- const details=i=>i?T('烬矢只耗精力。法力不会自动恢复，在余火分配红蓝瓶，近身可用刀背刺。','Cinder Dart costs only stamina. MP does not regenerate. Allot red and blue flasks at a fire. Backstab with your blade.'):
+ const details=i=>i?T('纯法杖远攻。每次施法都耗蓝，法力不会自动恢复。在余火分配元素瓶，记得预留蓝瓶。','Staff only. All spells cost MP, which does not regenerate. Reserve azure flasks at a fire.'):
  T('贴身连斩，弹反破势。拾取的法卷留在背包，转为法师后可施放。','Parry, chain cuts and break enemy posture. Keep every scroll you find for your Mage form.')
  const num=n=>String(n).padStart(2,'0')
  function inventory(s,id,tab,selected,M){
@@ -99,9 +100,11 @@ export function armory({T,tr,esc}){
   const item=items[selectedId],target=slots.indexOf(selectedId)
   const button=(key,name,cls='',disabled=false)=>'<button data-do="'+key+'" class="'+cls+'" '+(disabled?'disabled':'')+'>'+name+'</button>'
   const summary='<div class="kit-summary"><div><b>'+roles[p.role]+'</b> '+(p.canRole?button('change',T('转职','Change class')):'')+'</div><span>HP '+Math.ceil(p.hp)+' / '+esc(p.maxHp)+'</span><span>SP '+esc(p.maxSp)+'</span>'+(p.role?'<span>MP '+Math.ceil(p.mp)+' / '+esc(p.maxMp)+'</span>':'')+'<span class="ruby">'+T('红瓶 ','Red ')+esc(p.flasks)+'/'+esc(p.maxRed)+'</span>'+(p.role?'<span class="azure">'+T('蓝瓶 ','Blue ')+esc(p.blueFlasks)+'/'+esc(p.maxBlue)+'</span>':'')+'<span>◈ '+esc(s.money)+'</span></div>'
-  const tabs='<div class="kit-tabs">'+[T('法术','Spells'),T('遗物','Relics'),T('道具','Items'),T('手记','Journal')].map((v,i)=>button('tab'+i,v+['  '+s.spells.length+'/'+spells.length,'  '+s.relics.length+'/'+relics.length,'',''][i],tab===i?'lit':'')).join('')+'</div>'
+  const tabs='<div class="kit-tabs">'+[T('法术','Spells'),T('遗物','Relics'),T('道具','Items'),T('手记','Journal'),T('护甲','Armour')].map((v,i)=>button('tab'+i,v+['  '+s.spells.length+'/'+spells.length,'  '+s.relics.length+'/'+relics.length,'','',''][i],tab===i?'lit':'')).join('')+'</div>'
   let content
-  if(tab===2){
+  if(tab===4){
+   content=armourPanel(s,p,selected,button,T,tr,esc)
+  }else if(tab===2){
    content='<div class="kit-pack">'+supplies.map((item,j)=>{
     const used=[p.flasks>=p.maxRed,p.incense,s.votive][j]
     const label=used?(j?T('生效中','Active'):p.maxRed?T('已满','Full'):T('无红瓶','No red slot')):T('使用','Use')
@@ -120,7 +123,7 @@ export function armory({T,tr,esc}){
     report(T('狱主','Wardens'),s.bosses.filter(Boolean).length+' / 3')+report(T('生命 · 精力 · 锋芒','Vitality · Stamina · Power'),s.lv.join('  /  '))+
     report(T('遗落的血钱','Lost coins here'),s.lost?.money||0)+
     (ally?report(T('同伴','Partner'),roles[ally.role]+'  ·  '+Math.ceil(ally.hp)+' HP'):'')+'</div><p>'+
-    T('余火休整会补满红蓝瓶、生命和法力，杂兵随之复生。法师可在余火分配药瓶。死亡不会丢失法卷和遗物。','Rest to refill flasks, HP and MP. Lesser enemies return. Mages can allot flasks at a fire. Spells and relics survive death.')+'</p>'
+    T('余火休整会补满红蓝瓶、生命和法力，杂兵随之复生。法师可在余火分配元素瓶。死亡不会丢失法卷、遗物和护甲。','Rest to refill flasks, HP and MP. Lesser enemies return. Mages can allot elemental flasks at a fire. Spells, relics and armour survive death.')+'</p>'
   }else{
    const bar='<div class="kit-slots '+(tab?'two':'')+'">'+slots.map((n,j)=>{
     const name=n<0?empty:tr(items[n].name)
@@ -137,15 +140,49 @@ export function armory({T,tr,esc}){
      return button('wear'+j,(remove?T('卸下','Remove'):T('装入','Equip'))+' '+['Ⅰ','Ⅱ','Ⅲ'][j]+(n>=0&&!remove?'<small>'+esc(tr(items[n].name))+'</small>':''),'',!p.canEquip)
     }).join('')
     detail='<div class="kit-detail"><small>'+esc(origin)+'</small><h3>'+rune(selectedId,items)+esc(tr(item.name))+'</h3>'+
-     (tab?'':'<div class="kit-cost">'+item.cost+' MP  ·  '+item.sp+' SP'+(item.cd?'  ·  '+item.cd+' s '+T('冷却','cooldown'):'')+(item.range?'  ·  '+item.range+' m':'')+'</div>')+
+     (tab?'':'<div class="kit-cost">'+item.cost+' MP  ·  '+item.sp+' SP · '+item.len.toFixed(2)+' s '+T('施法','cast')+(item.cd?'  ·  '+item.cd+' s '+T('冷却','cooldown'):'')+(item.range?'  ·  '+item.range+' m':'')+'</div>')+
      '<p>'+esc(tr(item.desc))+'</p>'+(!tab&&selectedId===0?'<small>'+T('固有法术 · 常驻第一格','Innate spell · fixed in slot I')+'</small>':'<div class="kit-set">'+choices+'</div>')+
      '</div>'
    }else detail='<div class="kit-detail"><h3>'+T('尚未寻得遗物','No relics found')+'</h3><p>'+T('在舆图上寻找空心星印 ✧。遗物装备后持续生效，两种职业通用。','Look for ✧ on the map. Equipped relics have lasting effects for either class.')+'</p></div>'
    content=bar+'<div class="kit-items">'+detail+grid+'</div>'
   }
   const hint=!p.canEquip?T('交战或行动中无法换装。','Finish your action and leave combat to equip items.'):tab===0?(
-   p.role?T('轻点「切」或按 C 循环法术。','Tap Cycle or press C to switch spells.'):T('在余火转为法师即可施法。','Change to Mage at a fire to cast.')):tab===1?T('两件遗物可同时生效。','Equip up to two relics at once.'):tab===2?T('开启宝匣补充道具。两人各得一份。','Coffers grant one item to each player.'):''
+   p.role?T('轻点「换术」或按 C 循环法术。','Tap Cycle or press C to switch spells.'):T('在余火转为法师即可施法。','Change to Mage at a fire to cast.')):tab===1?T('两件遗物可同时生效。','Equip up to two relics at once.'):tab===2?T('开启宝匣补充道具。两人各得一份。','Coffers grant one item to each player.'):''
   return summary+tabs+content+'<div class="kit-end"><small>'+hint+(ally?' '+T('联机不暂停。','Co-op stays live.'):'')+'</small>'+button('back',T('返回','Back'))+'</div>'
  }
  return {roles,select,details,paintRoles,inventory}
+}
+
+const platePaths=[
+ 'M7 20Q8 6 20 5Q32 6 33 20L30 34 23 30V21L29 17 20 19 11 17 17 21V30L10 34ZM20 5V19M8 14L20 16 32 14',
+ 'M4 14L9 7 15 5Q20 13 25 5L31 7 36 14 30 19 27 31 20 35 13 31 10 19ZM10 19L20 25 30 19M12 25L20 30 28 25M20 12V24',
+ 'M9 6L25 4 28 17 33 21 31 26 27 24 26 33 15 36 9 30 12 20ZM12 20L28 17M11 15L26 12M12 25L25 23M16 29V34M21 27V33',
+ 'M12 4L28 6 26 23 34 29V34H10L13 24ZM13 10L27 12M13 16L26 18M13 24L26 23M10 29L31 30'
+]
+function armourPanel(s,p,selected,button,T,tr,esc){
+ const item=gear[selected],part=item?.slot??Math.max(0,-selected-1)
+ const equipped=p.armor[part]===selected&&!!item
+ const icon=(k,g)=>'<svg class="rune" aria-hidden="true" viewBox="0 0 40 40" stroke="'+(g?color(g.trim):'#9b856a')+'" stroke-width="1.6" stroke-linejoin="round" fill="'+(g?color(g.steel):'none')+'"><path d="'+platePaths[k]+'"/></svg>'
+ const worn='<div class="kit-slots plates">'+p.armor.map((id,k)=>{
+  const g=gear[id]
+  return button('part'+k,icon(k,g)+'<strong>'+tr(parts[k])+'</strong><span>'+esc(g?tr(g.source):T('未穿戴','Empty'))+'</span>',k===part?'lit':'')
+ }).join('')+'</div>'
+ const now=protection(p.armor),trial=[...p.armor]
+ if(item)trial[part]=equipped?-1:selected
+ const after=protection(trial)
+ const stat=(label,k,unit='',penalty=false)=>{
+  const n=after[k]-now[k],good=penalty?n<0:n>0
+  return '<div><span>'+label+'</span><b>'+now[k]+unit+'</b>'+(n?'<em class="'+(good?'better':'worse')+'">'+(n>0?'+':'')+n+unit+'</em>':'')+'</div>'
+ }
+ const stats='<div class="smith-stats">'+stat(T('物理减伤','Physical'),'def','%')+stat(T('红招减伤','Red strikes'),'res','%')+stat(T('负重','Weight'),'load','',true)+stat(T('回精惩罚','Regen loss'),'penalty','%',true)+'</div>'
+ const detail=item?'<small>'+(item.rare?T('狱主遗甲','Warden relic'):T('战利品','Spoil'))+'</small><h3>'+icon(part,item)+esc(tr(item.name))+'</h3>'+
+ '<div class="kit-cost">'+T('物防 ','Physical ')+item.def+'% · '+T('红招 ','Red ')+item.res+'% · '+T('重量 ','Weight ')+item.load+'</div><div class="kit-set">'+
+ button('equipPiece',equipped?T('卸下','Unequip'):p.armor[part]>=0?T('替换','Replace'):T('穿戴','Equip'),'hot',!p.canEquip)+'</div>':
+ '<h3>'+icon(part)+tr(parts[part])+'</h3><p>'+T('尚未获得此部位。击杀小怪有 5% 几率掉落护甲，狱主有 50% 几率掉落自身四件之一。靠近金色光柱拾取。','No piece yet. Mobs have a 5% drop chance. Wardens have a 50% chance to drop one of four pieces. Collect the golden light.')+'</p>'
+ const grid=[...s.armory].reverse().filter(n=>gear[n].slot===part).map(id=>{
+  const g=gear[id]
+  return button('piece'+id,icon(part,g)+'<span>'+esc(tr(g.source))+'</span>'+(p.armor[part]===id?'<i>◆</i>':''),selected===id?'lit':'')
+ }).join('')
+ return worn+stats+'<div class="kit-items smith"><div class="kit-detail">'+detail+'</div>'+(grid?'<div class="kit-grid">'+grid+'</div>':'')+'</div><p class="smith-note">'+
+ T('负重每超过 8 一点，精力恢复速度降低 2%。重复的护甲折为血钱。','Each weight point over 8 slows stamina recovery by 2%. Duplicate pieces turn into blood coins.')+'</p>'
 }

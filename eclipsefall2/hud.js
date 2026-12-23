@@ -1,4 +1,5 @@
-import {spells,finds} from './grimoire.js?v=flask1'
+import {mobNames} from './harness.js?v=temple4'
+import {spells,finds} from './grimoire.js?v=temple4'
 const {sin,cos,hypot,PI,min,max,ceil}=Math
 const gold='#ecc28b',paper='#fff4d7',cyan='#7fe4e1',rust='#e95d42',ink='#090707cb'
 const txt=(a,en)=>Array.isArray(a)?a[+en]:a||''
@@ -70,26 +71,30 @@ export function interface2D(canvas,T,en){
    const e=s.enemies[i];if(e.hp<=0)continue
    const d=hypot(p.x-e.x,p.y-e.y,p.z-e.z),locked=i===aim.lock
    if(e.boss>=0&&e.active&&d<closest){boss=e;closest=d}
-   if(i===p.rear){
+   if(!mage&&i===p.rear){
     const pt=label(e,2.38)
     if(pt){
      const y=max(45,pt[1]-26)
      diamond(pt[0],y+13,4,gold)
-     text(mob?T('背刺','BACKSTAB'):mage?T('X · 背刺','X · BACKSTAB'):T('背刺 · 斩击','BACKSTAB · Cut'),pt[0],y,16,'#ffdb94')
+     text(mob?T('背刺','BACKSTAB'):T('背刺 · 斩击','BACKSTAB · Cut'),pt[0],y,16,'#ffdb94')
     }
    }
    if(d>20||!locked&&!e.active&&e.hp>=e.maxHp)continue
-   let pt=label(e,e.boss>=0?3.6:2.42)
+   let pt=label(e,e.boss>=0?3.6:2.42+(e.lift||0))
    if(pt&&e.boss<0){
     const [x,y]=pt
     bar(x-30,y,60,4,e.hp/e.maxHp,'#aa281d','#ff8c52')
     bar(x-30,y+8,60,2,e.poise/e.maxPoise,'#dbb767','#fee89e')
-    if(locked)afflictions(e,x,y-6,140)
+    if(locked){
+     const status=afflictions(e,x,y-6,140)
+     const tag=e.guard?T('举盾','Guard'):e.variant===8?e.lift>.72?T('腾空','Airborne'):T('落地','Landed'):''
+     text(txt(mobNames[e.variant],en)+(tag?' · '+tag:''),x,y-(status?23:7),13,e.guard?gold:paper,'center',178)
+    }
    }
    if(locked||e.broken>0){
-    let point=label(e,e.boss>=0?1.95:1.18);if(!point)continue
+    let point=label(e,e.boss>=0?1.95:1.18+(e.lift||0));if(!point)continue
     const [x,y]=point;diamond(x,y,9,ink);diamond(x,y,5,e.broken>0?rust:paper);diamond(x,y,9,paper,false)
-    if(e.broken>0)text(mage?(mob?T('斩 · 处决','Cut · RIPOSTE'):T('X · 处决','X · RIPOSTE')):T('处决','RIPOSTE'),x,y-24,16,gold)
+    if(e.broken>0)text(mage?T('破势','BROKEN'):T('处决','RIPOSTE'),x,y-24,16,gold)
     if(locked&&mage&&spell.range>0&&spell.type!=='ferry'&&d>spell.range){
      text(T('超出射程','Out of range')+' · '+ceil(d)+' m',x,y+25,12,'#ffb887')
     }
@@ -123,14 +128,15 @@ export function interface2D(canvas,T,en){
    const cost=min(b*.3,46),cd=p.cd>0?min(40,b*.23):0
    text(txt(spell.name,en),x,row,small?13:16,rune,'left',b-cost-cd-5)
    if(cd)text((ceil(p.cd*10)/10).toFixed(1)+'s',edge-cost-3,row,small?11:14,cyan,'right',cd-2)
+   if(p.casting>=0)bar(x,row+3,b,2,Math.min(1,p.u/.55),'#4890aa',rune)
    text(spell.cost+' MP',edge,row,small?12:14,p.mp<spell.cost?'#ff8362':paper,'right',cost)
   }
   const stock=mage?row+(small?17:21):top+(small?36:48),gap=min(11,b*.42/p.maxFlasks)
   const flaskWidth=min(56,b*.30)
   if(mage){
    const red=p.flasks,blue=p.blueFlasks??0
-   text((mob?T('红 ','HP '):'R ')+red+'/'+(p.maxRed??p.maxFlasks),x,stock,small?12:15,red?'#ff9a81':'#baa99e','left',flaskWidth-4)
-   text((mob?T('蓝 ','MP '):'T ')+blue+'/'+(p.maxBlue??0),x+flaskWidth,stock,small?12:15,blue?'#84d5ff':'#baa99e','left',flaskWidth-4)
+   text((!p.selectedBlue?'◆ ':'')+T('红 ','HP ')+red+'/'+(p.maxRed??p.maxFlasks),x,stock,small?12:15,red?'#ff9a81':'#baa99e','left',flaskWidth-4)
+   text((p.selectedBlue?'◆ ':'')+T('蓝 ','MP ')+blue+'/'+(p.maxBlue??0),x+flaskWidth,stock,small?12:15,blue?'#84d5ff':'#baa99e','left',flaskWidth-4)
   }else{
    for(let i=0;i<p.maxFlasks;i++)diamond(x+3+i*gap,stock-4,min(4.4,gap*.42),i<p.flasks?'#ffb155':'#a78b73',i<p.flasks)
    const weapon=[T('打刀','Katana'),T('斩马刃','Horse cutter'),T('薙刀','Naginata')][p.weapon]
@@ -172,8 +178,8 @@ export function interface2D(canvas,T,en){
    afflictions(boss,bx+len/2,by+(small?30:36),len)
   }
   if(aim.lock<0&&!mob&&!boss&&w>800){
-   const attack=mage?T('J  施法     C  切换     X  斩击','J  Cast     C  Cycle     X  Cut'):T('J  斩击','J  Cut')
-   const flask=mage?T('R  红瓶     T  蓝瓶','R  Red flask     T  Blue flask'):T('R  药','R  Heal')
+   const attack=mage?T('J  施法     C  换术','J  Cast     C  Cycle'):T('J  斩击','J  Cut')
+   const flask=mage?T('R  饮用     T  换瓶','R  Drink     T  Swap flask'):T('R  药','R  Heal')
    text(T('WASD  移动     空格  滚 / 疾跑     ','WASD  Move     Space  Roll / Sprint     ')+attack+T('     F  弹反     Q  锁定     ','     F  Parry     Q  Lock     ')+flask+T('     E  互动     I  背包     M  地图','     E  Interact     I  Bag     M  Map'),w/2,h-21,13,'#e8dcca','center',w*.95)
   }
   if(!mob&&p.prompt&&p.hp>0){
@@ -225,7 +231,11 @@ export function mapDraw(canvas,M,s,id,layer,yaw){
   let x=X(t.x-t.w/2),y=Y(t.z-t.d/2)
   c.globalAlpha=on?1:.1
   c.fillStyle=t.kind==='bridge'?t.dx||t.dz?'#967c52':'#66584b':t.kind==='boss'?'#793524':t.kind==='side'?'#604059':'#40362e'
+  if(t.theme&&t.kind==='room')c.fillStyle=['#5c4233','#33444a','#754231','#285654','#646379'][t.district]
   c.fillRect(x,y,t.w*r,t.d*r)
+  if(t.blocks)for(const b of t.blocks){
+   c.fillStyle='#100d10';c.fillRect(X(b.x-b.w/2),Y(b.z-b.d/2),b.w*r,b.d*r)
+  }
   c.strokeStyle='#d6b896a0';c.strokeRect(x,y,t.w*r,t.d*r)
  }
  function glyph(o,k,col,size=14){
@@ -233,6 +243,8 @@ export function mapDraw(canvas,M,s,id,layer,yaw){
    c.fillText(k,X(o.x),Y(o.z))
  }
  glyph(M.start,'♨',gold)
+ M.fires?.forEach(o=>glyph(o,'♨',gold))
+ s.loot.forEach(o=>glyph(o,'✥','#fff4ad',17))
  M.bosses.forEach((b,i)=>glyph(b,s.bosses[i]?'♨':i===2?'◇':'◆',s.bosses[i]?gold:i===2?'#f7adff':'#ff937c'))
  M.props.forEach((o,i)=>{
   if(o.type==='door'&&!s.props[i])glyph(o,'×',o.need===4?paper:o.need===3?rust:gold)

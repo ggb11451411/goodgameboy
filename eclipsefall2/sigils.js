@@ -1,7 +1,8 @@
 // One transparent pass for the whole party. All paths come from the simulated
 // projectile positions, and the ground seals draw underneath enemy telegraphs.
 import * as T from '/eclipsefall/three.js'
-import {spells,relics,finds} from './grimoire.js?v=flask1'
+import {gear} from './harness.js?v=temple4'
+import {spells,relics,finds} from './grimoire.js?v=temple4'
 const {sin,cos,hypot,max,min,PI}=Math,tau=2*PI
 const pigment=({color})=>new T.Color(color).toArray()
 const inks=spells.map(pigment),gems=relics.map(pigment)
@@ -202,6 +203,21 @@ export function sigils(scene,M){
   n=0;t=s.t;step++
   const rot=camera.matrixWorld.elements
   sx=rot[0];sz=rot[2]
+  for(const o of s.loot){
+   const {x,y,z,id}=o
+   if(Math.hypot(camera.position.x-x,camera.position.z-z)>34)continue
+   const rare=gear[id].rare,c=rare?gold:white,h=y+.77+.08*sin(t*2.6+id)
+   ring(x,y+.08,z,.42,c,.85,.033,t,6.28,0,8)
+   stroke(x,y+.1,z,x,y+(rare?3.6:2.4),z,c,.45,.123,0)
+   sparks(x,y+.13,z,.44,1.56,c,.85)
+   for(const side of [-1,1]){
+    const X=x+side*.21*sx,Z=z+side*.21*sz
+    stroke(x,h+.29,z,X,h+.1,Z,gold,.92,.034)
+    stroke(X,h+.1,Z,x,h-.25,z,gold,.92,.034)
+   }
+   halo(x,h,z,.47,c,.6)
+   if(rare)ring(x,h,z,.33,c,.85,.023,-t,tau,PI/2,12)
+  }
   for(const o of pickups)if(!(o.kind==='spell'?s.spells:s.relics)?.includes(o.id))offering(o)
   for(let j=0;j<s.players.length;j++)if(figures[j]?.pose?.hp>0)caster(figures[j])
   for(const b of s.bolts||[])flight(b)

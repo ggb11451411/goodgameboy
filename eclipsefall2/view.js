@@ -1,8 +1,9 @@
 import * as T from '/eclipsefall/three.js'
-import {actor} from './actors.js?v=flask1'
-import {sigils} from './sigils.js?v=flask1'
-import {scenery} from './scenery.js'
-import {relics} from './relics.js'
+import {obstructed} from './levels.js?v=temple4'
+import {actor} from './actors.js?v=temple4'
+import {sigils} from './sigils.js?v=temple4'
+import {scenery} from './scenery.js?v=temple4'
+import {relics} from './relics.js?v=temple4'
 const {PI,sin,cos,hypot,max,min,abs,atan2,exp,random}=Math,tau=PI*2
 const ease=(dt,k)=>1-exp(-dt*k),v=(...a)=>new T.Vector3(...a)
 const stepAngle=(a,b,c)=>a+atan2(sin(b-a),cos(b-a))*c
@@ -210,6 +211,7 @@ export function viewport(canvas,opts){
   return [(tmp.x+1)*w/2,(1-tmp.y)*h/2]
  }
  function blocked(x,y,z,s){
+  if(obstructed(M,x,y,z,.35))return true
   let near=false
   for(let k=0;k<M.tiles.length;k++){
    const tile=M.tiles[k]
@@ -248,7 +250,7 @@ export function viewport(canvas,opts){
    }
    const pos=f.root.position
    const q=dist(pos,e)>3.3||!f.root.visible?1:ease(dt,id===1?14:id===i?42:23)
-   pos.lerp(dst.set(e.x,e.y,e.z),q);f.root.rotation.y=stepAngle(f.root.rotation.y,e.yaw,q)
+   pos.lerp(dst.set(e.x,e.y+(e.lift||0),e.z),q);f.root.rotation.y=stepAngle(f.root.rotation.y,e.yaw,q)
    f.root.visible=true;f.pose=e
    f.shadow.position.set(pos.x,e.y+.055,pos.z);f.shadow.visible=true
    f.update({...e,t:s.t})

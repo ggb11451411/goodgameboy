@@ -1,5 +1,4 @@
-/* Keep the original six actions in place. Spell cycling sits by the flask,
-   and the off-hand blade sits just above the casting thumb. */
+/* Elemental flask and the spell hand */
 #hud{--arc-left:env(safe-area-inset-left,0px)}
 #touch.mage button[data-k=attack]{
   font-size:clamp(17px,calc(var(--u)*.44),24px);
@@ -16,32 +15,28 @@
   font-size:clamp(11px,calc(var(--u)*.29),15px);
   border-color:var(--rune);background:linear-gradient(155deg,#213444ba,#08080ac9)
 }
-html:lang(zh) #touch.mage button[data-k=cycle]{font-size:17px}
-#touch.mage button[data-k=heal]{--flask:#ff9c82;--tint:#802f24}
-#touch.mage button[data-k=mana]{--flask:#8cd3ff;--tint:#235482}
-#touch.mage button[data-state]{
-  font:600 clamp(12px,calc(var(--u)*.32),16px)/1.1 var(--ser);
-  text-align:center;color:#fff8e9;border-color:var(--flask);
-  background:linear-gradient(155deg,var(--tint),#100e12e6);
+html:lang(zh) #touch.mage button[data-k=cycle]{font-size:clamp(13px,calc(var(--u)*.3),17px)}
+#touch button:is([data-k=heal],[data-k=swap]){
+ --glint:#ffa07d;--wash:#822413c2;color:#fff4cd;border-color:#d5ae72;
+ background:radial-gradient(ellipse at 47% 68%,var(--wash),#0e0c10e6 72%);
+ box-shadow:inset 0 0 0 2px #171210,inset 0 0 0 3px #c9a77060,0 3px 9px #0008;
+ display:flex;align-items:center;justify-content:center;width:calc(1.35 * var(--u));
 }
-#touch.mage button[data-state]::after{
-  content:attr(data-count);display:block;pointer-events:none;
-  color:var(--flask);font:600 clamp(9px,calc(var(--u)*.23),12px)/1.25 var(--ui)
-}
-#touch.mage button[data-state=full]{background:#10151ac7;color:var(--flask)}
-#touch.mage button[data-state=empty]{
-  background:#111013d6;border:1px dashed #a59a8d;color:#d8d2ca
-}
-#touch.mage button[data-state=empty]::after{color:#d3bca3}
-#touch.mage button[data-k=melee].rear{
-  font:600 13px var(--ser);background:#702906e0;border-color:#ffe2a1;
-  box-shadow:0 0 12px #ff973489,inset 0 0 0 2px #ffde9cb3;color:#fff4c5
-}
+#touch button.azure:is([data-k=heal],[data-k=swap]){--glint:#91ddff;--wash:#155a98cc}
+#touch button[data-k=heal]{height:calc(var(--u)*1.2);border-radius:17% 17% 44% 44%;overflow:visible}
+#touch .vial{height:86%;width:auto;filter:drop-shadow(0 0 4px var(--wash));pointer-events:none}
+#touch button[data-k=heal] strong{position:absolute;bottom:-3px;right:-3px;line-height:1.15;min-width:1.25em;font:700 clamp(16px,calc(var(--u)*.43),23px) Georgia;color:#fff4d7;background:#181319eb;border:1px solid #b99664;border-radius:50%}
+#touch button[data-k=heal] small{position:absolute;left:0;bottom:0;color:var(--glint);font:bold 11px Georgia;text-shadow:0 1px 4px #000}
+#touch button[data-state=empty]{filter:grayscale(.85);opacity:.8}
+#touch button[data-k=swap]{height:max(38px,calc(.89 * var(--u)));gap:2px;border-radius:45% 45% 12% 12%;font:600 clamp(11px,calc(var(--u)*.28),15px) var(--ui);color:var(--glint)}
+#touch button[data-k=swap] .vial{width:29%;height:auto}
+#touch button[data-k=swap]::before{content:'';position:absolute;inset:-6px -6px -2px}
+#touch button[data-k=heal].pressed,#touch button[data-k=swap].pressed{transform:scale(.94);filter:brightness(1.5)}
 #touch.mage button.pressed{filter:brightness(1.55)}
 /* Reserve the edge of the use button's enlarged hit area and the whole
    row under the prompt on short portrait screens. */
 @media(orientation:portrait){
-  #touch.mage #interact{top:min(65%,calc(100% - var(--b) - 4.5 * var(--u) - 33px))}
+  #touch #interact{top:min(65%,calc(100% - var(--b) - 4.2 * var(--u) - 33px));max-width:48vw}
 }
 @media(orientation:portrait) and (max-width:320px),(orientation:portrait) and (max-width:390px) and (max-height:570px){
   #touch{--u:clamp(36px,13vw,42px);--b:max(24px,env(safe-area-inset-bottom))}

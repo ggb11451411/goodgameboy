@@ -1,12 +1,14 @@
-import {spells,relics,supplies} from './grimoire.js?v=flask1'
-import {armory} from './armory.js?v=flask1'
-import {create} from './sim.js?v=flask1'
-import {titles,level} from './levels.js'
-import {controls} from './controls.js?v=flask1'
-import {viewport} from './view.js?v=flask1&perf=1'
-import {sound} from './sound.js?v=flask1'
-import {interface2D,mapDraw} from './hud.js?v=flask1&perf=1'
-import {remembered,connect} from './net.js?v=flask1'
+import {gear} from './harness.js?v=temple4'
+import {vial} from './flask.js?v=temple4'
+import {spells,relics,supplies} from './grimoire.js?v=temple4'
+import {armory} from './armory.js?v=temple4'
+import {create} from './sim.js?v=temple4'
+import {titles,level} from './levels.js?v=temple4'
+import {controls} from './controls.js?v=temple4'
+import {viewport} from './view.js?v=temple4&perf=1'
+import {sound} from './sound.js?v=temple4'
+import {interface2D,mapDraw} from './hud.js?v=temple4&perf=1'
+import {remembered,connect} from './net.js?v=temple4'
 import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
 const T=(cn,eng)=>en?eng:cn,tr=a=>Array.isArray(a)?a[+en]:a||'',pad=i=>String(i).padStart(2,'0')
@@ -135,7 +137,7 @@ function commitRole(){
 }
 function signature(){
  const p=s.players[id]
- return [s.rev,p.role,p.canRole,p.canEquip,p.slot,p.slots,p.relics,p.flasks,p.blueFlasks,p.maxBlue,p.mp,Math.ceil(p.hp),s.spells,s.relics].join('/')
+ return [s.rev,p.role,p.canRole,p.canEquip,p.slot,p.slots,p.relics,p.flasks,p.blueFlasks,p.maxBlue,p.mp,Math.ceil(p.hp),s.spells,s.relics,p.armor,s.armory].join('/')
 }
 function bag(keep=false){
  if(!session)return
@@ -188,26 +190,28 @@ function guide(){
  const touch=aim.mobile
  const help=touch?[
  ['左摇杆走路，推满也不耗精。右侧拖动转向。','Move with the stick. Even at full tilt, walking costs no stamina. Drag to turn.'],
- ['法师点「术」施法，「切」换法术，「斩」近战。右上角背包可装配法术与遗物。','As a Mage, use Cast to fire, Cycle to swap, Cut for melee. Equip finds from the bag at top right.'],
- ['斩 · 连击和背刺　弹 · 迎击瞬间轻点弹反','Cut for combos or a backstab. Tap Parry just before impact.'],
- ['轻点「滚」翻滚，按住并移动疾跑。「锁」锁定敌人。刀客点「药」回血，法师点「红」回血、点「蓝」回蓝。','Tap Roll to evade, hold while moving to sprint. Lock faces your target. Blades use Heal. Mages use Red for HP or Blue for MP.'],
+ ['法师点「术」施放，点「换术」切换。每次出手消耗法力和精力。','Mages use Cast and Cycle. Every spell costs MP and stamina.'],
+ ['刀客点「斩」连击或背刺。两种职业都能轻点「弹」迎击。','Blades use Cut for combos or a backstab. Both classes can tap Parry just before impact.'],
+ ['轻点「滚」翻滚，按住并移动疾跑。「锁」锁定敌人。点瓶身饮用，点上方「换瓶」切换颜色。','Tap Roll to evade, hold while moving to sprint. Lock faces a target. Tap a flask to drink or Swap above it to change colour.'],
  ['点屏幕中央的提示或「用」互动。点「息」休整，点「救」救援。','Tap the on-screen prompt or Act to interact, Aid to revive, Rest at a fire.']
  ]:[
  ['移动 / 视角','Move / Camera','WASD  /  '+T('鼠标或拖动','Mouse or drag')],
  ['斩击 / 弹反','Cut / Parry',T('左键 J  /  右键 F','LMB J  /  RMB F')],
  ['翻滚 / 疾跑','Roll / Sprint',T('轻点空格或 K  /  长按空格、K 或 Shift','Tap Space or K  /  Hold Space, K or Shift')],
  ['锁定 / 换目标','Lock / Cycle',T('Q  /  滚轮','Q  /  Wheel')],
- ['红瓶回血 / 蓝瓶回蓝','Heal / Restore MP','R  /  T'],
- ['法师施法 / 切换 / 近战','Cast / Cycle / Mage blade',T('左键或 J  /  C  /  X','LMB or J  /  C  /  X')],
+ ['饮用元素瓶 / 换瓶','Drink / Swap flask','R  /  T'],
+ ['法师施法 / 换术','Cast / Cycle spell',T('左键或 J  /  C','LMB or J  /  C')],
  ['背包','Inventory','I'],
  ['互动 · 救援 / 地图 / 菜单','Interact & revive / Map / Menu','E   /   M   /   P']
  ]
  dialog('guide','ECLIPSEFALL   II',guideLabel,(touch?help.map(a=>p(tr(a))).join(''):'<div class="keys">'+help.map(a=>'<span>'+tr(a)+'</span><b>'+a[2]+'</b>').join('')+'</div>')+
- p(T('法力不会自动恢复。烬矢只耗精力，命中不回蓝。法师在余火分配红蓝瓶，两种药瓶共用总数。红瓶恢复 48% 生命，蓝瓶恢复 60% 法力。双人各自分配。','MP does not regenerate. Cinder Dart only costs stamina and restores no MP. Mages split a fixed number of flasks at a fire. Red restores 48% HP and blue restores 60% MP. Each player chooses their own split.'))+
+ p(T('法师只用法杖。烬矢每发消耗 4 MP，施法周期 1.05 秒。蓝条不会自动恢复。余火处分配元素瓶，红瓶恢复 48% 生命，蓝瓶恢复 60% 法力。双人各自分配。首次解印可补回一瓶用过的蓝瓶。','Mages fight with a staff. Cinder Dart costs 4 MP per 1.05 s cast. MP does not regenerate. Allot elemental flasks at a fire. Crimson restores 48% HP and azure restores 60% MP. Each player has their own supply. Breaking a seal refills one spent azure flask.'))+
+ p(T('遮天鸦俯冲落地后可近战。铁壁卫挡正面攻击，绕背或打空架势。鸣钟使会治愈周围敌人，贴近可避开音波。','Strike crows as they land. Flank Iron Guards or break their posture. Bell Keepers heal nearby enemies. Stay inside the ring to dodge the pulse.'))+
+ p(T('小怪有 5% 几率掉落护甲，狱主有 50% 几率留下自身四个部位之一。拾取金色光柱里的护甲，在背包中穿戴。','Mobs have a 5% chance to drop armour. Wardens have a 50% chance to leave one of four signature pieces. Take the golden drop and equip it in your bag.'))+
  p(T('在余火处可转职，装备和收集进度保留。休整可补满生命、法力和药瓶。','Change class at a fire and keep your equipment and discoveries. Resting refills HP, MP and flasks.'))+
  p(T('找寻舆图上的 ✦ 法卷与 ✧ 遗物，靠近后互动拾取。双人共享发现，各自配装。脱战后在背包中选择物品，再指定装备栏。','Look for ✦ scrolls and ✧ relics on the map. Interact to collect them. Your party shares discoveries, but equips independently. Out of combat, pick an item in your inventory and choose its slot.'))+
- p(T('靠近小怪背后，出现「背刺」时按斩击。疾跑和翻滚后接斩可变招。打满敌人金色架势条后，近身斩击处决。','Approach a lesser enemy from behind. Attack at the Backstab prompt. Attack out of a sprint or roll for a different strike. Break enemy posture, then cut up close to execute.'))+
- p(T('宝匣里的道具在背包中使用。凝血砂补充一瓶红药，碎甲香提高架势伤害，护魂钱能保住全队的血钱。','Use coffer items from your inventory. Blood Salt refills one red flask, Sunder Incense increases posture damage, and a Votive Coin protects the party’s coins.'))+
+ p(T('刀客靠近小怪背后，出现「背刺」时按斩击。疾跑和翻滚后接斩可变招。打满敌人金色架势条后，近身斩击处决。','As a Blade, approach a lesser enemy from behind. Attack at the Backstab prompt. Attack out of a sprint or roll for a different strike. Break enemy posture, then cut up close to execute.'))+
+ p(T('宝匣里的道具在背包中使用。凝血砂补充一瓶红元素瓶，碎甲香提高架势伤害，护魂钱能保住全队的血钱。','Use coffer items from your inventory. Blood Salt refills one red flask, Sunder Incense increases posture damage, and a Votive Coin protects the party’s coins.'))+
  p(T('金色可弹反，长按不会持续防御。红色攻击不能弹，收圈时翻滚避开。','Parry gold strikes with a single tap. Holding gives no extra protection. Roll through red strikes as the ring closes.'))+
  p(T('追踪赤白印，绕到门背后开捷径。每狱有两位主线和一位隐藏狱主。击败后场内生火，休整会复活杂兵。死亡后回到遗落处取回血钱。','Seek the seals. Open shortcuts from behind. Each court holds two wardens and a hidden hunt. Victory lights a fire. Resting brings mobs back. Return to the site of death to reclaim coins.'))+
  p(T('双人须一起休整、过境。靠近倒下的同伴互动，留在身边直到救起。进度存于房主当前浏览器，单人另存。','Rest and travel together. Interact near a fallen ally and stay close to revive. Co-op progress stays in the host browser, separate from solo.'))+rows(goBack()),true)
@@ -243,7 +247,7 @@ function atlas(){
  if(mode!=='atlas'){wasMap=mode;layer=null}
  const y=s.players[id].y
  dialog('atlas',T('舆图  /  高度 ','MAP  /  ALTITUDE ')+Math.round(y)+' m',realm(),
- '<canvas id="map"></canvas>'+line([T('◆ 主线','◆ Warden'),T('◇ 支线','◇ Hunt'),T('◎ 印','◎ Seal'),T('× 门','× Gate'),T('♨ 火','♨ Fire'),T('⇥ 出口','⇥ Exit'),T('✦ 法卷','✦ Scroll'),T('✧ 遗物','✧ Relic')])+
+ '<canvas id="map"></canvas>'+line([T('◆ 主线','◆ Warden'),T('◇ 支线','◇ Hunt'),T('◎ 印','◎ Seal'),T('× 门','× Gate'),T('♨ 火','♨ Fire'),T('⇥ 出口','⇥ Exit'),T('✦ 法卷','✦ Scroll'),T('✧ 遗物','✧ Relic'),T('✥ 护甲','✥ Armour')])+
  '<div class="rows"><div class="pair">'+btn('floor',T('切换高度','Layer'),layer==null?T('全部','All'):layer+' m')+goBack()+'</div></div>',true)
  const draw=()=>mapDraw($('#map'),M,s,id,layer,aim.yaw)
  draw();actions.floor=()=>{layer=floors[floors.indexOf(layer)+1]??null;atlas()}
@@ -254,19 +258,19 @@ function bestiary(){
   const known=s.bosses[i]||s.enemies.some(e=>e.boss===i&&e.active)
   return '<strong>'+esc(name)+'</strong>'+p(known?[0,1,2].map(n=>tr(technique(3*s.zone+i,n,5).name)).join('  ·  '):T('尚未交锋','Awaiting an encounter'))
  }).join('')
- dialog('bestiary','THE WARDENS',realm(),p(tr(M.intro))+p(tr(M.guide))+details+p(T('每位隐藏狱主都会永久提高攻击与生命，每击败六位，药瓶上限增加一瓶。','Hidden hunts permanently improve damage and HP. Every six add a flask.'))+rows(goBack()))
+ dialog('bestiary','THE WARDENS',realm(),p(tr(M.intro))+p(tr(M.guide))+details+p(T('每位隐藏狱主都会永久提高攻击与生命，每击败六位，元素瓶上限增加一瓶。','Hidden hunts permanently improve damage and HP. Every six add a flask.'))+rows(goBack()))
 }
 function campState(){
  const player=s.players[id]
  return [player.role,player.maxFlasks,player.maxBlue,s.money,s.lv].join('-')
 }
 function flasks(player){
- if(!player.role)return ''
  const {maxRed:red,maxBlue:blue,maxFlasks:total}=player
- const gauge=Array.from({length:total},(_,i)=>'<i class="'+(i<red?'ruby':'azure')+'"></i>').join('')
- return '<div class="ration"><div>'+T('分配药瓶','Allot flasks')+'<span aria-hidden="true">'+gauge+'</span>'+T('共 '+total+' 瓶',total+' total')+'</div>'+
-  '<div class="pair">'+btn('addRed',T('红瓶','Red')+' × '+red,'＋','ruby',!blue)+
-  btn('addBlue',T('蓝瓶','Blue')+' × '+blue,'＋','azure',!red)+'</div></div>'
+ const gauge=Array.from({length:total},(_,i)=>vial('rest'+i,i>=red,1,1)).join('')
+ const plus=(name,n,isBlue)=>'<button data-do="'+(isBlue?'addBlue':'addRed')+'" class="'+(isBlue?'azure':'ruby')+'" '+(!(isBlue?red:blue)?'disabled':'')+'><span>'+name+' × '+n+'</span><small>＋</small></button>'
+ return '<div class="ration"><div>'+T('元素瓶','Elemental flasks')+'<span aria-hidden="true">'+gauge+'</span>'+T('共 '+total+' 瓶',total+' total')+'</div>'+
+  (player.role?'<div class="pair">'+plus(T('红瓶','Crimson'),red,false)+plus(T('蓝瓶','Azure'),blue,true)+'</div><p>'+T('点 ＋ 从另一色调入一瓶。红瓶恢复 48% 生命，蓝瓶恢复 60% 法力。','Tap ＋ to move a charge from the other colour. Crimson restores 48% HP, azure 60% MP.')+'</p>':
+   '<p>'+T('刀客的元素瓶全部用于恢复生命。转为法师后可分配蓝瓶。','Blades carry only crimson flasks. Change to Mage to allot azure flasks.')+'</p>')+'</div>'
 }
 function allot(delta){
  const player=s.players[id]
@@ -339,7 +343,7 @@ function solo(fresh=false,role=0){
 // The host acknowledges only commands already consumed by a simulation tick.
 const idle=()=>({x:0,z:0,yaw:Math.PI,run:false,lock:-1})
 let remote=idle(),local=idle(),received=0,ack=0,serial=0,q=[],peerEpoch=0
-const keys=['attack','heal','mana','parry','roll','use','cycle','melee']
+const keys=['attack','heal','swap','parry','roll','use','cycle']
 function held(a){
  const clamp=n=>Number.isFinite(n)?Math.max(-1,Math.min(1,n)):0
  return {x:clamp(a.x),z:clamp(a.z),yaw:Number.isFinite(a.yaw)?a.yaw:Math.PI,run:!!a.run,lock:Number.isInteger(a.lock)&&a.lock>=0&&a.lock<g.s.enemies.length?a.lock:-1}
@@ -347,8 +351,8 @@ function held(a){
 function command(a){
  let obj={}
  for(const k of keys)if(a[k]===true)obj[k]=true
- if((obj.roll||obj.parry||obj.attack||obj.melee)&&a.dir&&typeof a.dir==='object')Object.assign(obj,held(a.dir))
- if(typeof a.cmd==='string'&&/^(?:(?:up|warp):[0-9]{1,2}|role:[01]|blue:[0-6]|leave:0|use:[012]|(?:slot|charm):[0-2]:(?:-1|[0-9]{1,2}))$/.test(a.cmd))obj.cmd=a.cmd
+ if((obj.roll||obj.parry||obj.attack)&&a.dir&&typeof a.dir==='object')Object.assign(obj,held(a.dir))
+ if(typeof a.cmd==='string'&&/^(?:(?:up|warp):[0-9]{1,2}|role:[01]|blue:[0-6]|armor:[0-3]:(?:-1|[0-9]{1,3})|leave:0|use:[012]|(?:slot|charm):[0-2]:(?:-1|[0-9]{1,2}))$/.test(a.cmd))obj.cmd=a.cmd
  return obj
 }
 function send(){
@@ -366,10 +370,13 @@ function hasGear(a){
  const valid=(v,n)=>Number.isInteger(v)&&v>=0&&v<n
  const list=(values,n)=>Array.isArray(values)&&values.length<=n&&values.every(i=>valid(i,n))
  return a&&valid(a.zone,18)&&list(a.spells,spells.length)&&a.spells.includes(0)&&list(a.relics,relics.length)&&
+  list(a.armory,gear.length)&&Array.isArray(a.loot)&&a.loot.length<=gear.length&&
+  a.loot.every(o=>o&&valid(o.id,gear.length)&&[o.x,o.y,o.z].every(Number.isFinite))&&
   Array.isArray(a.enemies)&&Array.isArray(a.events)&&Array.isArray(a.bolts)&&
   Array.isArray(a.players)&&a.players.length===2&&a.players.every(p=>
    p&&valid(p.role,2)&&valid(p.slot,3)&&Array.isArray(p.slots)&&p.slots.length===3&&p.slots[0]===0&&
-   valid(p.maxFlasks,7)&&p.maxFlasks>=3&&valid(p.maxBlue,p.role?p.maxFlasks+1:1)&&
+   Array.isArray(p.armor)&&p.armor.length===4&&p.armor.every((n,k)=>n===-1||a.armory.includes(n)&&gear[n].slot===k)&&
+   typeof p.selectedBlue==='boolean'&&valid(p.maxFlasks,7)&&p.maxFlasks>=3&&valid(p.maxBlue,p.role?p.maxFlasks+1:1)&&
    p.maxRed===p.maxFlasks-p.maxBlue&&valid(p.flasks,p.maxRed+1)&&valid(p.blueFlasks,p.maxBlue+1)&&
    p.slots.every(i=>i===-1||a.spells.includes(i))&&a.spells.includes(p.slots[p.slot])&&
    Array.isArray(p.relics)&&p.relics.length===2&&p.relics.every(i=>i===-1||a.relics.includes(i))&&
@@ -433,10 +440,10 @@ const actions={
 for(const [k,arr] of Object.entries({quality:[0,1,2],volume:[0,.2,.4,.6,.8,1],sens:[.5,.75,1,1.3,1.6],shake:[0,.5,1]}))actions[k]=()=>{
  prefs[k]=arr[(arr.indexOf(prefs[k])+1)%arr.length];store('prefs',prefs);sound.set(prefs.volume);options()
 }
-for(let j=0;j<4;j++){
+for(let j=0;j<5;j++){
  actions['tab'+j]=()=>{
   const p=s.players[id]
-  bagTab=j;selection=j?p.relics[0]:p.slots[p.slot];bag(true)
+  bagTab=j;selection=j===4?(s.armory.at(-1)??-1):j?p.relics[0]:p.slots[p.slot];bag(true)
   card.scrollTop=0
   const grid=card.querySelector('.kit-grid')
   if(grid)grid.scrollTop=0
@@ -445,6 +452,21 @@ for(let j=0;j<4;j++){
   actions['wear'+j]=()=>wear(j)
   actions['consume'+j]=()=>{if(mode==='bag'&&bagTab===2&&configure('use:'+j))bag(true)}
  }
+}
+for(let k=0;k<4;k++)actions['part'+k]=()=>{
+ if(mode!=='bag'||bagTab!==4)return
+ const worn=s.players[id].armor[k]
+ selection=worn>=0?worn:([...s.armory].reverse().find(n=>gear[n].slot===k)??-k-1)
+ bag(true)
+}
+for(const piece of gear)actions['piece'+piece.id]=()=>{
+ if(mode!=='bag'||bagTab!==4||!s.armory.includes(piece.id))return
+ selection=piece.id;bag(true)
+}
+actions.equipPiece=()=>{
+ if(mode!=='bag'||bagTab!==4||!s.armory.includes(selection))return
+ const k=gear[selection].slot
+ if(configure('armor:'+k+':'+(s.players[id].armor[k]===selection?-1:selection)))bag(true)
 }
 for(let j=0;j<spells.length;j++)actions['item'+j]=()=>{selection=j;bag(true)}
 for(let j=0;j<18;j++){
@@ -463,9 +485,9 @@ addEventListener('pagehide',()=>save(true))
 addEventListener('resize',()=>{if(mode==='atlas')atlas()})
 window.ggbIsPlaying=()=>running()&&!document.hidden
 $('#world').addEventListener('webglcontextlost',e=>{e.preventDefault();save(true);visualError('Graphics context lost')})
-let pending={},campTime=0,wasBlocked=false,campKey
+let district=-1,pending={},campTime=0,wasBlocked=false,campKey
 function transition(){
- zone=s.zone;M=g?g.M:level(zone)
+ zone=s.zone;M=g?g.M:level(zone);district=-1
  if(mode)dismiss()
  previousHP=0;aim.reset(s.players[id]);hud.clear()
  hud.title(realm(),tr(M.intro));pending={};page=''
@@ -489,6 +511,14 @@ function tick(now){
  if(!session){sound.tick(null,null,0,document.hidden);return}
  if(s.zone!==zone)transition()
  const p=s.players[id]
+ if(M.districts&&running()){
+  const t=M.tiles.find(o=>o.kind!=='bridge'&&Math.abs(p.y-o.y)<.25&&Math.abs(p.x-o.x)<o.w*.5&&Math.abs(p.z-o.z)<o.d*.5)
+  if(t&&t.district!==district){
+   const next=M.districts[t.district]
+   if(district>=0)hud.message('◇  '+tr(next.name),2)
+   district=t.district
+  }
+ }
  if(previousHP<=0&&p.hp>0){aim.reset(p);pending={}}
  previousHP=p.hp
  const frozen=net?net.blocked:!!mode
@@ -496,7 +526,7 @@ function tick(now){
   aim.clear();remote=idle()
   // A wardrobe selection is safe to revalidate at the host after a stall.
   // Drop stale combat inputs instead of rolling or drinking on reconnect.
-  q=q.filter(r=>/^(role|slot|charm|blue):/.test(r.cmd))
+  q=q.filter(r=>/^(role|slot|charm|blue|armor):/.test(r.cmd))
  }
  wasBlocked=frozen
  const a=running()?aim.frame(s,p,dt):{...idle(),yaw:p.yaw}
@@ -506,7 +536,7 @@ function tick(now){
   let urgent=a.run!==local.run||Math.abs(a.x-local.x)+Math.abs(a.z-local.z)>.55
   local=a
   if(!frozen&&Object.keys(press).length&&q.length<12){
-   q.push({...press,dir:press.roll||press.parry||press.attack||press.melee?a:undefined,n:++serial})
+   q.push({...press,dir:press.roll||press.parry||press.attack?a:undefined,n:++serial})
    urgent=true
   }
   if(urgent)net.flush()

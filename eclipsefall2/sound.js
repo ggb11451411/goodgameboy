@@ -177,7 +177,7 @@ function event(e,p=listener,yaw=0){
    }
    break
  }
- case 'learn':
+ case 'drop':case 'equip':case 'learn':
    b=spatial(e,p,yaw,.96,.6)
    tap(b,t,'bronze',f/117.5,.32)
    for(const [j,h] of [7,14,15,19].entries()){

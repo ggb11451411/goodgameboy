@@ -342,10 +342,10 @@ export function relics(scene,M){
  batch('chest',m=>casket(m,false));batch('lid',m=>casket(m,true))
  batch('lore',stele);batch('break',jar);batch('broken',brokenPot);batch('hazard',scald)
  batch('cold',coldIron);batch('alarm',alarm);batch('shade',null,worldSeed*2)
- batch('fire',censer,4);batch('flame',flame,4);batch('sparks',drops,8)
+ batch('fire',censer,6);batch('flame',flame,6);batch('sparks',drops,10)
  batch('lost',lostCoins,1);batch('halo',null,worldSeed*4)
  scene.add(group)
- const row=Object.values(parts),flames=[M.start,...M.bosses]
+ const row=Object.values(parts),flames=[M.start,...M.bosses,...M.fires]
  let last
  function draw(key,p,x=0,y=0,z=0,w=1,h=1,l=1,rx=0,ry=0,rz=0){
   const yaw=p.yaw||0,C=cos(yaw),S=sin(yaw),mesh=parts[key]
@@ -422,7 +422,7 @@ export function relics(scene,M){
   }
   for(let i=0;i<flames.length;i++){
    const p=flames[i]
-   if(i&&!s.bosses[i-1]||!visible(p))continue
+   if(i&&i<4&&!s.bosses[i-1]||!visible(p))continue
    draw('shade',p,0,.033,0,3.5,3.5,1,-PI*.5)
    const ground=parts.halo
    ground.setColorAt(ground.count,temp.setHex(0xdb481d))

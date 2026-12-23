@@ -1,15 +1,15 @@
-import {titles} from './levels.js'
+import {titles} from './levels.js?v=temple4'
 // Stable indices are also the saved IDs. Times in seconds, distances in world units.
 function spell(name,desc,color,type,cost,sp,cd,len,range,radius,power,poise){
- return {name,desc,color,type,cost,sp,cd,len,range,radius,power,poise}
+ return {name,desc,color,type,cost,sp,cd,len:type==='dart'?len:Math.max(1.10,Math.round(len*125)/100),range,radius,power,poise}
 }
 export const spells=[
- spell(['烬矢','Cinder Dart'],['速射一枚追魂矢，只消耗精力。','A quick seeking dart. Costs stamina only.'],0x90ecff,'dart',0,13,0,.59,14,0,33,13),
+ spell(['烬矢','Cinder Dart'],['凝聚法力射出追魂矢。出手前受击会中断施法。','Channel a seeking dart. A hit before release interrupts the cast.'],0x90ecff,'dart',4,16,0,1.05,14,0,33,13),
  spell(['焚幡','Bannerflame'],['掷出燃烧的血幡，击中后炸伤周围敌人。','A burning banner bursts on contact, scorching nearby enemies.'],0xff8c48,'fire',22,17,2.6,.86,15,3.8,78,29),
  spell(['悬棺印','Coffin Seal'],['为自己和附近同伴结印，6 秒内减伤 52%。','Shelter yourself and nearby allies. Take 52% less damage for 6s.'],0x70e8eb,'ward',34,13,17,.73,0,7,0,0),
  spell(['千眼','Many Eyes'],['五枚飞眼分袭视野内的敌人。锁定后集中齐射。','Five eyes seek foes in sight. Lock on to focus the volley.'],0xe5b6ff,'eyes',29,18,4,.94,14,0,20,8),
  spell(['涤骨潮','Marrow Tide'],['骨浪震伤四周，每击中一敌回复 3% 生命，最多 9%。','A wave of bone restores 3% HP per foe struck, up to 9%.'],0xffc4a4,'tide',30,19,9,.79,0,4.7,61,34),
- spell(['慈泥','Clay Mercy'],['消耗一瓶红药，为自己和附近同伴回复 63% 生命。','Spend one red flask to restore 63% HP to yourself and nearby allies.'],0x9ef3b4,'mend',20,10,7,.95,0,8,0,0),
+ spell(['慈泥','Clay Mercy'],['消耗一瓶红元素瓶，为自己和附近同伴回复 63% 生命。','Spend one red flask to restore 63% HP to yourself and nearby allies.'],0x9ef3b4,'mend',20,10,7,.95,0,8,0,0),
  spell(['穿狱针','Prison Needle'],['以长针贯穿直线上的敌人，削减大量架势。','A long needle pierces enemies in a line, dealing high posture damage.'],0xf5ebbf,'needle',27,17,4.4,.97,16,0,72,65),
  spell(['肉莲','Blood Lotus'],['在敌人身上种下血莲，2 秒后炸开。宿主死去也会开花。','Plant a lotus that erupts after 2s, even if its host dies.'],0xff647c,'lotus',32,21,6,.83,14,4.5,112,42),
  spell(['焚名帖','Paper Effigy'],['焚去敌人的姓名，使其在 8 秒内多受 30% 伤害。','Burn a foe’s name. They take 30% more damage from all sources for 8s.'],0xe5d190,'curse',27,12,14,.78,15,0,28,12),
@@ -33,7 +33,7 @@ export const relics=[
  {name:['镇塔钉','Pagoda Nail'],desc:['刀与法术的架势伤害提高 22%。','+22% posture damage with blade and spell attacks.'],color:0xf4c786}
 ]
 export const supplies=[
- {name:['凝血砂','Blood Salt'],desc:['补充一瓶已用尽的红药。','Refill one empty red flask.'],color:0xe97e62},
+ {name:['凝血砂','Blood Salt'],desc:['补充一个空的红元素瓶。','Refill one empty red flask.'],color:0xe97e62},
  {name:['碎甲香','Sunder Incense'],desc:['刀与法术的架势伤害提高 25%，直到休整、重生或离开本狱。','Deal 25% more posture damage until you rest, respawn or leave this court.'],color:0xc4c0ff},
  {name:['护魂钱','Votive Coin'],desc:['全队下次覆灭时保留血钱，原有遗失物也不会被覆盖。','Keep the party’s blood coins on the next wipe. Earlier lost coins remain recoverable.'],color:0xe9be78}
 ]

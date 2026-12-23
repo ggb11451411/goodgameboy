@@ -804,13 +804,189 @@ export function scenery(scene,M,i,quality=1){
  function clear(x,z,size=0,exclude=null,below=Infinity){
   return !tiles.some(o=>o!==exclude&&o.y<below&&abs(o.x-x)<o.w*.5+size&&abs(o.z-z)<o.d*.5+size)
  }
+ // Bespoke landmarks of the first court. Keep overhead detail above the
+ // camera and the solid parts on the same footprints as navigation.
+ const paving={bell:0x775648,crypt:0x4c5457,cloister:0x88503a,reed:0x596c65,snow:0x94929a}
+ function foundryBell(x,y,z,s){
+  const bronze=0x665034
+  for(const [h,l,r1,r2,c] of [[0,.23,1.34,1.33,gold],[.23,.56,1.31,1.08,bronze],[.79,1.42,1.08,.94,bronze],[2.21,.41,.94,.62,bronze],[2.62,.22,.62,.18,gold]])
+   post(x,y+h*s,z,l*s,r1*s,r2*s,c,16)
+  for(const h of [.32,.68,1.91,2.14])post(x,y+h*s,z,.073*s,(1.1+max(0,.71-h)*.6-h*.05)*s,(1.1+max(0,.71-h)*.6-h*.05)*s,gold,16)
+  for(let j=0;j<12;j++){
+   const a=j*pi/6
+   stem(vec(x+sin(a)*s,y+1.65*s,z+cos(a)*s),vec(x+sin(a)*1.13*s,y+1.65*s,z+cos(a)*1.13*s),.102*s,.068*s,gold,5)
+  }
+  post(x,y-.32*s,z,.5*s,.19*s,.13*s,iron)
+ }
+ function masonry(b){
+  const {x,y,z,w,d,h,style}=b
+  if(style==='bell'){pillar(x,y,z,h,.88,red);return}
+  const shelves=style==='books',white=style==='snow'
+  box(x,y+h*.47,z,w,h*.94,d,shelves?wood:style==='reed'?0x3c5050:rock,shelves?2:1)
+  for(const Y of [.15,h-.23])box(x,y+Y,z,w+.18,.3,d+.18,white?0xc3c8c8:border,1)
+  if(shelves){
+   for(let k=0;k<5;k++){
+    box(x,y+.52+k*.62,z,w+.22,.08,d+.26,red)
+    for(let j=0;j<9;j++)box(x-w*.41+j*w*.102,y+.77+k*.62,z,.37,.4,d+.13,[gold,bone,0x803620,0x956e42][(j+k*3)%4],2)
+   }
+  }else if(style==='crypt'){
+   for(const dir of [-1,1])for(let k=-1;k<=1;k++){
+    const X=x+(d>w?dir*w*.51:k*w*.28),Z=z+(d>w?k*d*.28:dir*d*.51)
+    shroud(X,y+.24,Z,2.35,d>w,true)
+   }
+  }else{
+   for(let j=-1;j<=1;j++)box(x+w*.36*j,y+h*.55,z,.163,h*.64,d+.13,white?bone:gold)
+   if(white)box(x,y+h-.04,z,w+.31,.18,d+.31,0xe5dde2)
+  }
+ }
+ function templeCourt(o){
+  const {x,y,z,w,d,theme:f}=o,hw=w*.5,hd=d*.5,near=o.ceiling<10
+  const random=rand(98319+o.id)
+  for(const b of o.blocks||[])masonry(b)
+  if(f==='bell'){
+   // A suspended bronze bell on the skyline and a procession of prayer cords.
+   if(o.id===1){
+    box(x,y+5.9,z-4.7,14,.47,.64,red)
+    box(x,y+6.12,z-4.7,15,.16,.83,gold)
+    roof(x,y+6.21,z-4.7,16,7,3.85,false,true)
+    foundryBell(x,y+3.42,z-4.7,.86)
+    for(let s of [-1,1])banner(x+s*3.49,y+5.68,z-4.7,1.48,4.89)
+   }
+   if(o.kind==='start'){
+    for(const side of [-1,1]){
+     const X=x+side*(hw+.48)
+     for(let k=0;k<4;k++){
+      const zz=z-hd+1+k*1.7
+      pillar(X,y-.72,zz,5.92+k*.49,.42)
+      banner(X,y+4.7+k*.47,zz,1.46,4.2+k*.44,true)
+     }
+     rope(vec(X,y+5,z-hd),vec(x+side*3.2,y+5.9,z-hd),.96,true)
+    }
+   }
+   if(o.id!==1&&o.kind!=='start')for(const s of [-1,1]){
+    const X=x+(hw+.6)*s
+    for(let k=0;k<3;k++)foundryBell(X,y+.6,z-hd+1+k*1.35,.45)
+   }
+  }else if(f==='crypt'){
+   // Low vaulted ossuary. Exterior vaults cannot spill onto the deck above.
+   const H=near?5.32:6.4
+   const enclosed=o.y<0||near
+   if(enclosed){
+    box(x,y+H+.25,z,w+.68,.45,d+.68,0x2b2828,1)
+    for(let j=-1;j<=1;j++){
+     const zz=z+d*.345*j
+     box(x,y+H-.03,zz,w+.31,.37,.42,0x40312b,2)
+     for(const side of [-1,1]){
+      const X=x+side*(hw-.29)
+      if(!j&&o.open.some(a=>a.side===(side>0?'e':'w')))continue
+      pillar(X,y,zz,H,.31,0x3d4146)
+      stem(vec(X,y+H-2.19,zz),vec(X-side*2.27,y+H,zz),.24,.19,border)
+      post(X-side*1.39,y+H-1.29,zz,.66,.203,.13,0x7ec7be,6,4)
+      post(X-side*1.39,y+H-.65,zz,.7,.028,.03,iron)
+     }
+    }
+   }
+   for(let side of [-1,1]){
+    const X=x+(hw+.35)*side
+    if(o.open.some(a=>a.side===(side>0?'e':'w')))continue
+    box(X+side*.51,y+H*.45,z,.7,.9*H,d,0x434546,1)
+    for(let k=0;k<5;k++){
+     const zz=z+d*(k-2)*.184
+     shroud(X,y+.03,zz,3.6*min(1,H/5),true,true)
+     post(X-side*.76,y+.14,zz,.33,.055,.052,0x8ad5bc,5,4)
+    }
+   }
+  }else if(f==='cloister'){
+   // Charred library with gold sutra tablets and incandescent gaps in the wall.
+   for(const side of [-1,1]){
+    const Z=z+(hd+.72)*side
+    if(o.open.some(a=>a.side===(side>0?'s':'n')))continue
+    for(let k=0;k<12;k++){
+     const X=x+w*(k-5.5)/12,h=2.3+random()*3.7
+     box(X,y+h*.5,Z,w/13,h,.82,iron,2)
+     box(X,y+h*.59,Z-side*.426,w/24,h*.42,.032,k%3?red:gold)
+     if(k%3!==1)post(X+.29,y,Z-side*.47,h*.39,.085,.002,0xff5414,4,4)
+    }
+    rope(vec(x-hw,y+5,Z),vec(x+hw,y+4.8,Z),1.69,true)
+   }
+   if(o.id===5||o.id===7){
+    for(const s of [-1,1])for(const a of [-1,1]){
+     const X=x+(hw+.12)*s,Z=z+(hd-.49)*a
+     pillar(X,y,Z,8.4,.62,red);banner(X,y+7.9,Z,2.61,7.32)
+    }
+    roof(x,y+8.36,z,w+3.4,d+3.3,4.32,false,true)
+    roof(x,y+11.46,z,w*.72,d*.61,3.26,false,true)
+   }
+  }else if(f==='reed'){
+   // Piers skirt a drowned bamboo grove. Distinct jade lighting and black water.
+   for(let s of [-1,1]){
+    const X=x+(hw+1.6)*s
+    if(o.open.some(a=>a.side===(s>0?'e':'w')))continue
+    box(X+s*1.5,y-1.3,z,6,.19,d,0x224547,1)
+    for(let j=0;j<(quality?13:7);j++){
+     const Z=z+(random()-.5)*d
+     bamboo(X+s*random()*2.1,y-1.32,Z,4.3+random()*(near?3:9),random()-.46)
+     if(j%4===0)post(X,y+.1,Z,.37,.13,.05,0x5be3c3,5,4)
+    }
+   }
+   if([19,21,27].includes(o.id))for(const s of [-1,1]){
+    const X=x+s*(hw+.25)
+    rope(vec(X,y+4.2,z-hd),vec(X,y+4.8,z+hd),1.55,true)
+   }
+  }else if(f==='snow'){
+   // Broken steles and white funeral cloth on an exposed, blue-grey ridge.
+   for(const s of [-1,1]){
+    const Z=z+s*(hd+.64)
+    if(o.open.some(a=>a.side===(s>0?'s':'n')))continue
+    for(let k=-3;k<=3;k++){
+     const X=x+w*.129*k,H=2.2+random()*5
+     stem(vec(X,y-1.18,Z),vec(X+.6*s,y+H,Z),.64,.38,0x676774,5,1)
+     post(X+.6*s,y+H-.12,Z,.24,.52,.39,0xe4dfe2,5,1)
+     if(k%2===0)banner(X,y+H-.29,Z-s*.58,1.11,H-.86,false,0xe4dcd1)
+    }
+   }
+   if(o.id===15){
+    mirror(x,y+1,z-hd-3,7.38,false)
+    for(const s of [-1,1])hand(x+s*10,y,z-hd-1.4,10)
+   }
+  }
+ }
+ function templeBridge(o){
+  const {x,y,z,w,d,dx,dz,theme:f}=o,along=o.axis==='x',L=along?w:d,W=along?d:w
+  const P=(u,v,h)=>vec(x+(along?u:v),y+h+u*(along?dx:dz),z+(along?v:u))
+  if(f==='crypt'||f==='cloister'){
+   const low=f==='crypt'
+   for(const k of [-1,1]){
+    const u=k*L*.26,h=low?4.5:5.85
+    const a=P(u,-W/2,h),b=P(u,W/2,h)
+    for(const t of [-1,1]){
+     const p=P(u,t*W/2,0)
+     pillar(p.x,p.y,p.z,h,.19,low?border:red)
+     if(!low)banner(p.x,p.y+h-.14,p.z,1.72,h-.69,!along)
+    }
+    stem(a,b,.175,.175,low?iron:wood,6)
+    if(low)rope(a,b,.53,false)
+    else rope(a,b,.68,true)
+   }
+  }else if(f==='reed'||f==='snow'){
+   for(let side of [-1,1]){
+    const v=side*(W*.5+.04)
+    rope(P(-L*.5,v,1.55),P(L*.5,v,1.55),.55,f==='reed')
+    if(f==='snow')for(const k of [-1,1]){
+     const p=P(k*L*.28,v,0)
+     post(p.x,p.y,p.z,4.4,.1,.065,iron)
+     banner(p.x,p.y+4.2,p.z,1.1,3.1,!along,0xe5e2dc)
+    }
+   }
+  }
+ }
  function bridge(o){
   const {x,y,z,w,d,dx=0,dz=0}=o,along=o.axis==='x',L=along?w:d,W=along?d:w,slope=along?dx:dz
   const P=(u,v,h=0)=>vec(x+(along?u:v),y+h+slope*u,z+(along?v:u))
   const plank=(u,v,h,l,b,e,co,m=0)=>{
    const A=P(u,v,h);box(A.x,A.y,A.z,along?l:b,e,along?b:l,co,m)
   }
-  const boarded=timber||r()<.37,col=boarded?0x7d5a49:stone
+  const boarded=i===0?o.theme==='reed'||o.theme==='cloister':timber||r()<.37,col=paving[o.theme]??(boarded?0x7d5a49:stone)
   box(x,y-.28,z,w,.54,d,boarded?wood:rock,boarded?2:1,dx,dz)
   if(abs(slope)>.01){
    const n=max(2,Math.ceil(abs(L*slope)/.238)),l=L/n
@@ -842,7 +1018,7 @@ export function scenery(scene,M,i,quality=1){
   const {x,y,z,w,d}=o,starts=o.kind==='start'||o===tiles[0],arena=o.kind==='boss'||o.kind==='side'
   const ceiling=o.ceiling??Infinity
   const high=ceiling>7.39,low=ceiling<5.5
-  const board=timber&&(starts||r()<.7),col=board?0x876656:stone
+  const board=i===0?o.theme==='reed'||o.theme==='cloister':timber&&(starts||r()<.7),col=paving[o.theme]??(board?0x876656:stone)
   box(x,y-.48,z,w,.96,d,col,board?2:1)
   // A band of fractured setts, ash slips or scraps of painted paper. Use a
   // separate random stream, so changing quality cannot move a landmark.
@@ -907,11 +1083,11 @@ export function scenery(scene,M,i,quality=1){
      }
     }else if(!low){
      const A=P(0,.76,-.65),H=P(0,.76,0)
-     if(clear(A.x,A.z,.54,o)){
+     if((i!==0||o.theme==='bell')&&clear(A.x,A.z,.54,o)){
       box(A.x,A.y,A.z,f?1.63:5.4,1.29,f?5.4:1.63,rock,1)
       motif(H.x,y,H.z,f,dir,high)
      }
-     if(starts||arena||r()<.27){
+     if(starts||arena||i!==0&&r()<.27){
       const Q=P(-L*.38,.32,0),W=P(L*.38,.32,0),h=min(ceiling-.6,starts?7.13:4.33+r()*3.1)
       for(let pt of [Q,W]){
        post(pt.x,y,pt.z,h,.146,.107,wood)
@@ -933,8 +1109,8 @@ export function scenery(scene,M,i,quality=1){
  }
  for(const o of tiles){
   at(o.x,o.z)
-  if(o.kind==='bridge')bridge(o)
-  else court(o)
+  if(o.kind==='bridge'){bridge(o);if(i===0)templeBridge(o)}
+  else{court(o);if(i===0)templeCourt(o)}
  }
  const occupied=[],depth=(M.minY??-24)-16
  function landmark(x,y,z,s,major=false){
@@ -970,7 +1146,7 @@ export function scenery(scene,M,i,quality=1){
  landmark(start.x-18,start.y-19,start.z-10,4.6)
  const closed=tiles.filter(o=>o.kind!=='bridge')
  for(let o of closed){
-  if(occupied.length>16)break
+  if(occupied.length>(i===0?8:16))break
   const dx=r()<.5?-1:1,dz=r()<.5?-1:1
   landmark(o.x+dx*16,o.y-7-r()*8,o.z+dz*16,5.1+r()*4)
  }
@@ -989,10 +1165,29 @@ export function scenery(scene,M,i,quality=1){
  scene.fog=new T.FogExp2(rgb(fog).multiplyScalar(.62),.026)
  fill.position.set(1.48,.55,.77)
  world.add(skybox,dust,glow,sun,sun.target,hemi,fill);scene.add(world)
- let refresh=-2
+ const lightZones=i===0?[
+  [fog,zenith,key,sky,lamp,.026],
+  [0x3f5359,0x101322,0x8caeaf,0x90b6c9,0x449d94,.043],
+  [0x834335,0x25121a,0xffac76,0xd7a792,0xff471d,.029],
+  [0x426769,0x102129,0x9adec9,0x97dacc,0x4cd1ae,.033],
+  [0x8d909d,0x27354a,0xe7eafa,0xbccff3,0xffc071,.021]
+ ].map(([fog,night,sun,hem,ember,density])=>({fog:rgb(fog).multiplyScalar(.62),dusk:rgb(fog),night:rgb(night),key:rgb(sun),hem:rgb(hem),ember:rgb(ember),density})):null
+ let refresh=-2,current=0,lastLight=-1
+
  function update(t,player,camera){
   timer.value=t
   const x=player.x,y=player.y,z=player.z
+  if(lightZones){
+   const u=skybox.material.uniforms,smooth=lastLight<0?1:1-Math.exp(-Math.abs(t-lastLight)*1.48)
+   lastLight=t
+   // Preserve the current mood on stairs. A landing blends into the new sky.
+   for(const o of closed)if(abs(o.y-y)<.2&&abs(o.x-x)<=o.w/2&&abs(o.z-z)<=o.d/2){current=o.district;break}
+   const palette=lightZones[current]
+   scene.fog.color.lerp(palette.fog,smooth)
+   scene.fog.density+=(palette.density-scene.fog.density)*smooth
+   sun.color.lerp(palette.key,smooth);hemi.color.lerp(palette.hem,smooth)
+   for(const k of ['dusk','night','key','ember'])u[k].value.lerp(palette[k],smooth)
+  }
   if(abs(t-refresh)>.09){
    refresh=t
    for(let p of lamps)p.d=(p[0]-x)**2+(p[1]-y)**2+(p[2]-z)**2

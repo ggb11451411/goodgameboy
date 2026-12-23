@@ -5,6 +5,7 @@
 // r / w are optional shortcuts controlled by a seal. The trailing numbers give
 // red and white gates (0 makes the seal optional), warden, tier rise, and the
 // local trap cadence, active interval and fraction of life taken by a hit.
+export const CROW=8, GUARD=9, BELL=10
 const plans=[
  ['401 411 311 321 331 432 422 522 532 542 642 653 553 543 443 453',
   '331 231 220 210',
@@ -211,6 +212,10 @@ export function level(i){
    }
    if(i===2||i===7||i===11){d=12+2*(key[1]%4);w=11+3*(key[0]%4)}
   }
+  if(i===0){
+   const sizes={'401':[22,21],'411':[23,19],'321':[21,23],'331':[15,24],'432':[21,21],'422':[24,21],'532':[12,24],'731':[23,18],'553':[17,16],'443':[20,16]}
+   if(sizes[key])[w,d]=sizes[key]
+  }
   if(n>=0){w=n===2?23:26;d=w}
   const t=nodes[key]=tile(coord(+key[0],+origin[0],i),Math.round(plan[10]*10*(key[2]-origin[2]))/10,-coord(+key[1],+origin[1],i*.73),w,d,kind)
   if(n>=0)bosses[n]={...loc(t),name:nameset[n+1],yaw:0}
@@ -220,7 +225,12 @@ export function level(i){
  function join(a,b,need){
   const A=nodes[a],B=nodes[b],sx=Math.sign(B.x-A.x),sz=Math.sign(B.z-A.z)
   const ax=A.x+sx*A.w*.5,az=A.z+sz*A.d*.5,bx=B.x-sx*B.w*.5,bz=B.z-sz*B.d*.5
-  const run=hypot(bx-ax,bz-az),rise=B.y-A.y,span=min(8,max(4.6,5+floor(rng()*4)-(need===-1?.4:0)))
+  const run=hypot(bx-ax,bz-az),rise=B.y-A.y
+  let span=min(8,max(4.6,5+floor(rng()*4)-(need===-1?.4:0)))
+  if(i===0&&need==null){
+   if(['401','432','522','443'].includes(a))span=9.6
+   if(['501','131','110','841','832','563','343'].includes(a))span=3.75
+  }
   const t=tile((ax+bx)*.5,(A.y+B.y)*.5,(az+bz)*.5,sx?run:span,sz?run:span,'bridge',sx*rise/run,sz*rise/run)
   t.axis=sx?'x':'z'; t.next=[A.id,B.id];t.span=span
   const s=sx?(sx>0?'e':'w'):(sz>0?'s':'n'),u=({n:'s',s:'n',e:'w',w:'e'})[s]
@@ -281,7 +291,105 @@ export function level(i){
   const radius=min(3.1,t.span*.5+.12)
   add('hazard',t,0,0,{radius,period:plan[11],on:plan[12],damage:plan[13],text:['伏印','Trap seal']})
  }
+ // Keep the original room and prop IDs: returning pilgrims have stored doors,
+ // coffer rewards and inscriptions. Append paths only after those are built.
+ M.duo=[];M.fires=[];M.blocks=[]
+ if(i===0){
+  // The cistern runs one storey under the red shrine. The south loft doubles
+  // back to the entrance, but the eastern latch opens only on the return.
+  const annex=[
+   ['501',21,13],['511',13,24],
+   ['131',20,13],['120',12,21],['110',22,12],
+   ['841',18,14],['832',12,24],['821',20,17],
+   ['343',21,13],['353',14,21]
+  ]
+  for(const [key,w,d] of annex)nodes[key]=tile(coord(+key[0],4,0),(key[2]-1)*8,-coord(+key[1],0,0),w,d,'room')
+  for(const route of ['401 501 511 411','231 131 120 110 210','741 841 832 821 721','443 343 353 453']){
+   const steps=route.split(' ')
+   for(let n=1;n<steps.length;n++)join(steps[n-1],steps[n])
+  }
+  join('611','511',-1)
+  join('120','220',-1)
+  join('832','731',-1)
+  // A tall salt bell, bamboo, flooded crypt, urn kilns and high snow court
+  // each have their own silhouettes. Neighbouring bridges inherit the district.
+  const districts=[
+   ['bell','沉钟山门','Sunken Bell',['401','411','501','511']],
+   ['crypt','无面僧窟','Faceless Crypt',['311','321','331','231','220','210','131','120','110']],
+   ['cloister','焚经阁','Burning Sutras',['432','422','522','322','312','302']],
+   ['reed','雨竹渡','Reed Crossing',['532','542','642','741','731','721','621','611','601','841','832','821']],
+   ['snow','白烬天阶','White Ash Stair',['653','553','543','443','453','563','463','343','353']]
+  ]
+  M.districts=districts.map(([type,zh,en,keys],k)=>{
+   for(const key of keys){nodes[key].district=k;nodes[key].theme=type}
+   return {name:[zh,en],theme:type,anchor:nodes[keys[0]].id}
+  })
+  for(const t of tiles)if(t.kind==='bridge'){
+   const d=tiles[t.next[1]]
+   t.district=d.district;t.theme=d.theme
+  }
+  // Main-route landmarks and safe camps are reachable without taking a detour.
+  M.fires=[{...loc(nodes['432'],5,-5.5),yaw:PI/2},{...loc(nodes['553'],-3.6,2.2),yaw:-PI/2}]
+  M.mobs=mobs.filter(o=>![5,12].includes(o.tile))
+  for(const [tile,variant] of [[3,GUARD],[6,GUARD],[8,CROW],[10,BELL],[13,GUARD],[14,CROW],[16,CROW],[20,BELL],[22,CROW],[26,GUARD],[28,CROW]]){
+   M.mobs.find(m=>m.tile===tile).variant=variant
+  }
+  // Openings, especially the first one, teach a single new pattern at a time.
+  const guard=(key,v,x,z,yaw=0,extra=false)=>(extra?M.duo:M.mobs).push({...loc(nodes[key],x,z),variant:v,yaw})
+  guard('501',CROW,3,1,-PI/2)
+  guard('511',GUARD,0,-2)
+  guard('131',GUARD,-2,0,PI/2);guard('120',BELL,-1,0,PI)
+  guard('110',5,1,.7,PI);guard('841',CROW,-2,2,-PI/2)
+  guard('832',6,0,-4,PI);guard('821',GUARD,1,1,-PI/2)
+  guard('343',BELL,-2,0,PI/2);guard('353',4,0,-2)
+  for(const [key,v,x,z,yaw] of [['311',CROW,3,-3,PI/2],['210',CROW,2,-4,PI],['422',CROW,1.7,-4,PI],
+    ['110',GUARD,3,2,PI],['721',CROW,-3,-3,PI],['832',CROW,2,5,PI],['443',GUARD,3,-2,PI/2],['353',CROW,3,-4,0]])guard(key,v,x,z,yaw,true)
+  for(const key of ['511','110','832','353'])add('chest',nodes[key],-3.7,-3.6,{text:['封蜡宝匣','Wax-sealed coffer']})
+  add('lore',nodes['501'],-5,3.1,{text:['乌鸦只认手里的光。它落地收翼时，刀才够得着。','Crows follow the light in your hand. Steel reaches them when they fold their wings.']})
+  add('lore',nodes['231'],3.2,-4.1,{text:['听见钟声就向里走。钟舌之下，万籁俱寂。','When the bell tolls, step inside. Silence lives beneath its tongue.']})
+  // Off-centre walls divide the wider courts into lanes. The same rectangles
+  // are used for rendering, camera obstruction, sight lines and path finding.
+  function wall(key,x,z,w,d,h,style){
+   const t=nodes[key],b={...loc(t,x,z),w,d,h,style}
+   ;(t.blocks??=[]).push(b);M.blocks.push(b)
+  }
+  wall('411',-5,-4.7,2.1,2.1,5.8,'bell')
+  wall('411',5,-4.7,2.1,2.1,5.8,'bell')
+  wall('321',-4.7,-3,1.9,6.8,4.8,'crypt')
+  wall('321',4.7,3,1.9,6.8,4.8,'crypt')
+  wall('110',-3,2,6,1.2,3.1,'crypt')
+  wall('422',-5.8,4.8,4.4,1.8,3.8,'books')
+  wall('422',5.6,-5.1,4.5,1.8,3.8,'books')
+  wall('731',4.9,-3,1.65,4.1,3.1,'reed')
+  wall('731',-4.9,3,1.65,4.1,3.1,'reed')
+  wall('343',3,3.1,6,1.5,3.8,'snow')
+  wall('343',-4,-3.1,6,1.5,3.8,'snow')
+ }else{
+  // Later courts keep their routes. Mix in actual flyers, guards and chanters,
+  // with a separate co-op pack that pressures ranged backliners.
+  const candidates=mobs.filter(o=>o.tile>1)
+  for(const [j,variant] of [[2,CROW],[7,GUARD],[13,BELL],[19,CROW],[23,GUARD]]){
+   if(candidates[j])candidates[j].variant=variant
+  }
+  for(const j of [3,12,21]){
+   const o=candidates[j];if(!o)continue
+   const t=tiles[o.tile]
+   M.duo.push({...loc(t,o.x<t.x?3:-3,o.z<t.z?3:-3),variant:j===12?GUARD:CROW,yaw:o.yaw})
+  }
+ }
+ for(const t of tiles)if(t.blocks){
+  t.corners=t.blocks.flatMap(b=>[-1,1].flatMap(x=>[-1,1].map(z=>
+   loc(t,b.x-t.x+x*(b.w/2+.67),b.z-t.z+z*(b.d/2+.67)))))
+ }
  return M
+}
+export function obstructed(M,x,y,z,margin=.23){
+ if(!M.blocks.length)return false
+ for(const t of column(M,x,z)){
+  if(!t.blocks||y<t.y-.3)continue
+  for(const b of t.blocks)if(y<b.y+b.h+.15&&abs(b.x-x)<b.w*.5+margin&&abs(b.z-z)<b.d*.5+margin)return true
+ }
+ return false
 }
 function underneath(M,x,y,z){
  let best,top=-Infinity
@@ -299,6 +407,7 @@ export function ground(M,x,y,z){
 }
 function closed(t,opened){return t.door>=0&&!opened?.[t.door]}
 function blocked(M,x,y,z,opened){
+ if(obstructed(M,x,y,z))return true
  for(const t of column(M,x,z)){
   if(!closed(t,opened)||abs(y-t.y)>4.1)continue
   let across=t.axis==='x'
@@ -328,7 +437,7 @@ export function move(M,p,dx,dz,opened,air=false){
 export function clear(M,p,q,opened){
  let a=underneath(M,p.x,p.y,p.z),b=underneath(M,q.x,q.y,q.z)
  if(!a||!b)return false
- if(a===b&&!closed(a,opened))return true
+ if(a===b&&!a.blocks&&!closed(a,opened))return true
  let n=max(1,Math.ceil(hypot(q.x-p.x,q.z-p.z)/.39)),y=at(a,p.x,p.z)
  for(let j=1;j<=n;j++){
   const x=p.x+(q.x-p.x)*j/n,z=p.z+(q.z-p.z)*j/n,h=ground(M,x,y,z)
@@ -365,6 +474,24 @@ export function toward(M,p,q,opened){
  const a=cell(M,p,opened),b=cell(M,q,opened)
  if(!a||!b)return null
  if(clear(M,p,q,opened))return q
+ if(a.corners){
+  const target=a===b?q:M.tiles[pathsTo(M,b,opened)[a.id]]
+  if(!target)return null
+  if(clear(M,p,target,opened))return target
+  let via,best=Infinity
+  for(const corner of a.corners){
+   if(!clear(M,p,corner,opened))continue
+   let after=hypot(target.x-corner.x,target.z-corner.z)
+   if(!clear(M,corner,target,opened)){
+    after=Infinity
+    for(const next of a.corners)if(next!==corner&&clear(M,corner,next,opened)&&clear(M,next,target,opened))
+     after=min(after,hypot(corner.x-next.x,corner.z-next.z)+hypot(target.x-next.x,target.z-next.z))
+   }
+   const cost=hypot(p.x-corner.x,p.z-corner.z)+after
+   if(cost<best){best=cost;via=corner}
+  }
+  if(via)return via
+ }
  if(a===b)return a
  const route=pathsTo(M,b,opened)
  if(route[a.id]<0)return null
@@ -378,6 +505,7 @@ export function toward(M,p,q,opened){
  return a
 }
 export const titles=names.map(n=>n[0])
+export const wardens=names.flatMap(n=>n.slice(1))
 const inscriptions=[
  [
  ['人间灭灯那夜，古寺把最后一线日光缝进了你的眼皮。','When the last lamp died, the monks sewed a ray of sun into your eyelid.'],
