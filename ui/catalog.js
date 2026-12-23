@@ -6,7 +6,7 @@ const rooms = {
   ['守住家园','Hold the line','frostfire lastlight'],
   ['歇一会儿','Coffee break','volt24 panic-flush gas-blast']]},
  dusk: {name:['硬核魂游','Soulslike'],sub:'SOULSLIKE',groups:[
-  ['试刀之地','Trial by steel','eclipsefall emberblade eclipsefall2 iron-vow'],
+  ['试刀之地','Trial by steel','eclipsefall emberblade godslayer eclipsefall2 iron-vow'],
   ['深渊同行','Bound together','ashen-couriers ravenhold'],
   ['回合与谋略','Tactics & cards','drowned-bells saltbound']]},
  arena: {name:['联机竞技','Multiplayer'],sub:'MULTIPLAYER',groups:[
@@ -42,6 +42,9 @@ game('eclipsefall','sun',1,'葬日','Eclipsefall','3D 魂系动作','3D action R
 game('emberblade','maple',1,'烬刃','Emberblade','横版动作肉鸽','Action roguelite',
  '刀锋一碰，就轮到你了。','红枫坂上，迎着来刀弹反，趁敌人失衡追上一串连斩。每次过关都得挑一次强化。这一趟五境，你押雷伤还是押刀法？',
  'Steel meets steel. Now it’s your turn.','Parry under the red maples and punish a stagger with a flurry of cuts. Pick an upgrade after each stage. Take lightning or trust your blade across the Five Realms.','五境篇','Five Realms')
+game('godslayer','veil',1,'弑神录','Godslayer','俯视角动作肉鸽','Action roguelite',
+ '今夜，祭册上是你的名字。','挑一把遗兵，穿过六境。闪避迎面而来的攻击，夺取神火，把一刀串成一场雷暴。三枚精英印记能打开倒生林的暗门。',
+ 'Tonight the sun demands your name.','Choose a relic and fight through six realms. Dash into danger, steal divine fire and turn one swing into a storm. Three elite seals reveal a hidden path in the Weald.')
 game('eclipsefall2','temple',3,'葬日 II','Eclipsefall II','3D 地牢探索','Dungeon crawler',
  '死在门后两次了？带个朋友。','血幡一路垂进古寺深处。独闯或邀一位朋友，穿过十八座上下交错的迷宫，在五十四位狱主的刀下找出一条生路。', 
  'That door killed you once. Bring a friend.','Follow the blood-red banners into the temple. Trace a path through eighteen vertical labyrinths and face 54 wardens alone or with a partner.','十八狱','Eighteen Hells')

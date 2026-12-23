@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d0c0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>弑神录 · Godslayer | Good Game Boy</title>
+<meta name="description" content="征服六境、掠夺神火，斩断以人名为薪的黑日轮回。Godslayer, a dark fantasy action roguelite.">
+<link rel="icon" href="/ggb.svg">
+<link rel="preload" as="image" href="veil.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="/ggb-frame.js"></script>
+<script defer src="world.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="draw.js"></script>
+<script defer src="interface.js"></script>
+<script defer src="/ggb-stats.js" data-page="godslayer" data-label="弑神录"></script>
+</head>
+<body>
+<div id="back"></div>
+<canvas id="scene"></canvas>
+<div id="embers"></div>
+<div id="hud" hidden>
+ <div class="health"><div id="healthtext"></div><div class="hp"><i id="hp"></i></div><div class="wr"><i id="wr"></i></div></div>
+ <div id="progress"></div>
+ <button id="pause" aria-label="Pause">Ⅱ</button>
+ <div id="touch"><div id="pad"><i id="nub"></i></div></div>
+ <div id="actions"></div>
+ <div id="tutorial"></div>
+</div>
+<main id="ui"></main>
+<div id="storage" hidden>无法存档 · Local save unavailable</div>
+</body></html>
