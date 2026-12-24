@@ -64,7 +64,7 @@ function cargoDraw(){
  }
 }
 function fieldVoice(){
- const line=R.task===8&&mission&&mission.until>elapsed?mission.say:'';
+ const line=mission?.untilLocal>elapsed?mission.local:R.task===8&&mission&&mission.until>elapsed?mission.say:'';
  const el=$('voice');
  if(line!==el.textContent)el.textContent=line;
  el.hidden=!line

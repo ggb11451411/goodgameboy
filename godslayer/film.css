@@ -1,0 +1,37 @@
+#ui:has(.theatre){padding:0;background:#060509}
+#ui .theatre{width:100%;max-width:none;animation:none;position:fixed;inset:0;background:#060509;display:flex;align-items:center;justify-content:center}
+.proscenium{position:relative;width:min(100%, 145vh, 1480px);margin:auto}
+.filmBar,.reelTools{display:flex;align-items:center;justify-content:space-between}
+.filmBar{padding:0 clamp(14px,3vw,38px) 14px;color:#f6dfbd}
+.filmBar b{letter-spacing:.1em;font-weight:400;font-size:clamp(14px,1.55vw,22px)}
+.filmBar small{font-size:11px;letter-spacing:.25em;border-right:1px solid #9a75498a;padding-right:14px;margin-right:14px}
+.skip,.rewind,.playState{height:44px;min-width:44px;color:#e4ceac;background:#100e1433;font-size:14px}
+.skip{padding:0 8px;gap:3px}
+#lantern{width:100%;display:block;aspect-ratio:2/1;image-rendering:pixelated;background:#090812}
+#intertitle,.filmQuote,.shard{font:400 clamp(16px,1.72vw,28px)/1.7 var(--face);letter-spacing:.06em;color:#ffebcd;text-align:center;text-wrap:balance}
+#intertitle{margin:0;padding:clamp(12px,2.4vh,28px) 16px 0;min-height:calc(3.5em + 3vh)}
+.filmLine{height:2px;background:#231a19}.filmLine i{display:block;height:100%;background:linear-gradient(90deg,#842624,#f1c387);transform:scaleX(0);transform-origin:left}
+.reelTools{justify-content:center;gap:18px}.playState{min-width:85px;border:1px solid #90744e80}.rewind{font:22px var(--face)}#speaker{display:flex;font-size:15px}
+.still{display:block;aspect-ratio:2/1;width:100%;background-repeat:no-repeat;image-rendering:pixelated;box-shadow:inset 0 0 15px #06040d55}
+.reelCard{display:block;overflow:hidden;background:#18151a;border:1px solid var(--line);text-align:left}
+.reelCard div+div{padding:12px 16px;position:relative}.reelCard i{position:absolute;right:14px;top:11px;color:var(--gold)}
+.reelCard h3{font-size:clamp(16px,1.3vw,22px)}.reelCard:hover{border-color:var(--gold)}
+.projection{text-align:center;max-width:610px}.projection header{text-align:left;margin-bottom:15px}
+.filmQuote{font-size:clamp(16px,1.6vw,20px);margin:16px auto 20px}
+.projection p{font-size:13px;margin:11px auto 15px}.clips,.rehearse{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.clips button,.rehearse button{font-size:15px;letter-spacing:.03em;padding:10px;min-width:0}
+.variant{display:flex;width:100%;padding:20px 12px;gap:18px;border-bottom:1px solid var(--line);justify-content:space-between;text-align:left;line-height:1.6}.variant small{flex:none}
+.shard{font-size:clamp(15px,1.5vw,19px);letter-spacing:.04em;margin:8px auto 13px;padding:6px 10px;border-block:1px solid #d3995f3f;background:linear-gradient(90deg,transparent,#4c22213b,transparent)}
+.shard i{display:inline-block;width:6px;height:6px;background:#eac38d;vertical-align:middle;transform:rotate(45deg);margin-right:13px}
+.evidence{margin:14px 0;padding:12px 15px;border-left:2px solid #af855d;background:#181417}
+.evidence summary{font-size:15px;color:#efcf96;cursor:pointer}.evidence p{margin:8px 0}
+@media(max-aspect-ratio:1/1){.filmBar{padding:0 10px 9px 17px}.reelTools{margin-top:20px}#intertitle{font-size:17px;min-height:4.65em;padding:19px 16px 0}.reelCard{display:flex;gap:0;align-items:center}.reelCard .still{width:40%}.reelCard div+div{flex:1;padding:8px 12px}.reelCard h3{font-size:16px}.reelCard i{font-size:10px;right:6px}.variant{gap:9px;font-size:14px}}
+@media(orientation:landscape) and (max-height:730px){
+ .proscenium{width:min(100vw,184vh)}
+ .filmBar,.reelTools{position:absolute;z-index:1;width:100%;padding:0 14px;top:0;background:linear-gradient(#060509d9,transparent)}
+ .reelTools{top:auto;bottom:0;gap:10px;background:none;justify-content:flex-start;left:0;width:auto}
+ .reelTools button{padding:0;min-width:42px;height:40px;border:none;font-size:14px;background:none}
+ #intertitle{position:absolute;bottom:2px;width:100%;padding:55px 75px 14px;min-height:0;font-size:clamp(14px,2.3vh,18px);background:linear-gradient(transparent,#060509ef 67%)}
+ .rewind:first-child{display:none}.reelTools .playState{font-size:12px}.reelTools{gap:0;padding:0 3px}
+ .projection .front{width:min(100%,68vh);margin:auto}.projection header{margin-bottom:7px;padding-bottom:6px}
+}

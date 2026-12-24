@@ -118,14 +118,14 @@ function drawChart(z,focus,select=null,back=null){
    let off=q.bid===12&&R.seals<3;
    return btn('<i>'+icon(sigil(q))+'</i><div><strong>'+roadName(q)+'</strong><p>'+roadInfo(q,z)+'</p></div>'+icon('next'),()=>followRoad(q,focus),'road'+(q.row===sel.i&&isNow?' light':''),off,'style="--pin:'+roadTint(q)+'"')
   }).join('')+'</div>';
-  let detail='<div class="preview">'+small((sel.d%8+1)+' / 8　'+(isNow?(onSite?L('当前位置|Here'):L('可达|Open')):R.path[sel.d]===sel.i?L('足迹|Trail'):L('侦察|Scout')))+'<strong>'+roadName(o)+'</strong>'+para(roadInfo(o,z))+'</div>';
+  let detail='<div class="preview">'+small((sel.d%8+1)+' / 8　'+(isNow?(onSite?L('当前位置|Here'):L('可达|Open')):R.path[sel.d]===sel.i?L('足迹|Trail'):L('侦察|Scout')))+'<strong>'+roadName(o)+'</strong>'+para(roadInfo(o,z))+(R.leaves?.[sel.d]?Fragments.line(R.leaves[sel.d]):'')+'</div>';
   return '<div class="cartography" style="--tone:'+colors[z]+'"><div>'+heading+tabs+graph(z,focus,sel,inspect)+
    '<div class="legend">'+icon('fire')+L('精英|Elite')+icon(skullIcon)+L('首领|Boss')+icon(sigil({rest:true}))+L('营火|Rest')+'<span>'+L('印记 |Seals ')+R.seals+' / 3</span></div></div><div class="routeMenu">'+
    '<div class="account">'+hpText()+'</div>'+
    (!isNow||back?detail:'')+
    (choosing&&active?small(focus?L('选择去路|Choose a path'):L('铜铃初响|THE FIRST TOLL'))+pick:
     !active?footer(goBtn(L('返回当前位置|Return to trail'),()=>drawChart(focus>>3,focus,null,back))):btn(icon('book')+L('同行者与约定|Promises'),()=>logbook(()=>drawChart(z,focus,sel,back))))+
-   (active&&choosing&&isNow?para(L('点地图查看后续路线，点地名出发。|Tap a site to scout. Pick a route below to travel.')):'')+
+   (active&&choosing&&isNow?(focus===R.replyAt?Fragments.line(R.reply):focus===0?para(L('点地名出发。淡金色标记处留有字迹。|Tap a route. Pale gold marks a note.')):''):'')+
    '</div></div>'
  },'atlasBox')
 }
@@ -150,11 +150,11 @@ function followRoad(o,d){
  R.path[d]=o.row;R.depth=d;Z=d>>3;S=d%8;hero=arms[R.w];
  Object.assign(R,{god:-1,reward:0,rest:false,formMap:0},o);
  if(o.rest){R.stage='camp';commitRun();camp();return}
- R.stage='battle';commitRun();enter()
+ R.stage='battle';commitRun();if(o.bid>=0)Cinema.play(o.bid,false,enter);else enter()
 }
 function school(){
  page('school',()=>center(L('开刃|First temper'),L(hero[0])+'　/　'+L('本轮招式|TECHNIQUE'),L('二选一，持续至本次征途结束。|Choose a technique for this ascent.'))+
- deck(styles[R.w].map(([n,d],i)=>btn(icon(R.w)+title(L(n))+para(L(d))+small(L('刻入遗兵|Imprint')+'　→'),()=>{
+ Fragments.line()+deck(styles[R.w].map(([n,d],i)=>btn(icon(R.w)+title(L(n))+para(L(d))+small(L('刻入遗兵|Imprint')+'　→'),()=>{
   R.style=i;afterGift()
  },'card',false,'style="--c:'+hero[7]+'"')),'two'),'narrow',true)
 }
@@ -165,8 +165,8 @@ function camp(){
   ['重铸遗兵|Reforge',L(styles[R.w][R.style===0?1:0][0])+' · '+L(styles[R.w][R.style===0?1:0][1]),()=>R.style=R.style===0?1:0],
   ['拆开遗书|Unseal the letter','读信，获得两次重掷和一枚记忆。|Read a letter. Gain two rerolls and a memory.',()=>{R.rerolls+=2;unique(R.letters,z);unique(db.echoes,z)}]
  ];
- page('camp',()=>center(L('旅人营火|Wayside fire'),L(realms[z]),hpText())+scene(1,L(letters[z][0]),L('灰里有封信，封口的蜡还没干。|There is a letter under the ash. The wax is still warm.'))+deck(acts.map(([n,d,f],i)=>btn(title(L(n))+para(L(d)),()=>{
-  f();db.best=Math.max(db.best,R.depth+1);
+ page('camp',()=>center(L('旅人营火|Wayside fire'),L(realms[z]),hpText())+Fragments.line()+deck(acts.map(([n,d,f],i)=>btn(title(L(n))+para(L(d)),()=>{
+  f();Fragments.rememberRoom();db.best=Math.max(db.best,R.depth+1);
   if(i===2){R.stage='letter';commitRun();readLetter()}
   else afterGift()
  },'card'))),'narrow')

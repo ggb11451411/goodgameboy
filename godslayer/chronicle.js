@@ -136,10 +136,10 @@ function echoes(id){
 function meeting(){
  const id=Z*2+Number(S===5),[name,line,detail,...offers]=tale[id],person=L(people[id][0]);
  page('person',()=>head(L(name),L(realms[Z])+'   /   '+(id+1)+' · 12')+
-  scene(id,person,L(line),L(detail))+(echoes(id)?'<div class="recall">'+echoes(id)+'</div>':'')+
-  deck(offers.map(([n,d,r,eff,act],i)=>btn(small(i?L('接受馈赠|Take the offer'):L('约定|Promise'))+title(L(n))+para(L(d))+small(L(eff)),()=>{
+  scene(id,person,L(Fragments.prompts[id]))+'<details class="evidence"><summary>'+L('细看|Look closer')+'</summary>'+para(L(line))+para(L(detail))+para(echoes(id))+'</details>'+
+  deck(offers.map(([n,d,r,eff,act],i)=>btn(small(i?L('接受馈赠|Take the offer'):L('约定|Promise'))+title(L(n))+small(L(eff)),()=>{
    act();unique(db.rescued,id);unique(R.people,id);R.choices[id]=i;db.memory[id]=i;unique(db.chronicle,2*id+i);
-   R.stage='reply';commitRun();response()
+   R.reply=r;R.replyAt=R.depth+1;makeGates()
   },'card',id===9&&i===0&&R.gold<45)),'two')+
   para(hpText()+'　·　'+L('约定 |Vows ')+witnessCount()+'/6'),'narrow')
 }
@@ -153,8 +153,8 @@ function logbook(back,history=false){
  page('storyLog',()=>head(L('第十三行|The thirteenth line'),history?L('历世记忆|ALL MEMORIES'):L('本次同行|THIS ASCENT'),back)+
   (history?para(L('已见的对话分支 |Witness paths ')+pages.length+' / 24'):block(title(L('还铃|Return the bell')+' · '+witnessCount()+'/6 · '+R.letters.length+'/2')+para(L(demand))+
   para(L('铜铃 |Bell ')+(R.choices[1]==null?L('待定|Undecided'):R.choices[1]===0?L('在她手中|With her'):L('在你手中|With you')))))+
-  (history?db.echoes:R.letters).map(z=>scene(z*2,L(letters[z][0]),L(letters[z][1]))).join('')+
-  [...pages].reverse().map(k=>{let i=k>>1,t=tale[i],v=t[3+k%2];return scene(i,L(people[i][0])+' · '+L(v[0]),L(t[1]),L(v[2]))}).join('')+
+  Fragments.archive(history)+(history?db.echoes:R.letters).map(z=>scene(z*2,L(letters[z][0]),L(letters[z][1]))).join('')+
+  [...pages].reverse().map(k=>{let i=k>>1,t=tale[i],v=t[3+k%2];return scene(i,L(people[i][0])+' · '+L(v[0]),L(t[1]),L(t[2])+'　'+L(v[1])+'　'+L(v[2]))}).join('')+
   (!pages.length?para(L('在第二和第六处落脚，你会遇到这里的人。|Meet witnesses at the second and sixth stops in each realm.')):'')+
   footer(backBtn(back)),'narrow')
 }
@@ -167,5 +167,11 @@ function epilogue(i){
  ][i];
  const after=i===3?L('第二天，你睡过了日出。女儿把冰凉的手伸进你脖子里，笑得像个缺牙的孩子。|You sleep through the next sunrise. Your daughter slips cold fingers down your neck and laughs through the gap in her teeth.'):
  R.choices[1]===0?L('她还留着那只铃，等你应一声。|She still has the bell. She waits for you to answer.'):L('铃在你掌心。没有人来取。|The bell rests in your palm. No one comes for it.');
- return scene([13,15,1,14][i],L(endings[i][0]),L(last),after)
+ const voices=R.fates?.[1];
+ const memory=voices==null||i<2?'':L([
+  '念到圣母时，门后仍旧没有人出声。|At the Mother’s name, the door stays silent.',
+  '念到圣母时，门后两个声音一起答了「到」。|At the Mother’s name, two voices answer together.',
+  '念到圣母时，门后有个孩子答了两遍。|At the Mother’s name, one child answers twice.'
+ ][voices]);
+ return scene([13,15,1,14][i],L(endings[i][0]),L(last),memory||after)
 }

@@ -8,7 +8,8 @@ db.chronicle??=[];db.memory??=[];db.echoes??=[];
 const query=new URLSearchParams(location.search);
 let en=(query.get('ggbLang')||db.lang||read('ggb.language.v1')||(navigator.language.startsWith('en')?'en':'zh'))==='en';
 function L(s){return s.split('|')[+en]||s.split('|')[0]}
-function save(){try{localStorage.setItem(slot,JSON.stringify(db))}catch{$('storage').hidden=false}}
+let rehearsal=false;
+function save(){if(rehearsal)return;try{localStorage.setItem(slot,JSON.stringify(db))}catch{$('storage').hidden=false}}
 let mode='home',R,P,Z,S,pack,hero,foes=[],fx=[],shots=[],warnings=[],fields=[],after=[],rocks=[],wave,waitWave,elapsed,clock=0,hitPause,rumble,flash,combo,chain,ttl,boss,storm,cleared,queue,killList,perfect,slow,endTime,tip,tipTime,visitTick,bestHit;
 let held={},press={},stick={x:0,y:0},pointer=null;
 const pi=Math.PI,tau=2*pi,cos=Math.cos,sin=Math.sin,rand=n=>Math.random()*n,ri=n=>Math.floor(rand(n)),choose=a=>a[ri(a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sq=x=>x*x;
@@ -111,7 +112,7 @@ function reap(){
   if(e.node)continue;
   if(!e.boss)unique(db.codex,e.heavy?'e'+e.elite:'m'+e.type);
   R.kills++;R.gold+=Math.ceil((e.boss?25:e.heavy?8:3)*(1+rank(9)*.1));addU(5);
-  trigger(5,e);if(e.boss){trial=null;trigger(11,nearest(e));hitPause=.12;rumble=12;tone('wrath')}
+  trigger(5,e);if(e.boss){e.outcome=wardResult();trial=null;trigger(11,nearest(e));hitPause=.15;rumble=5}
   if(!e.boss&&(e.type===16||e.type===27))warn(e,72,.68,9);
  }
  foes=foes.filter(e=>e.hp>0);
@@ -224,7 +225,7 @@ function cast(e,k){
  case 'bell':mark(e,267,1.06,{inner:104});if(f)mark(e,390,1.51,{inner:264});break;
  case 'peal':mark(e,119,.66);mark(e,240,1.13,{inner:124});mark(e,375,1.6,{inner:246});break;
  case 'lances':case 'guns':{
-  let gap=ri(k==='guns'?5:8);
+  let gap=k==='lances'&&e.ref===1?3:ri(k==='guns'?5:8);
   if(k==='guns'){for(let j=0;j<5;j++)if(j!==gap)line({x:60,y:150+j*83},0,957,30,.91+j*.081,n)}
   else for(let j=0;j<8;j++)if(j!==gap)line({x:176+j*105,y:64},pi/2,513,39,1.08,n);
   break}
@@ -267,7 +268,7 @@ function enemy(e,dt){
  if(e.poison>0){hit(e,e.toxin);for(let x of foes)if(x!==e&&dist(x,e)<96)hit(x,e.toxin*.34)}else e.toxin=0}
  if(e.hp<=0)return;
  if(e.boss&&e.hp<.5*e.max&&!e.phase){
-  e.phase=true;bindWard(e);e.guard=.72;e.stun=0;e.broken=0;e.poise=e.resolveMax;e.pattern=bosses[e.ref][3].split(' ');e.seq=0;e.pause=1.32;e.cd=.76;later(.36,()=>cast(e,e.pattern[0]),e);e.seq=1;ring(e,216,'#ffcb57');notice(L('破誓   ·   第二阶段|OATH BROKEN   /   II'));tone('art')
+  e.phase=true;bindWard(e);e.guard=.72;e.stun=0;e.broken=0;e.poise=e.resolveMax;e.pattern=(e.ref===1?'lances cage fan lances':bosses[e.ref][3]).split(' ');e.seq=0;e.pause=1.32;e.cd=.76;later(.36,()=>cast(e,e.pattern[0]),e);e.seq=1;ring(e,216,'#ffcb57');tone('art')
  }
  if(e.charge>0){move(e,e.a,Math.min(dt*864,e.charge));e.charge-=dt*864;if(dist(P,e)<e.r+17)hurt(e.boss?18:11,{x:e.x,y:e.y,amber:true,actor:e});return}
  if(e.stun>0||e.dive>0||e.guard>0)return;
@@ -297,6 +298,7 @@ function resolveWarnings(dt){
   if(h.cancel||h.melee&&(h.melee.hp<=0||h.melee.broken>0)||h.core&&h.core.hp<=0){h.t=-1;continue}
   h.t-=dt;if(h.t>0)continue;
   if(h.charge){if(h.actor.hp>0&&h.actor.broken<=0){h.actor.charge=h.len;h.actor.a=h.a}continue}
+  if(h.core&&trial?.rule==='sun'&&trial.pts.some(p=>p.unit.hp>0)){trial.late=true;notice(L('黑日吞没了微光。|The small lights go out.'),1.5)}
   if(inside(h,P)){hurt(h.n,h);if(h.pull&&P.dash<=0)move(P,dir(P,h.pull),95)}
   if(h.line)effect('line',h,'#ff794a',.27,{a:h.a,r:h.r,len:h.len});
   else{ring(h,h.r,'#ff7041');sparks(h,'#ff9c67',6);if(h.pool)fields.push({...h,t:2.75,bad:true,next:0,c:'#ff5537'})}
@@ -375,7 +377,7 @@ function setup(){
  wave=0;elapsed=hitPause=rumble=flash=combo=chain=ttl=slow=visitTick=endTime=bestHit=0;storm=4.7;cleared=perfect=false;
  fx=[];foes=[];shots=[];fields=[];after=[];rocks=[];killList=[];warnings=[];queue=[];
  altar=null;buildLand();beginCrossing();
- waveIn();clearInput();
+ waveIn();Fragments.start();clearInput();
  notice(R.bid>=0?L(bosses[R.bid][0]):L(land.name),1.46)
 }
 function updateHero(dt){
@@ -417,7 +419,7 @@ function tick(dt){
  for(let o of fx)o.t-=dt;fx=fx.filter(o=>o.t>0);
  if(cleared||R.hp<=0){endTime+=dt;if(endTime>(R.hp<=0?.87:boss?1.18:R.task===8?1.79:.59))finishRoom();return}
  elapsed+=dt;R.seconds+=dt;
- updateHero(dt);missionTick(dt);wardStep(dt);
+ updateHero(dt);missionTick(dt);Fragments.step();wardStep(dt);
  if(Math.floor(elapsed/2)>visitTick){visitTick++;if(visitTick%2===0)trigger(10,nearest(P));if(R.hp<R.max*.5)trigger(14,nearest(P))}
  if(!boss&&R.task!==8&&(R.task===3||(R.depth>2&&R.bid<0&&R.plan%3===0))){storm-=dt;if(storm<=0){hazard();storm=R.task===3?3.2:5.65}}
  for(let o of after){o.t-=dt;if(o.t<=0&&!o.cancel&&(!o.owner||o.owner.hp>0))o.f()}
@@ -430,7 +432,7 @@ function tick(dt){
  resolveShots(dt);resolveWarnings(dt);reap();
  if(R.hp<=0){tone('death');notice(L('火 熄|FALLEN'));return}
  if(boss?boss.hp<=0:missionDone()){
-  if(wave>=R.waves){cleared=true;shots=[];warnings=[];foes=[];fields=[];notice(L('肃 清|CLEARED'),1.25);tone('win')}
+  if(wave>=R.waves){cleared=true;shots=[];warnings=[];foes=[];fields=[];if(boss){notice('');rumble=0}else{notice(L('肃 清|CLEARED'),1.25);tone('win')}}
   else if(waitWave<0){foes=[];after=[];warnings=[];shots=[];waitWave=.75;notice(L('下一波|NEXT WAVE'),.71)}
   else if((waitWave-=dt)<=0)waveIn()
  }

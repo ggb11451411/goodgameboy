@@ -51,7 +51,7 @@ function page(name,body,width='',overlay=false){
 }
 panel.onclick=e=>{
  const el=e.target.closest('[data-act]');if(!el||el.disabled||busy)return;
- audioStart();tone('ui');let f=buttons[Number(el.dataset.act)];if(f)f()
+ audioStart();if(mode!=='film')tone('ui');let f=buttons[Number(el.dataset.act)];if(f)f()
 };
 function toggleLang(){en=!en;db.lang=en?'en':'zh';save();home()}
 function sound(){db.sound=!db.sound;if(audio)master.gain.value=db.sound?.46:0;save();audioStart()}
@@ -153,7 +153,7 @@ function recordEnd(end){
 }
 function journal(){
  page('journal',()=>head(L('行刑手记|Journal'),'GODSLAYER　 /　'+L('最远房间 |BEST ROOM ')+db.best+' / 48',home)+
- block(title(L('遗痕|Remains'))+para(L('守门者|Keepers')+' '+db.entries.length+'/13　 ·　'+L('相识|Met')+' '+db.rescued.length+'/12　 ·　'+L('结局|Endings')+' '+db.won.length+'/4')+para(db.won.map(i=>L(endings[i][0])).join('　'))+pair(btn(L('神火图鉴与战绩|Codex & records')+icon('next'),archive),btn(L('同行者与约定|Promises'),()=>logbook(journal,true))))+
+ btn(L('守门者残影 · 放映与试战|Memories · Watch or rehearse')+icon('next'),Cinema.library,'primary')+block(title(L('遗痕|Remains'))+para(L('守门者|Keepers')+' '+db.entries.length+'/13　 ·　'+L('相识|Met')+' '+db.rescued.length+'/12　 ·　'+L('结局|Endings')+' '+db.won.length+'/4')+para(db.won.map(i=>L(endings[i][0])).join('　'))+pair(btn(L('神火图鉴与战绩|Codex & records')+icon('next'),archive),btn(L('同行者与约定|Promises'),()=>logbook(journal,true))))+
  deck(realms.map((x,i)=>block(small(numerals[i]) +title(L(x))+para([i*2,i*2+1].map(j=>db.entries.includes(j)?'✦ '+L(bosses[j][0]):'— — —').join('<br>')))))+
  guide()+footer((saved()?btn(L('放弃征途|Abandon ascent'),()=>confirmQuit(journal)):btn(L('选择遗兵|Armory'),forge))+backBtn(home)))
 }
@@ -194,7 +194,8 @@ function roll(){
  R.offers=[pick1,pick2,pick3];commitRun()
 }
 function gifts(){
- page('gift',()=>center(L('窃取神火|Steal the flame'),numerals[Z]+' – '+(S+1)+'   /   '+L('肃清|CLEARED')+'   ·   '+cash(),hpText())+
+ page('gift',()=>center(L('窃取神火|Steal the flame'),numerals[Z]+' – '+(S+1)+'   /   '+L(R.bid>=0||R.depth===29&&R.secret?'余音|AFTERMATH':'肃清|CLEARED')+'   ·   '+cash(),hpText())+
+ (R.depth%4===3||R.depth===29&&R.secret?'':Fragments.line())+
  (R.exclusive?'<div class="giftTip">'+L('同种触发只留一份，双神赐福独立计算。|One boon per trigger. Duo powers use their own slots.')+'</div>':'')+deck(R.offers.map(i=>{let a=giftInfo(i),old=replacement(i);return btn(icon(a.path)+small(a.type)+title(a.name)+'<span>'+a.when+'</span>'+para(a.what)+
  '<small class="stamp">'+(old!=null?L('替换 |Replace ')+giftInfo(old).name:R.gifts[i]?L('强化 · 效力 +65%|Upgrade · +65% power'):i>=150?L('双重触发 · ×1.65|Both effects · ×1.65'):L('取得赐福|Claim blessing'))+'　→</small>',()=>{
   if(old!=null)delete R.gifts[old];R.gifts[i]=(R.gifts[i]||0)+1;unique(db.discover,i);afterGift()
@@ -203,19 +204,25 @@ function gifts(){
 }
 function unique(a,i){if(!a.includes(i))a.push(i)}
 function finishRoom(){
+ if(rehearsal){Cinema.conclude(R.hp>0);return}
  if(R.hp<=0){defeat();return}
  let ash=(R.bid>=0?7:R.risk?4:2)+Math.max(0,R.heat);
  db.best=Math.max(db.best,R.depth+1);db.ash+=ash;R.earned+=ash;
  R.shield=P.shield;R.u=P.u;R.peak=Math.max(R.peak,bestHit);
  heal((R.bid>=0?18:3)+rank(2)+(R.roots?4:0));
  if(R.risk){R.seals++;R.gold+=20}
- if(R.bid>=0){unique(db.entries,R.bid);R.rerolls++}
+ const keeper=R.bid;
+ if(keeper>=0){unique(db.entries,keeper);R.rerolls++;Fragments.set(keeper)}
  if(R.bid===12){R.secret=true;R.lives++;R.critPower+=.45;R.bid=-1}
+ Fragments.rememberRoom();
  if(R.reward===1)heal(16);
  if(R.reward===2)R.gold+=42;
  if(R.reward===3){R.max+=6;heal(6)}
  if(R.depth===0&&R.style==null){R.stage='school';commitRun();school();return}
- R.stage=R.depth===47?'ending':'gift';if(R.stage==='ending'){commitRun();ending()}else{roll();gifts()}
+ R.stage=R.depth===47?'ending':'gift';
+ if(R.stage==='ending')commitRun();else roll();
+ const next=R.stage==='ending'?ending:gifts;
+ if(keeper>=0)Cinema.play(keeper,true,next,R.fates[keeper]);else next()
 }
 function afterGift(){
  if(S===1||S===5){R.stage='person';commitRun();meeting()}
@@ -238,9 +245,10 @@ function shop(){
 function bossGate(){
  if(!loaded){page('loading',()=>center(L('正在点燃烛火…|Lighting the candles…'),'GODSLAYER'));ready.then(()=>loaded?bossGate():page('error',()=>goBtn(L('重新加载|Reload'),()=>location.reload())));return}
  let d=R.depth+1,o=stageRoutes(d)[0],i=o.bid,b=bosses[i];
+ Cinema.warm(i);
  page('boss',()=>center(L(b[0]),L(realms[Z])+'   /   '+L('守门者|KEEPER'),hpText())+
- '<div class="bossArt"><div class="region z'+Z+'"></div><img alt="" src="'+sprites[b[1]].toDataURL()+'"></div>'+
- '<div class="quote">'+L(gateLines[i])+'</div>'+para(L(b[4]))+para(L('二阶段 · |Phase II · ')+L(wardBook[i][1]))+
+ '<div class="bossArt"><div class="region z'+Z+'"></div><img alt="" src="'+(sprites[keeperFrame(i)]||sprites[b[1]]).toDataURL()+'"></div>'+
+ '<div class="quote">'+L(vignettes[i].trail[2])+'</div>'+para(L(b[4]))+para(L('二阶段 · |Phase II · ')+L(wardBook[i][1]))+
  footer(btn(icon(mapIcon)+L('地图|Atlas'),()=>drawChart(Z,d,null,bossGate))+goBtn(L('推开大门|Enter'),()=>followRoad(o,d))),'narrow')
 }
 function stats(){
@@ -254,6 +262,7 @@ function defeat(){
 }
 function ending(){
  page('ending',()=>center(L('王座空悬|An empty throne'),'VI   /   EPILOGUE')+
+  (R.fates?.[11]!=null?Fragments.line(vignettes[11].trace[R.fates[11]]):'')+
   scene(1,L('守墓童|Grave child'),L(remember()?'你叫了那么多人来。那我数到三，咱们一起念。|You brought so many people. On three, let us read together.':'我等了你好久。这回，你还要我替你记住什么？|I waited so long. What must I remember for you this time?'))+
   deck(['戴上日冕|Wear the crown','斩断日轮|Break the sun','摘下头盔|Lift the helm','让众人接唱|Let them answer'].map((s,i)=>{
    const off=i===2&&!R.secret||i===3&&!remember();
@@ -265,6 +274,7 @@ function ending(){
   }),'two')+stats(),'narrow')
 }
 function pause(){
+ if(rehearsal&&mode==='battle'){Cinema.stop();return}
  if(mode!=='battle'&&mode!=='settings'&&mode!=='confirm'&&mode!=='guide'&&mode!=='chartView'&&mode!=='storyLog')return;
  page('pause',()=>head(L('暂歇|Paused'),L(realms[Z])+'　/　'+hpText())+
  pair(goBtn(L('继续|Resume'),battle),btn(icon(mapIcon)+L('六境舆图|Atlas'),()=>drawChart(Z,R.depth,null,pause))+btn(icon('book')+L('行记|Log'),()=>logbook(pause))+btn(icon('gear')+L('设置|Settings'),()=>settings(pause)))+
@@ -278,6 +288,7 @@ function confirmQuit(back){
  page('confirm',()=>center(L('放弃本次征途？|Abandon this ascent?'),cash(),L('本轮赐福和房间进度会丢失，永久强化和余烬保留。|Room progress and blessings will be lost. Keep your ash and permanent upgrades.'))+footer(backBtn(back)+btn(L('确认放弃|Abandon'),()=>{db.run=null;save();home()})),'narrow')
 }
 function keydown(e){
+ if(mode==='film'){Cinema.keys(e);return}
  if(binding>=0){
   e.preventDefault();if(e.repeat||e.metaKey||e.ctrlKey||e.altKey||!e.code)return;
   let before=db.bindings.indexOf(e.code);if(before>=0)db.bindings[before]=db.bindings[binding];
@@ -319,7 +330,7 @@ function release(e){
  delete actionPointer[e.pointerId]
 }
 for(let t of ['pointerup','pointercancel'])addEventListener(t,release);
-function interrupt(){if(mode==='battle')pause()}
+function interrupt(){if(mode==='battle')pause();else if(mode==='film')Cinema.suspend()}
 addEventListener('blur',interrupt);document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()});
 for(let n of ['gesturestart','gesturechange','gestureend'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 let last=0;
@@ -334,4 +345,7 @@ function anim(ms){
  if(mode==='battle')requestAnimationFrame(anim);else running=false
 }
 let running=false;
-home();
+const directReel=query.get('reel');
+if(directReel==='mother')Cinema.show(1);
+else if(directReel==='all')Cinema.library();
+else home();

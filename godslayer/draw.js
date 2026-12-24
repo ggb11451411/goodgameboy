@@ -17,10 +17,27 @@ async function loadArt(){
   if(i===11)ctx.fillRect(0,54,22,22);
   if(i===10)ctx.fillRect(0,0,40,96);
   if(i===6)ctx.fillRect(83,290,94,13);
-  sprites.push(el)
+  sprites[i]=el
  }
  loaded=true
 }
+// Keeper art is optional on an interrupted connection. The existing atlas
+// remains usable if this sheet fails to arrive.
+const keeperArt=new Image();
+const keeperCrops=[
+ [5,0,221,293],[310,0,272,292],[624,10,342,282],[946,60,308,231],
+ [0,304,292,316],[304,305,320,318],[626,308,333,306],[976,309,268,312],
+ [0,623,293,287],[310,625,281,289],[644,623,290,282],[951,625,285,290],
+ [0,915,302,330],[304,946,320,265],[632,909,276,335],[937,921,317,324]
+];
+function keeperFrame(id,pose=0){return 32+(id===1?pose:id===0?4:3+id)}
+keeperArt.onload=()=>{
+ keeperCrops.forEach(([x,y,w,h],j)=>{
+  let c=document.createElement('canvas');c.width=w;c.height=h;
+  c.getContext('2d').drawImage(keeperArt,x,y,w,h,0,0,w,h);sprites[32+j]=c
+ })
+};
+keeperArt.src='keepers.webp';
 const ready=loadArt().catch(()=>{loaded=false});
 function resize(){
  portrait=innerHeight>innerWidth*1.12;
@@ -35,7 +52,7 @@ function beam(x,y,u,v,c,w){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(
 function gem(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.moveTo(x,y-h);g.lineTo(x+w,y);g.lineTo(x,y+h);g.lineTo(x-w,y);g.fill()}
 function glow(x,y,r,c){let m=g.createRadialGradient(x,y,0,x,y,r);m.addColorStop(0,c+'91');m.addColorStop(1,c+'00');oval(x,y,r,m)}
 function ink(s,x,y,size,c,weight='bold',align='center'){
- g.font=weight+' '+size+'px Georgia,"Songti SC",serif';g.textAlign=align;g.fillStyle=c;g.strokeStyle='#100c0cbd';g.lineWidth=3;g.lineJoin='round';g.strokeText(s,x,y);g.fillText(s,x,y)
+ g.font=weight+' '+size+'px Georgia,"Songti SC","Noto Serif CJK SC","Noto Serif CJK JP",serif';g.textAlign=align;g.fillStyle=c;g.strokeStyle='#100c0cbd';g.lineWidth=3;g.lineJoin='round';g.strokeText(s,x,y);g.fillText(s,x,y)
 }
 function sprite(idx,x,y,h,look,angle=0){
  const el=sprites[idx];if(!el)return;
@@ -58,10 +75,15 @@ function weapon(){
 function unit(e){
  let player=e===P,idx=player?P.swing>0?2:P.walk||P.dash>0?1:0:e.sprite,h=player?P.swing>0?70:79:e.boss?140:e.heavy?94:e.node?42:67;
  if([5,8,11,25].includes(idx))h*=.77;
+ if(e.boss&&sprites[keeperFrame(e.ref)]){
+  const pose=e.ref===1?(e.hp<=0||e.broken>0?3:e.attack>0?2:e.walk?1:0):0;
+  idx=keeperFrame(e.ref,pose);h=pose===3?103:e.ref===3?149:e.ref===10?124:143
+ }
  let lift=e.walk?Math.abs(sin(e.step))*4:sin(clock*3+e.x)*1.8;
  g.save();g.translate(e.x,e.y);
  oval(0,1,h*.39,'#0009',0,h*.12);
- if(e.node){glow(0,-21,47,'#f34e2f');gem(0,-26,18,29,'#9b242b');gem(0,-26,13,27,'#ff7454');gem(-3,-27,6,22,'#ffe893')}
+ if(e.emblem)emblem(e);
+ else if(e.node){glow(0,-21,47,'#f34e2f');gem(0,-26,18,29,'#9b242b');gem(0,-26,13,27,'#ff7454');gem(-3,-27,6,22,'#ffe893')}
  else{
   if(e.boss||e.heavy||e.tag){
    oval(0,0,h*.41,e.tag?'#ffcd53':'#e46533',1.7,h*.16);glow(0,-h*.48,h*.72,e.phase?'#ff462a':'#d39644')
@@ -159,8 +181,11 @@ function draw(){
   gem(x,y-12,8,16,c);gem(x,y-12,4,10,'#fff1c5');
   if(dist(P,altar)<142)ink(L('闪避触发|Dash')+' · '+L(shrines[Z]).split(' · ')[1],x,y+39,17,c)
  }
- cargoDraw();drawWard();for(let o of warnings)if(!o.cancel)telegraph(o);
+ Fragments.draw();cargoDraw();drawWard();for(let o of warnings)if(!o.cancel)telegraph(o);
  for(let b of fx)if(b.kind==='echo')drawEffect(b);
+ if(cleared&&boss?.ref===1){
+  g.save();g.globalAlpha=clamp((1.2-endTime)*2.4,0,1);unit(boss);g.restore()
+ }
  for(let e of [...rocks,...foes,P].sort((a,b)=>a.y-b.y))if(e.r===23&&!e.node)cover(e);else unit(e);
  for(let b of shots){
   g.save();g.translate(b.x,b.y-10);g.rotate(b.a);let c=b.amber?'#ffcb4a':b.c;

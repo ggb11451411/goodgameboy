@@ -77,7 +77,7 @@ function deflect(src){
   if(fresh){breakGuard(e,e.boss?63+(R.tongs?25:0):e.resolveMax);link(P,e,'#c7fff4')}
  }
  if(fresh){
-  if(trial&&src.reflection)for(let p of trial.pts)if(!p.done&&p.unit)hit(p.unit,p.unit.max*2,{bypass:true});
+  if(trial?.rule==='echo'&&src.reflection){trial.caught=true;for(let p of trial.pts)if(!p.done&&p.unit)hit(p.unit,p.unit.max*2,{bypass:true})}
   R.parries=(R.parries||0)+1;P.reply=1.14;P.cd=0;P.art=Math.max(0,P.art-.9);P.parryCD=.28;
   addU(14);slow=.26;hitPause=.061;rumble=6;ring(P,143,'#a8fafd');sparks(P,'#ffeca8',30,378);
   notice(L('回锋  ·  攻击反杀|PARRY   /   STRIKE TO RIPOSTE'),1);

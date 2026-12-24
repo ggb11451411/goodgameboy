@@ -2,7 +2,7 @@
 // Drive the shipped game logic. No mutations to game saves, no real timers.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 const dir=path.join(__dirname,'../godslayer');
-function app({w=393,h=768,real=false,mobile=true,save=null,seed=7392}={}){
+function app({w=393,h=768,real=false,mobile=true,save=null,seed=7392,raf=()=>{}}={}){
  const gfx=real?require('@napi-rs/canvas'):null;
  const ctx=new Proxy({},{get:(t,k)=>t[k]||(()=>ctx)});
  let nodes={},store=save?{'ggb.godslayer.1':JSON.stringify(save)}:{};
@@ -10,7 +10,7 @@ function app({w=393,h=768,real=false,mobile=true,save=null,seed=7392}={}){
   const e=canvas&&gfx?gfx.createCanvas(300,150):{getContext:()=>ctx,toDataURL:()=>''};
   return Object.assign(e,{style:{},hidden:false,classList:{toggle(){}},children:[{},{},{}],scrollTop:0,innerHTML:''})
  };
- const dom={getElementById:id=>nodes[id]??=element(id,id==='scene'),body:element(),documentElement:{},createElement:id=>element(id,id==='canvas'),addEventListener(){}};
+ const dom={getElementById:id=>nodes[id]??=element(id,id==='scene'||id==='lantern'),body:element(),documentElement:{},createElement:id=>element(id,id==='canvas'),addEventListener(){}};
  
  class Picture {
   constructor(){const im=gfx?new gfx.Image():{};
@@ -21,7 +21,7 @@ function app({w=393,h=768,real=false,mobile=true,save=null,seed=7392}={}){
    return im
   }
  }
- const c={console,innerWidth:w,innerHeight:h,document:dom,devicePixelRatio:1,Image:Picture,Path2D:gfx?.Path2D||class{rect(){}moveTo(){}lineTo(){}},URLSearchParams,navigator:{language:'zh',maxTouchPoints:mobile?5:0},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},location:{search:''},matchMedia:()=>({matches:mobile}),addEventListener(){},requestAnimationFrame(){},performance:{now:()=>0}};
+ const c={console,innerWidth:w,innerHeight:h,document:dom,devicePixelRatio:1,Image:Picture,Path2D:gfx?.Path2D||class{rect(){}moveTo(){}lineTo(){}},URLSearchParams,navigator:{language:'zh',maxTouchPoints:mobile?5:0},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},location:{search:''},matchMedia:()=>({matches:mobile}),addEventListener(){},requestAnimationFrame:raf,performance:{now:()=>0}};
  c.window=c;vm.createContext(c);
  const ev=s=>vm.runInContext(s,c);
  c.seed=seed;ev('Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)');
@@ -116,6 +116,7 @@ async function main(){
     rest++;run('buttons[2]()')
    }else if(['letter','reply','shop','boss','reflection'].includes(m))run("buttons.at(-1)()");
    else throw Error('unexpected '+m);
+   if(run('mode')==='film')run('Cinema.skip()');
    await defer();
    assert(run('!!db.run'));
    let old=run('mode');
@@ -124,6 +125,7 @@ async function main(){
    assert.equal(run('mode'),old,'resume '+m)
   }
   assert.equal(run('mode'),'ending');assert(run('remember()&&R.secret'));assert.equal(rest,6);assert.equal(stories,12);assert.equal(battles,42);
+  assert.equal(run("R.leaves.filter(Boolean).length"),48);assert.equal(run("Object.keys(R.fates).length"),13);assert.equal(run("Object.keys(db.fates).length"),13);
   run('buttons[3]()');assert.equal(run('mode'),'won');assert(run('db.won.includes(2)&&db.won.includes(3)&&!db.run'));run('journal();archive();logbook(home,true)');
   console.log(lang,stages,'checkpoints incl. 42 battles, 6 camps, 12 promises, secret and fourth ending')
  }

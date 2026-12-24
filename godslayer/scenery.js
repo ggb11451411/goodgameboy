@@ -132,6 +132,7 @@ function radar(W,H,top,height){
  g.save();g.translate(x,y);
  g.fillStyle='#08090cbd';g.fillRect(0,0,w,h);g.strokeStyle='#d8b27989';g.lineWidth=1;g.strokeRect(0,0,w,h);
  for(const b of land.tiles){g.fillStyle=b.span?'#938263':'#7a756b';g.fillRect((b.x-tile/2)*f,(b.y-tile/2)*f,tile*f+.5,tile*f+.5)}
+ if(mission?.sign&&!mission.sign.found)gem(mission.sign.x*f,mission.sign.y*f,3,4,'#ffb698');
  if(altar)gem(altar.x*f,altar.y*f,3,4,'#a6ffe9');
  for(const e of foes)oval(e.x*f,e.y*f,e.heavy||e.tag?3:2,e.tag?'#ffffa1':'#ff644d');
  let q=missionTarget();if(q)gem(q.x*f,q.y*f,4,5,'#ffdd5b');
