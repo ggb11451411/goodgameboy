@@ -7,8 +7,14 @@ function roadsFrom(s,row,next){
  return Math.abs((row/(a-1))-(next/(b-1)))<=.501
 }
 function fillAtlas(){
- if(R.itinerary)return;
- let n=R.seed??Math.floor(Math.random()*4294967296);R.seed=n;
+ if(R.itinerary){
+  // Correct any save resumed between the atlas launch and its migration fix.
+  if(R.exclusive==null&&R.stage!=='chart')restoreRoomPin();
+  return
+ }
+ // Derive a stable itinerary until the v1 run next commits a checkpoint.
+ let n=R.seed??(R.stage==='chart'?Math.floor(Math.random()*4294967296):
+  (Math.floor(R.seconds*1000)+R.plan*73+R.depth*137+R.w*2917)>>>0);R.seed=n;
  const randInt=k=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return Math.floor(n/4294967296*k)};
  R.path??=[];
  let floorBag=[];
@@ -25,8 +31,9 @@ function fillAtlas(){
    return {bid:-1,plan:randInt(20),formMap,task,risk:elite,god:(god+3*i)%10,reward:elite?3:1+randInt(2),waves,rest}
   })
  });
- for(let i=0;i<R.depth;i++)R.path[i]??=0;
+ if(R.stage!=='chart')R.legacyUntil=R.depth;
  if(R.stage!=='chart')R.path[R.depth]??=R.secret&&R.depth===29?1:0;
+ if(R.stage!=='chart')restoreRoomPin();
  if(R.stage==='gate'&&R.routes){
   let d=R.depth+1;
   if(d<48){
@@ -34,6 +41,23 @@ function fillAtlas(){
    R.routes.filter(r=>r.bid<0).slice(0,open.length).forEach((r,j)=>{col[open[j]]={...r,formMap:r.plan%ruins.length,waves:r.task===2?1:r.waves}})
   }
  }
+}
+function restoreRoomPin(){
+ const d=R.depth,arr=R.itinerary[d],row=R.path[d]??0;
+ if(!arr?.[row])return;
+ const shape=R.formMap??R.plan%ruins.length;
+ // Retain the current room, including its enemy objective, waves and rewards.
+ // Past routes did not exist in v1. Only mark steps that have a known selection.
+ if(d===29&&R.secret&&R.stage!=='battle'){R.path[d]=1;return}
+ const old=arr[row];
+ if(R.bid<0&&!R.rest&&old.formMap!==shape){
+  for(let i=d;i<8*(1+(d>>3));i++)for(let o of R.itinerary[i]){
+   if(o!==old&&!o.rest&&o.bid<0&&o.formMap===shape)o.formMap=old.formMap??shape
+  }
+ }
+ arr[row]={...old,task:R.task,bid:R.bid,plan:R.plan,formMap:shape,waves:R.waves,risk:!!R.risk,
+  god:R.god??old.god??0,reward:R.reward??0,rest:!!R.rest};
+ R.path[d]=row
 }
 function stageRoutes(d){
  return R.itinerary[d].map((o,i)=>({...o,row:i})).filter(o=>d%8===0||roadsFrom(d%8-1,R.path[d-1]||0,o.row))
@@ -54,7 +78,7 @@ function roadInfo(o,z){
  if(o.bid>=0)return L(bosses[o.bid][4]);
  if(o.rest)return L('休战 · 疗伤、重铸或换取一封遗书|Truce · Heal, reforge or take a letter');
  if(o.task===8)return L(crossings[z][0])+' · '+L(crossings[z][2]);
- return L(o.task===3?omens[z]:goals[o.task])+' · '+(o.risk?L('精英印记|Elite seal')+' +1 · ':'')+L(schools[o.god][0])+' · '+L(['神赐|Boon','回复 16|Heal 16','金币 +42|42 gold','生命 +6|6 life'][o.reward])
+ return L(o.task===3?omens[z]:goals[o.task])+' · '+(o.risk?L('精英印记|Elite seal')+' +1 · ':'')+(schools[o.god]?L(schools[o.god][0])+' · ':'')+L(['神赐|Boon','回复 16|Heal 16','金币 +42|42 gold','生命 +6|6 life'][o.reward])
 }
 function graph(z,focus,select,inspect){
  let at=z*8,paths='',pins='';
@@ -65,7 +89,7 @@ function graph(z,focus,select,inspect){
  for(let s=0;s<8;s++){
   let d=at+s;
   for(const [i,o] of R.itinerary[d].entries()){
-   let [x,y]=point(s,i),past=R.path[d]===i,live=d===focus&&(s===0||roadsFrom(s-1,R.path[d-1]||0,i)),off=o.bid===12&&R.seals<3;
+   let [x,y]=point(s,i),past=R.path[d]===i,live=d===focus&&(R.path[d]!=null?past:s===0||roadsFrom(s-1,R.path[d-1]||0,i)),off=o.bid===12&&R.seals<3;
    if(s)for(let j=0;j<widths[s-1];j++)if(roadsFrom(s-1,j,i)){
     let done=past&&R.path[d-1]===j,lit=live&&R.path[d-1]===j,peek=select?.d===d-1&&select.i===j;
     let [a,b]=point(s-1,j);
@@ -84,7 +108,8 @@ function drawChart(z,focus,select=null,back=null){
  const choosing=!back,rows=stageRoutes(focus),active=z===Math.floor(focus/8);
  let sel=select||{d:active?focus:8*z,i:active?(R.path[focus]??rows[0].row):0},o=R.itinerary[sel.d][sel.i];
  let inspect=(d,i)=>drawChart(z,focus,{d,i},back);
- let isNow=active&&sel.d===focus&&rows.some(q=>q.row===sel.i);
+ let onSite=back&&R.path[focus]!=null;
+ let isNow=active&&sel.d===focus&&(onSite?sel.i===R.path[focus]:rows.some(q=>q.row===sel.i));
  page(choosing?'gate':'chartView',()=>{
   let tabs='<nav class="chapters">'+numerals.map((v,i)=>btn(v,()=>drawChart(i,focus,null,back),'realmTab '+(i===z?'here':'')+(i===Math.floor(focus/8)?' now':''),false,'aria-label="'+L(realms[i])+'"')).join('')+'</nav>';
   let heading='<div class="mapTitle"><div>'+kicker(L('六境舆图|ATLAS')+'　/　'+(focus+1)+' · 48')+'<h2>'+L(realms[z])+'</h2></div>'+
@@ -93,7 +118,7 @@ function drawChart(z,focus,select=null,back=null){
    let off=q.bid===12&&R.seals<3;
    return btn('<i>'+icon(sigil(q))+'</i><div><strong>'+roadName(q)+'</strong><p>'+roadInfo(q,z)+'</p></div>'+icon('next'),()=>followRoad(q,focus),'road'+(q.row===sel.i&&isNow?' light':''),off,'style="--pin:'+roadTint(q)+'"')
   }).join('')+'</div>';
-  let detail='<div class="preview">'+small((sel.d%8+1)+' / 8　'+(isNow?L('可达|Open'):R.path[sel.d]===sel.i?L('足迹|Trail'):L('侦察|Scout')))+'<strong>'+roadName(o)+'</strong>'+para(roadInfo(o,z))+'</div>';
+  let detail='<div class="preview">'+small((sel.d%8+1)+' / 8　'+(isNow?(onSite?L('当前位置|Here'):L('可达|Open')):R.path[sel.d]===sel.i?L('足迹|Trail'):L('侦察|Scout')))+'<strong>'+roadName(o)+'</strong>'+para(roadInfo(o,z))+'</div>';
   return '<div class="cartography" style="--tone:'+colors[z]+'"><div>'+heading+tabs+graph(z,focus,sel,inspect)+
    '<div class="legend">'+icon('fire')+L('精英|Elite')+icon(skullIcon)+L('首领|Boss')+icon(sigil({rest:true}))+L('营火|Rest')+'<span>'+L('印记 |Seals ')+R.seals+' / 3</span></div></div><div class="routeMenu">'+
    '<div class="account">'+hpText()+'</div>'+

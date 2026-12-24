@@ -132,5 +132,11 @@ async function main(){
  await prior.start();prior.ev(`R.stage='gate';R.depth=16;R.routes=[{plan:1,task:0,bid:-1,risk:false,god:2,reward:2,waves:2}];for(const k of ['itinerary','seed','letters','choices','path'])delete R[k];commitRun();home();resume()`);
  assert(prior.ev('db.bindings[6]==="KeyF"&&new Set(db.bindings).size===10&&db.ash===195&&db.medals[0]==="4-0"&&db.won[0]===2&&R.depth===16&&R.itinerary[17][0].god===2'));
  prior.ev('followRoad(stageRoutes(17)[0],17)');await defer();assert.equal(prior.ev('mode'),'battle');
- console.log('legacy save upgrade and custom bindings OK')
+ prior.ev(`R.stage='battle';R.depth=1;R.task=1;R.plan=1;R.waves=3;R.reward=1;R.god=6;R.risk=false;
+ for(let k of ['formMap','exclusive','itinerary','seed','path'])delete R[k];commitRun();resume()`);
+ await defer();prior.ev('atlasPause()');
+ assert(prior.ev("panel.innerHTML.includes('当前位置')&&panel.innerHTML.includes('只杀金印猎物')&&land.name===ruins[R.itinerary[1][0].formMap][0]"));
+ const restored=prior.ev('JSON.stringify(R.itinerary)');
+ prior.ev("resume()");await defer();assert.equal(prior.ev("JSON.stringify(R.itinerary)"),restored);
+ console.log('legacy save upgrade, battle marker and custom bindings OK')
 }

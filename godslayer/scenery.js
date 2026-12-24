@@ -128,7 +128,7 @@ function viewPort(){
 function radar(W,H,top,height){
  if(!land)return;
  let w=portrait?Math.min(W*.35,152):Math.min(W*.146,189),f=w/land.width,h=f*land.height;
- let x=portrait?(W-w)/2:W-w-Math.max(W*.045,55)-5,y=portrait?top+height-h-6:9;
+ let x=portrait?(W-w)/2:W-w-Math.max(W*.04,20)-54,y=portrait?top+height-h-6:9;
  g.save();g.translate(x,y);
  g.fillStyle='#08090cbd';g.fillRect(0,0,w,h);g.strokeStyle='#d8b27989';g.lineWidth=1;g.strokeRect(0,0,w,h);
  for(const b of land.tiles){g.fillStyle=b.span?'#938263':'#7a756b';g.fillRect((b.x-tile/2)*f,(b.y-tile/2)*f,tile*f+.5,tile*f+.5)}
