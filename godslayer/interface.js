@@ -43,6 +43,7 @@ let binding=-1,prev='',actionPointer={},padID=null,busy=false;
 function clearInput(){held={};press={};pointer=null;stick={x:0,y:0};padID=null;actionPointer={};$('nub').style.transform='none'}
 function page(name,body,width='',overlay=false){
  const y=name===mode&&['settings','legacy','shop','forge'].includes(name)?panel.scrollTop:0;
+ if(mode==='battle')Mix.stop();
  mode=name;binding=-1;clearInput();buttons.length=0;
  const homePage=name==='home';
  $('hud').hidden=true;$('back').hidden=overlay;canvas.hidden=!overlay;$('embers').hidden=!homePage;
@@ -54,7 +55,7 @@ panel.onclick=e=>{
  audioStart();if(mode!=='film')tone('ui');let f=buttons[Number(el.dataset.act)];if(f)f()
 };
 function toggleLang(){en=!en;db.lang=en?'en':'zh';save();home()}
-function sound(){db.sound=!db.sound;if(audio)master.gain.value=db.sound?.46:0;save();audioStart()}
+function sound(){db.sound=!db.sound;if(!db.sound)Mix.stop();if(audio)master.gain.value=db.sound?.46:0;save();audioStart()}
 function home(){
  const checkpoint=saved()?db.run.depth+(['gate','boss','shop'].includes(db.run.stage)?1:0):0;
  page('home',()=>'<div class="top"><a href="/">'+icon('back')+' GGB</a><div>'+
@@ -119,7 +120,7 @@ function hud(){
  const h=Math.ceil(R.hp)+' / '+R.max+(P.shield>0?'  ◈ '+P.shield:'')+(R.lives?'  ✦ '+R.lives:'');
  if($('healthtext').textContent!==h)$('healthtext').textContent=h;
  $('hp').style.transform='scaleX('+R.hp/R.max+')';$('wr').style.transform='scaleX('+P.u/100+')';
- let a='<b>'+numerals[Z]+' · '+(S+1)+'　'+L(realms[Z])+'</b><br>'+(boss?(trial?L(trial.desc):L('守门者|KEEPER')):objective());
+ let a='<b>'+numerals[Z]+' · '+(S+1)+'　'+L(realms[Z])+'</b><br>'+(boss?(trial?L(trial.desc):L(boss.name)+(boss.phase?'  II':'')):objective());
  if(a!==prev){$('progress').innerHTML=a;prev=a}
  const advice=R.depth===0&&elapsed<10?(mobile?L('金光按盾，再按攻击  ·  红区闪避|Gold → shield → strike  ·  Red → dash'):keyName(db.bindings[9])+L(' 弹反金光  ·  红区闪避| parries gold  ·  Dash through red')):
   R.task===6?L('在金圈内停留 2.6 秒|Hold the marked circle for 2.6s'):R.task===7?L('赶走钟边的敌人，靠近金圈|Clear nearby enemies, approach the bell'):R.task===5?L('向灯台闪避，按顺序点亮|Dash through each lamp in order'):R.depth<3&&foes.some(e=>e.blocker)?L('蓝盾挡正面，绕后或弹反|Blue shield · flank or parry'):'';
@@ -245,6 +246,7 @@ function shop(){
 function bossGate(){
  if(!loaded){page('loading',()=>center(L('正在点燃烛火…|Lighting the candles…'),'GODSLAYER'));ready.then(()=>loaded?bossGate():page('error',()=>goBtn(L('重新加载|Reload'),()=>location.reload())));return}
  let d=R.depth+1,o=stageRoutes(d)[0],i=o.bid,b=bosses[i];
+ DuelArt.load(i);
  Cinema.warm(i);
  page('boss',()=>center(L(b[0]),L(realms[Z])+'   /   '+L('守门者|KEEPER'),hpText())+
  '<div class="bossArt"><div class="region z'+Z+'"></div><img alt="" src="'+(sprites[keeperFrame(i)]||sprites[b[1]]).toDataURL()+'"></div>'+

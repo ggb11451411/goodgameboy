@@ -29,12 +29,22 @@ function controls(path){
  stick.x=move?cos(a):0;stick.y=move?sin(a):0;
  held[4]=!restrain;
  const h=warnings.find(w=>w.t<=.096&&inside(w,P)&&!w.cancel)||shots.find(s=>s.bad&&dist(s,P)<35)||foes.find(e=>e.charge>0&&dist(P,e)<90);
+ // A refusal to lift the city takes much longer. Cross the live wake
+ // and step out of the whale's rear sweep instead of tanking its tail.
+ const action=boss.move;
+ if(k==='hold'&&!path&&action&&P.dashCD<=0){
+  const threat=action.marks.find(m=>!m.preview&&m.age>-.12&&Duels.insideMark(m,P));
+  if(threat){
+   const b=action.key==='deluge'?action.side>0?0:pi:dir(P,boss);
+   stick.x=cos(b);stick.y=sin(b);press[5]=.15;return
+  }
+ }
  const dash=k==='dash'||k==='star'||k==='thread'&&restrain;
  if(k==='echo'&&path===1){
   if(warnings.some(w=>w.reflection&&w.t<.12&&inside(w,P)))press[9]=.15
  }else if(!wait&&dash&&P.dashCD<=0&&d<148){
   stick.x=cos(a);stick.y=sin(a);press[5]=.12
- }else if(h?.amber&&P.parryCD<=0&&P.guardTime<=0)press[9]=.1;
+ }else if(k!=='echo'&&h?.amber&&P.parryCD<=0&&P.guardTime<=0)press[9]=.1;
  else if(!wait&&!restrain&&k!=='thread'&&P.dashCD<=0&&P.guardTime<=0&&(h||d>188&&d<412)){
   stick.x=cos(a);stick.y=sin(a);press[5]=.15
  }

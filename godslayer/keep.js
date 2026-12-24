@@ -31,7 +31,7 @@ function bindWard(e){
  e.outcome=0;
  for(const p of pts){
   if(rule==='guard'){
-   p.unit=spawn(24,{x:p.x,y:p.y});p.unit.hp=p.unit.max*=1.7
+   p.unit=spawn(24,{x:p.x,y:p.y});p.unit.hp=p.unit.max*=1.7;p.unit.pattern=['root']
   }else if(['thread','gun','egg','orb','echo','sun'].includes(rule)){
    p.unit=node(p,rule==='thread'?228:rule==='egg'?105:rule==='gun'?156:213+Z*32);
    p.unit.emblem=rule;
@@ -88,7 +88,7 @@ function wardStep(dt){
     p.done=true;p.unit.hp=0;t.saved++;ring(p.knot,135,'#fff4c1');
     label(p.knot,L('解开|FREED'),'#ffe68b',true)
    }else if(k==='egg'&&t.age>=8){
-    t.late=true;spawn(22,limit(polar(p,rand(tau),70)));p.unit.hp=0;p.done=true
+    t.late=true;let hatch=spawn(22,limit(polar(p,rand(tau),70)));hatch.pattern=['pinch','rush'];hatch.distance=136;p.unit.hp=0;p.done=true
    }
   }else if((k==='dash'||k==='star')&&P.dash>0&&dist(P,p)<63){
    p.done=true;t.first??=t.age
@@ -114,9 +114,15 @@ function wardStep(dt){
  for(const p of t.pts){
   if(p.done)continue;
   if(k==='gun')line(p,p.x<540?0:pi,748,42,.92,14);
-  if(k==='guard'||k==='thread')warn(p,122,1.04,12,{inner:57});
-  if(k==='orb'||k==='sun')for(let i=0;i<6;i++)bullet(p,tau*i/6+elapsed,151,10,'#ff714e',{bad:true,life:2.6})
+  if(k==='guard')warn(p,122,1.04,12,{inner:57});
+  if(k==='thread'){
+   // Each remaining voice holds one taut thread outside the doorway.
+   // Cutting the knot cancels that singer's lash before it can land.
+   let a=dir(p,p.knot);
+   line(p,a,dist(p,p.knot)+56,20,.94,12,{singer:p,stitch:true})
+  }
  }
+ if(['bait','claw','gun','echo','guard'].includes(k))Mix.ward(boss.ref);
  if(k==='guard'&&t.seq===2)later(1.04,()=>{
   if(trial===t&&t.pts.some(p=>p.unit.hp>0)){
    t.late=true;notice(L('桥断了。|The bridge gives way.'),1.36)
@@ -141,9 +147,12 @@ function wardStep(dt){
    for(let p of t.pts)if(!p.done&&Math.abs(delta(a,dir(start,p)))<.44){p.done=true;ring(p,136,cc);sparks(p,cc,22)}
   },boss)
  }
- if(k==='dash'||k==='star'){
-  const q=wardAim();warn(q,202,1.2,13,{inner:82});
-  if(k==='star')line(q,dir(q,P),700,22,.91,13,{amber:true,melee:boss})
+ if(k==='dash')warn(wardAim(),202,1.2,13,{inner:82});
+ if(k==='star'){
+  const q=wardAim(),a=dir(q,P);
+  line(q,a,700,22,.91,13,{amber:true,melee:boss});
+  const reflected={x:1080-q.x,y:624-q.y};
+  line(reflected,a+pi,700,16,1.54,12,{melee:boss})
  }
  if(k==='hold')warn(wardAim(),299,1.1,12,{inner:99});
  if(k==='echo'){

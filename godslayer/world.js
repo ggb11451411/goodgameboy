@@ -68,19 +68,19 @@ const elites=[
 ];
 // Each keeper has its own attack score and a second movement at half health.
 const bosses=[
-['敲钟人 · 埃诺|Eno, Bell Ringer',9,'bell rush slam','bell peal rush bell','听钟。光环落下时，贴身反击。|When the outer ring lands, stay close.'],
-['缝唇圣母|The Stitched Mother',10,'lances step fan','summon lances cage fan','枪阵只留一条生路。|Find the missing row of spears.'],
-['断缆的提督|Admiral Adrift',17,'guns pull rush','guns wave guns slam','看清炮口，别被锚链拖回去。|Watch the broadside. Mind the anchor.'],
-['沉城鲸骸|Maw of the Deep',11,'breach wave pool','breach whirl longrush wave','浪墙逼近时，迎浪闪避。|Dash into an approaching tide.'],
-['折刃匠|The Unmaker',18,'anvil line rush','anvil forge slam anvil','锤印会沿同一方向延伸。|Hammer marks travel in a line.'],
-['活熔炉|The Living Kiln',12,'forge ring slam','eruption forge ring eruption','熔岩会追踪你的脚步。|Keep moving when the ground burns.'],
-['茧中女王|Widow Regent',19,'nest web step','nest root summon web','蛛卵孵化前先击破。|Break the eggs before they hatch.'],
-['白鹿 · 故春|Hart of Last Spring',14,'hedge fan heal','hedge bloom longrush root','藤墙合拢时靠近缺口。|Move to the gap between the roots.'],
-['盲星司|Blind Astrologer',20,'stars orbit step','stars mirror cross stars','星芒出现后将再次绽放。|Each star flares twice.'],
-['称魂天使|Angel of Scales',16,'balance ring line','balance cage balance peal','天平轮流裁决左右两侧。|Judgment falls on alternating halves.'],
-['食日者|Sun Eater',21,'hunt ring breach','hunt eruption hunt whirl','猎杀会连续突进，留好闪避。|Save a dash for the final pounce.'],
-['无名日神|The Nameless Sun',15,'zenith cross peal','eclipse zenith mirror eclipse hunt','击碎日核，或在黑日落下时闪避。|Break the solar core or dash as night falls.'],
-['遗忘的行刑者|The Forgotten Headsman',2,'mirror rush fan','mirror hunt anvil step','镜中的人，记得你每一次失败。|Your reflection remembers every death.']
+['敲钟人 · 埃诺|Eno, Bell Ringer',9,'toll clapper hush','requiem clapper toll hush','贴进铜钟内圈避震。钟摆回程能弹反。|Shelter under the bell. Parry the returning clapper.'],
+['缝唇圣母|The Stitched Mother',10,'aisle hem needle','suture aisle needle hem','长枪永远留着门前那条路。红线合拢前从两端脱身。|Spears spare the doorway. Escape past either end of the seam.'],
+['断缆的提督|Admiral Adrift',17,'broadside weigh keel','salvage weigh broadside keel','借断桅挡炮，绕开正面舷甲。锚落地就离开锁链。|Hide behind a mast and flank his armor. Leave the chain before he hauls.'],
+['沉城鲸骸|Maw of the Deep',11,'deluge sound fluke','maelstrom fluke deluge sound','迎着浪找缺口，鲸下潜后沿水痕的侧面跑。|Follow the notch in the wave. Run sideways when the whale dives.'],
+['折刃匠|The Unmaker',18,'fault bellows quench','shards bellows fault quench','裂纹先直后分叉。绕到锤后，或弹回他收锤的那一击。|Cracks fork after the strike. Get behind him or parry the backswing.'],
+['活熔炉|The Living Kiln',12,'grate vent stoke','smelt vent grate stoke','炉甲挡热刃。积热后踩蓝槽淬刃，趁冷反击。|Heat hardens his plates. Temper your hot blade in a blue trough, then strike.'],
+['茧中女王|Widow Regent',19,'listen shears spool','shroud listen spool shears','丝颤时停步。剪翼从外往里收，向她身后走。|Keep still while silk trembles. Go behind the closing wings.'],
+['白鹿 · 故春|Hart of Last Spring',14,'rut hind briar','bridge rut briar hind','引鹿角撞上枯木。它抬起后蹄时，别再追尾。|Line up the antlers with deadwood. Avoid the raised rear hooves.'],
+['盲星司|Blind Astrologer',20,'chart survey transit','redshift transit chart survey','星图记住你走过的路。观星时绕近，摘星时离开旧脚印。|Leave your old path. Circle close to outrun the telescope.'],
+['称魂天使|Angel of Scales',16,'tribute pinion plunge','verdict pinion tribute plunge','离开下沉的秤盘。羽雨里只有大羽的影子安全。|Leave the sinking pan. Shelter under a great feather in the rain.'],
+['食日者|Sun Eater',21,'stalk rend drag','blackmane drag stalk rend','它落地后还会撕咬。把它引到墙边，横走让它撞墙。|Sidestep by a wall so it crashes. Otherwise it bites after landing.'],
+['无名日神|The Nameless Sun',15,'noon sundial corona','eclipse nightfall sundial corona noon','在碑影里停一瞬，趁日冕碎裂反击。跟在日晷指针后面。|Hold in a stele’s shadow to crack the crown. Follow behind the dial hand.'],
+['遗忘的行刑者|The Forgotten Headsman',2,'witness sentence reprisal','behead witness reprisal sentence','他会照搬你刚才的出招。等剑离肩再弹反，别抢先。|He replays your last attacks. Parry when his blade leaves his shoulder.']
 ];
 const people=[
 ['焚名人|The Nameburner','我们每天烧掉一个名字。钟才能响，天才能亮。|To ring the bell and raise the sun, we burn a name each day.'],

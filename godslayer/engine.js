@@ -131,6 +131,7 @@ function attack(){
  if(fin)combo=0;
  let n=hero[4]; // arm data is reach, damage, interval, arc
  const powerHit=n*might()*(fin?1.78:1)*(rush?(R.hunt?2:1.48):1),c=hero[7],e=nearest(P);
+ if(boss)Duels.record('swing',a);
  tone(w===2||w===5?'shot':'cut');styledCut(a,fin,rush);
  if(!width){
   let count=w===2&&f===1?3:w===5&&f===2?2:1;
@@ -191,7 +192,8 @@ function inside(h,p){
  return d<h.r+5&&(!h.inner||d>h.inner-5)
 }
 function cast(e,k){
- let a=dir(e,P),n=e.boss?17:e.heavy?13:10,t=e.boss?.78:.64,p={x:P.x,y:P.y},o={x:e.x,y:e.y},red='#ff6748',f=e.phase?1:0;
+ if(e.boss)return Duels.cast(e,k);
+ let a=dir(e,P),n=e.heavy?13:10,t=.64,p={x:P.x,y:P.y},o={x:e.x,y:e.y},red='#ff6748';
  let fan=(count,spread,speed=225,base=a,opts={})=>{for(let i=0;i<count;i++)bullet(e,base+(i-(count-1)*.5)*spread,speed,n,red,{bad:true,life:3.2,owner:e,amber:k!=='orbit'&&k!=='ring'&&k!=='wave',...opts})};
  let rush=(l,delay=t)=>{let b=dir(e,P);e.shining=elapsed+delay;line(e,b,l,21,delay,n,{actor:e,charge:true,amber:true})};
  let mark=(q,r=75,d=t,opts={})=>warn(q,r,d,n,opts);
@@ -200,51 +202,28 @@ function cast(e,k){
  e.face=e.a=a;e.attack=t;e.look=cos(a)<0?-1:1;
  switch(k){
  case 'cut':case 'pinch':e.shining=elapsed+.56;mark(polar(e,a,35),k==='cut'?63:78,.56,{amber:true,melee:e});break;
- case 'slam':mark(e,e.boss?151:106,.8);break;
+ case 'slam':mark(e,106,.8);break;
  case 'burst':mark(e,132,.66);break;
  case 'bolt':case 'fan':case 'web':case 'ring':case 'orbit':
   later(.46,()=>{
-   if(k==='ring')fan(e.boss?18:10,tau/(e.boss?18:10),174);
+   if(k==='ring')fan(10,tau/10,174);
    else if(k==='orbit')fan(8,tau/8,172,a,{curve:1.06});
    else if(k==='bolt')fan(1,0,323);
-   else fan(k==='web'?3:e.boss?9:5,.226,223,a,{web:k==='web'})
+   else fan(k==='web'?3:5,.226,223,a,{web:k==='web'})
   },e);break;
  case 'rush':rush(231);break;
  case 'longrush':rush(394,.82);break;
  case 'snipe':e.shining=elapsed+.88;line(e,a,918,12,.88,n+2,{amber:true,melee:e});break;
- case 'line':e.shining=elapsed+.71;line(e,a,e.boss?600:235,32,.71,n,{amber:true,melee:e});break;
+ case 'line':e.shining=elapsed+.71;line(e,a,235,32,.71,n,{amber:true,melee:e});break;
  case 'mark':mark(p);break;
  case 'pull':mark(p,128,.81,{pull:o});break;
  case 'root':case 'pool':case 'bloom':
   for(let j=0;j<(k==='root'?4:k==='pool'?2:5);j++)mark(k==='root'?polar(p,a,76*(j-1)):j?polar(p,tau*j/4,113):p,60,.88+j*.16,{pool:k==='pool'});break;
- case 'wave':for(let j=0;j<2+f;j++)later(j*.58+.47,()=>fan(7,.18,205,a+j*.14),e);break;
+ case 'wave':for(let j=0;j<2;j++)later(j*.58+.47,()=>fan(7,.18,205,a+j*.14),e);break;
  case 'summon':for(let j=0;j<2;j++)summon([0,8,16,22,30,36][Z],polar(o,pi*j,103));break;
  case 'heal':later(.54,()=>{for(let b of foes)if(!b.boss&&!b.node&&b.hp>0){b.hp=Math.min(b.max,b.hp+b.max*.21);link(e,b,'#b8ff97')}},e);break;
  case 'step':{let at=limit(polar(p,a,110));ring(at,51,'#ab92ec',.56);later(.54,()=>{Object.assign(e,at);mark(at,104,.62)},e);break}
  case 'cross':cross(p,a);break;
- case 'bell':mark(e,267,1.06,{inner:104});if(f)mark(e,390,1.51,{inner:264});break;
- case 'peal':mark(e,119,.66);mark(e,240,1.13,{inner:124});mark(e,375,1.6,{inner:246});break;
- case 'lances':case 'guns':{
-  let gap=k==='lances'&&e.ref===1?3:ri(k==='guns'?5:8);
-  if(k==='guns'){for(let j=0;j<5;j++)if(j!==gap)line({x:60,y:150+j*83},0,957,30,.91+j*.081,n)}
-  else for(let j=0;j<8;j++)if(j!==gap)line({x:176+j*105,y:64},pi/2,513,39,1.08,n);
-  break}
- case 'cage':mark(p,272,1.21,{inner:76});later(1.2,()=>mark(p,91,.65),e);break;
- case 'breach':mark(p,118,1.15);e.dive=1.1;later(1.1,()=>{Object.assign(e,p);fan(13,tau/13,190)},e);break;
- case 'whirl':for(let j=0;j<7;j++)later(j*.19,()=>fan(4,pi/2,202,a+j*.25),e);break;
- case 'anvil':for(let j=0;j<7;j++)mark(polar(e,a,98*j),82,.73+j*.125);break;
- case 'forge':for(let j=0;j<8;j++)mark(polar(e,j*pi/4,175),70,.93+j*.075,{pool:true});break;
- case 'eruption':for(let j=0;j<7;j++)later(j*.31,()=>mark(P,86,.78),e);break;
- case 'nest':for(let j=0;j<3;j++){
-   let q=node(limit(polar(e,2.1*j,174)),80);later(4,()=>{q.hp=0;summon(22,q)},q)
-  }break;
- case 'hedge':{let hole=ri(4);for(let j=0;j<5;j++)if(j!==hole)mark({x:p.x,y:145+j*84},65,.85,{pool:true});break}
- case 'stars':cross(p,pi/4,.83);cross(p,0,1.62);break;
- case 'balance':line({x:e.side?752:329,y:50},pi/2,511,209,1.05,n+6);e.side=!e.side;break;
- case 'hunt':for(let j=0;j<3;j++)later(j*.85,()=>rush(260,.53),e);break;
- case 'mirror':for(let j=0;j<3;j++)later(j*.41,()=>{let q={x:1080-P.x,y:608-P.y};link(e,q,'#ffcfd1');line(q,dir(q,P),840,21,.86,n)},e);break;
- case 'zenith':for(let j=0;j<8;j++)line(o,a+pi*j/4,780,23,1.02,n);mark(o,116,1.68);break;
- case 'eclipse':{let q=node(limit(polar(P,dir(P,e),164)),335);mark({x:540,y:310},680,3.24,{core:q});e.attack=3.5;notice(L('击碎日核|SHATTER THE CORE'),2.42);break}
  }
 }
 function spawn(id,pos,elite=-1,bid=-1){
@@ -252,14 +231,14 @@ function spawn(id,pos,elite=-1,bid=-1){
  pos=limit(pos);let hp=(b?(bid===12?3900:bid%2?3150:1800):m[3]*(tough?3.6:1))*(1.36+R.depth*.165+.009*R.depth**2)*(1+R.heat*.15)*(b?(1+Z*.11+(bid===11?.38:0)):1);
  let e={...pos,hp,max:hp,r:b?39:tough?29:19,sprite:b?b[1]:m[1],boss:!!b,heavy:tough,name:b?b[0]:tough?elites[elite][0]:m[0],type:id,speed:b?72:m[4],cd:.55+rand(.7),seq:0,elite,look:pos.x>P.x?-1:1,
   pattern:b?b[2].split(' '):m[2].split(' '),distance:b?105:m[6],pause:b?1.53:m[5],stun:0,attack:0,charge:0,text:0,blink:0,phase:false,step:rand(6),dot:.4,extra:tough?elites[elite][2]:null,ec:2.9,ref:bid};
- train(e);if(b){boss=e;if(bid===11&&R.openCourt)e.poise*=.5}foes.push(e);ring(pos,e.r+24,'#ff8e62',.64);return e
+ train(e);if(b){boss=e;Duels.init(e);if(bid===11&&R.openCourt)e.poise*=.5}foes.push(e);ring(pos,e.r+24,'#ff8e62',.64);return e
 }
 function node(q,n){let hp=n*(1+.055*R.depth),e={x:q.x,y:q.y,hp,max:hp,node:true,r:23,text:0,blink:0};foes.push(e);return e}
 function enemy(e,dt){
  if(e.hp<=0)return;
  e.blink-=dt;e.text-=dt;if(!e.node)duelTick(e,dt);
  if(e.node){
-  if(R.task===2&&(e.pulse=(e.pulse||0)+dt)>3){e.pulse=0;for(let j=0;j<6;j++)bullet(e,j*tau/6+elapsed,164,8,'#ff7852',{bad:true,life:2.8})}
+  if(!boss&&R.task===2&&(e.pulse=(e.pulse||0)+dt)>3){e.pulse=0;for(let j=0;j<6;j++)bullet(e,j*tau/6+elapsed,164,8,'#ff7852',{bad:true,life:2.8})}
   return
  }
  for(let k of ['stun','chill','mark','fray','attack','poison','burn','dive','guard'])if(e[k]>0)e[k]-=dt;
@@ -268,24 +247,20 @@ function enemy(e,dt){
  if(e.poison>0){hit(e,e.toxin);for(let x of foes)if(x!==e&&dist(x,e)<96)hit(x,e.toxin*.34)}else e.toxin=0}
  if(e.hp<=0)return;
  if(e.boss&&e.hp<.5*e.max&&!e.phase){
-  e.phase=true;bindWard(e);e.guard=.72;e.stun=0;e.broken=0;e.poise=e.resolveMax;e.pattern=(e.ref===1?'lances cage fan lances':bosses[e.ref][3]).split(' ');e.seq=0;e.pause=1.32;e.cd=.76;later(.36,()=>cast(e,e.pattern[0]),e);e.seq=1;ring(e,216,'#ffcb57');tone('art')
+  e.phase=true;bindWard(e);e.guard=.72;e.stun=0;e.broken=0;e.poise=e.resolveMax;
+  Duels.phase(e);ring(e,216,'#ffcb57');tone('art')
  }
- if(e.charge>0){move(e,e.a,Math.min(dt*864,e.charge));e.charge-=dt*864;if(dist(P,e)<e.r+17)hurt(e.boss?18:11,{x:e.x,y:e.y,amber:true,actor:e});return}
+ if(e.boss){Duels.step(e,dt);return}
+ if(e.charge>0){move(e,e.a,Math.min(dt*864,e.charge));e.charge-=dt*864;if(dist(P,e)<e.r+17)hurt(11,{x:e.x,y:e.y,amber:true,actor:e});return}
  if(e.stun>0||e.dive>0||e.guard>0)return;
- let d=dist(e,P),a=dir(e,P);dt*=e.chill>0?(e.boss?.81:.52):1;
+ let d=dist(e,P),a=dir(e,P);dt*=e.chill>0?.52:1;
  e.cd-=dt;e.ec-=dt;e.walk=false;
  if(e.attack>0)return;
- // Staying in the pocket invites a delayed counter, never an untelegraphed contact hit.
- if(e.boss&&!trial&&dist(P,e)<146){
-  e.pressure=(e.pressure||0)+dt;
-  if(e.pressure>1.4){e.pressure=0;cast(e,'line');e.cd=Math.max(e.cd,1.1);return}
- }else e.pressure=0;
  if(e.extra&&e.ec<=0){cast(e,e.extra);e.ec=4.1;return}
  let k=e.pattern[e.seq%e.pattern.length];
- let reach=k==='slam'?e.boss?126:88:k==='cut'||k==='pinch'?71:k==='burst'?109:e.boss?999:e.distance;
+ let reach=k==='slam'?88:k==='cut'||k==='pinch'?71:k==='burst'?109:e.distance;
  if(e.cd<=0&&d<reach){cast(e,k);e.seq++;e.cd=e.pause*(.92+rand(.18));return}
  let step=d>reach*.9?1:e.distance>195&&d<e.distance*.54?-1:0;
- if(e.boss&&reach===999)step=d>105?1:0;
  if(step){move(e,step>0?pursuit(e):a,step*dt*e.speed*(e.phase?1.29:1.23));e.step+=dt*10;e.walk=true}
  e.look=P.x<e.x?-1:1;
  for(let b of foes)if(b!==e&&dist(b,e)<b.r+e.r)move(e,dir(b,e),dt*65);
@@ -295,7 +270,7 @@ function enemy(e,dt){
 }
 function resolveWarnings(dt){
  for(let h of warnings){
-  if(h.cancel||h.melee&&(h.melee.hp<=0||h.melee.broken>0)||h.core&&h.core.hp<=0){h.t=-1;continue}
+  if(h.cancel||h.singer&&(h.singer.done||h.singer.unit.hp<=0)||h.melee&&(h.melee.hp<=0||h.melee.broken>0)||h.core&&h.core.hp<=0){h.t=-1;continue}
   h.t-=dt;if(h.t>0)continue;
   if(h.charge){if(h.actor.hp>0&&h.actor.broken<=0){h.actor.charge=h.len;h.actor.a=h.a}continue}
   if(h.core&&trial?.rule==='sun'&&trial.pts.some(p=>p.unit.hp>0)){trial.late=true;notice(L('黑日吞没了微光。|The small lights go out.'),1.5)}
@@ -387,6 +362,7 @@ function updateHero(dt){
  let length=Math.min(1,Math.hypot(x,y)),a=Math.atan2(y,x);
  if(press[5]>0&&P.dashCD<=0&&P.vault<=0){
   press[5]=0;P.dash=.185;P.inv=.252;P.da=length>.05?a:pointer?dir(P,pointer):P.a;P.dashCD=.79*(1-.04*rank(5))*(R.oar?.88:1);P.cd=0;P.follow=.56;perfect=false;P.echo=true;
+  if(boss)Duels.record('dash',P.da);
   trigger(3,P);styledDash();tone('dash')
  }
  if(P.dash>0){

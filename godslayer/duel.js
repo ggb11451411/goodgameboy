@@ -18,10 +18,12 @@ function breakGuard(e,n){
  if(!e||e.node||e.hp<=0||e.broken>0||e.guard>0||e.boss&&trial)return;
  e.poise=Math.max(0,e.poise-n);
  if(e.poise>0)return;
+ if(e.boss)Duels.cancel(e);
  e.broken=e.boss?1.28:1.65;e.stun=e.broken;e.attack=e.charge=0;e.cd=.5;
  e.fray=Math.max(e.fray||0,e.broken);
  for(let o of warnings)if(o.melee===e||o.actor===e)o.cancel=true;
  for(let o of after)if(o.owner===e)o.cancel=true;
+ if(e.boss||e.heavy)tone('break');
  label(e,L('崩解|BREAK'),'#a2fff5',true);ring(e,110,'#9affe8');sparks(e,'#ffdb91',17);
  hitPause=Math.max(.068,hitPause);R.breaks=(R.breaks||0)+1;if(R.bellHeal&&(e.heavy||e.boss))heal(4)
 }
@@ -37,6 +39,11 @@ function duelTick(e,dt){
 function brokenPower(e,n,opt){
  if(e.node)return n;
  let front=Math.abs(delta(dir(e,P),e.face)),facing=front<1.17;
+ if(e.boss){
+  const scale=Duels.guard(e,opt,front);
+  if(scale<1)return n*scale;
+  n*=scale
+ }
  if(e.blocker&&e.broken<=0&&facing&&!opt.bypass){
   if(opt.direct){
    breakGuard(e,opt.fin?13:3);
@@ -73,6 +80,7 @@ function deflect(src){
  P.bank=false;P.parried=true;P.guardTime=Math.max(P.guardTime,.115);P.inv=Math.max(.35,P.inv);
  if(src.bad&&e)bullet(P,dir(P,e),757,Math.max(47,src.n*4)*might(),'#aafaff',{life:2.25,track:true,crush:true,direct:true,r:13});
  if(e&&!e.node&&e.hp>0){
+  if(e.boss&&src.duel)Duels.parry(e);
   e.charge=0;e.attack=0;e.stun=Math.max(e.stun,e.boss?.32:.82);e.open=1;
   if(fresh){breakGuard(e,e.boss?63+(R.tongs?25:0):e.resolveMax);link(P,e,'#c7fff4')}
  }

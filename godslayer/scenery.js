@@ -121,7 +121,9 @@ function viewPort(){
   return [top,vh]
  }
  scale=portrait?Math.min(w/694,h*.6/608):Math.min(w/1080,h/608);
- if(portrait)ox=clamp(w/2-P.x*scale,w-1080*scale,0);else ox=(w-1080*scale)/2;
+ if(portrait&&boss)DuelArt.camera(w,h);
+ else if(portrait)ox=clamp(w/2-P.x*scale,w-1080*scale,0);
+ else ox=(w-1080*scale)/2;
  oy=(h*(portrait?.74:1)-608*scale)/2;
  return [0,h]
 }
