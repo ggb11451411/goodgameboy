@@ -5,7 +5,7 @@ const Lantern=(()=>{
  const W=384,H=192,black='#090812',ink='#141021',ochre='#bc7047',amber='#ffbc60',cream='#fff0b0',ice='#98e7fc',wine='#81223a',red='#ff4944';
  const sat=n=>Math.min(1,Math.max(0,n)),smooth=n=>(n=sat(n),n*n*(3-2*n)),rnd=n=>((Math.sin(n*326.8+42)*7823)%1+1)%1;
  const index=id=>id===1?['mother',0]:id<5?['undertow',id? id-1:0]:id<9?['exile',id-5]:['meridian',id-9];
- function paint(g,id,after,time,ending,img){
+ function paint(g,id,after,time,ending,img,chapel=null){
   const t=Math.floor(time*15)/15,beat=Math.floor(t/4),u=t%4/4,ok=ending===1,mother=id===1;
   g.save();g.imageSmoothingEnabled=false;
   function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
@@ -54,7 +54,7 @@ const Lantern=(()=>{
   }
   function alcove(){
    const p=after?smooth((t-4)/2.8):1-smooth((t-8)/3.5);
-   let w=after?14+(ok?95:ending===2?63:45)*p:17+78*p;
+   let w=chapel!=null?51+chapel*14:after?14+(ok?95:ending===2?63:45)*p:17+78*p;
    backdrop('#954325');box(76,0,232,H,'#321922');
    for(let j=0;j<6;j++){
     let x=87+j*39;box(x,0,8,181,ink);box(x+1,3,1,168,ochre);
@@ -63,8 +63,14 @@ const Lantern=(()=>{
    for(let j=0;j<9;j++){let y=172+j*3;box(0,y,W,2,j%2?'#5e3430':'#321727')}
    halo(190,108,122,'#f98233');box(154,87,7,71,ink);flame(157,82);
    let walk=after&&ok?smooth((t-5.1)/2.5):0,step=Math.floor(t*6)%2;
-   cloth(176-29*walk,105+19*walk+step*(walk>0?3:0),1.18,true);
-   cloth(213+18*walk,118+20*walk+(1-step)*(walk>0?3:0),1.04);
+   if(chapel!=null){
+    if(chapel<2)cloth(170+9*chapel,104,1.31,true);
+    if(chapel===0)cloth(216,113,1.14);
+    if(chapel===2){box(196,134,6,39,ochre);flame(199,130,3)}
+   }else{
+    cloth(176-29*walk,105+19*walk+step*(walk>0?3:0),1.18,true);
+   cloth(213+18*walk,118+20*walk+(1-step)*(walk>0?3:0),1.04)
+   }
    if(after){let arm=Math.sin((t-4)*2)*5;line(206,150,197-arm,137,'#612634',5);oval(197-arm,135,3,4,'#d99261')}
    for(let side of [-1,1]){
     let x=192+side*w;box(side<0?x-330:x,0,330,H,'#110e19');
@@ -78,6 +84,7 @@ const Lantern=(()=>{
     }
     box(x,0,2,H,ochre);box(x-side,43,1,105,amber);halo(x,102,52,'#f86f27',.22)
    }
+   if(chapel!=null)return;
    if(!after){
     let y=198-89*smooth((t-8.2)/1.46);
     // Roll of names unrolled in the executioner's hands.
@@ -355,6 +362,26 @@ const Lantern=(()=>{
    }
    if(!ok&&id!==9){g.globalAlpha=.48*smooth((t-3)/4);box(0,0,W,H,black);g.globalAlpha=1}
   }
+  if(chapel!=null){
+   alcove();
+   // Embedded stone portal and two candles, painted once per exposure.
+   for(let k of [-1,1]){
+    let x=192+k*99;
+    for(let i=0;i<8;i++){
+     let y=35+19*i;
+     box(x-11,y,23,19,'#120e19');box(x-10,y,21,17,'#423036');box(x-9,y+1,18,1,'#866044');box(x-6,y+3,11,14,'#271e2a')
+    }
+    for(let y of [38,50,133,165]){
+     box(x-15,y,30,6,'#4c3032');box(x-15,y,30,2,'#bd8960')
+    }
+    box(x-4,114,8,19,'#dca36e');flame(x,109,k);
+    line(x-11*k,52,192,31,black,16);line(x-12*k,54,192,33,ochre,3)
+   }
+   for(let i=0;i<3;i++){
+    box(82-i*4,171+i*7,220+i*8,7,'#271823');box(82-i*4,171+i*7,220+i*8,2,'#915a46')
+   }
+   g.restore();return
+  }
   if(after){
    if(mother){if(t<4)eyes();else alcove()}
    else if(t<4)cut();else{cel(2,1.11-.10*smooth((t-4)/4));wake()}
@@ -371,5 +398,16 @@ const Lantern=(()=>{
   if(beat)alpha*=.72+.28*sat(u*34);
   g.globalAlpha=1-alpha;box(0,0,W,H,black);g.restore()
  }
- return {paint,index,W,H}
+ const doors=[];
+ function doorway(ctx,x,saved,clock){
+  const step=Math.floor(clock*4)%5,n=saved*5+step;
+  if(!doors[n]){
+   const c=document.createElement('canvas');c.width=W;c.height=H;
+   paint(c.getContext('2d'),1,false,step*.15,0,null,saved);doors[n]=c
+  }
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(doors[n],77,36,230,156,x-80,20,160,108);
+  ctx.restore()
+ }
+ return {paint,index,W,H,doorway}
 })();

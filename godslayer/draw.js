@@ -211,7 +211,7 @@ function draw(){
   g.fillStyle='#182436';g.fillRect(mid-w/2,y+10,w,4);g.fillStyle='#97dcff';g.fillRect(mid-w/2,y+10,w*boss.poise/boss.resolveMax,4)
  }
  if(chain>=3){let x=portrait?32:W*.104,y=top+vh*(portrait?.2:.35);ink(chain+' ×',x,y,27*unitSize,'#ffdaa1');ink('×'+(1+.007*Math.min(chain,40)).toFixed(2),x,y+19*unitSize,15*unitSize,'#faf1ce')}
- if(tipTime>0){let y=land?top+(portrait?30:Math.max(77,vh*.18)):oy+scale*124;g.globalAlpha=Math.min(1,tipTime*3);ink(tip,mid,y,22*unitSize,'#ffe8b9');g.globalAlpha=1}
+ if(tipTime>0){let y=land?top+(portrait?30:Math.max(77,vh*.18)):oy+scale*(boss?.ref===1?156:124);g.globalAlpha=Math.min(1,tipTime*3);ink(tip,mid,y,22*unitSize,'#ffe8b9');g.globalAlpha=1}
  hud()
 }
 let audio,master,noise,lastNotes={},beat=0,beatAt=0;

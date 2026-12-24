@@ -105,6 +105,9 @@ async function playback(){
  ev('keydown({code:"Escape",preventDefault(){}})');step(90);assert.equal(ev('mode'),'reveal');
  ev('Cinema.show(1);buttons[2]();buttons.at(-1)();Cinema.skip()');await flush();
  ev('pause();buttons[0]()');assert(!ev('rehearsal'));assert.equal(ev('mode'),'projection');
+ ev('Cinema.show(1);buttons[3]()');await flush();step(1);ms+=5000;step(1);
+ assert.equal(nodes.intertitle.textContent,ev('L(vignettes[1].before[1])'));
+ ms+=11000;step(1);assert.equal(ev('mode'),'projection');
  console.log('Playback, pause, replay, skip, return and rehearsal exit passed')
 }
 async function trails(){

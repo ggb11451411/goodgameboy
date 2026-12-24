@@ -35,7 +35,7 @@ const Cinema=(()=>{
   src.buffer=buffer;src.connect(vol);vol.connect(audio.destination);
   vol.gain.value=0;vol.gain.linearRampToValueAtTime(.83,now+.11);
   vol.gain.setValueAtTime(.83,now+Math.max(.11,left-.52));vol.gain.linearRampToValueAtTime(0,now+left);
-  src.start(now,(f.post?16:0)+f.time,left);f.track={src,vol}
+  src.start(now,(f.post?16:0)+f.time,left);f.track={src,vol,start:now-f.time}
  }
  function caption(id,post,t,v){
   const m=vignettes[id];
@@ -66,7 +66,10 @@ const Cinema=(()=>{
    if(film!==f)return;
    if(!f.ready){f.wait||=stamp;if(stamp-f.wait>3800){f.ready=true;sing(f)}}
    if(f.ready&&!f.paused){
-    if(f.last)f.time+=Math.min(.3,(stamp-f.last)/1000);
+    // The score keeps playing through a missed frame. Match it, or use
+    // the full display interval while muted. Pause resets both origins.
+    if(f.track&&audio.state==='running')f.time=Math.max(0,audio.currentTime-f.track.start);
+    else if(f.last)f.time+=(stamp-f.last)/1000;
     f.last=stamp;
     if(f.time>=f.length){skip();return}
     const frame=Math.floor(f.time*15);

@@ -166,9 +166,9 @@ function drawWard(){
  if(boss?.ref===1){
   // The one aisle her spears never cross.
   let x=491;g.fillStyle='#ffe2ae10';g.fillRect(x-46,81,92,442);
-  for(let s of [-1,1]){beam(x+s*45,80,x+s*45,516,'#f0cf8d60',2);beam(x+s*42,47,x+s*42,115,'#c98652',7)}
-  g.fillStyle='#24101e';g.fillRect(x-40,42,80,74);beam(x,43,x,116,'#ffdb91',3);
-  for(let i=0;i<2;i++){let a=x-20+40*i;glow(a,106,23,'#d47339');oval(a,86+i*6,7,'#ecaf76');gem(a,105,11,17,'#933834')}
+  for(let s of [-1,1])beam(x+s*45,122,x+s*45,516,'#f0cf8d60',2);
+  const freed=trial?.saved??(boss.outcome===1?2:boss.outcome===2?1:0);
+  Lantern.doorway(g,x,freed,clock)
  }
  if(!trial||!boss)return;
  const cc=colors[Z],k=trial.rule;
