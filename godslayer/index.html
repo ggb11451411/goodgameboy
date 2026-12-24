@@ -9,12 +9,20 @@
 <meta name="description" content="征服六境、掠夺神火，斩断以人名为薪的黑日轮回。Godslayer, a dark fantasy action roguelite.">
 <link rel="icon" href="/ggb.svg">
 <link rel="preload" as="image" href="veil.webp">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=ring3">
+<link rel="stylesheet" href="pilgrimage.css?v=ring3">
 <script defer src="/ggb-frame.js"></script>
 <script defer src="world.js"></script>
-<script defer src="engine.js"></script>
-<script defer src="draw.js"></script>
-<script defer src="interface.js?v=2"></script>
+<script defer src="engine.js?v=ring3"></script>
+<script defer src="draw.js?v=ring3"></script>
+<script defer src="labyrinth.js?v=ring3"></script>
+<script defer src="crossings.js?v=ring3"></script>
+<script defer src="scenery.js?v=ring3"></script>
+<script defer src="duel.js?v=ring3"></script>
+<script defer src="keep.js?v=ring3"></script>
+<script defer src="chronicle.js?v=ring3"></script>
+<script defer src="passage.js?v=ring3"></script>
+<script defer src="interface.js?v=ring3"></script>
 <script defer src="/ggb-stats.js" data-page="godslayer" data-label="弑神录"></script>
 </head>
 <body>
@@ -24,9 +32,11 @@
 <div id="hud" hidden>
  <div class="health"><div id="healthtext"></div><div class="hp"><i id="hp"></i></div><div class="wr"><i id="wr"></i></div></div>
  <div id="progress"></div>
+ <button id="chart" aria-label="Map"></button>
  <button id="pause" aria-label="Pause">Ⅱ</button>
  <div id="touch"><div id="pad"><i id="nub"></i></div></div>
  <div id="actions"></div>
+ <div id="voice" hidden></div>
  <div id="tutorial"></div>
 </div>
 <main id="ui"></main>

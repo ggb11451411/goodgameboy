@@ -1,8 +1,10 @@
 'use strict';
 const $=s=>document.getElementById(s);
-const slot='ggb.godslayer.1',defaults=['KeyW','KeyS','KeyA','KeyD','KeyJ','Space','KeyK','KeyL','Escape'];
+const slot='ggb.godslayer.1',defaults=['KeyW','KeyS','KeyA','KeyD','KeyJ','Space','KeyK','KeyL','Escape','KeyF'];
 const read=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
 let db={ash:0,ranks:Array(10).fill(0),deaths:0,best:0,won:[],entries:[],rescued:[],medals:[],discover:[],log:[],codex:[],weapon:0,form:0,heat:0,bindings:[...defaults],sound:true,shake:true,left:false,quality:0,auto:true, ...JSON.parse(read(slot)||'{}')};
+if(db.bindings.length<defaults.length)db.bindings.push(['KeyF','KeyE','KeyQ','KeyR','ShiftLeft','KeyV','KeyB','KeyC','KeyT','KeyG'].find(k=>!db.bindings.includes(k)));
+db.chronicle??=[];db.memory??=[];db.echoes??=[];
 const query=new URLSearchParams(location.search);
 let en=(query.get('ggbLang')||db.lang||read('ggb.language.v1')||(navigator.language.startsWith('en')?'en':'zh'))==='en';
 function L(s){return s.split('|')[+en]||s.split('|')[0]}
@@ -11,21 +13,26 @@ let mode='home',R,P,Z,S,pack,hero,foes=[],fx=[],shots=[],warnings=[],fields=[],a
 let held={},press={},stick={x:0,y:0},pointer=null;
 const pi=Math.PI,tau=2*pi,cos=Math.cos,sin=Math.sin,rand=n=>Math.random()*n,ri=n=>Math.floor(rand(n)),choose=a=>a[ri(a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),sq=x=>x*x;
 const dir=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),delta=(a,b)=>Math.atan2(sin(a-b),cos(a-b)),polar=(p,a,r)=>({x:p.x+cos(a)*r,y:p.y+sin(a)*r});
-const limit=o=>(o.x=clamp(o.x,119,961),o.y=clamp(o.y,112,513),o);
+const limit=o=>moor(o);
 const rank=i=>db.ranks[i];
 const pick=(arr,n)=>{let a=[...arr],b=[];while(n--&&a.length)b.push(a.splice(ri(a.length),1)[0]);return b};
 const range=n=>Array.from({length:n},(_,i)=>i);
 const today=()=>new Date().toISOString().slice(0,10);
 const clone=a=>JSON.parse(JSON.stringify(a));
-const nearest=(p,exclude=[])=>{let best=null,d=1e6;for(let e of foes)if(e.hp>0&&!exclude.includes(e)&&dist(e,p)<d){best=e;d=dist(e,p)}return best};
-const move=(o,a,r)=>{o.x+=cos(a)*r;o.y+=sin(a)*r;limit(o)};
+const nearest=(p,exclude=[])=>{
+  let best=null,d=1e6;for(let e of foes)if(e.hp>0&&!exclude.includes(e)){
+   const score=dist(e,p)*(e.bound&&p===P&&dist(e,p)<hero[3]+e.r?.58:1);
+   if(score<d){best=e;d=score}
+  }return best
+ };
+const move=(o,a,r)=>travel(o,a,r);
 function resolve(o){
  for(let b of rocks)if(b.hp>0){
   let d=dist(b,o),r=b.r+o.r;
   if(d<r)move(o,dir(b,o),r-d+1)
  }
 }
-function addU(n){P.u=Math.min(100,P.u+n*(1+.08*rank(4)))}
+function addU(n){P.u=Math.min(100,P.u+n*(1+.08*rank(4)+(R.salt?.35:0)))}
 function heal(n){R.hp=Math.min(R.max,R.hp+n)}
 function shield(n){P.shield=Math.min(60,P.shield+n)}
 function notice(s,t=2){tip=s;tipTime=t}
@@ -58,21 +65,21 @@ function spell(i,p,str){
 }
 function trigger(id,o){
  if(!o||P.timers[id]>0)return;
- P.timers[id]=rites[id][2];
+ P.timers[id]=Math.max(rites[id][2],id===1?.5:id===12?.68:0);
  for(let b of pack[id]){
   if(b<150)spell(b%10,o,rites[id][3]*(1+.65*(R.gifts[b]-1)));
   else{let a=b%10,k=Math.floor((b-150)/10);spell(a,o,1.65);spell((a+k+1)%10,o,1.65);ring(o,181,'#ffdd8a');addU(3)}
  }
 }
 function hurt(d,src){
- if(R.hp<=0||cleared)return;
+ if(R.hp<=0||cleared||deflect(src))return;
  if(P.dash>0){
-  if(!perfect){perfect=true;slow=.17;addU(19);P.art=Math.max(0,P.art-1);P.dashCD=Math.min(.25,P.dashCD);label(P,L('看破|PERFECT'),'#abfbff',true);trigger(11,nearest(P));tone('perfect');ring(P,125,'#aaf6ff')}
+  if(!perfect){perfect=true;slow=.17;addU(19);if(R.sail)shield(5);P.art=Math.max(0,P.art-1);P.dashCD=Math.min(.25,P.dashCD);label(P,L('看破|PERFECT'),'#abfbff',true);trigger(11,nearest(P));tone('perfect');ring(P,125,'#aaf6ff')}
   return
  }
  if(P.inv>0)return;
  let n=Math.ceil(d*(1+.055*Z)*(1+R.heat*.12)*(R.heat<0?.68:1)*(1-R.armor)),cost=Math.max(0,n-P.shield);
- P.shield=Math.max(0,P.shield-n);R.hp=Math.max(0,R.hp-cost);P.inv=.76;rumble=8;flash=.29;addU(11);tone('hurt');chain=0;ttl=0;
+ R.fallenTo=(src?.melee||src?.owner||src?.actor)?.name||boss?.name||omens[Z];P.shield=Math.max(0,P.shield-n);R.hp=Math.max(0,R.hp-cost);P.inv=.76;rumble=8;flash=.29;addU(11);tone('hurt');chain=0;ttl=0;
  label(P,cost?'-'+cost:L('格挡|WARD'),'#ff866c',true);sparks(P,'#e84736');if(src)move(P,dir(src,P),14);
  trigger(7,nearest(P));
  if(!R.hp&&R.lives){R.lives--;heal(Math.ceil(R.max*.5));P.inv=2.5;notice(L('死而复生|Rekindled'));ring(P,240,'#ffe87e')}
@@ -80,15 +87,16 @@ function hurt(d,src){
 function hit(e,n,opt={}){
  if(!e||e.hp<=0||e.guard>0)return;
  const {direct=false,crit=false}=opt;
- n=Math.max(1,Math.round(n*(e.fray>0?1.18:1)*(e.mark>0?1.27:1)*(crit?2.15+R.critPower:1)*(1+.01*Math.min(chain,45))));
+ n=brokenPower(e,n,opt);if(e.boss&&trial)n*=.12;
+ n=Math.max(1,Math.round(n*(e.fray>0?1.18:1)*(e.mark>0?1.27:1)*(crit?2.15+R.critPower:1)*(1+.007*Math.min(chain,40))));
  if(R.task===2&&!e.node&&foes.some(x=>x.node&&x.hp>0))n=Math.ceil(n*.56);
  e.hp-=n;e.blink=.085;bestHit=Math.max(bestHit,n);
  if(direct||crit||e.text<=0){label(e,(crit?'✦ ':'')+n,crit?'#ffcd58':direct?'#fff6df':'#b9e7ff',crit);e.text=.19}
  if(e.boss&&!e.phase&&e.hp<e.max*.49)e.hp=e.max*.49; if(e.hp<=0)killList.push(e);
  if(direct){
-  chain++;ttl=2.2;R.record=Math.max(chain,R.record);P.hits++;addU(2.7);
+  chain++;ttl=2.2;R.record=Math.max(chain,R.record);P.hits++;addU(R.w===4?1.15:1.95);
   if(!e.boss&&!e.heavy&&e.charge<=0&&e.attack<=0)e.stun=Math.max(e.stun,.067);
-  if(opt.knock&&!e.boss)move(e,dir(P,e),opt.knock);
+  if(opt.knock&&!e.boss&&!e.node)move(e,dir(P,e),opt.knock);
   trigger(0,e);if(crit)trigger(6,e);
   if(P.echo){P.echo=false;trigger(13,e)}
   if(P.hits%8===0){trigger(12,e);if(R.w===6&&R.f===2)shield(6)}
@@ -103,28 +111,29 @@ function reap(){
   if(e.node)continue;
   if(!e.boss)unique(db.codex,e.heavy?'e'+e.elite:'m'+e.type);
   R.kills++;R.gold+=Math.ceil((e.boss?25:e.heavy?8:3)*(1+rank(9)*.1));addU(5);
-  trigger(5,e);if(e.boss){trigger(11,nearest(e));hitPause=.12;rumble=12;tone('wrath')}
-  if(e.type===16||e.type===27)warn(e,72,.68,9);
+  trigger(5,e);if(e.boss){trial=null;trigger(11,nearest(e));hitPause=.12;rumble=12;tone('wrath')}
+  if(!e.boss&&(e.type===16||e.type===27))warn(e,72,.68,9);
  }
  foes=foes.filter(e=>e.hp>0);
 }
 function bullet(p,a,s,n,c,options={}){shots.push({x:p.x,y:p.y,a,s,n,c,life:1.45,age:0,r:9,seen:[],...options})}
-function direct(e,n,fin=false,knock=0){
- let chance=R.crit+.02*rank(3)+(R.w===4&&R.f===1&&dist(P,e)<105?.28:0)+(P.fury>0?.34:0);
- hit(e,n,{direct:true,crit:Math.random()<chance,fin,knock})
+function direct(e,n,fin=false,knock=0,crush=false){
+ let chance=R.crit+.02*rank(3)+(R.w===4&&R.f===1&&dist(P,e)<105?.28:0)+(P.fury>0?.18:0);
+ hit(e,n,{direct:true,crit:Math.random()<Math.min(.8,chance),fin,knock,crush,bypass:crush})
 }
-function might(){return (1+.04*rank(1)+.032*R.depth+R.str)*(R.f===0?1.13:1)*(P.fury>0?1.4:1)}
+function might(){return (1+.04*rank(1)+.024*R.depth+R.str)*(R.f===0?1.13:1)*(P.fury>0?1.26:1)}
 function aim(){let e=nearest(P);return pointer&&(!db.auto||!e)?dir(P,pointer):e?dir(P,e):P.a}
 function attack(){
+ if(P.reply>0&&nearest(P)){riposte(dir(P,nearest(P)));return}
  let w=R.w,f=R.f,a=aim(),r=hero[3],width=hero[6],fin=++combo>=(w===4?5:w===6?4:3),rush=P.follow>0;
- P.a=a;P.look=cos(a)<0?-1:1;P.swing=.21;P.follow=0;P.cd=hero[5]*(fin?1.2:1)/(1+R.speed+(P.fury>0?.38:0));P.turn=combo%2?1:-1;
+ P.a=a;P.look=cos(a)<0?-1:1;P.swing=.21;P.follow=0;P.cd=hero[5]*(fin?1.2:1)/(1+Math.min(.58,R.speed)+(P.fury>0?.21:0));P.turn=combo%2?1:-1;
  if(fin)combo=0;
  let n=hero[4]; // arm data is reach, damage, interval, arc
- const powerHit=n*might()*(fin?1.78:1)*(rush?1.48:1),c=hero[7],e=nearest(P);
- tone(w===2||w===5?'shot':'cut');
+ const powerHit=n*might()*(fin?1.78:1)*(rush?(R.hunt?2:1.48):1),c=hero[7],e=nearest(P);
+ tone(w===2||w===5?'shot':'cut');styledCut(a,fin,rush);
  if(!width){
   let count=w===2&&f===1?3:w===5&&f===2?2:1;
-  for(let i=0;i<count;i++)bullet(P,a+(i-(count-1)/2)*.21,w===2?810:485,powerHit*(count===3?.52:count===2?.7:1),c,{track:w===5,life:1.45,arrow:w===2,direct:true,fin,pierce:w===2?fin:f===1,explode:w===2&&f===2});
+  for(let i=0;i<count;i++)bullet(P,a+(i-(count-1)/2)*.21,w===2?810:485,powerHit*(count===3?.52:count===2?.7:1)*(w===2&&fin&&R.style===0?1.55:1),c,{crush:w===2&&fin&&R.style===0,track:w===5,life:1.45,arrow:w===2,direct:true,fin,pierce:w===2?fin:f===1,explode:w===2&&f===2});
  }else{
   if(e&&dist(e,P)>68)move(P,a,Math.min(dist(e,P)-61,rush?56:w===4?23:13));
   if(w===3&&f===1||rush&&w===7)width=pi;
@@ -147,22 +156,24 @@ function attack(){
 }
 function art(){
  const w=R.w,f=R.f,a=aim(),v=might()*(1+R.skill),c=hero[7],target=nearest(P)||polar(P,a,170),to={x:target.x,y:target.y};
- P.art=3.7*(1-R.haste);P.swing=.25;P.a=a;P.look=cos(a)<0?-1:1;P.inv=Math.max(.2,P.inv);rumble=4;tone('art');trigger(2,target);
+ P.art=3.9*(1-Math.min(R.haste,.35));P.swing=.25;P.a=a;P.look=cos(a)<0?-1:1;P.inv=Math.max(.15,P.inv);rumble=4;tone('art');trigger(2,target);styledArt(to,v);
  switch(w){
- case 0:for(let i=-1;i<=1;i++)bullet(P,a+i*.35,595,79*v,c,{r:32,wave:true,pierce:true,back:f===1,life:1.26,direct:true});break;
+ case 0:for(let i=-1;i<=1;i++)bullet(P,a+i*.35,595,79*v,c,{r:32,wave:true,pierce:true,back:f===1,life:1.26,direct:true,crush:true});break;
  case 1:P.inv=.39;P.vault=.21;P.va=a;P.blast=f===2;P.swept=[];break;
  case 2:ground(to,145,c,1.65,x=>hit(x,25*v));for(let i=0;i<30;i++)later(i*.05,()=>effect('rain',polar(to,rand(tau),rand(135)),c,.26,{r:120}));break;
  case 3:P.spin=1.34;P.spinTick=0;P.inv=.52;break;
- case 4:P.inv=.7;move(P,a,Math.max(0,dist(P,to)-44));for(let i=0;i<7;i++)later(i*.074,()=>{let x=nearest(P);if(x&&dist(x,P)<236){arc(P,dir(P,x),dist(x,P)+16,.71,c);direct(x,31*v)}});break;
+ case 4:P.inv=.31;
+  if(dist(P,to)<590&&target.hp>0)Object.assign(P,limit(polar(to,R.style===1&&!target.node?target.face+pi:a+pi,44)));
+  else Object.assign(P,limit(polar(P,a,368)));for(let i=0;i<7;i++)later(i*.074,()=>{let x=nearest(P);if(x&&dist(x,P)<236){arc(P,dir(P,x),dist(x,P)+16,.71,c);direct(x,(i===6?41:20)*v,false,0,i===6)}});break;
  case 5:ground(to,190,c,2.32,(x,b)=>{hit(x,14*v);if(!x.boss)move(x,dir(x,b),Math.min(36,dist(x,b)))});break;
  case 6:for(let i=0;i<6;i++)later(.07*i,()=>{let p=limit(polar(to,a,68*(i-1)));effect('sun',p,c,.36,{r:75});circle(p,93,64*v,c)});break;
- case 7:for(let j=f===1?-1:0;j<=(f===1?1:0);j++)bullet(P,a+.39*j,580,96*v,c,{r:44,disc:true,pierce:true,back:true,life:1.41,direct:true});break
+ case 7:for(let j=f===1?-1:0;j<=(f===1?1:0);j++)bullet(P,a+.39*j,580,96*v,c,{r:44,disc:true,pierce:true,back:true,life:1.41,direct:true,crush:true});break
  }
 }
 function wrath(){
- P.u=0;P.fury=4;P.inv=1;hitPause=.088;rumble=13;shots=shots.filter(s=>!s.bad);ring(P,790,'#fff3af',.69);tone('wrath');effect('sun',P,'#fff1aa',.63,{r:230});
+ P.u=0;P.fury=4;P.inv=.72;hitPause=.088;rumble=13;shots=shots.filter(s=>!s.bad);ring(P,237,'#fff3af',.69);tone('wrath');effect('sun',P,'#fff1aa',.63,{r:230});
  notice(L('神 怒   ·   暴击强化|WRATH   ·   CRITICAL SURGE'),1.25);
- for(let e of foes)hit(e,158*might(),{crit:true});
+ for(let e of foes)if(dist(e,P)<237+e.r){breakGuard(e,33);hit(e,89*might(),{bypass:true})}
  trigger(9,nearest(P));later(.37,()=>trigger(9,nearest(P)))
 }
 
@@ -180,14 +191,14 @@ function inside(h,p){
 }
 function cast(e,k){
  let a=dir(e,P),n=e.boss?17:e.heavy?13:10,t=e.boss?.78:.64,p={x:P.x,y:P.y},o={x:e.x,y:e.y},red='#ff6748',f=e.phase?1:0;
- let fan=(count,spread,speed=225,base=a,opts={})=>{for(let i=0;i<count;i++)bullet(e,base+(i-(count-1)*.5)*spread,speed,n,red,{bad:true,life:3.2,...opts})};
- let rush=(l,delay=t)=>{let b=dir(e,P);line(e,b,l,21,delay,n,{actor:e,charge:true})};
+ let fan=(count,spread,speed=225,base=a,opts={})=>{for(let i=0;i<count;i++)bullet(e,base+(i-(count-1)*.5)*spread,speed,n,red,{bad:true,life:3.2,owner:e,amber:k!=='orbit'&&k!=='ring'&&k!=='wave',...opts})};
+ let rush=(l,delay=t)=>{let b=dir(e,P);e.shining=elapsed+delay;line(e,b,l,21,delay,n,{actor:e,charge:true,amber:true})};
  let mark=(q,r=75,d=t,opts={})=>warn(q,r,d,n,opts);
  let cross=(q,off=0,d=.98)=>{for(let j=0;j<4;j++)line(q,off+j*pi/2,900,17,d,n)};
  let summon=(idx,at)=>{if(foes.length<11)spawn(idx,limit(at))};
- e.a=a;e.attack=t;e.look=cos(a)<0?-1:1;
+ e.face=e.a=a;e.attack=t;e.look=cos(a)<0?-1:1;
  switch(k){
- case 'cut':case 'pinch':mark(polar(e,a,35),k==='cut'?63:78,.52);break;
+ case 'cut':case 'pinch':e.shining=elapsed+.56;mark(polar(e,a,35),k==='cut'?63:78,.56,{amber:true,melee:e});break;
  case 'slam':mark(e,e.boss?151:106,.8);break;
  case 'burst':mark(e,132,.66);break;
  case 'bolt':case 'fan':case 'web':case 'ring':case 'orbit':
@@ -199,8 +210,8 @@ function cast(e,k){
   },e);break;
  case 'rush':rush(231);break;
  case 'longrush':rush(394,.82);break;
- case 'snipe':line(e,a,918,12,.88,n+2);break;
- case 'line':line(e,a,e.boss?600:235,32,.71,n);break;
+ case 'snipe':e.shining=elapsed+.88;line(e,a,918,12,.88,n+2,{amber:true,melee:e});break;
+ case 'line':e.shining=elapsed+.71;line(e,a,e.boss?600:235,32,.71,n,{amber:true,melee:e});break;
  case 'mark':mark(p);break;
  case 'pull':mark(p,128,.81,{pull:o});break;
  case 'root':case 'pool':case 'bloom':
@@ -237,15 +248,15 @@ function cast(e,k){
 }
 function spawn(id,pos,elite=-1,bid=-1){
  const b=bid>=0?bosses[bid]:null,m=hosts[id],tough=elite>=0;
- let hp=(b?(bid===12?3900:bid%2?3400:1950):m[3]*(tough?3.6:1))*(1.36+R.depth*.165+.009*R.depth**2)*(1+R.heat*.15)*(b?(1+Z*.11+(bid===11?.38:0)):1);
+ pos=limit(pos);let hp=(b?(bid===12?3900:bid%2?3150:1800):m[3]*(tough?3.6:1))*(1.36+R.depth*.165+.009*R.depth**2)*(1+R.heat*.15)*(b?(1+Z*.11+(bid===11?.38:0)):1);
  let e={...pos,hp,max:hp,r:b?39:tough?29:19,sprite:b?b[1]:m[1],boss:!!b,heavy:tough,name:b?b[0]:tough?elites[elite][0]:m[0],type:id,speed:b?72:m[4],cd:.55+rand(.7),seq:0,elite,look:pos.x>P.x?-1:1,
   pattern:b?b[2].split(' '):m[2].split(' '),distance:b?105:m[6],pause:b?1.53:m[5],stun:0,attack:0,charge:0,text:0,blink:0,phase:false,step:rand(6),dot:.4,extra:tough?elites[elite][2]:null,ec:2.9,ref:bid};
- if(b)boss=e;foes.push(e);ring(pos,e.r+24,'#ff8e62',.64);return e
+ train(e);if(b){boss=e;if(bid===11&&R.openCourt)e.poise*=.5}foes.push(e);ring(pos,e.r+24,'#ff8e62',.64);return e
 }
-function node(q,n){let hp=n*(1+.05*R.depth),e={x:q.x,y:q.y,hp,max:hp,node:true,r:23,text:0,blink:0};foes.push(e);return e}
+function node(q,n){let hp=n*(1+.055*R.depth),e={x:q.x,y:q.y,hp,max:hp,node:true,r:23,text:0,blink:0};foes.push(e);return e}
 function enemy(e,dt){
  if(e.hp<=0)return;
- e.blink-=dt;e.text-=dt;
+ e.blink-=dt;e.text-=dt;if(!e.node)duelTick(e,dt);
  if(e.node){
   if(R.task===2&&(e.pulse=(e.pulse||0)+dt)>3){e.pulse=0;for(let j=0;j<6;j++)bullet(e,j*tau/6+elapsed,164,8,'#ff7852',{bad:true,life:2.8})}
   return
@@ -256,20 +267,25 @@ function enemy(e,dt){
  if(e.poison>0){hit(e,e.toxin);for(let x of foes)if(x!==e&&dist(x,e)<96)hit(x,e.toxin*.34)}else e.toxin=0}
  if(e.hp<=0)return;
  if(e.boss&&e.hp<.5*e.max&&!e.phase){
-  e.phase=true;e.guard=.7;e.pattern=bosses[e.ref][3].split(' ');e.seq=0;e.pause=1.32;e.cd=.91;ring(e,216,'#ffcb57');notice(L('破誓   ·   第二阶段|OATH BROKEN   /   II'));tone('art')
+  e.phase=true;bindWard(e);e.guard=.72;e.stun=0;e.broken=0;e.poise=e.resolveMax;e.pattern=bosses[e.ref][3].split(' ');e.seq=0;e.pause=1.32;e.cd=.76;later(.36,()=>cast(e,e.pattern[0]),e);e.seq=1;ring(e,216,'#ffcb57');notice(L('破誓   ·   第二阶段|OATH BROKEN   /   II'));tone('art')
  }
- if(e.charge>0){move(e,e.a,Math.min(dt*864,e.charge));e.charge-=dt*864;if(dist(P,e)<e.r+17)hurt(e.boss?18:11,e);return}
+ if(e.charge>0){move(e,e.a,Math.min(dt*864,e.charge));e.charge-=dt*864;if(dist(P,e)<e.r+17)hurt(e.boss?18:11,{x:e.x,y:e.y,amber:true,actor:e});return}
  if(e.stun>0||e.dive>0||e.guard>0)return;
  let d=dist(e,P),a=dir(e,P);dt*=e.chill>0?(e.boss?.81:.52):1;
  e.cd-=dt;e.ec-=dt;e.walk=false;
  if(e.attack>0)return;
+ // Staying in the pocket invites a delayed counter, never an untelegraphed contact hit.
+ if(e.boss&&!trial&&dist(P,e)<146){
+  e.pressure=(e.pressure||0)+dt;
+  if(e.pressure>1.4){e.pressure=0;cast(e,'line');e.cd=Math.max(e.cd,1.1);return}
+ }else e.pressure=0;
  if(e.extra&&e.ec<=0){cast(e,e.extra);e.ec=4.1;return}
  let k=e.pattern[e.seq%e.pattern.length];
  let reach=k==='slam'?e.boss?126:88:k==='cut'||k==='pinch'?71:k==='burst'?109:e.boss?999:e.distance;
  if(e.cd<=0&&d<reach){cast(e,k);e.seq++;e.cd=e.pause*(.92+rand(.18));return}
  let step=d>reach*.9?1:e.distance>195&&d<e.distance*.54?-1:0;
  if(e.boss&&reach===999)step=d>105?1:0;
- if(step){move(e,a,step*dt*e.speed*(e.phase?1.29:1));e.step+=dt*10;e.walk=true}
+ if(step){move(e,step>0?pursuit(e):a,step*dt*e.speed*(e.phase?1.29:1.23));e.step+=dt*10;e.walk=true}
  e.look=P.x<e.x?-1:1;
  for(let b of foes)if(b!==e&&dist(b,e)<b.r+e.r)move(e,dir(b,e),dt*65);
  if(dist(e,P)<e.r+11)move(e,dir(P,e),dt*91);
@@ -278,9 +294,9 @@ function enemy(e,dt){
 }
 function resolveWarnings(dt){
  for(let h of warnings){
-  if(h.core&&h.core.hp<=0){h.t=-1;continue}
+  if(h.cancel||h.melee&&(h.melee.hp<=0||h.melee.broken>0)||h.core&&h.core.hp<=0){h.t=-1;continue}
   h.t-=dt;if(h.t>0)continue;
-  if(h.charge){if(h.actor.hp>0){h.actor.charge=h.len;h.actor.a=h.a}continue}
+  if(h.charge){if(h.actor.hp>0&&h.actor.broken<=0){h.actor.charge=h.len;h.actor.a=h.a}continue}
   if(inside(h,P)){hurt(h.n,h);if(h.pull&&P.dash<=0)move(P,dir(P,h.pull),95)}
   if(h.line)effect('line',h,'#ff794a',.27,{a:h.a,r:h.r,len:h.len});
   else{ring(h,h.r,'#ff7041');sparks(h,'#ff9c67',6);if(h.pool)fields.push({...h,t:2.75,bad:true,next:0,c:'#ff5537'})}
@@ -295,12 +311,12 @@ function resolveShots(dt){
   if(s.track){let t=nearest(s,s.seen);if(t)s.a+=clamp(delta(dir(s,t),s.a),-8*dt,8*dt)}
   if(s.curve)s.a+=s.curve*dt;
   s.x+=cos(s.a)*s.s*dt;s.y+=sin(s.a)*s.s*dt;
-  if(!s.back&&(s.x<32||s.y<38||s.x>1050||s.y>575))s.life=0;
+  if(!s.back&&(s.x<32||s.y<38||s.x>(land?land.width:1050)||s.y>(land?land.height:575)))s.life=0;
   if(s.bad){
    if(rocks.some(b=>b.hp>0&&dist(b,s)<b.r))s.life=0;
    else if(dist(P,s)<s.r+13){hurt(s.n,s);s.life=0;if(s.web&&P.dash<=0)P.web=1}
   }else for(let x of foes)if(x.hp>0&&dist(x,s)<x.r+s.r&&!s.seen.includes(x)){
-   if(s.direct)direct(x,s.n,s.fin);else hit(x,s.n);
+   if(s.direct)direct(x,s.n,s.fin,0,s.crush);else hit(x,s.n);
    if(s.explode)circle(s,82,s.n*.46,s.c);
    if(!s.pierce){s.life=0;break}s.seen.push(x)
   }
@@ -308,29 +324,7 @@ function resolveShots(dt){
  shots=shots.filter(s=>s.life>0)
 }
 
-// Each region draws without replacement from twenty arrangements of cover.
-// A ... Y address a five-column battlefield. Lowercase stones crumble on a direct blow.
-const plans=['','GS','ik','BFPT','DILQ','FJPU','bdiqr','LNo','HFKRT','abTxy','dqpJI','BIVX','fhjnrt','ACQSY','FGost','eGKIs','glrDH','cHMw','DFQSO','aiNsY'];
-const architecture=[
- ['bfju','DITX','Hls','bfrOU','LQVd','jrts','AKOu','dhNIT','gUpR','ERWaP','CFiOp','bclor','GXsY','IJlGq','BSy','fVHn','FjPTX','akIY','DTrK','bhvXT'],
- ['bWc','PCJi','HLnT','KDVx','pULo','iFRb','GKnTd','oXYqa','EJPTL','Jpfvh','PCri','bFoRY','kjdSG','ALXg','EKgtr','AYOlQ','SFvX','HNdB','dclOT','Tvoqa'],
- ['jlig','hQEa','DITb','gnRok','lOTvg','CfNx','beuvs','gQTn','EJbsl','PAob','fjsqB','XDpj','qrSTn','SFhxb','xLKgc','EQOt','cLkSb','VJpde','CIFlr','FhKoY'],
- ['LbXS','QsIt','oBXC','HGJy','NDGLt','xBlc','prJf','KaEn','AFqOd','ycdRI','lJbtu','EoHsv','HIpO','YqnFB','LJfr','APXdr','UEnlq','bIHSv','NgLTp','FlsxB'],
- ['cDRK','EKvOp','iwLQ','FPOdK','lGjXY','FnOw','WbtNr','bxHA','GITlP','yLuBE','DjFrT','pIXO','LKYhD','SoCQg','dbXOR','sUTK','KYfrj','HJgU','gRYaj','QaTWj']
-];
-const tasks=['肃清|Cull','狩猎印记|Marked quarry','摧毁血晶|Break crystals','机关|Hazard','围攻|Siege'];
-function pos(letter){
- let v=letter.toUpperCase().charCodeAt(0)-65;
- return {x:232+(v%5)*154,y:152+Math.floor(v/5)*82}
-}
-function layout(){
- if(R.bid>=0)return;
- let rot=(R.plan+Z)%4;
- for(let c of (Z?architecture[Z-1]:plans)[R.plan]){
-  let q=pos(c);if(rot&1)q.x=1080-q.x;if(rot&2)q.y=632-q.y;
-  if(dist(q,P)>65)rocks.push({...q,r:23,hp:c===c.toLowerCase()?1:Infinity})
- }
-}
+const tasks=['肃清|Cull','狩猎印记|Marked quarry','摧毁血晶|Break crystals','机关|Hazard','围攻|Siege','引灯|Light the way','夺旗|Hold ground','解救钟魂|Lost bells'];
 // The altar in each biome has a different rule. Activate it with a dodge.
 const shrines=['回响 · 震晕全场|Toll · stun all','潮眼 · 牵引敌人|Tide · vortex','炽炉 · 引爆|Kiln · detonate','春芽 · 回复 8|Bloom · heal 8','寒星 · 冻结|Star · freeze','日晷 · 神怒 +40|Sun · wrath +40'];
 let altar=null;
@@ -348,15 +342,14 @@ function waveIn(){
  if(R.bid>=0){spawn(0,{x:718,y:298},-1,R.bid)}
  else{
   let from=[0,7,14,21,28,34][Z],size=Z>=4?6:7;
-  if(R.task===2&&wave===1){node({x:290,y:228},118);node({x:790,y:417},118)}
+  if(R.task===2&&wave===1)for(let q of altarNodes)node(q,183+Z*58);
   let n=R.depth===0?3:3+Math.min(3,Math.floor((Z+S+1)/3))+(R.task===4?1:0);
   for(let i=0;i<n;i++){
-   let a=(R.plan*1.34+wave*.83+i*tau/n),p=limit({x:540+cos(a)*352,y:312+sin(a)*172});
-   if(dist(P,p)<166){p.x=P.x<540?890:189;p.y=151+rand(282)}
+   let p=staging(i,n);
    let elite=R.risk&&wave===R.waves&&i===0?Z*3+R.plan%3:-1;
-   let type=elite>=0?elites[elite][1]:R.depth===0?[0,1,0][i]:from+(i+wave+R.plan)%size;
+   let type=elite>=0?elites[elite][1]:R.depth===0?[0,1,4][i]:from+(i+wave+R.plan)%size;
    let e=spawn(type,p,elite);
-   if(R.task===1&&i===0){e.tag=true;e.hp=e.max*=1.42}
+   if(R.task===1&&i===0){e.tag=true;e.hp=e.max*=2.15;e.blocker=true;e.poise=e.resolveMax=69}
   }
  }
  trigger(8,nearest(P))
@@ -365,46 +358,45 @@ function hazard(){
  const p={x:P.x,y:P.y};
  switch(Z){
  case 0:warn(p,175,1.15,12,{inner:71});break;
- case 1:line({x:58,y:p.y},0,958,52,1.22,12);break;
- case 2:for(let j=0;j<4;j++)warn({x:225+j*215,y:p.y},87,1+j*.1,14);break;
+ case 1:line({x:58,y:p.y},0,land.width-60,52,1.22,12);break;
+ case 2:for(let j=0;j<4;j++)warn({x:p.x+(j-2)*191,y:p.y},87,1+j*.1,14);break;
  case 3:for(let j=0;j<4;j++)later(j*.38,()=>warn(P,62,.8,13,{pool:true}));break;
  case 4:for(let j=0;j<4;j++)line(p,pi*j/2+elapsed,835,26,1,15);break;
- case 5:warn({x:540,y:311},334,1.48,15,{inner:145});break
+ case 5:warn(land.anchors[1],334,1.48,15,{inner:145});break
  }
 }
 function setup(){
- Z=Math.floor(R.depth/8);S=R.depth%8;hero=arms[R.w];boss=null;
- P={x:R.bid>=0?334:540,y:335,r:15,u:R.u,shield:Math.min(60,R.shield+3*rank(7)),cd:0,dash:0,art:0,inv:1.2,fury:0,look:1,a:0,step:0,spin:0,swing:0,vault:0,dashCD:0,timers:Array(15).fill(0),hits:0,web:0,follow:0};
+ Z=Math.floor(R.depth/8);S=R.depth%8;hero=arms[R.w];boss=trial=null;
+ P={guardTime:0,parryCD:0,reply:0,parried:false,bank:false,x:R.bid>=0?334:540,y:335,r:15,u:R.u,shield:Math.min(60,R.shield+3*rank(7)),cd:0,dash:0,art:0,inv:1.2,fury:0,look:1,a:0,step:0,spin:0,swing:0,vault:0,dashCD:0,timers:Array(15).fill(0),hits:0,web:0,follow:0};
  pack=range(15).map(()=>[]);
  for(let s of Object.keys(R.gifts)){
   let k=Number(s);pack[k<150?Math.floor(k/10):[2,1,11][Math.floor((k-150)/10)]].push(k)
  }
  wave=0;elapsed=hitPause=rumble=flash=combo=chain=ttl=slow=visitTick=endTime=bestHit=0;storm=4.7;cleared=perfect=false;
  fx=[];foes=[];shots=[];fields=[];after=[];rocks=[];killList=[];warnings=[];queue=[];
- layout();altar=null;
- if(R.bid<0&&R.depth>0){
-  let points=range(25).map(i=>pos(String.fromCharCode(65+i))).filter(q=>dist(q,P)>148&&rocks.every(b=>dist(q,b)>80));
-  altar=points[(R.plan+Z)%points.length]
- }
+ altar=null;buildLand();beginCrossing();
  waveIn();clearInput();
- notice(R.bid>=0?L(bosses[R.bid][0]):L(realms[Z])+'   /   '+(S+1),1.46)
+ notice(R.bid>=0?L(bosses[R.bid][0]):L(land.name),1.46)
 }
 function updateHero(dt){
  for(let k of ['cd','dashCD','art','inv','fury','spin','swing','follow','web'])P[k]-=dt;
- P.timers=P.timers.map(n=>n-dt);ttl-=dt;if(ttl<=0)chain=0;if(P.cd<-.63)combo=0;
+ guardStep(dt);P.timers=P.timers.map(n=>n-dt);ttl-=dt;if(ttl<=0)chain=0;if(P.cd<-.63)combo=0;
  let x=stick.x+(held[3]?1:0)-(held[2]?1:0),y=stick.y+(held[1]?1:0)-(held[0]?1:0);
  let length=Math.min(1,Math.hypot(x,y)),a=Math.atan2(y,x);
  if(press[5]>0&&P.dashCD<=0&&P.vault<=0){
-  press[5]=0;P.dash=.185;P.inv=.252;P.da=length>.05?a:pointer?dir(P,pointer):P.a;P.dashCD=.79*(1-.04*rank(5));P.cd=0;P.follow=.56;perfect=false;P.echo=true;
-  trigger(3,P);tone('dash')
+  press[5]=0;P.dash=.185;P.inv=.252;P.da=length>.05?a:pointer?dir(P,pointer):P.a;P.dashCD=.79*(1-.04*rank(5))*(R.oar?.88:1);P.cd=0;P.follow=.56;perfect=false;P.echo=true;
+  trigger(3,P);styledDash();tone('dash')
  }
  if(P.dash>0){
-  effect('echo',P,'#fd6a43',.173,{look:P.look});move(P,P.da,811*dt);P.dash-=dt;if(altar&&dist(P,altar)<55)invoke();
-  if(P.dash<=0)trigger(4,P);
+  effect('echo',P,'#fd6a43',.173,{look:P.look});move(P,P.da,841*Math.min(P.dash,dt));ram();P.dash-=dt;if(altar&&dist(P,altar)<55)invoke();
+  if(P.dash<=0){limit(P);trigger(4,P)}
  }else if(P.vault>0){
-  effect('echo',P,hero[7],.18,{look:P.look});P.vault-=dt;move(P,P.va,1450*dt);
-  for(let e of foes)if(!P.swept.includes(e)&&dist(e,P)<60+e.r){direct(e,161*might()*(1+R.skill));P.swept.push(e)}
-  if(P.vault<=0&&P.blast)circle(P,158,95*might(),hero[7])
+  effect('echo',P,hero[7],.18,{look:P.look});move(P,P.va,1450*Math.min(P.vault,dt));P.vault-=dt;
+  for(let e of foes)if(!P.swept.includes(e)&&dist(e,P)<60+e.r){direct(e,161*might()*(1+R.skill),false,0,true);P.swept.push(e)}
+  if(P.vault<=0){
+   limit(P);if(P.blast)circle(P,158,95*might(),hero[7]);
+   if(R.style===1)for(let x of foes)if(dist(P,x)<294){if(!x.node&&!x.boss)move(x,dir(x,P),Math.min(153,dist(x,P)));x.fray=2.5;breakGuard(x,26)}
+  }
  }else{
   P.walk=length>.06;
   if(P.walk){move(P,a,length*dt*(P.web>0?128:246)*(1+R.move));P.step+=dt*15;if(P.swing<=0){P.a=a;if(Math.abs(x)>.03)P.look=x<0?-1:1}}
@@ -423,12 +415,12 @@ function tick(dt){
  rumble*=Math.pow(.001,dt);flash-=dt;tipTime-=dt;
  if(slow>0){slow-=dt;dt*=.42}
  for(let o of fx)o.t-=dt;fx=fx.filter(o=>o.t>0);
- if(cleared||R.hp<=0){endTime+=dt;if(endTime>(R.hp<=0?.87:boss?1.18:.59))finishRoom();return}
+ if(cleared||R.hp<=0){endTime+=dt;if(endTime>(R.hp<=0?.87:boss?1.18:R.task===8?1.79:.59))finishRoom();return}
  elapsed+=dt;R.seconds+=dt;
- updateHero(dt);
+ updateHero(dt);missionTick(dt);wardStep(dt);
  if(Math.floor(elapsed/2)>visitTick){visitTick++;if(visitTick%2===0)trigger(10,nearest(P));if(R.hp<R.max*.5)trigger(14,nearest(P))}
- if(R.task===3||(R.depth>2&&R.bid<0&&R.plan%3===0)){storm-=dt;if(storm<=0){hazard();storm=R.task===3?3.2:5.65}}
- for(let o of after){o.t-=dt;if(o.t<=0&&(!o.owner||o.owner.hp>0))o.f()}
+ if(!boss&&R.task!==8&&(R.task===3||(R.depth>2&&R.bid<0&&R.plan%3===0))){storm-=dt;if(storm<=0){hazard();storm=R.task===3?3.2:5.65}}
+ for(let o of after){o.t-=dt;if(o.t<=0&&!o.cancel&&(!o.owner||o.owner.hp>0))o.f()}
  after=after.filter(o=>o.t>0);
  for(let o of fields){
   o.t-=dt;o.next-=dt;if(o.next<=0){o.next=.25;if(o.bad){if(dist(o,P)<o.r)hurt(7,o)}else for(let e of foes)if(dist(o,e)<o.r+e.r)o.f(e,o)}
@@ -437,9 +429,9 @@ function tick(dt){
  for(let e of foes)enemy(e,dt);
  resolveShots(dt);resolveWarnings(dt);reap();
  if(R.hp<=0){tone('death');notice(L('火 熄|FALLEN'));return}
- if(!foes.length||boss&&boss.hp<=0||R.task===1&&!foes.some(e=>e.tag)){
+ if(boss?boss.hp<=0:missionDone()){
   if(wave>=R.waves){cleared=true;shots=[];warnings=[];foes=[];fields=[];notice(L('肃 清|CLEARED'),1.25);tone('win')}
-  else if(waitWave<0){foes=[];waitWave=.75;notice(L('下一波|NEXT WAVE'),.71)}
+  else if(waitWave<0){foes=[];after=[];warnings=[];shots=[];waitWave=.75;notice(L('下一波|NEXT WAVE'),.71)}
   else if((waitWave-=dt)<=0)waveIn()
  }
 }

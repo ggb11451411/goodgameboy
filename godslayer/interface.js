@@ -1,4 +1,5 @@
 'use strict';
+endings.push(['还铃|Return the bell','']);
 const panel=$('ui'),icons={
  back:'M21 12H3m8-8-8 8 8 8',next:'M3 12h18m-8-8 8 8-8 8',cross:'M5 5l14 14M5 19 19 5',gear:'M12 2l3 3 5 1v4l2 3-3 3-1 4-5 1-4 1-3-4-4-2 1-5-1-4 5-2z M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
  book:'M12 6Q7 2 2 4V19Q7 17 12 21Q17 17 22 19V4Q17 2 12 6V21M5 8l4 1M15 9l4-1M5 12l4 1M15 13l4-1',
@@ -58,8 +59,8 @@ function home(){
  const checkpoint=saved()?db.run.depth+(['gate','boss','shop'].includes(db.run.stage)?1:0):0;
  page('home',()=>'<div class="top"><a href="/">'+icon('back')+' GGB</a><div>'+
   btn(en?'中':'EN',toggleLang,'')+btn(icon(db.sound?'sound':'mute'),()=>{sound();home()},'',false,'aria-label="Audio"')+btn(icon('gear'),()=>settings(home),'',false,'aria-label="Settings"')+'</div></div>'+
-  '<div class="title"><div class="sunmark">'+seal+'</div><h1>'+L('弑神录|GODSLAYER')+'</h1><div class="sub">'+L('GODSLAYER|弑 神 录')+'</div><div class="menu">'+
-  btn(icon(0)+(saved()?L('继续征途|Continue')+'  ·  '+numerals[Math.floor(checkpoint/8)]+' – '+(checkpoint%8+1):L('踏上征途|Begin ascent')),saved()?resume:forge,'primary')+
+  '<div class="title"><div class="sunmark">'+seal+'</div><h1>'+L('弑神录|GODSLAYER')+'</h1><div class="sub">'+L('第十三行  ·  还铃|THE THIRTEENTH LINE')+'</div><div class="menu">'+
+  btn(icon(0)+(saved()?L('继续征途|Continue')+'  ·  '+numerals[Math.floor(checkpoint/8)]+' – '+(checkpoint%8+1):(db.won.includes(2)?L('归名之后|After the Roll'):L('踏上征途|Begin ascent'))),saved()?resume:forge,'primary')+
   btn(icon('soul')+L('烬火祭坛|Altar'),legacy)+btn(icon('book')+L('行刑手记|Journal'),journal)+
   '</div></div><div class="foot"><span class="crest">'+icon('fire')+'GOOD GAME BOY</span><span>'+L('轮回 |FALLS ')+String(db.deaths).padStart(2,'0')+'　·　'+cash()+'</span></div>')
 }
@@ -73,24 +74,28 @@ function forge(){
 function guide(){
  const key=i=>keyName(db.bindings[i]);
  return '<div class="help">'+title(L('斩杀守门者，夺回六境|Defeat the keepers of six realms'))+
- para(mobile?L('左侧拖动摇杆移动，按住大剑连续攻击，默认自动瞄准。左上小键施放战技，箭头闪避，日轮释放神怒。横屏视野更宽。|Drag the stick to move. Hold the large sword to strike. The upper left button casts your art. Dash with the arrow and unleash wrath with the sun. Landscape shows the whole arena.'):
+ para(mobile?L('拖动摇杆移动，按住大剑连续攻击，默认自动瞄准。左上小键施放战技，箭头闪避，日轮释放神怒。横屏视野更宽。|Drag the stick to move. Hold the large sword to strike. The upper left button casts your art. Dash with the arrow and unleash wrath with the sun. Turn sideways for a wider view.'):
  [0,2,1,3].map(key).join(' ')+' '+L('移动|Move')+'　'+key(4)+L(' / 左键长按连击| / Hold LMB to strike')+'　'+key(5)+' '+L('闪避|Dash')+'　'+key(6)+L(' / 右键战技| / RMB art')+'　'+key(7)+' '+L('神怒|Wrath')+'　'+key(8)+' '+L('暂停|Pause'))+
- para(L('红区亮起后闪避穿过攻击。完美闪避回怒并缩短战技冷却，接普攻增伤 48%。金条充满后释放神怒，清除飞弹并强化 4 秒。|Dash through a red attack as it lands to gain wrath and recharge your art. Strike after dashing for +48%. A full gold bar powers wrath, clearing shots and empowering you for 4s.'))+
- para(L('每境八关。优先击杀金色标记，打碎血晶解除敌人减伤，闪避穿过发光符石可借用当地神力。精英房给印记，攒够三枚可在第四境末段寻找暗门。每关自动保存，死亡后只保留余烬、手记与永久强化。|Eight rooms per realm. Hunt marked foes, break protective crystals and dash through glowing runes to invoke their power. Earn three elite seals to seek a hidden door late in realm IV. Saves at room boundaries. Ash, records and altar upgrades survive death.'))+'</div>'
+ para(L('红区亮起后闪避穿过攻击。完美闪避回怒并缩短战技冷却，接普攻增伤 48%。金条充满后释放神怒，清除飞弹、震击近敌并强化 4 秒。|Dash through a red attack as it lands to gain wrath and recharge your art. Strike after dashing for +48%. A full gold bar powers wrath, clearing shots and empowering you for 4s.'))+
+ para((mobile?L('盾形键|Shield button'):key(9))+L(' · 金色攻击命中瞬间弹反，接攻击回锋。蓝弧挡正面，绕背、连段终击或弹反破架。红区用闪避。| · Parry amber hits on impact, then strike to riposte. Flank blue shields or break guard. Dash through red.'))+
+ para(L('每境八关。优先击杀金色标记，打碎两枚血晶立即过关，闪避穿过发光符石可借用当地神力。精英房给印记，攒够三枚可在第四境末段寻找暗门。每关自动保存，死亡后只保留余烬、手记与永久强化。|Eight rooms per realm. Hunt marked foes, destroy both crystals to win and dash through glowing runes to invoke their power. Earn three elite seals to seek a hidden door late in realm IV. Saves at room boundaries. Ash, records and altar upgrades survive death.'))+'</div>'
 }
 function intro(){
- page('intro',()=>center(L('最后的行刑人|The last executioner'),'PROLOGUE')+
- '<div class="quote">'+L('每一轮太阳升起，都有人从世人的记忆中消失。<br>今夜，祭册上写的是你的名字。|With every sunrise, someone is erased from memory.<br>Tonight the book of sacrifices bears your name.')+'</div>'+guide()+footer(backBtn(forge)+goBtn(L('拔剑|Draw steel'),newRun)),'narrow')
+ page('intro',()=>head(L(db.won.includes(2)?'归名之后|After the Roll':'棺中人|The coffin'),L('第十三行  /  序|PROLOGUE'),forge)+
+ scene(1,L('守墓童|Grave child'),prologue(),L('你从棺中坐起。墙上的祭册只有十二行，背面却有一行小字。谁记得他们，谁就接替我。|You sit up. Twelve names on the ledger. On the back, a thirteenth line. Whoever remembers them shall take my place.'))+
+ para(mobile?L('拖动摇杆移动，按住剑攻击。金光按盾反击，红区用箭头闪避。|Move with the stick. Hold the sword. Parry gold with the shield, dash through red.'):
+  [0,2,1,3].map(i=>keyName(db.bindings[i])).join(' ')+' '+L('移动|Move')+' · '+keyName(db.bindings[4])+' '+L('攻击|Strike')+' · '+keyName(db.bindings[9])+' '+L('弹反|Parry')+' · '+keyName(db.bindings[5])+' '+L('闪避|Dash'))+'<details><summary>'+L('战斗与探索|Combat and exploration')+'</summary>'+guide()+'</details>'+
+ footer(goBtn(L('展开六境舆图|Open atlas'),newRun)),'narrow')
 }
 function newRun(){
  const life=120+rank(0)*6;
- R={w:db.weapon,f:db.form,heat:db.heat,depth:0,hp:life,max:life,u:0,shield:0,gifts:{},armor:0,str:0,speed:0,faith:0,move:0,skill:0,crit:.11,critPower:0,haste:0,gold:25,rerolls:1+rank(6),kills:0,record:0,lives:db.heat<0?2:0,seals:0,secret:false,seconds:0,used:[0],risk:false,plan:0,task:0,bid:-1,waves:1,earned:0,people:[],stage:'battle',peak:0};
- commitRun();enter()
+ R={exclusive:true,w:db.weapon,f:db.form,heat:db.heat,depth:0,hp:life,max:life,u:0,shield:0,gifts:{},armor:0,str:0,speed:0,faith:0,move:0,skill:0,crit:.11,critPower:0,haste:0,gold:25,rerolls:1+rank(6),kills:0,record:0,lives:db.heat<0?2:0,seals:0,secret:false,seconds:0,used:[0],risk:false,plan:0,task:0,bid:-1,waves:1,earned:0,people:[],stage:'chart',peak:0};
+ initStory();fillAtlas();commitRun();gates()
 }
 function commitRun(){db.run=clone(R);save()}
 function resume(){
- R=clone(db.run);Z=Math.floor(R.depth/8);S=R.depth%8;hero=arms[R.w];
- ({battle:enter,gift:gifts,gate:gates,person:person,shop:shop,boss:bossGate,ending:ending})[R.stage]()
+ R=clone(db.run);initStory();fillAtlas();Z=Math.floor(R.depth/8);S=R.depth%8;hero=arms[R.w];
+ ({battle:enter,gift:gifts,school,chart:gates,gate:gates,person:meeting,reply:response,camp,letter:readLetter,shop,boss:bossGate,ending})[R.stage]()
 }
 async function enter(){
  busy=true;
@@ -102,25 +107,29 @@ async function enter(){
 function battle(){
  clearInput();buttons.length=0;mode='battle';panel.innerHTML='';canvas.hidden=false;$('back').hidden=true;$('embers').hidden=true;
  $('hud').hidden=false;$('hud').classList.toggle('left',db.left&&mobile);
- $('actions').innerHTML=[7,6,5,4].map(i=>'<button class="skill" id="a'+i+'" data-key="'+i+'" aria-label="'+L(actionNames[i])+'">'+icon([null,null,null,null,0,'dash',R.w===0?'M2 9l8-7-3 7 3 3-8 9 3-8zM13 9l8-7-3 7 3 3-8 9 3-8z':R.w,'fire'][i])+'<b></b><em>'+keyName(db.bindings[i])+'</em></button>').join('');
- $('tutorial').textContent=R.depth===0&&!db.best?(mobile?L('拖动摇杆移动 · 按住大剑攻击|Move with the stick · Hold the sword'):L('移动 |Move ')+[0,2,1,3].map(i=>keyName(db.bindings[i])).join(' ')+'　'+L('长按左键攻击|Hold LMB to attack')):'';
- prev='';draw();if(!running){last=performance.now();running=true;requestAnimationFrame(anim)}
+ $('chart').innerHTML=icon(mapIcon);$('chart').title=L('地图|Map')+' · M';
+ $('actions').innerHTML=[7,6,9,5,4].map(i=>'<button class="skill" id="a'+i+'" data-key="'+i+'" aria-label="'+L(actionNames[i])+'">'+icon([null,null,null,null,0,'dash',R.w===0?'M2 9l8-7-3 7 3 3-8 9 3-8zM13 9l8-7-3 7 3 3-8 9 3-8z':R.w,'fire',null,'M12 2l9 4v6q0 5-9 10-9-5-9-10V6zM7 12h10m-5-5v10'][i])+'<b></b><em>'+keyName(db.bindings[i])+'</em></button>').join('');
+ $('tutorial').textContent='';
+  prev='';draw();if(!running){last=performance.now();running=true;requestAnimationFrame(anim)}
 }
 let nextHud=0;
 function hud(){
  if(prev&&clock<nextHud)return;
- nextHud=clock+.05;
+ nextHud=clock+.05;fieldVoice();
  const h=Math.ceil(R.hp)+' / '+R.max+(P.shield>0?'  ◈ '+P.shield:'')+(R.lives?'  ✦ '+R.lives:'');
  if($('healthtext').textContent!==h)$('healthtext').textContent=h;
  $('hp').style.transform='scaleX('+R.hp/R.max+')';$('wr').style.transform='scaleX('+P.u/100+')';
- let a='<b>'+numerals[Z]+' · '+(S+1)+'　'+L(realms[Z])+'</b><br>'+(boss?L('守门者|KEEPER'):L(R.task===3?omens[Z]:tasks[R.task])+'　'+wave+' / '+R.waves);
+ let a='<b>'+numerals[Z]+' · '+(S+1)+'　'+L(realms[Z])+'</b><br>'+(boss?(trial?L(trial.desc):L('守门者|KEEPER')):objective());
  if(a!==prev){$('progress').innerHTML=a;prev=a}
- if(elapsed>6&&$('tutorial').textContent)$('tutorial').textContent='';
- for(let i=4;i<=7;i++){
-  let el=$('a'+i),n=i===5?P.dashCD:i===6?P.art:i===7&&P.u<100?Math.max(1,100-P.u):0;
+ const advice=R.depth===0&&elapsed<10?(mobile?L('金光按盾，再按攻击  ·  红区闪避|Gold → shield → strike  ·  Red → dash'):keyName(db.bindings[9])+L(' 弹反金光  ·  红区闪避| parries gold  ·  Dash through red')):
+  R.task===6?L('在金圈内停留 2.6 秒|Hold the marked circle for 2.6s'):R.task===7?L('赶走钟边的敌人，靠近金圈|Clear nearby enemies, approach the bell'):R.task===5?L('向灯台闪避，按顺序点亮|Dash through each lamp in order'):R.depth<3&&foes.some(e=>e.blocker)?L('蓝盾挡正面，绕后或弹反|Blue shield · flank or parry'):'';
+ const hint=P.reply>0?L('攻击  ·  回锋|Strike to riposte'):advice;
+ if($('tutorial').textContent!==hint)$('tutorial').textContent=hint;
+ for(let i of [4,5,6,7,9]){
+  let el=$('a'+i),n=i===9?P.parryCD:i===5?P.dashCD:i===6?P.art:i===7&&P.u<100?Math.max(1,100-P.u):0;
   let text=n>0?i===7?Math.floor(P.u)+'%':n.toFixed(1):'';
   if(el.children[1].textContent!==text)el.children[1].textContent=text;
-  el.classList.toggle('dim',n>0);el.classList.toggle('hot',i===7&&n<=0);el.classList.toggle('down',!!held[i])
+  el.classList.toggle('dim',n>0);el.classList.toggle('hot',i===7&&n<=0||i===9&&(P.guardTime>0||P.bank)||i===4&&P.reply>0);el.classList.toggle('down',!!held[i])
  }
 }
 function legacy(){
@@ -144,11 +153,11 @@ function recordEnd(end){
 }
 function journal(){
  page('journal',()=>head(L('行刑手记|Journal'),'GODSLAYER　 /　'+L('最远房间 |BEST ROOM ')+db.best+' / 48',home)+
- block(title(L('遗痕|Remains'))+para(L('守门者|Keepers')+' '+db.entries.length+'/13　 ·　'+L('相识|Met')+' '+db.rescued.length+'/12　 ·　'+L('结局|Endings')+' '+db.won.length+'/3')+para(db.won.map(i=>L(endings[i][0])).join('　'))+btn(L('神火图鉴与战绩|Codex & records')+icon('next'),archive))+
+ block(title(L('遗痕|Remains'))+para(L('守门者|Keepers')+' '+db.entries.length+'/13　 ·　'+L('相识|Met')+' '+db.rescued.length+'/12　 ·　'+L('结局|Endings')+' '+db.won.length+'/4')+para(db.won.map(i=>L(endings[i][0])).join('　'))+pair(btn(L('神火图鉴与战绩|Codex & records')+icon('next'),archive),btn(L('同行者与约定|Promises'),()=>logbook(journal,true))))+
  deck(realms.map((x,i)=>block(small(numerals[i]) +title(L(x))+para([i*2,i*2+1].map(j=>db.entries.includes(j)?'✦ '+L(bosses[j][0]):'— — —').join('<br>')))))+
  guide()+footer((saved()?btn(L('放弃征途|Abandon ascent'),()=>confirmQuit(journal)):btn(L('选择遗兵|Armory'),forge))+backBtn(home)))
 }
-const actionNames=['向上|Up','向下|Down','向左|Left','向右|Right','攻击|Strike','闪避|Dash','战技|Art','神怒|Wrath','暂停|Pause'];
+const actionNames=['向上|Up','向下|Down','向左|Left','向右|Right','攻击|Strike','闪避|Dash','战技|Art','神怒|Wrath','暂停|Pause','弹反|Parry'];
 function keyName(code){return code.replace('Key','').replace('Digit','').replace('Arrow','').replace('Escape','Esc')}
 let settingsBack;
 function settings(back=settingsBack){
@@ -170,22 +179,27 @@ function giftInfo(i){
  type:duo?L('双神|Duo')+' '+L(accords[k]):L('神赐|Blessing')+'  × '+rites[r][3].toFixed(2),
  when:L(duo?vows[k]:rites[r][1]),what:L(a[2])+(duo?' ＋ '+L(b[2]):'')}
 }
+function replacement(i){
+ if(!R.exclusive)return null;
+ return Object.keys(R.gifts).map(Number).find(j=>i!==j&&Math.floor(i/10)===Math.floor(j/10))
+}
 function roll(){
  let own=Object.keys(R.gifts).map(Number),seen=own.filter(i=>i<150).map(i=>i%10);
  let pool=range(150).filter(i=>(R.gifts[i]||0)<3&&(R.depth>=4||[0,1,2,3,4,5,10,13].includes(Math.floor(i/10))));
  let pairs=range(30).map(i=>i+150).filter(i=>!R.gifts[i]&&seen.includes(i%10)&&seen.includes((i%10+1+Math.floor((i-150)/10))%10));
  let pick1=choose(pool.filter(i=>i%10===R.god))??choose(pool);
  let pick2=pairs.length&&(R.bid>=0||Math.random()<.14)?choose(pairs):choose(pool.filter(i=>i!==pick1));
- let pick3=choose(pool.filter(i=>i!==pick1&&i!==pick2&&(!seen.length||seen.includes(i%10))))??choose(pool.filter(i=>i!==pick1&&i!==pick2));
+ const preferred=pool.filter(i=>i!==pick1&&i!==pick2&&(R.gifts[i]||replacement(i)==null));
+ let pick3=choose(preferred.filter(i=>R.gifts[i]))??choose(preferred)??choose(pool.filter(i=>i!==pick1&&i!==pick2&&(!seen.length||seen.includes(i%10))))??choose(pool.filter(i=>i!==pick1&&i!==pick2));
  R.offers=[pick1,pick2,pick3];commitRun()
 }
 function gifts(){
  page('gift',()=>center(L('窃取神火|Steal the flame'),numerals[Z]+' – '+(S+1)+'   /   '+L('肃清|CLEARED')+'   ·   '+cash(),hpText())+
- deck(R.offers.map(i=>{let a=giftInfo(i);return btn(icon(a.path)+small(a.type)+title(a.name)+'<span>'+a.when+'</span>'+para(a.what)+
- '<small class="stamp">'+(R.gifts[i]?L('强化 · 效力 +65%|Upgrade · +65% power'):i>=150?L('双重触发 · ×1.65|Both effects · ×1.65'):L('取得赐福|Claim blessing'))+'　→</small>',()=>{
-  R.gifts[i]=(R.gifts[i]||0)+1;unique(db.discover,i);afterGift()
+ (R.exclusive?'<div class="giftTip">'+L('同种触发只留一份，双神赐福独立计算。|One boon per trigger. Duo powers use their own slots.')+'</div>':'')+deck(R.offers.map(i=>{let a=giftInfo(i),old=replacement(i);return btn(icon(a.path)+small(a.type)+title(a.name)+'<span>'+a.when+'</span>'+para(a.what)+
+ '<small class="stamp">'+(old!=null?L('替换 |Replace ')+giftInfo(old).name:R.gifts[i]?L('强化 · 效力 +65%|Upgrade · +65% power'):i>=150?L('双重触发 · ×1.65|Both effects · ×1.65'):L('取得赐福|Claim blessing'))+'　→</small>',()=>{
+  if(old!=null)delete R.gifts[old];R.gifts[i]=(R.gifts[i]||0)+1;unique(db.discover,i);afterGift()
  },'card',false,'style="--c:'+a.color+'"')}))+
- footer(btn(L('重掷|Reroll')+' · '+R.rerolls,()=>{R.rerolls--;roll();gifts()},'alt',!R.rerolls)+btn(L('放弃赐福，回复 26|Skip to heal 26'),()=>{heal(26);afterGift()},'alt',R.hp>=R.max)),'',true)
+ footer(btn(L('重掷|Reroll')+' · '+R.rerolls,()=>{R.rerolls--;roll();gifts()},'alt',!R.rerolls)+btn(R.hp>=R.max?L('放弃赐福，金币 +18|Skip for 18 gold'):L('放弃赐福，回复 26|Skip to heal 26'),()=>{if(R.hp>=R.max)R.gold+=18;else heal(26);afterGift()})),'',true)
 }
 function unique(a,i){if(!a.includes(i))a.push(i)}
 function finishRoom(){
@@ -193,101 +207,68 @@ function finishRoom(){
  let ash=(R.bid>=0?7:R.risk?4:2)+Math.max(0,R.heat);
  db.best=Math.max(db.best,R.depth+1);db.ash+=ash;R.earned+=ash;
  R.shield=P.shield;R.u=P.u;R.peak=Math.max(R.peak,bestHit);
- heal((R.bid>=0?23:4)+rank(2));
+ heal((R.bid>=0?18:3)+rank(2)+(R.roots?4:0));
  if(R.risk){R.seals++;R.gold+=20}
  if(R.bid>=0){unique(db.entries,R.bid);R.rerolls++}
  if(R.bid===12){R.secret=true;R.lives++;R.critPower+=.45;R.bid=-1}
  if(R.reward===1)heal(16);
  if(R.reward===2)R.gold+=42;
  if(R.reward===3){R.max+=6;heal(6)}
+ if(R.depth===0&&R.style==null){R.stage='school';commitRun();school();return}
  R.stage=R.depth===47?'ending':'gift';if(R.stage==='ending'){commitRun();ending()}else{roll();gifts()}
 }
 function afterGift(){
- if(S===1||S===5){R.stage='person';commitRun();person()}
+ if(S===1||S===5){R.stage='person';commitRun();meeting()}
  else if(S===2||S===6){R.stage='shop';R.paid=[];commitRun();shop()}
  else makeGates()
-}
-const trades=[
- ['焚尽 · 神怒充满|Kindling · Fill wrath',()=>R.u=100],
- ['墓碑 · 获得 38 护盾|Stone · 38 ward',()=>R.shield=Math.min(60,R.shield+38)],
- ['船票 · 65 金币|Passage · 65 gold',()=>R.gold+=65],
- ['顺风 · 移速 +12%|Gale · +12% movement',()=>R.move+=.12],
- ['淬火 · 战技威力 +35%|Tempering · +35% art power',()=>R.skill+=.35],
- ['回铸 · 暴击伤害 +45%|Reforge · +45% crit damage',()=>R.critPower+=.45],
- ['扎根 · 生命上限 +21|Roots · +21 max life',()=>R.max+=21],
- ['藏身 · 受到伤害 −12%|Hide · −12% damage taken',()=>R.armor+=.12],
- ['改命 · 重掷 +4|Rewrite · 4 rerolls',()=>R.rerolls+=4],
- ['盐路 · 暴击率 +12%|Brine · +12% crit chance',()=>R.crit+=.12],
- ['焦灼 · 攻速 +17%|Scorch · +17% attack speed',()=>R.speed+=.17],
- ['同命 · 复活 +1|Shadow · +1 revive',()=>R.lives++]
-];
-function person(){
- let id=Z*2+(S===5?1:0),p=people[id];
- const act=f=>()=>{unique(db.rescued,id);unique(R.people,id);f();makeGates()};
- page('person',()=>center(L(p[0]),L('无名之人|THE NAMELESS')+'   /   '+(id+1)+' · 12',hpText())+'<div class="quote">“'+L(p[1])+'”</div>'+
- deck([btn(title(L('记下名字|Take a name'))+para(L('刻在剑上。直击与战技威力 +8%。|Engrave it. Weapon power +8%.')),act(()=>{R.str+=.08}),'card'),
- btn(title(L('分食圣餐|Break bread'))+para(L('提高生命上限 8，回复 30 点。|Gain 8 max life. Heal 30.')),act(()=>{R.max+=8;heal(30)}),'card'),
- btn(title(L('献金换誓|Make a vow'))+para(L('支付 40 金币。赐福威力 +20%，重掷 +1。|Pay 40 gold. Blessing power +20% and +1 reroll.')),act(()=>{R.gold-=40;R.faith+=.2;R.rerolls++}),'card',R.gold<40)])+footer(btn(L(trades[id][0]),act(trades[id][1]),'primary')))
 }
 const goods=[
  ['泉水|Spring water','恢复 48 生命|Heal 48',27,()=>heal(48)],
  ['狼牙|Fang','暴击率 +5%|Crit +5%',55,()=>R.crit+=.05],
  ['龙鳞|Scale','护盾 +36|Ward +36',48,()=>R.shield=Math.min(60,R.shield+36)],
- ['鹰羽|Plume','攻速 +8%，移速 +3%|Attack speed +8%, move +3%',68,()=>{R.speed+=.08;R.move+=.03}],
- ['残星|Stardust','战技冷却 −5%，威力 +12%|Art cooldown −5%, power +12%',65,()=>{R.haste+=.05;R.skill+=.12}],
+ ['鹰羽|Plume','攻速 +8%（上限 58%），移速 +3%|Attack speed +8% (cap 58%), move +3%',68,()=>{R.speed=Math.min(.58,R.speed+.08);R.move+=.03}],
+ ['残星|Stardust','战技冷却 −5%（上限 35%），威力 +9%|Art cooldown −5% (cap 35%), power +9%',65,()=>{R.haste=Math.min(.35,R.haste+.05);R.skill+=.09}],
  ['代死偶|Effigy','致死时复活一次|Revive once',145,()=>R.lives++]
 ];
 function shop(){
  page('shop',()=>center(L('烛下交易|Candle market'),L('守门者在前方|KEEPER AHEAD'),hpText()+'　 ·　'+L('复活 |Revives ')+R.lives)+
- deck(goods.map(([n,d,c,f],i)=>btn(title(L(n))+para(L(d))+small(R.paid.includes(i)?L('已购|Sold'):'◈ '+c),()=>{R.gold-=c;f();R.paid.push(i);commitRun();shop()},'card',R.gold<c||R.paid.includes(i)||i===0&&R.hp===R.max||i===2&&R.shield===60||i===4&&R.haste>=.45)))+
+ deck(goods.map(([n,d,c,f],i)=>btn(title(L(n))+para(L(d))+small(R.paid.includes(i)?L('已购|Sold'):'◈ '+c),()=>{R.gold-=c;f();R.paid.push(i);commitRun();shop()},'card',R.gold<c||R.paid.includes(i)||i===0&&R.hp===R.max||i===2&&R.shield===60||i===4&&R.haste>=.34||i===3&&R.speed>=.58)))+
  footer(goBtn(L('前往门前|Face the keeper'),()=>{R.stage='boss';commitRun();bossGate()})))
 }
 function bossGate(){
- let i=Z*2+(S===6?1:0),b=bosses[i];
+ if(!loaded){page('loading',()=>center(L('正在点燃烛火…|Lighting the candles…'),'GODSLAYER'));ready.then(()=>loaded?bossGate():page('error',()=>goBtn(L('重新加载|Reload'),()=>location.reload())));return}
+ let d=R.depth+1,o=stageRoutes(d)[0],i=o.bid,b=bosses[i];
  page('boss',()=>center(L(b[0]),L(realms[Z])+'   /   '+L('守门者|KEEPER'),hpText())+
- '<div class="banner" style="background-image:url(r'+Z+'.webp)"></div><div class="quote">'+L(b[4])+'</div>'+
- footer(goBtn(L('推开大门|Enter'),()=>startRoom({bid:i,plan:0,task:0,risk:false,waves:1}))))
-}
-const rewards=['神赐|Blessing','神赐 · 恢复 16|Blessing · Heal 16','神赐 · 金币 +42|Blessing · Gold +42','神赐 · 生命上限 +6|Blessing · Max life +6'];
-function makeGates(){
- let nz=Math.floor((R.depth+1)/8);
- if(nz!==Z)R.used=[];
- let a=pick(range(20).filter(i=>!R.used.includes(i)),2),gods=pick(range(10),2);
- R.routes=a.map((plan,i)=>({plan,task:(plan+2*nz)%5,bid:-1,risk:i===1,god:gods[i],reward:i===0?1+ri(3):2+ri(2),waves:2+(plan%2)+(nz>=2?1:0)}));
- if(Z===3&&S===4&&R.seals>=3&&!R.secret)R.routes.push({bid:12,plan:0,waves:1,risk:false,task:0});
- R.stage='gate';commitRun();gates()
-}
-function gates(){
- let nz=Math.floor((R.depth+1)/8);
- page('gate',()=>center(L(realms[nz]),numerals[nz]+' – '+((R.depth+1)%8+1)+'   /   '+L('岔路|FORK'),hpText()+'　 ·　'+L('印记 |Seals ')+R.seals)+
- deck(R.routes.map((o,i)=>btn('<div class="banner" style="background-image:linear-gradient(0deg,#0a090bd6,transparent),url(r'+nz+'.webp);background-position:'+i*68+'% '+i*87+'%"></div>'+
-  (i===2?small(L('暗门|HIDDEN'))+title(L(bosses[12][0]))+para(L('独战镜像，获得复活和隐藏结局线索。|Duel your reflection for a revive and a lost ending.')):
-  small((o.risk?L('精英 · 印记 +1|Elite · Seal +1'):L('常规|Normal'))+'　/　'+o.waves+L(' 波| waves'))+title(L(o.task===3?omens[nz]:tasks[o.task]))+para(L(schools[o.god][0])+' · '+L(rewards[o.reward]))),
-  ()=>startRoom(o),'card gate',false,'style="--c:'+(i===2?'#d9b0fe':i?'#ff9667':'#f7d598')+'"')),R.routes.length===2?'two':''),'narrow')
-}
-function startRoom(o){
- R.depth++;if(o.bid<0)R.used.push(o.plan);Object.assign(R,{god:-1,reward:0},o);R.stage='battle';commitRun();enter()
+ '<div class="bossArt"><div class="region z'+Z+'"></div><img alt="" src="'+sprites[b[1]].toDataURL()+'"></div>'+
+ '<div class="quote">'+L(gateLines[i])+'</div>'+para(L(b[4]))+para(L('二阶段 · |Phase II · ')+L(wardBook[i][1]))+
+ footer(btn(icon(mapIcon)+L('地图|Atlas'),()=>drawChart(Z,d,null,bossGate))+goBtn(L('推开大门|Enter'),()=>followRoad(o,d))),'narrow')
 }
 function stats(){
- return block(title(L(hero[11+R.f])+'　 ·　'+L('第 |Room ')+(R.depth+1)+' / 48')+para(L('击杀 |Kills ')+R.kills+'　 ·　'+L('最高连击 |Best chain ')+R.record+'　 ·　'+L('战斗时间 |Combat ')+scoreTime(R.seconds)+'　 ·　'+L('本轮余烬 |Ash earned ')+R.earned))
+ return block(title(L(hero[11+R.f])+'　 ·　'+L('第 |Room ')+(R.depth+1)+' / 48')+para(L('击杀 |Kills ')+R.kills+'　 ·　'+L('最高连击 |Best chain ')+R.record+'　 ·　'+L('战斗时间 |Combat ')+scoreTime(R.seconds)+'　 ·　'+L('本轮余烬 |Ash earned ')+R.earned+'　 ·　'+L('弹反 |Parries ')+R.parries+'　 ·　'+L('破架 |Breaks ')+R.breaks))
 }
 function defeat(){
  R.peak=Math.max(R.peak,bestHit);recordEnd(-1);db.deaths++;db.ash+=2;R.earned+=2;db.run=null;save();
  page('dead',()=>center(L('此身成烬|Reduced to ash'),L(realms[Z])+'   /   '+L('轮回 |FALL ')+db.deaths)+
- '<div class="quote">'+L(['钟声又响了。这次，它在为谁送行？|The bell sounds again. Whom does it mourn?','头盔内侧多了一道刻痕，是你自己的笔迹。|A new mark inside the helm. Your handwriting.','再睁开眼时，灰里躺着一颗还在跳动的心。|When you wake, a heart beats among the ashes.'][(db.deaths-1)%3])+'</div>'+stats()+
+ scene(1,L('守墓童|Grave child'),prologue(true),L('最后一击  ·  |Last blow · ')+(R.fallenTo?L(R.fallenTo):L(omens[Z])))+stats()+
  footer(backBtn(home)+btn(L('烬火祭坛|Altar'),legacy)+goBtn(L('再战|Retry'),newRun)),'narrow',true)
 }
 function ending(){
- page('ending',()=>center(L('王座空悬|An empty throne'),'VI   /   EPILOGUE')+stats()+deck(['戴上日冕|Wear the crown','斩断日轮|Break the sun','摘下头盔|Lift the helm'].map((s,i)=>btn(small(numerals[i])+title(L(s))+para(i===2&&!R.secret?L('在第四境击败镜像|Defeat the reflection in IV'):L(endings[i][0])),()=>{
-  recordEnd(i);unique(db.won,i);unique(db.medals,R.w+'-'+R.f);db.run=null;save();tone('win');
-  page('won',()=>center(L(endings[i][0]),'FIN   /   '+numerals[i])+'<div class="quote">'+L(endings[i][1])+'</div>'+stats()+footer(goBtn(L('返回祭坛|Return'),home)),'narrow')
- },'card',i===2&&!R.secret))))
+ page('ending',()=>center(L('王座空悬|An empty throne'),'VI   /   EPILOGUE')+
+  scene(1,L('守墓童|Grave child'),L(remember()?'你叫了那么多人来。那我数到三，咱们一起念。|You brought so many people. On three, let us read together.':'我等了你好久。这回，你还要我替你记住什么？|I waited so long. What must I remember for you this time?'))+
+  deck(['戴上日冕|Wear the crown','斩断日轮|Break the sun','摘下头盔|Lift the helm','让众人接唱|Let them answer'].map((s,i)=>{
+   const off=i===2&&!R.secret||i===3&&!remember();
+   return btn(small(numerals[i])+title(L(s))+para(off?L(i===2?'在第四境击败镜像|Defeat the reflection in IV':demand):L(endings[i][0])),()=>{
+    recordEnd(i);unique(db.won,i);unique(db.medals,R.w+'-'+R.f);db.run=null;save();tone('win');
+    page('won',()=>center(L(endings[i][0]),'FIN   /   '+numerals[i])+epilogue(i)+stats()+
+     footer(btn(icon('book')+L('本轮行记|Your trail'),()=>logbook(home))+goBtn(L('返回祭坛|Return'),home)),'narrow')
+   },'card',off)
+  }),'two')+stats(),'narrow')
 }
 function pause(){
- if(mode!=='battle'&&mode!=='settings'&&mode!=='confirm'&&mode!=='guide')return;
+ if(mode!=='battle'&&mode!=='settings'&&mode!=='confirm'&&mode!=='guide'&&mode!=='chartView'&&mode!=='storyLog')return;
  page('pause',()=>head(L('暂歇|Paused'),L(realms[Z])+'　/　'+hpText())+
- pair(goBtn(L('继续|Resume'),battle),btn(icon('gear')+L('设置|Settings'),()=>settings(pause)))+
- '<div class="help">'+title(L(hero[11+R.f])+'　·　'+L(hero[8]))+para(L(hero[2]))+
+ pair(goBtn(L('继续|Resume'),battle),btn(icon(mapIcon)+L('六境舆图|Atlas'),()=>drawChart(Z,R.depth,null,pause))+btn(icon('book')+L('行记|Log'),()=>logbook(pause))+btn(icon('gear')+L('设置|Settings'),()=>settings(pause)))+
+ '<div class="help">'+title(L(hero[11+R.f])+'　·　'+L(hero[8]))+para(L(hero[2]))+(R.style==null?'':para(L(styles[R.w][R.style][0])+'　·　'+L(styles[R.w][R.style][1])))+
  para(L('暴击 |Crit ')+Math.round((R.crit+.02*rank(3))*100)+'%　 ·　'+L('复活 |Revives ')+R.lives+'　 ·　'+L('印记 |Seals ')+R.seals+'　 ·　'+scoreTime(R.seconds))+'</div>'+
  '<div class="inv">'+Object.entries(R.gifts).map(([k,v])=>{let info=giftInfo(+k);return '<span style="color:'+info.color+'">'+icon(info.path)+info.name+' ×'+v+' · '+info.when+'</span>'}).join('')+'</div>'+
  para(L('离开后从本房间起点继续。|Leaving resumes at room entry.'))+
@@ -302,9 +283,10 @@ function keydown(e){
   let before=db.bindings.indexOf(e.code);if(before>=0)db.bindings[before]=db.bindings[binding];
   db.bindings[binding]=e.code;binding=-1;save();settings();return
  }
+ if(mode==='chartView'&&panel.querySelector('.mapTitle .alt')&&(e.code==='Escape'||(e.code==='KeyM'&&!db.bindings.includes('KeyM')))&&!e.repeat){e.preventDefault();panel.querySelector('.mapTitle .alt').click();return}
  if(mode==='pause'&&e.code===db.bindings[8]&&!e.repeat){battle();return}
  if(mode!=='battle')return;
- let i=db.bindings.indexOf(e.code);if(i<0)return;e.preventDefault();if(e.repeat)return;
+ let i=db.bindings.indexOf(e.code);if(i<0&&e.code==='KeyM'&&!e.repeat){atlasPause();return}if(i<0)return;e.preventDefault();if(e.repeat)return;
  if(i===8){pause();return}held[i]=true;press[i]=.18
 }
 addEventListener('keydown',keydown);
@@ -313,7 +295,7 @@ function updatePad(e){
  let box=$('pad').getBoundingClientRect(),x=e.clientX-box.x-box.width/2,y=e.clientY-box.y-box.height/2,r=box.width*.38,d=Math.max(Math.hypot(x,y),r);
  stick={x:x/d,y:y/d};$('nub').style.transform='translate('+stick.x*r+'px,'+stick.y*r+'px)'
 }
-$('pause').onclick=pause;
+$('pause').onclick=pause;$('chart').onclick=atlasPause;
 $('touch').onpointerdown=e=>{padID=e.pointerId;e.currentTarget.setPointerCapture(padID);updatePad(e)};
 $('actions').onpointerdown=e=>{
  let b=e.target.closest('button');if(!b)return;e.preventDefault();let k=+b.dataset.key;
