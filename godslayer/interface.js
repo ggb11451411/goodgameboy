@@ -63,7 +63,7 @@ function home(){
   '<div class="title"><div class="sunmark">'+seal+'</div><h1>'+L('弑神录|GODSLAYER')+'</h1><div class="sub">'+L('第十三行  ·  还铃|THE THIRTEENTH LINE')+'</div><div class="menu">'+
   btn(icon(0)+(saved()?L('继续征途|Continue')+'  ·  '+numerals[Math.floor(checkpoint/8)]+' – '+(checkpoint%8+1):(db.won.includes(2)?L('归名之后|After the Roll'):L('踏上征途|Begin ascent'))),saved()?resume:forge,'primary')+
   btn(icon('soul')+L('烬火祭坛|Altar'),legacy)+btn(icon('book')+L('行刑手记|Journal'),journal)+
-  '</div></div><div class="foot"><span class="crest">'+icon('fire')+'GOOD GAME BOY</span><span>'+L('轮回 |FALLS ')+String(db.deaths).padStart(2,'0')+'　·　'+cash()+'</span></div>')
+  '</div></div><div class="foot"><span class="crest">'+icon('fire')+'GOOD GAME BOY</span><a href="https://indieradar.games/games/godslayer" target="_blank" rel="noopener" style="display:flex;min-width:0;pointer-events:auto"><img src="https://indieradar.games/badges/spotted.svg" alt="Spotted on IndieRadar" width="320" height="86" style="width:min(132px,24vw,26vh);max-width:100%;height:auto"></a><span>'+L('轮回 |FALLS ')+String(db.deaths).padStart(2,'0')+'　·　'+cash()+'</span></div>')
 }
 function forge(){
  let w=db.weapon,f=db.form,a=arms[w];
