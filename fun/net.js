@@ -111,15 +111,38 @@ function pairedRoom(r,msg){
  if(r.modern&&r.direct&&!msg.relay)connectPeer(r).catch(()=>fallback(r))
  else r.fallback=true
 }
+// Stagger requests when the relay RTT exceeds a frame interval. Queue
+// only the newest snapshot and reserve a slot for the guest's next input.
+function paced(r){
+ return r.modern&&r.streaming&&r.active&&!r.live&&!r.fail&&!document.hidden&&
+  !paused&&!S?.end&&!(id==='pool'&&!S.rolling&&!S.pull)
+}
+function cadence(r){
+ const dt=r.http||100
+ if(dt<=115)return r.dirty?76:95
+ return clamp(Math.round(dt/(dt>212?2.85:1.92)),78,240)
+}
+function scheduleSync(r){
+ if(room!==r||r.live)return
+ const fast=paced(r)
+ const gap=r.fail?Math.min(2300,180*r.fail):document.hidden?1000:!r.paired?380:
+    fast?cadence(r):!r.active?115:paused||S?.end?460:r.pending||r.streaming?135:245
+ let at=r.asked+gap
+ if(r.dirty&&!r.fail&&!r.dirty.frame)at=Math.min(at,(r.wrote||0)+(fast?55:0))
+ wake(r,Math.max(0,at-Date.now()))
+}
 async function poll(r){
- if(room!==r||r.live||r.inFlight>=2)return
- const out=r.dirty
- if(r.inFlight&&(!out||out.id<=r.sentID))return
+ if(room!==r||r.live)return
+ const fast=paced(r),out=r.dirty,urgent=out&&!out.frame&&!r.fail
+ const depth=fast&&r.http>115?(r.http>212?3:2):1
+ if(r.inFlight>=Math.min(3,depth+(urgent?1:0)))return
  const start=Date.now()
+ if(!urgent&&r.inFlight&&(!fast||start-r.asked<cadence(r)-1)){scheduleSync(r);return}
  if(out){r.dirty=null;r.sentID=out.id;r.wrote=start}
  r.asked=start;r.inFlight++
+ if(fast&&r.inFlight<depth)scheduleSync(r)
  try{
-  const msg=await requestTable(r,'sync',{seq:r.seq,hasRtc:!!r.gotRtc,...out})
+  const msg=await requestTable(r,'sync',{seq:r.seq,hasRtc:!!r.gotRtc,data:out?.data,id:out?.id})
   if(room!==r||r.live)return
   r.http=smooth(r.http,Date.now()-start);r.fail=0
   if(msg.paired&&!r.paired)pairedRoom(r,msg)
@@ -138,14 +161,7 @@ async function poll(r){
   if(e.message==='HTTP404'||++r.fail>12)return roomError(t('房间已关闭，或网络连接断开。','The room closed or disconnected.'))
  }finally{
   r.inFlight--
-  if(room===r&&!r.live){
-   const busy=r.streaming&&r.active&&!paused&&!S?.end
-   const gap=r.fail?Math.min(2300,180*r.fail):document.hidden?1000:!r.paired?380:busy?95:!r.active?115:paused||S?.end?430:r.pending?105:245
-   if(!r.inFlight||r.dirty){
-    const at=r.dirty&&!r.fail?(r.wrote||0)+(busy?76:0):r.asked+gap
-    wake(r,Math.max(0,at-Date.now()))
-   }
-  }
+  if(!r.inFlight||paced(r)||r.dirty)scheduleSync(r)
  }
 }
 function fallback(r,notify=true){
@@ -214,7 +230,10 @@ function transmit(obj,frame=false){
   obj.back=r.reply
   if(r.replyAt)obj.held=Math.max(0,now-r.replyAt)
  }
- const data=JSON.stringify({...obj,n})
+ // A fraction of a logical pixel is sufficient for visual snapshots.
+ // Keep host physics at full precision.
+ const data=JSON.stringify({...obj,n},r.streaming&&r.host?(_,v)=>
+  typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1000)/1000:v:undefined)
  r.lastSend=now
  if(r.live){
   const dc=frame&&r.frames?.readyState==='open'?r.frames:r.dc
@@ -225,9 +244,9 @@ function transmit(obj,frame=false){
   }catch{fallback(r)}
   return
  }
- r.dirty={data,id:n}
+ r.dirty={data,id:n,frame:frame&&r.dirty?.frame!==false}
  if(!frame){
-  const wait=r.streaming&&!paused?Math.max(0,(r.wrote||0)+68-Date.now()):0
+  const wait=r.streaming&&!paused?Math.max(0,(r.wrote||0)+55-Date.now()):0
   if(!wait&&!r.fail)poll(r)
   else wake(r,r.fail?Math.min(1800,r.fail*200):wait)
  }
@@ -252,7 +271,6 @@ function netFrame(now){
   const keyframe=room.live&&now-(room.fullAt||0)>520
   if(keyframe)room.fullAt=now
   room.sent=now;syncNow(!keyframe)
-
  }
 }
 // An edge (press/release) survives relay overwrites until acknowledged.
@@ -276,7 +294,7 @@ function sendMove(obj){
   if(a.length>limit)a.shift()
   if(!r.modern)r.lastInput={...v,at:performance.now()}
   previewInput(r,v)
-  if(moving&&r.live){
+  if(moving&&(r.live||id==='drift')){
    if(!r.flush)r.flush=setTimeout(()=>{r.flush=0;if(room===r)sendMove({})},9)
    return
   }
@@ -464,7 +482,7 @@ function updateView(r){
  if(!r.modern&&r.lastInput&&now-r.lastInput.at<300)replayControl(r,r.lastInput)
  for(const event of r.queue)replayControl(r,event)
  // Estimate one-way age. Restrict speculative movement on a congested relay.
- const lead=r.live?Math.min(65,(r.rtt||16)*.5):Math.min(130,r.peerRTT?r.peerRTT*.5:(r.http||50)+36)
+ const lead=r.live?Math.min(65,(r.rtt||16)*.5):Math.min(165,r.peerRTT?r.peerRTT*.5:(r.http||50)+36)
  if(!paused&&!S.end)advanceVisual(r,lead/1000)
  if(S.pads&&!reset){
   // Correction of the remote ball must not accelerate the local paddle.
@@ -493,7 +511,7 @@ function guestDraw(now){
   for(const [,dx,dy] of Object.values(keys)){x+=dx;y+=dy}
   if(x||y)control(1,'move',V.pads[1].x+x*350*dt,V.pads[1].y+y*350*dt)
  }
- if(now-r.arrived<215)advanceVisual(r,dt)
+ if(now-r.arrived<(r.live?190:clamp((r.http||100)*1.45,215,310)))advanceVisual(r,dt)
  else if(V.pads&&dt)movePad(V.pads[1],1,dt)
  const parts=movingParts(V),decay=Math.exp(-dt/(r.live ? .032 : .052))
  const presentation={...V}
