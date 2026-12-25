@@ -87,7 +87,18 @@ game('panic-flush','plumb',1,'憋不住了！','Panic Flush','物理抛射','Phy
 game('gas-blast','gas',1,'屁力升空','Gas Blast','单指飞行','One-touch flight',
  '别笑，松口气就掉下去了。','按住放屁升空，松手俯冲。在橡皮鸭、皮搋子和风扇之间反复横跳。飞过 50 关不算完，空中还有 150 卷厕纸等你捡。',
  'One little toot. A whole lot of altitude.','Hold to fart your way skyward and release to dive. Weave between ducks, plungers and fans in 50 levels and try to grab all 150 rolls of toilet paper.')
+// Pocket table entries use the same IDs for favourites, recent games and stats.
+if (typeof lineup!=='undefined') {
+ rooms.fun={name:['趣味小游戏','Playroom'],sub:'PLAYROOM',groups:categories.map(([zh,en],i)=>[zh,en,lineup.filter(row=>row[1]===i).map(row=>'fun-'+row[0]).join(' ')])}
+ for (const [slug,cat,zh,en,cn,us] of lineup) {
+  const key='fun-'+slug
+  const mode=cat===1?4:slug==='pin'?1:3
+  game(key,slug,mode,zh,en,...categories[cat],zh,cn,en,us)
+  games[key].mini=true
+ }
+}
 const onlineOnly=id=>games[id].mode===2
-const modesFor=id=>id==='volt24'?['单机 / 2–6 人联机','Solo / 2–6 online']:({
+const modesFor=id=>games[id].mini?(games[id].mode===4?['同屏聚会','Pass & play']:games[id].mode===1?['单人','Solo']:['同屏 / 单人 / 好友房','Couch / solo / room']):id==='volt24'?['单机 / 2–6 人联机','Solo / 2–6 online']:({
   1:['单机','Solo'],2:['双人联机','Online duo'],3:['单机 / 联机','Solo / Online']
 })[games[id].mode]
+

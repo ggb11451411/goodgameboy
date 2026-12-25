@@ -48,7 +48,7 @@ function controls(){return '<div class="controls"><button data-act="lang" class=
 function home(){
  return '<section class="choose"><header><img class="logo" src="ggb.svg" alt="Good Game Boy">'+controls()+'</header>'+
  '<h1>'+tr('你是哪种玩家','What’s your play style')+'<em>?</em></h1>'+
- '<section class="doors">'+Object.entries(rooms).map(([key,r])=>'<button data-go="'+key+'" class="door '+key+'"><img src="ui/'+key+'.webp" alt="" draggable="false"><div class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></div><i>'+icon("next",20)+'</i></button>').join('')+'</section></section>'+nav("home")
+ '<section class="doors">'+Object.entries(rooms).map(([key,r])=>'<button data-go="'+key+'" class="door '+key+'"><img src="'+(key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="" draggable="false"><div class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></div><i>'+icon("next",20)+'</i></button>').join('')+'</section></section>'+nav("home")
 }
 const routeKey='ggb.app.back.v1', savedKey='ggb.bookmarks.v1', recentKey='ggb.app.recent.v1'
 const valid = id=>Object.hasOwnProperty.call(games,id)
@@ -68,7 +68,7 @@ addEventListener('storage',event=>{
 })
 let recent=entries(recentKey),calm=read('ggb.app.calm',false),fx=read('ggb.app.sound',false)
 let page='home',query='',filter=0,dialog='',selected='',origin=null,animating=false,timer=0
-const imgURL=id=>'covers/'+tr('zh','en')+'/'+id+'.webp'
+const imgURL=id=>games[id]?.mini?funArt(games[id].art):'covers/'+tr('zh','en')+'/'+id+'.webp'
 const fullName=g=>loc(g.name)+(loc(g.sub)?' · '+loc(g.sub):'')
 const listOf=r=>rooms[r].groups.flatMap(group=>group[2].split(' '))
 const header=label=>'<header>'+round('back','back',tr('返回','Back'))+'<h1>'+label+'</h1>'+controls()+'</header>'
@@ -81,7 +81,7 @@ const grid=ids=>'<div class="grid">'+ids.map(tile).join('')+'</div>'
 const section=(title,ids)=>'<section class="row"><h2>'+title+'</h2>'+grid(ids)+'</section>'
 function shelf(key){
  const r=rooms[key]
- return '<section class="shelf"><div class="banner '+key+'"><img src="ui/'+key+'.webp" alt="">'+
+ return '<section class="shelf"><div class="banner '+key+'"><img src="'+(key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="">'+
  round('back','back',tr('返回','Back'))+'<h1 class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></h1></div>'+
  r.groups.map(([cn,us,ids])=>section(tr(cn,us),ids.split(' '))).join('')+
  '<button class="other" data-go="home">'+icon('library',19)+tr('切换玩家类型','Choose another style')+'</button></section>'+nav('home')
@@ -182,7 +182,7 @@ function dismiss(instant=false){
 function detail(id){
  const g=games[id];if(!g)return
  const info=loc(g.genre)+'　·　'+(id==='canal-guilds'?tr('单机 / 2–3 人联机','Solo / 2–3 online'):loc(modesFor(id)))
- const url='./'+id+'/?ggbLang='+tr('zh','en')
+ const url=(g.mini?'./fun/?game='+g.art+'&':'./'+id+'/?')+'ggbLang='+tr('zh','en')
  const offline=onlineOnly(id)&&!navigator.onLine
  modal('<section tabindex="-1" role="dialog" aria-modal="true" aria-label="'+fullName(g)+'" class="panel details"><div class="scroll"><div class="keyart">'+
   '<img class="big" alt="'+fullName(g)+'" width="480" height="600" src="'+imgURL(id)+'">'+round('dismiss','back',tr('关闭详情','Close details'))+star(g)+'</div>'+
@@ -242,6 +242,7 @@ document.addEventListener('click',e=>{
  }
  if(d.act!=='fx')tap()
  if(d.game){detail(d.game);return}
+ if(d.go==='fun'){location.assign('./fun/?ggbLang='+tr('zh','en'));return}
  if(d.go){go(d.go);return}
  if(d.star){setStar(d.star);return}
  if(d.filter!==undefined){
@@ -298,3 +299,4 @@ try{sessionStorage.removeItem(routeKey)}catch{}
 rememberLanguage()
 render()
 if(page!=='home'&&resume){const y=+resume.scroll||0;window.scrollTo(0,y);if(window.scrollY<y)requestAnimationFrame(()=>window.scrollTo(0,y))}
+

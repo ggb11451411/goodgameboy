@@ -51,6 +51,13 @@
     }
     if (active) lastActive = now;
   }
+  if (page === 'fun') window.ggbFunStats = (slug, name) => {
+    if (!/^fun-[a-z]{2,10}$/.test(slug) || params.game_id === slug) return;
+    sample(true);
+    params.game_id = slug;
+    params.game_name = name;
+    started = false;
+  };
   function enable() {
     if (enabled || gpc) return;
     enabled = true;
@@ -166,3 +173,4 @@
     watch.observe(document.documentElement,{attributes:true,attributeFilter:['data-lang-pending']});
   } else mount();
 })();
+

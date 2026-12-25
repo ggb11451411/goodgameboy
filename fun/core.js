@@ -1,0 +1,244 @@
+'use strict'
+const $=id=>document.getElementById(id),root=$('root'),sheet=$('sheet'),url=new URL(location.href)
+const read=(key,alt)=>{try{return JSON.parse(localStorage.getItem('ggb.fun.'+key))??alt}catch{return alt}}
+const save=(key,value)=>{try{localStorage.setItem('ggb.fun.'+key,JSON.stringify(value))}catch{}}
+const seq=(n,fn=i=>i)=>Array.from({length:n},(_,i)=>fn(i)),fill=(n,v=0)=>seq(n,()=>v)
+const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const choose=(a,score)=>a.map(x=>[x,score(x)+Math.random()*.001]).sort((u,v)=>v[1]-u[1])[0]?.[0]
+const catalog=Object.fromEntries(lineup.map(e=>[e[0],e])),games={},colors=['#69f5cf','#ff9269'],tint=i=>i?'coral':'mint'
+function initialLanguage(){
+ const override=url.searchParams.get('ggbLang')
+ if(override==='zh'||override==='en')return override
+ try{const pref=localStorage.getItem('ggb.language.v1');if(pref==='zh'||pref==='en')return pref}catch{}
+ return read('lang',navigator.language.slice(0,2))
+}
+let en=initialLanguage()!=='zh'
+const t=(zh,us)=>en?us:zh,title=id=>catalog[id][en?3:2],rules=id=>catalog[id][en?5:4]
+let id='',G,S=null,mode='local',paused=false,silent=read('mute',false),sound,filter=-1,waitAI=0,raf=0,prev=0,rev=0,privateSeat=-1,variant=0,room=null
+const bot=()=>mode==='bot',guest=()=>!!room&&!room.host,online=()=>!!room,me=()=>guest()?1:0
+const side=i=>cup?'P'+cup.queue[i]:i===1&&bot()?t('电脑','CPU'):['P1','P2','P3','P4'][i]||'P'+(i+1)
+const player=i=>'<b class="c'+i+'">'+side(i)+'</b>'
+const action=(label,k,v='',cls='')=>'<button type="button" data-do="'+k+'" data-val="'+v+'" class="'+cls+'">'+label+'</button>'
+const btn=(label,v='',cls='')=>action(label,'act',v,cls)
+const stack=body=>'<div class="stack">'+body+'</div>',group=body=>'<div class="group">'+body+'</div>',p=body=>'<p>'+body+'</p>'
+const muted=()=>silent?t('静音','Muted'):t('音效','Sound')
+function ping(f=520,d=.052,vol=.035){
+ if(silent||!sound||sound.state!=='running')return
+ const o=sound.createOscillator(),g=sound.createGain(),a=sound.currentTime
+ o.type='sine';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.68,a+d)
+ g.gain.setValueAtTime(vol,a);g.gain.exponentialRampToValueAtTime(.0001,a+d)
+ o.connect(g);g.connect(sound.destination);o.start();o.stop(a+d+.01)
+}
+function unlock(){if(silent)return;try{sound??=new (window.AudioContext||window.webkitAudioContext)();if(sound.state==='suspended')sound.resume().catch(()=>{})}catch{}}
+let notice
+function toast(msg){$('note').textContent=msg;clearTimeout(notice);notice=setTimeout(()=>$('note').textContent='',2300)}
+function modal(html){sheet.innerHTML=stack(html);if(!sheet.open)sheet.showModal()}
+function closeSheet(){if(sheet.open)sheet.close();sheet.innerHTML=''}
+const guide=()=>cup&&['ice','pong'].includes(id)?t('拖动球拍，先得 3 分。','Drag to play. Three points to win.'):(G.rules?.()||rules(id))
+function pageLang(){document.documentElement.lang=t('zh-Hans','en');document.title=(id?title(id):t('趣味小游戏','Playroom'))+' · GGB'}
+function route(key){
+ if(location.protocol==='file:')return
+ const u=new URL(location.href);u.search='';u.hash='';if(key)u.searchParams.set('game',key)
+ u.searchParams.set('ggbLang',t('zh','en'));history.replaceState(null,'',u)
+}
+const header=()=>'<header><a class="logo" href="https://goodgameboy.com/"><i>GGB</i> '+t('游戏大厅','Arcade')+'</a><div class="row">'+action(t('加入房间','Join room'),'join')+action(t('EN','中文'),'lang')+'</div></header>'
+const seats=k=>k==='hint'?'4+':k==='spy'?'3–12':k==='draw'?'2+':k==='pin'?'1':games[k]?.bot||games[k]?.cpu||games[k]?.solo?'1–2':'2'
+function stop(){if(S&&!S.end)checkpoint();cancelAnimationFrame(raf);clearTimeout(waitAI);paused=false;S=null;privateSeat=-1;closeSheet();if(room)disconnect();root.className='';window.scrollTo(0,0)}
+function lobby(n=filter){
+ stop();cup=null;id='';pageLang();route('');filter=n
+ const last=read('recent',[])
+ const ls=lineup.filter(([key,cat])=>n<0||cat===n||n===4&&last.includes(key))
+ if(n===4)ls.sort((a,b)=>last.indexOf(a[0])-last.indexOf(b[0]))
+ root.innerHTML=header()+'<section class="hero" style="background-image:linear-gradient(90deg,#100f29af,transparent 73%),url('+funArt('banner')+')"><div class="eyebrow">GGB PLAYROOM</div><h1>'+t('趣味小游戏','Pocket Arcade')+'</h1>'+p(t('同屏玩，或开个房间邀朋友一起。','Share one screen or invite a friend.'))+'<div class="row">'+action(t('好友淘汰赛','Knockout cup'),'cup','','prime')+action(t('随机一局','Surprise me'),'random','','compact')+'</div>'+'</section><div class="tabs">'+[[t('全部','All'),-1],...categories.map((a,i)=>[a[+en],i]),[t('最近','Recent'),4]].map(([l,k])=>action(l,'filter',k,k===n?'active':'')).join('')+'</div><section class="cards">'+ls.map(([key,cat])=>'<button class="game" data-do="open" data-val="'+key+'"><img alt="" loading="lazy" src="'+funArt(key)+'"><span class="tag">'+seats(key)+t(' 人','P')+'</span><strong>'+title(key)+'</strong><small>'+rules(key).split(/[。.]/)[0]+'</small></button>').join('')+'</section>'+(ls.length?'':p(t('玩过的游戏会出现在这里。','Games you play will appear here.')))
+}
+function setup(key,reset=true){
+ stop();cup=null;id=key;G=games[id];if(reset)variant=0;pageLang();route(id)
+ const solo=G.solo||G.bot||G.cpu,party=catalog[id][1]===1
+ const local=party?t('传手机开始','Pass & play'):t('双人同屏','Two on one screen')
+ const opt=G.options?.map((names,i)=>action(t(...names),'variant',i,variant===i?'active':'')).join('')
+ root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
+ (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
+ stack((!G.onlySolo?action(local,'local','','prime'):'')+(solo?action(G.bot||G.cpu?t('挑战电脑','Play CPU'):t('单人挑战','Solo'),'bot','',G.onlySolo?'prime':''):'')+
+ (G.net?'<div class="duo">'+action(t('创建房间','Host room'),'host')+action(t('输入房号','Join room'),'join')+'</div>':'')+action(t('分享这款游戏','Share game'),'share','','subtle'))+'</section>'
+}
+function match(m){
+ mode=m;privateSeat=-1;closeSheet();paused=false;window.scrollTo(0,0);rev++;cancelAnimationFrame(raf);clearTimeout(waitAI)
+ S={turn:0,score:[0,0],end:null,tick:0,round:1}
+ G.init?.();dropSave();mount();refresh();prev=performance.now();raf=requestAnimationFrame(loop)
+}
+function mount(){
+ if(location.hostname==='goodgameboy.com'){
+  try{
+   const recent=JSON.parse(localStorage.getItem('ggb.app.recent.v1')||'[]'),code='fun-'+id
+   localStorage.setItem('ggb.app.recent.v1',JSON.stringify([code,...recent.filter(k=>k!==code)].slice(0,22)))
+   window.ggbFunStats?.(code,catalog[id][2])
+  }catch{}
+ }
+ save('recent',[id,...read('recent',[]).filter(k=>k!==id)].slice(0,12))
+ root.className='play'
+ root.innerHTML='<header>'+action(t('退出','Exit'),'exit')+'<strong>'+title(id)+'</strong>'+action(t('暂停','Pause'),'pause')+'</header><div id="score"></div><section id="stage"></section><p id="tips"></p>'
+ if(G.draw)initCanvas()
+ $('tips').textContent=(online()?t('你是 ','You are ')+side(me())+' · ':'')+guide()
+}
+function hud(mid='',sc=S.score){
+ const html='<div class="bar"><span class="c0">'+side(0)+'　<b>'+sc[0]+'</b></span><em>'+mid+'</em><span class="c1"><b>'+sc[1]+'</b>　'+side(1)+'</span></div>'
+ if($('score').innerHTML!==html)$('score').innerHTML=html
+}
+function turnHud(sub=''){hud((sub?sub+' · ':'')+t('轮到 ','Turn ')+player(S.turn))}
+function finish(w,msg=''){if(S.end)return;S.end={w,msg};ping(w<0?200:890,.25)}
+function compare(extra=''){finish(Math.sign(S.score[1]-S.score[0])===0?-1:+(S.score[1]>S.score[0]),extra)}
+function result(){
+ const {w,msg}=S.end;if(cup)return cupResult(w)
+ const heading=w===2?t('合作成功','Team win'):w===3?t('本局结束','Game over'):w<0?t('平局','Draw'):side(w)+t(' 获胜',' wins')
+ const best=id==='pin'||(mode==='bot'&&id==='mole')
+ if(best)save('best.'+id,Math.max(read('best.'+id,0),S.score[0]))
+ modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2>'+(!['guard','pin','drift'].includes(id)&&S.score.every(Number.isFinite)&&S.score.some(Boolean)?'<div class="big">'+S.score.join(' : ')+'</div>':'')+p(msg)+(best?p(t('个人最高 ','Best ')+read('best.'+id,0)):'')+
+ (guest()?p(t('等待房主再来一局','Waiting for the host')):action(t('再来一局','Rematch'),'again','','prime'))+action(t('换个游戏','Change game'),'home'))
+}
+function pass(label,next){
+ $('stage').innerHTML='<div class="private"><div class="eyebrow">'+t('请传递设备','Pass the device')+'</div><h2>'+label+'</h2>'+next+'</div>'
+}
+function refresh(){
+ if(!S)return
+ if(!G.draw){
+  turnHud()
+  if(G.hidden&&mode==='local'&&privateSeat!==S.turn&&!S.end)pass(player(S.turn),action(t('只有我在看','Ready to reveal'),'reveal','','prime'))
+  else G.view()
+ }else G.draw()
+ if(S.end){dropSave();result();return}
+ clearTimeout(waitAI)
+ if(bot()&&S.turn===1&&G.bot&&!paused)waitAI=setTimeout(()=>{if(!S||S.end||paused||S.turn!==1)return;const x=G.bot();if(x!=null)dispatch(x,1)},460)
+}
+function dispatch(x,from=mode==='local'?S?.turn:me()){
+ if(!S||S.end||paused)return
+ if(guest()){
+  if(S.turn===1&&!room.pending){
+   room.pending=true;sendMove({x,rev})
+   $('score').innerHTML='<div class="bar">'+t('正在同步…','Syncing…')+'</div>'
+   const pending=room;clearTimeout(room.retry);room.retry=setTimeout(()=>{if(pending===room&&room.pending&&!paused&&S&&!S.end){room.pending=false;refresh()}},3200)
+  }
+  return
+ }
+ if(!G.free&&from!==S.turn)return
+ if(G.hidden&&mode==='local'&&privateSeat!==S.turn)return
+ const old=S.turn
+ if(G.act?.(String(x),from)===false)return
+ if(old!==S.turn)privateSeat=-1
+ rev++;ping(390+160*S.turn);refresh();syncNow()
+}
+function pause(leave=false){
+ if(!S||S.end)return
+ paused=true;clearTimeout(waitAI);clearControls()
+ if(room){room.mine=true;netPause()}
+ if(G.hidden&&mode==='local'){privateSeat=-1;refresh()}
+ modal('<h2>'+t('已暂停','Paused')+'</h2>'+p(guide())+action(t('继续','Resume'),'resume','','prime')+action(muted(),'mute')+(!online()?action(t('重新开始','Restart'),'again'):'')+action(leave?t('确认退出','Leave game'):t('返回选单','Exit to menu'),'back'))
+}
+function resume(){
+ closeSheet();if(room){room.mine=false;netPause();if(room.theirs){waiting();return}}
+ paused=false;prev=performance.now();refresh()
+}
+function loop(now){
+ if(!S)return
+ let dt=Math.min(60,Math.max(0,now-prev));prev=now
+ if(!paused&&!S.end){
+  if(!guest()&&G.frame){
+   S.tick+=dt;while(dt>0&&!S.end){const step=Math.min(dt,8.33334);G.frame(step/1000);dt-=step}
+   if(S.end){rev++;refresh();syncNow()}
+  }
+  if(G.draw)G.draw()
+  if(room&&!guest())netFrame(now)
+ }
+ raf=requestAnimationFrame(loop)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.end){if(!paused)pause();checkpoint()}})
+document.addEventListener('contextmenu',e=>{if(S)e.preventDefault()})
+sheet.addEventListener('cancel',e=>{e.preventDefault();if(S&&paused&&!room?.theirs)resume();else if(!S){if(room)disconnect();cup=null;closeSheet()}})
+async function shareLink(link){
+ try{if(navigator.share)await navigator.share({title:'Good Game Boy',url:link})
+ else{await navigator.clipboard.writeText(link);toast(t('链接已复制','Link copied'))}}
+ catch(e){if(e.name!=='AbortError')prompt(t('复制链接','Copy link'),link)}
+}
+const gameURL=()=>location.protocol==='file:'?'https://goodgameboy.com/fun/?game='+id:location.href
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do]');if(!b||b.disabled)return
+ const {do:k,val:v}=b.dataset;unlock();if(k!=='act')ping()
+ switch(k){
+ case 'cup':chooseCup();break
+ case 'bracket':cup={queue:shuffle(seq(+$('count').value,i=>i+1)),round:1,next:[],log:[]};cupRound();break
+ case 'duel':startDuel();break
+ case 'advance':advanceCup();break
+ case 'open':setup(v);break
+ case 'home':lobby();break
+ case 'back':setup(id);break
+ case 'filter':lobby(+v);break
+ case 'random':setup(pick(lineup.filter(g=>filter<0||filter===4||g[1]===filter))[0]);break
+ case 'lang':en=!en;save('lang',t('zh','en'));try{localStorage.setItem('ggb.language.v1',t('zh','en'))}catch{}id?setup(id,false):lobby();break
+ case 'variant':variant=+v;setup(id,false);break
+ case 'bot':case 'local':match(k);break
+ case 'act':dispatch(v);break
+ case 'reveal':privateSeat=S.turn;refresh();break
+ case 'again':if(!guest()){match(mode);syncNow()}break
+ case 'restore':restoreGame();break
+ case 'exit':case 'pause':pause(k==='exit');break
+ case 'resume':resume();break
+ case 'mute':silent=!silent;save('mute',silent);b.textContent=muted();unlock();ping();break
+ case 'share':shareLink(gameURL());break
+ case 'join':joinSheet();break
+ case 'host':launchRoom();break
+ case 'enter':launchRoom($('code').value.trim());break
+ case 'invite':shareLink(inviteURL());break
+ case 'close':if(room)disconnect();closeSheet();break
+ }
+})
+
+function loadSave(){
+ try{
+  const x=JSON.parse(sessionStorage.getItem('ggb.playroom.v1.'+id))
+  return x&&x.id===id&&Date.now()-x.time<86400000&&!x.S.end&&['local','bot'].includes(x.mode)?x:null
+ }catch{return null}
+}
+function checkpoint(){
+ if(!S||S.end||online()||!id||G.noSave||catalog[id][1]===1||cup)return
+ try{sessionStorage.setItem('ggb.playroom.v1.'+id,JSON.stringify({id,S,mode,variant,time:Date.now()}))}catch{}
+}
+function dropSave(){if(cup||online())return;try{sessionStorage.removeItem('ggb.playroom.v1.'+id)}catch{}}
+function restoreGame(){
+ const x=loadSave();if(!x)return
+ mode=x.mode;S=x.S;variant=x.variant;privateSeat=-1;paused=false;mount();refresh();prev=performance.now();raf=requestAnimationFrame(loop)
+}
+addEventListener('pagehide',checkpoint)
+window.ggbIsPlaying=()=>!!S&&!S.end&&!paused
+let cup=null
+
+
+// A local knockout cup. A tie replays the same pairing, byes carry forward.
+const cupList=['ice','pong','coil','mole','fuse','tiles','xo','check','five']
+function chooseCup(){
+ modal('<div class="eyebrow">GGB CUP</div><h2>'+t('好友淘汰赛','Knockout cup')+'</h2>'+p(t('一台设备，2–12 人。每场抽一款小游戏，两人对决，赢家晋级。平局重赛。','One device, 2–12 players. Win a random duel to advance. Replay a draw.'))+
+ '<label>'+t('参赛人数 ','Players ')+'<select id="count">'+seq(11,i=>'<option '+(i===2?'selected':'')+'>'+(i+2)+'</option>').join('')+'</select></label>'+
+ action(t('随机分组','Draw pairs'),'bracket','','prime')+action(t('取消','Cancel'),'close'))
+}
+function cupRound(){
+ if(cup.queue.length<2){
+  cup.queue=shuffle([...cup.next,...cup.queue]);cup.next=[]
+  if(cup.queue.length===1){
+   modal('<div class="eyebrow">GGB CUP</div><div class="big">🏆 P'+cup.queue[0]+'</div><h2>'+t('本场冠军','Cup champion')+'</h2>'+p(cup.log.join('<br>'))+action(t('返回','Done'),'home','','prime'));return
+  }
+  cup.round++
+ }
+ cup.key=pick(cupList.filter(k=>k!==cup.key))
+ modal('<div class="eyebrow">GGB CUP　/　'+cup.round+'</div><img src="'+funArt(cup.key)+'" alt=""><h2>'+title(cup.key)+'</h2>'+group(player(0)+' vs '+player(1))+p(['ice','pong'].includes(cup.key)?t('拖动球拍，先得 3 分。','Drag to play. First to three.'):rules(cup.key))+
+ (cup.queue.length>2?p(t('候场 ','Waiting ')+cup.queue.slice(2).map(x=>'P'+x).join(' · ')):'')+
+ action(t('开赛','Play'),'duel','','prime')+action(t('退出淘汰赛','Leave cup'),'home'))
+}
+function cupResult(w){
+ const txt=w<0?t('平局，双方重赛','Draw · Replay'):side(w)+t(' 晋级',' advances')
+ modal('<div class="eyebrow">GGB CUP</div><h2>'+txt+'</h2>'+action(w<0?t('重赛','Replay'):t('下一场','Continue'),w<0?'duel':'advance','','prime')+action(t('结束比赛','End cup'),'home'))
+}
+function advanceCup(){
+ const w=S.end.w
+ cup.log.push(title(cup.key)+' · '+side(0)+' vs '+side(1)+'　◆ '+side(w))
+ cup.next.push(cup.queue[w]);cup.queue.splice(0,2);cupRound()
+}
+function startDuel(){id=cup.key;G=games[id];variant=0;pageLang();match('local')}

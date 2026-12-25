@@ -185,3 +185,21 @@ html{scroll-padding-bottom:var(--foot)}
 .fallback a:hover{color:var(--pop)}
 @media(scripting:enabled){.fallback{animation:delay-fallback 0s 1s backwards}}
 @keyframes delay-fallback{from{visibility:hidden}to{visibility:visible}}
+
+
+/* Independent Playroom door. Keep the original layout if its catalogue fails. */
+.doors:has(.fun){grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(9px,1.5vh,16px)}
+.fun{--wash:#121531;--type:#fff9e9;--accent:#69f5cf;--font:Han;--latin:Lilita}
+.door.fun img{object-position:75% center}
+.door.fun .identity b{font-weight:1000;font-size:clamp(23px,8.05cqw,45px);letter-spacing:-.055em}
+.door.fun .identity span{color:#69f5cf}
+.door.fun i{background:#69f5cf}
+[data-id^="fun-"] .poster img{aspect-ratio:4/3}
+@media(min-width:880px),(min-width:610px) and (orientation:landscape){
+ .doors:has(.fun){grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
+ .door.fun:before{background:linear-gradient(0deg,#13162f 2%,#141730c7 23%,transparent 65%)}
+ .door.fun .identity b{font-size:clamp(18px,12cqw,40px)}
+ .door.fun img{object-position:77% center}
+ .doors:has(.fun) .door i{top:13px;right:13px;bottom:auto}
+}
+@media(max-height:670px){.door.fun .identity span{margin-top:4px}}
