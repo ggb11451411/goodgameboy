@@ -81,7 +81,7 @@ function orb(x,y,r,col){
  dot(x-r*.34,y-r*.46,r*.15,'#ffffffba')
 }
 function sparks(x,y,col,n=9){
- if(fx.length>65)return
+ if(predicting||fx.length>65)return
  for(let i=0;i<n;i++){let d=tau*i/n;fx.push([x,y,Math.cos(d)*(35+rand(80)),Math.sin(d)*(35+rand(80)),S.tick,col])}
 }
 function finishFrame(){
@@ -100,6 +100,7 @@ function field(mid='',split=true,bg='#161e39'){
  if(split){line(0,280,360,280,2,'#65759b66');rect(0,0,360,5,colors[1]);rect(0,555,360,5,colors[0])}
 }
 function rally(p,max,reset){
+ if(predicting)return
  if(cup)max=Math.min(max,3)
  if(p>=0)S.score[p]++
  S.delay=1;S.banner=p<0?t('平局','DRAW'):side(p)+' +1';S.round++;ping(p?400:700,.18)
@@ -107,9 +108,16 @@ function rally(p,max,reset){
  else reset()
 }
 function serve(){
+ if(room&&room.host){room.tape=[];room.line=null}
  S.pads=[{x:180,y:493,tx:180,ty:493},{x:180,y:67,tx:180,ty:67}]
  S.ball={x:180,y:280,vx:(rand(2)?1:-1)*(17+rand(58)),vy:(S.round%2?1:-1)*(id==='ice'?148:238)}
  S.trail=[];S.next=0
+}
+function movePad(v,i,dt){
+ const dx=v.tx-v.x,dy=v.ty-v.y,d=hyp(dx,dy)||1,vel=Math.min(d/dt,i&&bot()?(id==='ice'?273:256):1150)
+ const vx=dx*vel/d,vy=dy*vel/d
+ v.x+=vx*dt;v.y+=vy*dt
+ return [vx,vy]
 }
 const duelBall={cpu:true,net:'fast',init(){serve();S.delay=1.6},input(a,k,x,y){
  if(k==='cancel'||k==='up')return
@@ -117,41 +125,48 @@ const duelBall={cpu:true,net:'fast',init(){serve();S.delay=1.6},input(a,k,x,y){
  v.tx=clamp(x,id==='ice'?25:39,id==='ice'?335:321)
  if(id==='ice')v.ty=clamp(y,a?28:305,a?255:532)
 },frame(dt){
- if(S.delay>0){S.delay-=dt;return}
+ if(!predicting&&room?.line){
+  if(S.tick>=room.line.until)return rally(0,id==='ice'?5:7,serve)
+  return
+ }
+ const serving=S.delay>0
+ if(serving)S.delay-=dt
  const b=S.ball,ice=id==='ice',r=ice?11:8
- if(bot()&&S.tick>S.next){
+ if(!serving&&bot()&&S.tick>S.next){
   S.next=S.tick+105+rand(70);let v=S.pads[1],attack=b.y<215&&b.y>v.y-20
   v.tx=clamp(b.x+b.vx*(attack?.08:.13)+rand(31)-15,32,328)
   if(ice)v.ty=attack?clamp(b.y+12,45,247):52
  }
- for(const [a,x,y] of Object.values(keys)){const v=S.pads[a];control(a,'move',v.x+x*350*dt,v.y+y*350*dt)}
+ if(!predicting)for(const [a,x,y] of Object.values(keys)){const v=S.pads[a];control(a,'move',v.x+x*350*dt,v.y+y*350*dt)}
+ if(serving){for(let i=0;i<2;i++)movePad(S.pads[i],i,dt);return}
+ if(!predicting&&room?.modern&&room.host)recordReturn(room,dt)
  b.x+=dt*b.vx;b.y+=dt*b.vy
  if(b.x<r||b.x>360-r){b.x=clamp(b.x,r,360-r);b.vx=(b.x<=r?1:-1)*Math.abs(b.vx);ping(340)}
  for(let i of [0,1]){
-  const v=S.pads[i],dx=v.tx-v.x,dy=v.ty-v.y,d=hyp(dx,dy)||1,vel=Math.min(d/dt,i&&bot()?(ice?273:256):1150),vx=dx*vel/d,vy=dy*vel/d
-  v.x+=vx*dt;v.y+=vy*dt
+  const v=S.pads[i],[vx,vy]=movePad(v,i,dt)
   if(ice){
    let D=hyp(b.x-v.x,b.y-v.y)
    if(D<35){
     const nx=D?(b.x-v.x)/D:0,ny=D?(b.y-v.y)/D:i?1:-1
     const hit=(vx-b.vx)*nx+(vy-b.vy)*ny
     b.x=v.x+35*nx;b.y=v.y+35*ny
-    if(hit>0){b.vx+=1.87*hit*nx;b.vy+=1.87*hit*ny;sparks(b.x,b.y,colors[i]);ping(665)}
+    if(hit>0){if(predicting&&i===1)S.returned=true;b.vx+=1.87*hit*nx;b.vy+=1.87*hit*ny;sparks(b.x,b.y,colors[i]);ping(665)}
    }
   }else if(Math.abs(b.y-v.y)<16&&Math.abs(b.x-v.x)<45&&b.vy*(i?-1:1)>0){
    const a=clamp((b.x-v.x)/45,-1,1),speed=Math.min(565,hyp(b.vx,b.vy)*1.055)
+   if(predicting&&i===1)S.returned=true
    b.vx=speed*a*.86;b.vy=(i?1:-1)*Math.sqrt(speed*speed-b.vx*b.vx)
    ping(590);sparks(b.x,b.y,colors[i])
   }
  }
  if(ice){
   if(b.y<r||b.y>560-r){
-   if(Math.abs(b.x-180)<67)return rally(+(b.y>280),5,serve)
+   if(Math.abs(b.x-180)<67)return duelGoal(+(b.y>280),5)
    b.y=clamp(b.y,r,560-r);b.vy=(b.y===r?1:-1)*Math.max(70,Math.abs(b.vy));ping(315)
   }
   let v=hyp(b.vx,b.vy)||1,f=clamp(v*.99965,115,790)/v;b.vx*=f;b.vy*=f
   if(Math.abs(b.vy)<12)b.vy=b.vy>=0?43:-43
- }else if(b.y<0||b.y>560)return rally(+(b.y>280),7,serve)
+ }else if(b.y<0||b.y>560)return duelGoal(+(b.y>280),7)
  if(!S.trail.length||S.tick-S.trail.at(-1)[2]>14)S.trail.push([b.x,b.y,S.tick])
  if(S.trail.length>9)S.trail.shift()
 },draw(){
@@ -197,12 +212,16 @@ games.coil={cpu:true,net:'fast',init(){resetSnake();S.delay=2},input(a,k,x,y){
  }})
 },draw(){
  field(' / 3')
+ if(guest()&&S.plan[1]!==S.dir[1]){
+  const j=snakeCell(S.sn[1][0],S.plan[1])
+  if(j>=0)ring(j%16*20+30,(j>>4)*20+10,7,colors[1])
+ }
  S.food.forEach(j=>orb(j%16*20+30,(j>>4)*20+10,6+Math.sin(S.tick*.006),'#ffe694'))
  S.sn.forEach((a,i)=>a.forEach((j,n)=>{const x=20+j%16*20,y=(j>>4)*20;rect(x+1,y+1,18,18,colors[i],5);if(!n){dot(x+6,y+9,2,'#101424');dot(x+14,y+9,2,'#101424')}}))
  finishFrame()
 }}
-function newMole(p){S.m[p]={j:pick(seq(9).filter(k=>k!==S.m[p]?.j)),life:.55+Math.random()*.44,gold:Math.random()<.19,ai:.33+Math.random()*.57}}
-games.mole={cpu:true,net:'fast',init(){S.time=20;S.m=[];newMole(0);newMole(1);S.delay=1},input(a,k,x,y){
+function newMole(p){S.m[p]={serial:(S.m[p]?.serial||0)+1,j:pick(seq(9).filter(k=>k!==S.m[p]?.j)),life:.55+Math.random()*.44,gold:Math.random()<.19,ai:.33+Math.random()*.57}}
+games.mole={cpu:true,net:'fast',init(){S.time=20;S.m=[];if(room)room.expiredMole=null;newMole(0);newMole(1);S.delay=1},input(a,k,x,y){
  if(k!=='down'||S.delay>0)return
  let m=S.m[a],X=m.j%3*106+74,Y=(m.j/3|0)*82+58+(a?0:280)
  if(hyp(x-X,y-Y)<40){S.score[a]+=m.gold?3:1;ping(670);sparks(X,Y,colors[a]);newMole(a)}
@@ -210,7 +229,10 @@ games.mole={cpu:true,net:'fast',init(){S.time=20;S.m=[];newMole(0);newMole(1);S.
 },frame(dt){
  if(S.delay>0){S.delay-=dt;return}
  S.time-=dt;if(S.time<=0){S.time=0;return compare()}
- S.m.forEach((m,i)=>{m.life-=dt;m.ai-=dt;if(m.life<=0)newMole(i);else if(bot()&&i&&m.ai<=0)G.input(i,'down',m.j%3*106+74,(m.j/3|0)*82+58)})
+ S.m.forEach((m,i)=>{m.life-=dt;m.ai-=dt;if(m.life<=0){
+  if(i===1&&room?.modern)room.expiredMole={...m,tick:S.tick}
+  newMole(i)
+ }else if(bot()&&i&&m.ai<=0)G.input(i,'down',m.j%3*106+74,(m.j/3|0)*82+58)})
 },draw(){
  field(Math.ceil(S.time)+'s')
  S.m.forEach((m,i)=>seq(9,j=>{
@@ -249,11 +271,11 @@ function cueShot(x,y){
  const b=S.balls[0],dx=b.x-x,dy=b.y-y,d=hyp(dx,dy);S.pull=null
  if(d<9)return
  const speed=Math.min(920,d*8)
- b.vx=dx*speed/d;b.vy=dy*speed/d;S.rolling=true;S.gain=0;S.foul=false;ping(250,.1)
+ b.vx=dx*speed/d;b.vy=dy*speed/d;S.shot++;S.rolling=true;S.gain=0;S.foul=false;ping(250,.1)
 }
 games.pool={net:'fast',solo:true,options:[['清台赛','Race'],['红彩轮换','Reds & colours']],rules:()=>variant?t('向后拉白球。先红后彩，彩球复位。红球清空后按 2–7 分顺序清彩。犯规换手，对手加 4 分。','Pull the cue ball back. Alternate reds and colours, respot colours, then clear 2–7 in order. A foul gives four points.'):rules('pool'),
  init(){
- S.balls=[];S.need=1;S.rolling=false
+ S.balls=[];S.shot=0;S.need=1;S.rolling=false
  function ball(x,y,v,col){S.balls.push({x,y,ox:x,oy:y,v,col,vx:0,vy:0})}
  ball(180,425,0,'#fffef3')
  let n=0
@@ -276,6 +298,7 @@ games.pool={net:'fast',solo:true,options:[['清台赛','Race'],['红彩轮换','
   const d=hyp(b.vx,b.vy)
   if(holes.some(([x,y])=>hyp(x-b.x,y-b.y)<19)){
    b.gone=true;ping(580);sparks(b.x,b.y,'#fff5c7')
+   if(predicting)continue
    if(!b.v)S.foul=true
    else if(!variant)S.gain++
    else{
@@ -298,7 +321,7 @@ games.pool={net:'fast',solo:true,options:[['清台赛','Race'],['红彩轮换','
   let imp=((q.vx-b.vx)*nx+(q.vy-b.vy)*ny)*.98
   if(imp>0){b.vx+=nx*imp;b.vy+=ny*imp;q.vx-=nx*imp;q.vy-=ny*imp;if(imp>85)ping(420,.04)}
  }
- if(!a.some(b=>!b.gone&&(b.vx||b.vy))){
+ if(!predicting&&!a.some(b=>!b.gone&&(b.vx||b.vy))){
   S.rolling=false
   for(const b of a)if(b.respot||!b.v&&b.gone){
    b.vx=b.vy=0;b.x=b.ox;b.y=b.oy
@@ -424,6 +447,7 @@ games.drift={net:'fast',solo:true,init(){makeMaze()},input(a,k,x,y){
  b.vx=(b.vx+x*dt*950)*Math.exp(-dt*4);b.vy=(b.vy+y*dt*950)*Math.exp(-dt*4)
  b.x=clamp(b.x+dt*b.vx,11,349);b.y=clamp(b.y+dt*b.vy,11,549)
  for(const w of S.walls)pushWall(b,...w,13)
+ if(predicting)return
  if(S.pits.some(([x,y])=>hyp(b.x-x,b.y-y)<11)){S.score[1]++;S.ball={x:330,y:532,vx:0,vy:0};ping(140)}
  if(hyp(b.x-30,b.y-28)<18){
   S.score[0]++

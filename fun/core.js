@@ -15,7 +15,7 @@ function initialLanguage(){
 }
 let en=initialLanguage()!=='zh'
 const t=(zh,us)=>en?us:zh,title=id=>catalog[id][en?3:2],rules=id=>catalog[id][en?5:4]
-let id='',G,S=null,mode='local',paused=false,silent=read('mute',false),sound,filter=-1,waitAI=0,raf=0,prev=0,rev=0,privateSeat=-1,variant=0,room=null
+let predicting=false,id='',G,S=null,mode='local',paused=false,silent=read('mute',false),sound,filter=-1,waitAI=0,raf=0,prev=0,rev=0,privateSeat=-1,variant=0,room=null
 const bot=()=>mode==='bot',guest=()=>!!room&&!room.host,online=()=>!!room,me=()=>guest()?1:0
 const side=i=>cup?'P'+cup.queue[i]:i===1&&bot()?t('电脑','CPU'):['P1','P2','P3','P4'][i]||'P'+(i+1)
 const player=i=>'<b class="c'+i+'">'+side(i)+'</b>'
@@ -24,7 +24,7 @@ const btn=(label,v='',cls='')=>action(label,'act',v,cls)
 const stack=body=>'<div class="stack">'+body+'</div>',group=body=>'<div class="group">'+body+'</div>',p=body=>'<p>'+body+'</p>'
 const muted=()=>silent?t('静音','Muted'):t('音效','Sound')
 function ping(f=520,d=.052,vol=.035){
- if(silent||!sound||sound.state!=='running')return
+ if(predicting||silent||!sound||sound.state!=='running')return
  const o=sound.createOscillator(),g=sound.createGain(),a=sound.currentTime
  o.type='sine';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(f*.68,a+d)
  g.gain.setValueAtTime(vol,a);g.gain.exponentialRampToValueAtTime(.0001,a+d)
@@ -60,7 +60,7 @@ function setup(key,reset=true){
  root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
  (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
  stack((!G.onlySolo?action(local,'local','','prime'):'')+(solo?action(G.bot||G.cpu?t('挑战电脑','Play CPU'):t('单人挑战','Solo'),'bot','',G.onlySolo?'prime':''):'')+
- (G.net?'<div class="duo">'+action(t('创建房间','Host room'),'host')+action(t('输入房号','Join room'),'join')+'</div>':'')+action(t('分享这款游戏','Share game'),'share','','subtle'))+'</section>'
+ (G.net?'<div class="duo">'+action(t('创建房间','Host room'),'host')+action(t('输入房号','Join room'),'join')+'</div>'+directOption():'')+action(t('分享这款游戏','Share game'),'share','','subtle'))+'</section>'
 }
 function match(m){
  mode=m;privateSeat=-1;closeSheet();paused=false;window.scrollTo(0,0);rev++;cancelAnimationFrame(raf);clearTimeout(waitAI)
@@ -77,8 +77,9 @@ function mount(){
  }
  save('recent',[id,...read('recent',[]).filter(k=>k!==id)].slice(0,12))
  root.className='play'
- root.innerHTML='<header>'+action(t('退出','Exit'),'exit')+'<strong>'+title(id)+'</strong>'+action(t('暂停','Pause'),'pause')+'</header><div id="score"></div><section id="stage"></section><p id="tips"></p>'
+ root.innerHTML='<header>'+action(t('退出','Exit'),'exit')+'<strong>'+title(id)+(online()?'<small id="linkState"></small>':'')+'</strong>'+action(t('暂停','Pause'),'pause')+'</header><div id="score"></div><section id="stage"></section><p id="tips"></p>'
  if(G.draw)initCanvas()
+ if(room)statusRoom(room)
  $('tips').textContent=(online()?t('你是 ','You are ')+side(me())+' · ':'')+guide()
 }
 function hud(mid='',sc=S.score){
@@ -114,9 +115,7 @@ function dispatch(x,from=mode==='local'?S?.turn:me()){
  if(!S||S.end||paused)return
  if(guest()){
   if(S.turn===1&&!room.pending){
-   room.pending=true;sendMove({x,rev})
-   $('score').innerHTML='<div class="bar">'+t('正在同步…','Syncing…')+'</div>'
-   const pending=room;clearTimeout(room.retry);room.retry=setTimeout(()=>{if(pending===room&&room.pending&&!paused&&S&&!S.end){room.pending=false;refresh()}},3200)
+   queueTurn(room,String(x))
   }
   return
  }
@@ -146,8 +145,8 @@ function loop(now){
    S.tick+=dt;while(dt>0&&!S.end){const step=Math.min(dt,8.33334);G.frame(step/1000);dt-=step}
    if(S.end){rev++;refresh();syncNow()}
   }
-  if(G.draw)G.draw()
-  if(room&&!guest())netFrame(now)
+  if(G.draw&&(!room||!guest()))G.draw()
+  if(room)netFrame(now)
  }
  raf=requestAnimationFrame(loop)
 }

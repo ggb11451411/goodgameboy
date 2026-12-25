@@ -1,13 +1,15 @@
 'use strict'
-// A six-digit rendezvous. Real-time tables use a direct local data channel.
-// Turn games exchange only a guest-safe snapshot and a revisioned move.
+// The host owns the simulation. Use the relay immediately, then upgrade
+// both seats in place. Snapshots never undo a newer state on either path.
 const server='https://ggb-playroom.glitteringlatch32.chatgpt.site/play/index.html'
 const onMain=location.origin==='https://goodgameboy.com'
 const here=()=>onMain||location.pathname.startsWith('/play/')&&location.protocol.startsWith('http')
 const tableAPI=onMain?new URL('/api/table',server).href:'/api/table'
+const directOption=()=>typeof RTCPeerConnection==='function'?'<label class="prefer"><input type="checkbox" data-direct '+(read('direct',true)?'checked':'')+'><span>'+t('优先低延迟直连','Prefer low-latency direct play')+'<small>'+t('仅与信任的好友使用。直连可能让对方看到你的公网 IP。关闭可仅用中转。','For trusted friends. Direct play may reveal your public IP to your friend. Turn off to use relay only.')+'</small></span></label>':''
+document.addEventListener('change',e=>{if(e.target.matches('[data-direct]'))save('direct',e.target.checked)})
 function joinSheet(code=''){
- modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(t('输入朋友的六位房号。实时街机推荐同一 Wi-Fi，异地中转可能有延迟。','Enter six digits. Use the same Wi-Fi for the fastest arcade play. Remote relays may lag.'))+
- '<input id="code" inputmode="numeric" maxlength="6" placeholder="000000" value="'+(/^[0-9]{6}$/.test(code)?code:'')+'">'+action(t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
+ modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(t('输入朋友的六位房号。','Enter your friend’s six digits.'))+
+ '<input id="code" inputmode="numeric" maxlength="6" placeholder="000000" value="'+(/^[0-9]{6}$/.test(code)?code:'')+'">'+directOption()+action(t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
 }
 const inviteURL=()=>location.origin+location.pathname+'?join='+room.code+'&ggbLang='+t('zh','en')
 function roomError(msg){
@@ -17,7 +19,9 @@ function roomError(msg){
  modal('<h2>'+t('连接中断','Connection ended')+'</h2>'+p(msg)+action(t('知道了','Okay'),'close','','prime'))
 }
 async function requestTable(r,op,extras={}){
- const resp=await fetch(tableAPI,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,key:r.key,host:r.host,code:r.code,...extras}),signal:AbortSignal.timeout(9000)})
+ const resp=await fetch(tableAPI,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({op,key:r.key,protocol:2,host:r.host,code:r.code,...extras}),
+  keepalive:op==='close'||!!document.hidden,signal:AbortSignal.timeout(op==='sync'?4200:9000)})
  if(!resp.ok)throw Error('HTTP'+resp.status)
  return resp.json()
 }
@@ -25,105 +29,208 @@ async function launchRoom(code,split=false){
  if(code!==undefined&&!/^\d{6}$/.test(code)){const box=$('code');if(box){box.focus();box.setCustomValidity(t('请输入六位数字','Enter six digits'));box.reportValidity();box.oninput=()=>box.setCustomValidity('')}return}
  if(!code&&!G?.net)return
  if(!code&&stitched.includes(id)&&arguments.length===0){
-  modal('<h2>'+t('选择球场','Table layout')+'</h2>'+p(t('推荐连接同一 Wi-Fi。拼屏时 P2 放上面，P1 放下面，两台都竖屏朝同一方向。','Same Wi-Fi recommended. For split play put P2 above P1. Keep both phones upright facing the same way.'))+action(t('各看完整画面','Full boards'),'full','','prime')+action(t('上下拼屏','Split across screens'),'split')+action(t('取消','Cancel'),'close'));return
+  modal('<h2>'+t('选择球场','Table layout')+'</h2>'+p(t('远程对战选完整画面。拼屏时 P2 在上，P1 在下，两台设备竖放。','Use full boards remotely. For split play place P2 above P1 in portrait.'))+action(t('各看完整画面','Full boards'),'full','','prime')+action(t('上下拼屏','Split across screens'),'split')+action(t('取消','Cancel'),'close'));return
  }
  if(!here()){
   location.href=server+'?ggbLang='+t('zh','en')+(code?'&join='+code+'&enter=1':'&game='+id+'&host=1&v='+variant+'&split='+(split?1:0))
   return
  }
  if(room)return
+ const direct=typeof RTCPeerConnection==='function'&&!!(document.querySelector?.('dialog [data-direct]')||document.querySelector?.('[data-direct]'))?.checked
  modal('<h2>'+t('连接中…','Connecting…')+'</h2>'+action(t('取消','Cancel'),'close'))
- const r=room={host:!code,code,split,key:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''),seq:0,counter:0,
-  dirty:null,mine:false,theirs:false,start:Date.now(),last:Date.now(),fail:0,seen:0,active:false}
+ const r=room={host:!code,code,split,direct,key:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''),
+  counter:0,seq:0,seen:0,issued:0,ack:0,queue:[],inFlight:0,dirty:null,mine:false,theirs:false,start:Date.now(),last:Date.now(),lastSend:0,fail:0,active:false}
  try{
-  const info=await requestTable(r,code?'join':'create',{game:id})
-  if(r!==room)return
+  const info=await requestTable(r,code?'join':'create',{game:id,direct})
+  if(r!==room){if(info.code||code)requestTable({...r,code:info.code||code},'close').catch(()=>{});return}
   if(r.host){
-   r.code=info.code;modal('<div class="eyebrow">'+title(id)+'</div><h2>'+t('等待朋友','Waiting for a friend')+'</h2><b class="room">'+r.code+'</b>'+p(G.net==='fast'?t('推荐同一 Wi-Fi。只把房号发给信任的朋友。','Same Wi-Fi recommended. Only share with a trusted friend.'):t('只把房号发给信任的朋友。','Only share with a trusted friend.'))+action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close'))
+   r.code=info.code;modal('<div class="eyebrow">'+title(id)+'</div><h2>'+t('等待朋友','Waiting for a friend')+'</h2><b class="room">'+r.code+'</b>'+p(t('只把房号发给信任的朋友。','Only share with a trusted friend.'))+action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close'))
   }else{
    if(!Object.hasOwn(games,info.game)||!games[info.game].net)throw Error()
    id=info.game;G=games[id];pageLang();route(id)
    modal('<h2>'+title(id)+'</h2>'+p(t('正在与房主配对…','Pairing with host…'))+action(t('取消','Cancel'),'close'))
   }
-  r.fast=G.net==='fast';r.streaming=r.fast
-  if(r.fast)connectPeer(r).catch(()=>{if(room===r)r.noRTC=true})
+  r.streaming=G.net==='fast'
+  r.pulse=setInterval(()=>pulseRoom(r),850)
   poll(r)
  }catch{if(room===r)roomError(t('房号无效、房间已满或服务暂不可用。','Invalid code, full table or service unavailable.'))}
 }
 function disconnect(){
- const r=room;if(!r)return;room=null;clearTimeout(r.timer);clearTimeout(r.retry);clearInterval(r.pulse);r.pc?.close()
+ const r=room;if(!r)return
+ if(r.live)try{r.dc.send('{"leave":true}')}catch{}
+ room=null;clearTimeout(r.timer);clearTimeout(r.retry);clearInterval(r.pulse);clearTimeout(r.gather);clearTimeout(r.negotiation);clearTimeout(r.flush);r.pc?.close()
  if(r.code)requestTable(r,'close').catch(()=>{})
 }
-const sameNetwork=()=>t('两台设备未能直连。请连接同一 Wi-Fi，或选择双人同屏。','Could not connect directly. Use the same Wi-Fi, or play on one screen.')
+function statusRoom(r){
+ const bar=$('linkState');if(!bar||room!==r||!r.active)return
+ const direct=r.live,delay=direct?r.rtt:r.modern?r.peerRTT:r.http
+ const slow=r.fail>0||delay>(direct?130:330)
+ const label=r.lost?t('正在重连','Reconnecting'):direct?t('直连','Direct'):r.pc&&!r.fallback?t('连接优化中','Connecting'):t('中转','Relay')
+ const txt=label+(delay&&!r.lost?' · '+Math.round(delay)+' ms':'')
+ if(bar.textContent!==txt)bar.textContent=txt
+ bar.className=r.lost||slow?'lag':direct?'good':''
+ bar.title=direct||r.modern?t('对局消息发到好友再返回的用时','Round trip to your friend, including sync delay'):t('与中转服务器的往返时间，双方同步还需要额外时间','Round trip to relay. Peer updates take longer.')
+}
+function smooth(a,b){return a==null?b:a*.74+b*.26}
+function pulseRoom(r){
+ if(room!==r||!r.paired)return
+ const gap=Date.now()-r.last
+ if(r.live){
+  if(gap>2600&&!document.hidden)fallback(r)
+  else if(r.dc.readyState==='open'&&r.dc.bufferedAmount<4096){
+   try{r.dc.send(JSON.stringify({ping:Date.now()}))}catch{fallback(r)}
+  }
+ }else if(r.active&&r.modern&&Date.now()-r.lastSend>1600){
+  if(r.host)syncNow()
+  else sendMove({})
+ }
+ if(r.modern&&r.active&&S&&!S.end&&!document.hidden){
+  if(gap>5500&&!r.lost&&!paused){
+   r.lost=true;paused=true;clearControls()
+   modal('<h2>'+t('正在重连…','Reconnecting…')+'</h2>'+p(t('对局已保留，等双方连上后自动继续。','Your game is paused. Play will resume when both players reconnect.'))+action(t('退出','Exit'),'back'))
+   netPause()
+  }
+  if(gap>90000&&!r.mine&&!r.theirs)return roomError(t('长时间没有收到好友的回应。','Your friend has been offline for too long.'))
+ }
+ statusRoom(r)
+}
+function wake(r,wait=0){
+ if(room!==r||r.live)return
+ const when=Date.now()+wait
+ if(r.due&&r.due<=when)return
+ clearTimeout(r.timer);r.due=when
+ r.timer=setTimeout(()=>{r.due=0;poll(r)},wait)
+}
+function pairedRoom(r,msg){
+ r.paired=Date.now();r.last=Date.now();r.modern=!!msg.modern
+ if(r.host){
+  r.active=true;match('net')
+  if(document.hidden)pause()
+  else syncNow()
+ }
+ if(r.modern&&r.direct&&!msg.relay)connectPeer(r).catch(()=>fallback(r))
+ else r.fallback=true
+}
 async function poll(r){
- if(room!==r||r.active&&r.fast)return
- let out=r.dirty;if(out&&r.relay&&!r.host)r.buffer=[]
+ if(room!==r||r.live||r.inFlight>=2)return
+ const out=r.dirty
+ if(r.inFlight&&(!out||out.id<=r.sentID))return
+ const start=Date.now()
+ if(out){r.dirty=null;r.sentID=out.id;r.wrote=start}
+ r.asked=start;r.inFlight++
  try{
-  const msg=await requestTable(r,'sync',{seq:r.seq,...out})
-  if(room!==r||r.active&&r.fast)return
-  if(r.dirty===out)r.dirty=null
-  r.fail=0
-  if(msg.paired&&!r.paired){r.paired=Date.now()
-   if(r.host&&!r.fast){r.active=true;match('net');syncNow()}
+  const msg=await requestTable(r,'sync',{seq:r.seq,hasRtc:!!r.gotRtc,...out})
+  if(room!==r||r.live)return
+  r.http=smooth(r.http,Date.now()-start);r.fail=0
+  if(msg.paired&&!r.paired)pairedRoom(r,msg)
+  if(msg.relay&&!r.fallback)fallback(r,false)
+  if(r.paired&&msg.rtc&&!r.gotRtc&&!r.fallback&&r.pc){
+   r.gotRtc=true
+   remoteSignal(r,msg.rtc).catch(()=>fallback(r))
   }
-  if(r.fast&&r.paired&&(msg.relay||Date.now()-r.paired>4800||r.noRTC||msg.rtc&&!msg.rtc.includes('a=candidate:'))){
-   if(!msg.relay)await requestTable(r,'relay')
-   switchRelay(r)
+  if(msg.data&&msg.id>r.seq){
+   r.seq=msg.id;receive(r,msg.data)
   }
-  if(r.fast){
-   if(msg.rtc&&!r.gotRtc&&r.pc&&(!r.host||r.pc.localDescription)){
-    r.gotRtc=true
-    await r.pc.setRemoteDescription({type:r.host?'answer':'offer',sdp:msg.rtc})
-    if(!r.host)await r.pc.setLocalDescription(await r.pc.createAnswer())
-   }
-   
-  }else if(msg.data&&msg.id>r.seq){r.seq=msg.id;receive(r,msg.data)}
   if(Date.now()-r.start>3500000&&!r.active)return roomError(t('房间已过期','Room expired'))
  }catch(e){
-  if(room!==r)return
-  if(e.message==='HTTP404'||++r.fail>=5)return roomError(t('房间已关闭，或网络连接断开。','The room closed or the network disconnected.'))
- }
- if(room===r)r.timer=setTimeout(()=>poll(r),r.fail?1200:document.hidden?1100:r.relay&&r.active&&!paused&&!S?.end?120:r.dirty?40:r.active?480:850)
-}
-function switchRelay(r){
- if(room!==r||r.relay)return
- r.relay=true;r.fast=false;r.pc?.close();clearInterval(r.pulse)
- if(r.host&&!r.active){r.active=true;match('net');syncNow()}
- toast(t('已改用网络中转，操作可能稍有延迟','Using relay. Inputs may have more delay.'))
-}
-async function connectPeer(r){
- const pc=r.pc=new RTCPeerConnection({iceServers:[]})
- let uploaded=false
- const upload=()=>{
-  if(uploaded||room!==r||!pc.localDescription)return
-  uploaded=true
-  requestTable(r,'rtc',{data:pc.localDescription.sdp}).catch(()=>{if(room===r)r.noRTC=true})
- }
- pc.onicecandidate=e=>{if(!e.candidate)upload()}
- pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')upload()}
- function channel(dc){
-  r.dc=dc
-  dc.onmessage=e=>{if(room===r&&!r.relay){r.last=Date.now();receive(r,e.data)}}
-  dc.onclose=()=>{if(room===r&&!r.relay)roomError(sameNetwork())}
-  dc.onopen=()=>{
-   if(room!==r||r.relay)return
-   r.active=true;r.last=Date.now()
-   if(r.host){match('net');syncNow()}
-   r.pulse=setInterval(()=>{
-    if(room!==r)return
-    if(Date.now()-r.last>4000&&!paused){r.auto=true;pause()}
-    if(dc.readyState==='open')dc.send('{}')
-   },800)
+  if(room!==r||r.live)return
+  if(out&&!r.dirty&&out.id===r.sentID)r.dirty=out
+  if(e.message==='HTTP404'||++r.fail>12)return roomError(t('房间已关闭，或网络连接断开。','The room closed or disconnected.'))
+ }finally{
+  r.inFlight--
+  if(room===r&&!r.live){
+   const busy=r.streaming&&r.active&&!paused&&!S?.end
+   const gap=r.fail?Math.min(2300,180*r.fail):document.hidden?1000:!r.paired?380:busy?95:!r.active?115:paused||S?.end?430:r.pending?105:245
+   if(!r.inFlight||r.dirty){
+    const at=r.dirty&&!r.fail?(r.wrote||0)+(busy?76:0):r.asked+gap
+    wake(r,Math.max(0,at-Date.now()))
+   }
   }
  }
- if(r.host){channel(pc.createDataChannel('table'));await pc.setLocalDescription(await pc.createOffer())}
- else pc.ondatachannel=e=>channel(e.channel)
 }
-function transmit(obj){
+function fallback(r,notify=true){
+ if(room!==r||r.fallback)return
+ const used=r.live
+ r.fallback=true;r.live=false
+ clearTimeout(r.gather);clearTimeout(r.negotiation);r.pc?.close()
+ if(notify)requestTable(r,'relay').catch(()=>{})
+ if(used&&r.active){
+  if(r.host)syncNow()
+  else sendMove({})
+ }
+ wake(r);statusRoom(r)
+}
+async function remoteSignal(r,sdp){
+ const pc=r.pc
+ await pc.setRemoteDescription({type:r.host?'answer':'offer',sdp})
+ if(!r.host){await pc.setLocalDescription(await pc.createAnswer());r.scheduleOffer()}
+}
+async function connectPeer(r){
+ const pc=r.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
+ const alive=()=>room===r&&!r.fallback
+ r.negotiation=setTimeout(()=>{if(!r.live)fallback(r)},8200)
+ let uploaded=false
+ const upload=()=>{
+  if(uploaded||!alive()||!pc.localDescription)return
+  const data=pc.localDescription.sdp
+  if(!data.includes('a=candidate:'))return
+  uploaded=true;clearTimeout(r.gather)
+  requestTable(r,'rtc',{data}).then(v=>{if(!v.ok)fallback(r);else wake(r)}).catch(()=>fallback(r))
+ }
+ // Do not let a blocked STUN request stall a LAN connection.
+ r.scheduleOffer=()=>{if(!uploaded&&alive())r.gather=setTimeout(upload,940)}
+ pc.onicecandidate=e=>{if(!e.candidate||e.candidate.type==='srflx')upload()}
+ pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')upload()}
+ pc.onconnectionstatechange=()=>{if(alive()&&['failed','closed'].includes(pc.connectionState))fallback(r)}
+ function channel(dc){
+  const frame=dc.label==='frames'
+  if(frame)r.frames=dc
+  else r.dc=dc
+  dc.onmessage=e=>{if(alive())receive(r,e.data)}
+  if(frame)return
+  dc.onclose=()=>fallback(r)
+  dc.onopen=()=>{
+   if(!alive()||r.live)return
+   r.live=true;r.last=Date.now();r.dirty=null;clearTimeout(r.timer);r.due=0;clearTimeout(r.negotiation)
+   if(r.host)syncNow()
+   else if(r.active)sendMove({})
+   statusRoom(r)
+  }
+  if(dc.readyState==='open')dc.onopen()
+ }
+ if(r.host){
+  channel(pc.createDataChannel('table'))
+  if(r.streaming)channel(pc.createDataChannel('frames',{ordered:false,maxRetransmits:0}))
+  await pc.setLocalDescription(await pc.createOffer());r.scheduleOffer()
+ }else pc.ondatachannel=e=>channel(e.channel)
+}
+function transmit(obj,frame=false){
  const r=room;if(!r?.active)return
- const data=JSON.stringify(obj)
- if(r.fast){if(r.dc.readyState==='open'&&r.dc.bufferedAmount<120000)r.dc.send(data)}
- else r.dirty={data,id:++r.counter}
+ const n=++r.counter
+ const now=Date.now()
+ if(r.modern&&!r.live){
+  if(!r.probe||now-r.probe>5000)r.probe=now
+  obj.trace=r.probe
+  obj.back=r.reply
+  if(r.replyAt)obj.held=Math.max(0,now-r.replyAt)
+ }
+ const data=JSON.stringify({...obj,n})
+ r.lastSend=now
+ if(r.live){
+  const dc=frame&&r.frames?.readyState==='open'?r.frames:r.dc
+  if(frame&&dc.bufferedAmount>8192)return
+  try{
+   if(dc.readyState!=='open'||dc.bufferedAmount>65000)throw Error('Transport')
+   dc.send(data)
+  }catch{fallback(r)}
+  return
+ }
+ r.dirty={data,id:n}
+ if(!frame){
+  const wait=r.streaming&&!paused?Math.max(0,(r.wrote||0)+68-Date.now()):0
+  if(!wait&&!r.fail)poll(r)
+  else wake(r,r.fail?Math.min(1800,r.fail*200):wait)
+ }
 }
 function safeState(){
  let state=S.history||S.seen?{...S,history:[],seen:[]}:S
@@ -133,62 +240,157 @@ function safeState(){
  if(S.maps)state={...S,maps:[S.maps[0].map((v,i)=>S.shots[1][i]?v:0),S.maps[1]]}
  return state
 }
-function syncNow(){
+function syncNow(frame=false){
  if(!room?.active||guest()||!S)return
- transmit({ack:room.ack||0,state:safeState(),v:variant,rev,split:room.split,pause:room.mine})
+ transmit({ack:room.ack,state:safeState(),v:variant,rev,split:room.split,pause:room.mine},frame)
 }
 function netFrame(now){
- if(room.streaming&&now-(room.sent||0)>(room.fast?31:85)){room.sent=now;syncNow()}
+ if(!room.streaming)return
+ if(guest()){guestDraw(now);return}
+ const quiet=id==='pool'&&!S.rolling&&!S.pull
+ if(now-(room.sent||0)>=(quiet?200:room.live?22:41)){
+  const keyframe=room.live&&now-(room.fullAt||0)>520
+  if(keyframe)room.fullAt=now
+  room.sent=now;syncNow(!keyframe)
+
+ }
 }
+// An edge (press/release) survives relay overwrites until acknowledged.
+// Only redundant pointer positions in the same gesture may be discarded.
 function sendMove(obj){
- if(room.relay&&obj.k){
-  let list=room.buffer??=[]
-  if(list.length&&['move','delta'].includes(obj.k)&&list.at(-1).k===obj.k)list.pop()
-  list.push(obj);if(list.length>5)list.shift()
-  transmit({inputs:list,pause:room.mine})
- }else transmit({...obj,pause:room.mine})
+ const r=room
+ if(obj.k){
+  if(['fuse','guard','mole'].includes(id)&&obj.k!=='down'||id==='coil'&&obj.k!=='delta'||
+     id==='drift'&&obj.k==='down'||S.pads&&!['move','down'].includes(obj.k))return
+  const a=r.queue
+  const previous=a.at(-1)
+  const moving=['move','delta'].includes(obj.k)
+  if(moving&&previous?.k===obj.k)a.pop()
+  const v={a:1,k:obj.k,x:Math.round(clamp(obj.x,-1400,1400)*10)/10,y:Math.round(clamp(obj.y,-1400,1400)*10)/10,i:++r.issued,q:S.round}
+  if(S.pads&&r.render)v.t=Math.round(r.render.tick)
+  if(id==='mole')v.j=S.m[1]?.serial
+  if(id==='pool')v.j=S.shot
+  if(!r.modern){delete v.q;delete v.i;delete v.j;delete v.t}
+  a.push(v)
+  const limit=r.modern?17:5
+  if(a.length>limit)a.shift()
+  if(!r.modern)r.lastInput={...v,at:performance.now()}
+  previewInput(r,v)
+  if(moving&&r.live){
+   if(!r.flush)r.flush=setTimeout(()=>{r.flush=0;if(room===r)sendMove({})},9)
+   return
+  }
+ }
+ clearTimeout(r.flush);r.flush=0
+ if(!r.streaming&&typeof obj.x==='string')r.command={...obj,i:++r.issued}
+ const extra=r.streaming?{inputs:r.queue,p:rev}:r.command||{}
+ if(!r.modern&&r.streaming)extra.inputs=r.queue.splice(0)
+ transmit({...extra,pause:r.mine})
 }
-function netPause(){if(guest())sendMove({});else syncNow()}
+function netPause(){
+ if(guest()){
+  if(room.mine){room.queue=[];room.lastInput=null}
+  sendMove({})
+ }else syncNow()
+}
 function waiting(){
- paused=true;modal('<h2>'+t('对方已暂停','Friend paused')+'</h2>'+p(t('对方回来后继续','Play resumes when your friend returns.'))+action(t('离开','Leave'),'back'))
+ paused=true;clearControls();modal('<h2>'+t('对方已暂停','Friend paused')+'</h2>'+p(t('对方回来后继续','Play resumes when your friend returns.'))+action(t('离开','Leave'),'back'))
+}
+function takeInputs(r,m){
+ const inputs=Array.isArray(m.inputs)?m.inputs.slice(0,18):[m]
+ let changed=false,steer
+ for(const v of inputs){
+  if(!v||v.a!==1||!['up','delta','move','down','cancel'].includes(v.k)||![v.x,v.y].every(x=>Number.isFinite(x)&&Math.abs(x)<1500))continue
+  if(r.modern){
+   if(!Number.isSafeInteger(v.i)||v.i<=r.ack)continue
+   r.ack=v.i
+   if(m.p!==rev||v.q!==S.round)continue
+   if(id==='mole'&&v.j!==S.m[1].serial){
+    // A target that just timed out is eligible once, but never a mole
+    // that was already hit or an arbitrary late tap on an empty hole.
+    const hit=r.expiredMole
+    if(hit&&hit.serial===v.j&&v.k==='down'&&S.tick-hit.tick<=returnWindow(r)&&
+     hyp(v.x-(hit.j%3*106+74),v.y-((hit.j/3|0)*82+58))<40){
+     S.score[1]+=hit.gold?3:1;r.expiredMole=null;ping(670)
+    }
+    changed=true;continue
+   }
+   if(id==='pool'&&v.j!==S.shot){changed=true;continue}
+  }
+  control(1,v.k,v.x,v.y)
+  if(S.pads&&Number.isFinite(v.t)&&(v.k==='move'||v.k==='down'))steer=v
+  changed=changed||id==='coil'||v.k!=='move'&&v.k!=='delta'
+ }
+ if(steer&&recoverReturn(r,steer))changed=true
+ if(changed&&!r.live)syncNow()
 }
 function receive(r,raw){
  if(room!==r||typeof raw!=='string'||raw.length>45000||raw.includes('<'))return
  let m;try{m=JSON.parse(raw)}catch{return}
- if(!m||typeof m!=='object'||JSON.stringify(m).includes('<'))return
+ if(!m||typeof m!=='object'||raw.includes('\\u003c'))return
+ if(m.leave===true){roomError(t('好友已离开房间。','Your friend left the room.'));return}
+ if(Number.isFinite(m.ping)||Number.isFinite(m.echo)){
+  if(r.live){
+   r.last=Date.now()
+   if(Number.isFinite(m.echo))r.rtt=smooth(r.rtt,clamp(Date.now()-m.echo,1,6000))
+   else if(r.dc.readyState==='open')try{r.dc.send(JSON.stringify({echo:m.ping}))}catch{fallback(r)}
+  }
+  return
+ }
+ if(r.modern&&(!Number.isSafeInteger(m.n)||m.n<=r.seen))return
+ if(!r.host&&(!m.state||!Number.isSafeInteger(m.rev)||!Array.isArray(m.state.score)||!safeSnapshot(m.state)))return
+ if(r.modern){
+  r.seen=m.n
+  if(Number.isSafeInteger(m.trace)&&r.reply!==m.trace){r.reply=m.trace;r.replyAt=Date.now()}
+  if(r.probe&&m.back===r.probe){
+   // The peer may be idle for seconds. Exclude time spent waiting
+   // for its next outgoing move; neither device needs a synced clock.
+   const held=Number.isFinite(m.held)?clamp(m.held,0,5000):0
+   r.peerRTT=smooth(r.peerRTT,clamp(Date.now()-m.back-held,1,5000));r.probe=0
+  }
+ }
+ r.last=Date.now()
+ const lost=r.lost
+ r.lost=false
  if(typeof m.pause==='boolean')r.theirs=m.pause
  if(r.host){
   if(!S)return
-  if(r.theirs&&!r.mine&&!S.end){if(!paused)waiting();clearControls();return}
+  if(r.theirs&&!r.mine&&!S.end){if(!paused||lost)waiting();return}
   if(paused&&!r.mine&&!r.theirs){closeSheet();paused=false;prev=performance.now();refresh();syncNow()}
   if(paused||S.end)return
   if(!r.streaming&&typeof m.x==='string'&&/^[a-z0-9:]{1,14}$/.test(m.x)){
-   if(m.rev===rev)dispatch(m.x,1)
-   r.ack=r.seq;syncNow()
+   if(r.modern&&(!Number.isSafeInteger(m.i)||m.i<=r.ack)){syncNow();return}
+   r.ack=r.modern?m.i:r.seq
+   if(m.rev===rev&&S.turn===1){const last=rev;dispatch(m.x,1);if(last!==rev)return}
+   syncNow()
   }
-  if(r.streaming){
-   const list=r.relay&&Array.isArray(m.inputs)?m.inputs.slice(0,5):[m]
-   for(const v of list)if(v?.a===1&&['up','delta','move','down','cancel'].includes(v.k)&&[v.x,v.y].every(x=>Number.isFinite(x)&&Math.abs(x)<1500))control(1,v.k,v.x,v.y)
-  }
+  if(r.streaming)takeInputs(r,m)
  }else{
-  if(!m.state||!Number.isSafeInteger(m.rev)||!Array.isArray(m.state.score)||!safeSnapshot(m.state))return
-  const ack=r.pending&&m.ack>=r.counter
+  const ack=r.pending&&m.ack>=(r.modern?r.command?.i:r.counter)
   const first=!S||S.end&&!m.state.end,changed=first||rev!==m.rev||ack
-  if(changed){r.pending=false;clearTimeout(r.retry)}
-  r.active=true;S=m.state;mode='net';variant=m.v;rev=m.rev;r.split=!!m.split
+  if(changed){r.selection=null;r.pending=false;r.command=null;clearTimeout(r.retry)}
+  if(r.modern&&Number.isSafeInteger(m.ack))r.queue=r.queue.filter(x=>x.i>m.ack)
+  if(first||rev!==m.rev){r.queue=[];r.render=null;r.lastInput=null}
+  r.active=true;S=m.state;if(r.selection!=null)S.sel=r.selection;mode='net';variant=m.v;rev=m.rev;r.split=!!m.split
   if(first){cancelAnimationFrame(raf);closeSheet();mount();prev=performance.now();raf=requestAnimationFrame(loop)}
-  if(r.theirs&&!r.mine&&!S.end){if(!paused)waiting();return}
+  if(r.streaming)updateView(r)
+  if(r.theirs&&!r.mine&&!S.end){if(!paused||lost)waiting();return}
   const was=paused
   if(paused&&!r.mine&&!r.theirs){closeSheet();paused=false;prev=performance.now()}
   if((changed||was&&!paused)&&!paused)refresh()
+  if(first&&document.hidden)pause()
  }
 }
 document.addEventListener('click',e=>{
  const k=e.target.closest('button')?.dataset.do
  if(k==='split'||k==='full')launchRoom(undefined,k==='split')
 })
-
-
+document.addEventListener('visibilitychange',()=>{
+ const r=room
+ if(!r||document.hidden)return
+ if(r.live&&Date.now()-r.last>2400)fallback(r)
+ else if(!r.live)wake(r)
+})
 // No markup, executable URLs or remote style fragments are needed by the wire format.
 function safeSnapshot(s){
  if(!s||typeof s!=='object')return false
@@ -201,4 +403,189 @@ function safeSnapshot(s){
   return Object.entries(x).every(([k,v])=>/^[a-zA-Z0-9_]+$/.test(k)&&!['__proto__','constructor','prototype'].includes(k)&&valid(v,d+1))
  }
  return valid(s,0)
+}
+// Client-only visual simulation. The host alone resolves points, turns,
+// pockets, traps and endings. Render ahead briefly, then wait for fresh data.
+function predictStep(r,fn){
+ const saved=S
+ try{predicting=true;S=r.render;fn()}
+ finally{S=saved;predicting=false}
+}
+function advanceVisual(r,seconds){
+ if(!(seconds>0))return
+ const V=r.render
+ V.tick+=seconds*1000
+ if(['ice','pong','drift','pool'].includes(id)){
+  predictStep(r,()=>{
+   while(seconds>0){
+    const step=Math.min(seconds,1/120)
+    G.frame(step);seconds-=step
+   }
+  })
+ }else if(id==='guard'){
+  for(const creep of V.units)creep.d=Math.min(604.99,creep.d+creep.v*seconds)
+  V.beams=V.beams.filter(b=>b.until>V.tick)
+ }else if(V.delay>0)V.delay=Math.max(.001,V.delay-seconds)
+ else if(id==='mole'||id==='fuse'){
+  V.time=Math.max(0,V.time-seconds)
+  if(id==='fuse')V.wait-=seconds
+ }
+}
+function replayControl(r,v){
+ if(r.modern&&v.q!==S.round)return
+ if(r.modern&&id==='pool'&&v.j!==S.shot)return
+ if(['ice','pong','drift','pool','coil'].includes(id))predictStep(r,()=>G.input(1,v.k,v.x,v.y))
+}
+function previewInput(r,v){
+ if(!r.render)return
+ replayControl(r,v)
+ if(v.k==='down'&&['mole','guard','fuse'].includes(id)){
+  const a=id==='fuse'?[180,140]:[v.x,v.y]
+  sparks(...a,colors[1],10)
+ }
+}
+function updateView(r){
+ const prev=r.render,now=performance.now()
+ const reset=!prev||prev.round!==S.round||paused||S.end||now-r.arrived>500||
+   id==='drift'&&S.score[1]!==prev.score[1]
+ if(reset)r.offsets=[]
+ const elapsed=clamp((now-r.drawAt)/1000,0,.045)
+ r.arrived=r.drawAt=now
+ const V=r.render={...S,score:S.score.slice()}
+ if(S.ball)V.ball={...S.ball}
+ if(S.balls)V.balls=S.balls.map(b=>({...b}))
+ if(S.units)V.units=S.units.map(u=>({...u}))
+ if(S.plan)V.plan=S.plan.slice()
+ if(S.tilt)V.tilt=S.tilt.slice()
+ if(S.pads){
+  V.trail=S.trail.slice();V.pads=S.pads.map(p=>({...p}))
+  if(!reset){V.pads[1].x=prev.pads[1].x;V.pads[1].y=prev.pads[1].y}
+ }
+ if(!r.modern&&r.lastInput&&now-r.lastInput.at<300)replayControl(r,r.lastInput)
+ for(const event of r.queue)replayControl(r,event)
+ // Estimate one-way age. Restrict speculative movement on a congested relay.
+ const lead=r.live?Math.min(65,(r.rtt||16)*.5):Math.min(130,r.peerRTT?r.peerRTT*.5:(r.http||50)+36)
+ if(!paused&&!S.end)advanceVisual(r,lead/1000)
+ if(S.pads&&!reset){
+  // Correction of the remote ball must not accelerate the local paddle.
+  V.pads[1].x=prev.pads[1].x;V.pads[1].y=prev.pads[1].y
+  if(elapsed>0)movePad(V.pads[1],1,elapsed)
+ }
+ if(!reset){
+  for(const [i,b] of movingParts(V).entries()){
+   const last=r.shown?.[i]
+   if(!last||b.gone||last.gone)continue
+   const dx=last.x-b.x,dy=last.y-b.y
+   // At normal frame rates retain momentum between adjacent snapshots.
+   // Large changes (e.g. cue ball returned to the table) snap immediately.
+   const dt=clamp((now-r.shownAt)/1000,0,.032)
+   r.offsets[i]=hyp(dx,dy)<110?[dx+(b.vx||0)*dt,dy+(b.vy||0)*dt]:null
+  }
+ }
+}
+function movingParts(V){return V.pads?[V.ball,V.pads[0]]:V.balls||[V.ball].filter(Boolean)}
+function guestDraw(now){
+ const r=room,V=r.render
+ if(!V){G.draw();return}
+ const dt=clamp((now-r.drawAt)/1000,0,.05);r.drawAt=Math.max(now,r.drawAt)
+ if(V.pads){
+  let x=0,y=0
+  for(const [,dx,dy] of Object.values(keys)){x+=dx;y+=dy}
+  if(x||y)control(1,'move',V.pads[1].x+x*350*dt,V.pads[1].y+y*350*dt)
+ }
+ if(now-r.arrived<215)advanceVisual(r,dt)
+ else if(V.pads&&dt)movePad(V.pads[1],1,dt)
+ const parts=movingParts(V),decay=Math.exp(-dt/(r.live ? .032 : .052))
+ const presentation={...V}
+ r.shown=parts.map((b,i)=>{
+  const delta=r.offsets[i]
+  if(!delta||b.gone)return {...b}
+  return {...b,x:b.x+(delta[0]*=decay),y:b.y+(delta[1]*=decay)}
+ })
+ r.shownAt=now
+ if(V.ball)presentation.ball=r.shown[0]
+ if(V.balls)presentation.balls=r.shown
+ if(V.pads)presentation.pads=[r.shown[1],V.pads[1]]
+ const authority=S
+ try{S=presentation;G.draw()}finally{S=authority}
+}
+
+// Selection is UI state, so picking a piece no longer costs a round trip.
+// Predict only deterministic board moves; no hidden cards are simulated.
+function queueTurn(r,x){
+ if(!/^[a-z0-9:]{1,14}$/.test(x))return
+ if(['chess','jump','tiles'].includes(id)&&/^\d+$/.test(x)&&!S.promo){
+  const origin=S.sel,copy=structuredClone(S),authority=S
+  let ok
+  try{S=copy;predicting=true;ok=G.act(x)!==false}finally{predicting=false;S=authority}
+  if(!ok)return
+  if(copy.sel===+x||id==='tiles'&&origin===+x){
+   r.selection=S.sel=copy.sel;G.view();return
+  }
+  if(origin>=0)x=origin+':'+x
+ }
+ if(['chess','jump','tiles','xo','five','go','isle','chain'].includes(id)){
+  const authority=S
+  try{
+   S=structuredClone(S);predicting=true
+   if(G.act(x)===false)return
+   G.view()
+  }finally{S=authority;predicting=false}
+ }else{
+  for(const b of $('stage').querySelectorAll('[data-do="act"]'))if(b.dataset.val===x)b.classList.add('pending')
+ }
+ r.pending=true;sendMove({x,rev})
+ clearTimeout(r.retry)
+ const retry=()=>{
+  if(room!==r||!r.pending||!S||S.end)return
+  if(!paused){
+   $('score').innerHTML='<div class="bar">'+t('正在同步…','Syncing…')+'</div>'
+   sendMove({})
+  }
+  r.retry=setTimeout(retry,1200)
+ }
+ r.retry=setTimeout(retry,580)
+}
+
+// Keep at most 160 ms of host physics on the incoming leg. Only an actual
+// collision from replaying the same speed-limited movement can return a shot.
+// Never rewind a completed rally, a previous contact or the host's half.
+function recordReturn(r,dt){
+ const b=S.ball
+ if(b.vy>=0||b.y>280){r.tape.length=0;return}
+ const a=r.tape
+ a.push({dt,t:S.tick,b:{...b},v:{...S.pads[1]}})
+ while(a.length>32||a[0].t<S.tick-160)a.shift()
+}
+function returnWindow(r){
+ const measured=r.live?(r.rtt||52):(r.peerRTT||2*((r.http||70)+42))
+ return clamp(measured*.5+18,24,160)
+}
+function duelGoal(w,limit){
+ if(predicting)return
+ if(!w&&room?.host&&room.modern&&room.tape.length){
+  room.line={until:S.tick+Math.min(95,returnWindow(room))}
+  return
+ }
+ rally(w,limit,serve)
+}
+function recoverReturn(r,v){
+ if(!r.modern||!r.tape?.length||S.delay>0||S.ball.vy>=0||v.t>S.tick+85||v.t<S.tick-320)return false
+ const start=Math.max(v.t,S.tick-returnWindow(r))
+ const at=r.tape.findIndex(s=>s.t>=start)
+ if(at<0)return false
+ const h=r.tape[at],pad=S.pads[1]
+ const sim={...S,ball:{...h.b},pads:[{...S.pads[0]},{...h.v,tx:pad.tx,ty:pad.ty}],trail:[]}
+ predictStep({render:sim},()=>{
+  for(let j=at;j<r.tape.length;j++){
+   const s=r.tape[j];sim.tick=s.t
+   G.frame(s.dt)
+   if(sim.ball.y>280)break
+  }
+ })
+ if(!sim.returned||sim.ball.y<0||sim.ball.y>280)return false
+ S.ball=sim.ball;S.pads[1]=sim.pads[1];S.trail=sim.trail
+ r.line=null;r.tape.length=0
+ sparks(S.ball.x,S.ball.y,colors[1]);ping(640)
+ return true
 }
