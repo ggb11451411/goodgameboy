@@ -3,7 +3,7 @@
 const rooms = {
  garden: {name:['种田经营','Slow Life'],sub:'SLOW LIFE',groups:[
   ['小店与田园','Shops & gardens','moon-brew burger-corner tideport canal-guilds'],
-  ['守住家园','Hold the line','frostfire lastlight'],
+  ['守住家园','Hold the line','tidewake frostfire lastlight'],
   ['歇一会儿','Coffee break','volt24 panic-flush gas-blast']]},
  dusk: {name:['硬核魂游','Soulslike'],sub:'SOULSLIKE',groups:[
   ['试刀之地','Trial by steel','eclipsefall emberblade godslayer eclipsefall2 iron-vow'],
@@ -18,6 +18,9 @@ const games = {}
 function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
  games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
 }
+game('tidewake','port',1,'潮痕港','Tidewake','港口经营 · 远航','Harbor RPG',
+ '一封来自三十年后的信，要你熄灭灯塔。','从一块浮木开始重建港口，派遣船员，打捞 60 艘沉船。在十二座岛上追寻失踪船队，决定谁能拥有明天。',
+ 'A letter from your future self asks you to put out the light.','Rebuild a port from driftwood. Assign crews, dive through 60 wrecks and hunt a missing fleet across twelve islands. Who gets to keep tomorrow?')
 game('moon-brew','herb',1,'月光药铺','Moonbrew','种植炼金','Garden sim',
  '今晚的客人，想买一瓶月光。','在花园里种下药草，等它们成熟，再照着客人的心愿往坩埚里加料。药铺的灯还亮着，第 21 张配方就等你来试。', 
  'Someone wants a bottle of moonlight.','Grow herbs, harvest a handful and mix a potion for the visitor at your counter. Keep the lamp burning until all 21 recipes are in your book.')
