@@ -373,9 +373,15 @@ function receive(r,raw){
  if(typeof m.pause==='boolean')r.theirs=m.pause
  if(r.host){
   if(!S)return
-  if(r.theirs&&!r.mine&&!S.end){if(!paused||lost)waiting();return}
+  if(S.end){r.theirs=false;return}
+  if(r.theirs&&!r.mine){
+   // A goal can precede the pause by less than one network update.
+   // Freeze both screens on the same reliable frame, even on a lossy link.
+   if(!paused||lost){waiting();syncNow()}
+   return
+  }
   if(paused&&!r.mine&&!r.theirs){closeSheet();paused=false;prev=performance.now();refresh();syncNow()}
-  if(paused||S.end)return
+  if(paused)return
   if(!r.streaming&&typeof m.x==='string'&&/^[a-z0-9:]{1,14}$/.test(m.x)){
    if(r.modern&&(!Number.isSafeInteger(m.i)||m.i<=r.ack)){syncNow();return}
    r.ack=r.modern?m.i:r.seq
@@ -386,13 +392,23 @@ function receive(r,raw){
  }else{
   const ack=r.pending&&m.ack>=(r.modern?r.command?.i:r.counter)
   const first=!S||S.end&&!m.state.end,changed=first||rev!==m.rev||ack
+  const frozenFrame=changed||S?.tick!==m.state.tick||r.theirs&&!paused
   if(changed){r.selection=null;r.pending=false;r.command=null;clearTimeout(r.retry)}
   if(r.modern&&Number.isSafeInteger(m.ack))r.queue=r.queue.filter(x=>x.i>m.ack)
   if(first||rev!==m.rev){r.queue=[];r.render=null;r.lastInput=null}
   r.active=true;S=m.state;if(r.selection!=null)S.sel=r.selection;mode='net';variant=m.v;rev=m.rev;r.split=!!m.split
   if(first){cancelAnimationFrame(raf);closeSheet();mount();prev=performance.now();raf=requestAnimationFrame(loop)}
   if(r.streaming)updateView(r)
-  if(r.theirs&&!r.mine&&!S.end){if(!paused||lost)waiting();return}
+  // Finish takes precedence over an in-flight pause. Clear the old pause
+  // before a rematch so neither side waits for a resume that cannot arrive.
+  if(S.end){
+   const redraw=changed||paused
+   r.mine=r.theirs=paused=false
+   if(redraw)refresh()
+   return
+  }
+  if((r.mine||r.theirs)&&frozenFrame)refresh()
+  if(r.theirs&&!r.mine){if(!paused||lost)waiting();return}
   const was=paused
   if(paused&&!r.mine&&!r.theirs){closeSheet();paused=false;prev=performance.now()}
   if((changed||was&&!paused)&&!paused)refresh()
