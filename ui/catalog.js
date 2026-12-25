@@ -10,7 +10,7 @@ const rooms = {
   ['深渊同行','Bound together','ashen-couriers ravenhold'],
   ['回合与谋略','Tactics & cards','drowned-bells saltbound']]},
  arena: {name:['联机竞技','Multiplayer'],sub:'MULTIPLAYER',groups:[
-  ['好友对战与合作','Play together','iron-vow rushline twin-comets canal-guilds zero-hour ashen-couriers ravenhold eclipsefall2'],
+  ['好友对战与合作','Play together','iron-vow rushline volt24 twin-comets canal-guilds zero-hour ashen-couriers ravenhold eclipsefall2'],
   ['单机挑战','Solo challenges','skyrail orbit-feast']]}
 }
 // 1 = solo, 2 = online, 3 = both. Never mark AI races as multiplayer.
@@ -78,9 +78,9 @@ game('skyrail','rail',1,'云轨疾驰','Skyrail','极速跑酷','Endless runner'
 game('orbit-feast','void',1,'黑洞大作战','Orbit Feast','城市吞噬','City arena',
  '三分钟前，你连一棵树都吞不下。','先从路牌和街灯下口，越吃洞口越大，直到整栋楼滑进来。在十五座城市挑张地图，和六个电脑对手抢地盘，三分钟见分晓。',
  'From a parking meter to a whole city block.','Start with street signs and lampposts. Grow until entire towers tip into the void. Pick one of fifteen cities and outgrow six computer rivals in three minutes.')
-game('volt24','volt',1,'超载24点','Volt 24','算式卡牌','Math & cards',
- '四张牌，三步，连锁暴击。','同一手牌，解法决定倍率。点亮双条件，叠加暴击，排列强化牌让倍率反复触发。打完 12 章 48 手，带着整套强化进入无尽模式。',
- 'Four cards. Three moves. Chain the crits.','Make 24 and hit both goals to double your next critical. Draft and rearrange powers to retrigger multipliers across 48 hands, then carry your build into endless mode.')
+game('volt24','volt',3,'超载24点','Volt 24','算式卡牌','Math & cards',
+ '一副牌，谁先算出 24？','2–6 人凭房间码同桌抢答，答对就拿走四张牌。也能独自挑战 52 张测速榜，或在 48 手闯关和无尽模式里叠加暴击。',
+ 'One deck. Who makes 24 first?','Race 2–6 players for each hand, sprint through a shuffled deck on the leaderboard, or chain critical hits in 48 campaign hands and endless mode.')
 game('panic-flush','plumb',1,'憋不住了！','Panic Flush','物理抛射','Physics puzzle',
  '马桶就在面前，偏偏中间横着一根水管。','手指往后一拖，把角度压低一点，再加几分力。找出那条刚好能越过障碍、落进马桶的抛物线，连闯 50 关。', 
  'So close to the bowl. So many pipes.','Drag back, trim the angle and give it a bit more pressure. Find the arc that clears the plumbing and lands in the bowl across 50 increasingly awkward levels.')
@@ -88,6 +88,6 @@ game('gas-blast','gas',1,'屁力升空','Gas Blast','单指飞行','One-touch fl
  '别笑，松口气就掉下去了。','按住放屁升空，松手俯冲。在橡皮鸭、皮搋子和风扇之间反复横跳。飞过 50 关不算完，空中还有 150 卷厕纸等你捡。',
  'One little toot. A whole lot of altitude.','Hold to fart your way skyward and release to dive. Weave between ducks, plungers and fans in 50 levels and try to grab all 150 rolls of toilet paper.')
 const onlineOnly=id=>games[id].mode===2
-const modesFor=id=>({
+const modesFor=id=>id==='volt24'?['单机 / 2–6 人联机','Solo / 2–6 online']:({
   1:['单机','Solo'],2:['双人联机','Online duo'],3:['单机 / 联机','Solo / Online']
 })[games[id].mode]

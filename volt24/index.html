@@ -14,6 +14,7 @@
 <meta property="og:image" content="https://goodgameboy.com/covers/zh/volt24.webp">
 <link rel="stylesheet" href="game.css?v=surge1">
 <link rel="stylesheet" href="impact.css?v=surge1">
+<link rel="stylesheet" href="arena.css?v=deck1">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -187,11 +188,11 @@
 <symbol id="shuffle" viewBox="0 0 24 24"><path d="M2 6h2c6 0 10 12 15 12h3M2 18h2c6 0 10-12 15-12h3M19 3l3 3-3 3m0 6 3 3-3 3"/></symbol>
 <symbol id="play" viewBox="0 0 24 24"><path d="M7 3v18L21 12Z" fill="currentColor"/></symbol>
 </defs></svg>
-<main>
+<main id="campaign">
  <header>
   <a class="home" href="/#games" aria-label="游戏大厅"><svg><use href="#back"/></svg> GGB</a>
   <div class="logo" aria-label="VOLT 24"><i></i>VOLT <svg viewBox="0 0 24 30"><path d="M14 0 1 17h9L6 30l17-19H13L19 0Z"/></svg><b>24</b><i></i></div>
-  <nav><button id="rules" aria-label="玩法"><svg><use href="#help"/></svg></button><button id="settings" aria-label="设置"><svg><use href="#cog"/></svg></button></nav>
+  <nav><button id="modes"></button><button id="rules" aria-label="玩法"><svg><use href="#help"/></svg></button><button id="settings" aria-label="设置"><svg><use href="#cog"/></svg></button></nav>
  </header>
  <section class="cockpit">
   <div class="hero">
@@ -210,12 +211,15 @@
  </section>
  <footer><button id="mods"></button><button id="foot"></button></footer>
 </main>
+<main id="arena" hidden></main>
 <canvas id="fx" aria-hidden="true"></canvas>
 <dialog id="dialog"><div id="inside"></div><button id="ggb-language" hidden><span></span></button></dialog>
-<script src="math.js"></script>
-<script src="missions.js?v=surge1"></script>
+<script src="math.js?v=deck1"></script>
+<script src="missions.js?v=deck1"></script>
 <script src="sound.js"></script>
 <script src="score.js?v=surge1"></script>
 <script src="impact.js?v=surge1"></script>
-<script src="game.js?v=surge1"></script>
+<script src="deck.js?v=deck1"></script>
+<script src="arena.js?v=deck1"></script>
+<script src="game.js?v=deck1"></script>
 </body></html>

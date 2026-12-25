@@ -177,36 +177,24 @@
   }
 
   function deal(hand,rng=Math.random,seen=[],opening=false) {
-    if (opening && hand===1) return {ranks:[13,7,8,4],target:{kind:'end',a:'×'}}
+    if (opening && hand===1) return {ranks:[13,7,8,4],suits:[0,1,2,3],target:{kind:'end',a:'×'}}
     const index=(hand-1)%48, room=Math.floor(index/4), turn=index%4
-    const kind=plan[room][turn]
-    const level=hand>48 ? 4+Math.floor(rng()*3) : 1+Math.floor(room/2)
-    // Start another shuffle only after all 1,346 positive integer hands.
-    const used=seen.slice(seen.length-seen.length%1346)
-    let best=null, quality=-1
-    // A meaningful choice between multiple solutions is preferable. Some
-    // harder hands have a single solution, so bound the search on mobile.
-    const tries=Math.min(7,1346-used.length)
-    for (let trial=0;trial<tries;trial++) {
-      const ranks=Point24.deal(level,rng,used)
-      used.push(ranks.slice().sort((a,b)=>a-b).join(','))
-      const logs=paths(ranks).map(path=>logOf(ranks,path))
+    const {ranks,suits}=Point24.deal(rng,seen)
+    const logs=paths(ranks).map(path=>logOf(ranks,path))
+    // Adapt the goals to the cards, even in the final chapter and endless.
+    // Prefer a route with more than one possible opening.
+    const order=[plan[room][turn], 'pair','twice','skip','firstParity','end']
+    for(const kind of order){
       const possible=new Map()
-      for (const log of logs) for (const t of options(kind,log)) {
-        if (met(t,log)) possible.set(label(t),t)
+      for(const log of logs)for(const goal of options(kind,log)){
+        if(met(goal,log))possible.set(label(goal),goal)
       }
-      const choices=[...possible.values()]
-      const distinct=choices.filter(t=>logs.some(log=>!met(t,log)))
-      const score=distinct.length?2:choices.length?1:0
-      if (score>quality) {
-        const list=distinct.length?distinct:choices
-        const target=list.length?list[Math.floor(rng()*list.length)]:options(turn===3||room>=10?'bookends':'point',logs[0])[0]
-        best={ranks,target}
-        quality=score
-        if (quality===2) break
-      }
+      if(!possible.size)continue
+      const all=[...possible.values()]
+      const flexible=all.filter(g=>logs.filter(l=>met(g,l)).length>=Math.ceil(logs.length/3))
+      const list=flexible.length?flexible:all
+      return {ranks,suits,target:list[Math.floor(rng()*list.length)]}
     }
-    return best
   }
 
   globalThis.VoltMissions={deal,met,label,rooms,themes,paths,logOf,options}

@@ -91,9 +91,8 @@ function draw(s,swap=false){
  const rng=rand((s.seed ^ Math.imul(s.hand,2654435761) ^ Math.imul(id,2157952093))>>>0)
  const opening=s.intro&&s.hand===1&&!swap
  Object.assign(s,M.deal(s.hand,rng,s.seen,opening))
- s.suits=opening?[0,1,2,3]:shuffle([0,1,2,3],rng)
  s.seen.push(key(s.ranks))
- if(s.seen.length>=1346)s.seen=[]
+ if(s.seen.length>=Point24.poolSize)s.seen=[]
  s.steps=[];s.help=false;s.phase='play';s.offers=[]
  S.setGoals(s,rng)
 }
@@ -160,8 +159,8 @@ function pips(n,suit){
  return '<svg class="pips" viewBox="0 0 100 140">'+points.map(([x,y])=>
    '<use href="#'+suit+'" x="'+(x-r)+'" y="'+(1.4*y-r)+'" width="'+2*r+'" height="'+2*r+'" transform="rotate('+(y>50?180:0)+' '+x+' '+1.4*y+')"/>').join('')+'</svg>'
 }
-function cardHtml(c,i,total){
- const n=c.value.n,v=fmt(c.value),idx=selected.indexOf(i),diff=i-(total-1)/2
+function cardHtml(c,i,total,choice=selected){
+ const n=c.value.n,v=fmt(c.value),idx=choice.indexOf(i),diff=i-(total-1)/2
  const classes=['piece',c.size>1?'made':c.suit%2?'red':'',idx>=0?'selected':''].join(' ')
  let html=''
  if(c.size===1){
@@ -572,7 +571,7 @@ function openPanel(name){
      const up=s.mods.includes(id)
      return chipInfo(id,up?S.level(s,id)+1:1,'data-chip="'+id+'"',
       '<i>'+(up?t('升级 · ','UP · '):'')+(combo.has(id)?t('可叠下手暴击','Stacks with next crit'):t('下手需换解法','Other route'))+'</i>')
-    }).join('')+'<p class="caption">'+t('同名牌可升级，最多装备四张。','Stack duplicates. Equip up to four powers.')+'</p>'+button('pass',t('跳过','Skip'),'quiet'),true)
+    }).join('')+'<p class="caption">'+t('同名牌可升级，最多装备四张。','Stack duplicates. Equip up to four powers.')+'</p>'+button('pass',t('跳过','Skip'),'quiet')+button('modes',t('切换模式','Modes'),'quiet'),true)
  }else if(name==='replace'){
   present(name,t('替换哪一张？','Replace which power?'),chipInfo(replacing,1)+
    s.mods.map((id,i)=>chipInfo(id,S.level(s,id),'data-replace="'+i+'"')).join('')+button('back',t('重新选择','Go back'),'quiet'),true)
@@ -583,6 +582,7 @@ function openPanel(name){
     '　'+t('下次暴击','Next crit')+' ×'+grouped(S.critBonus(s))+'</p>'+
     button('next',end?t('保留强化与暴击，进入无尽','Keep powers & crits · Endless'):t('下一章 · ','Next · ')+titleFor(s.hand+1))+
     (end?'<div class="actions">'+button('again',t('重打本局','Same deal'),'quiet')+button('new',t('新一局','New run'),'quiet')+'</div>':'')+
+    button('modes',t('切换模式 · SOLO / 测速','Modes · SOLO / Sprint'),'quiet')+
     group.slice().reverse().map(ledger).join(''),true)
  }else if(name==='history'){
   const old=read('clubBest',0),legacy=read('best',0)
@@ -626,6 +626,7 @@ function closePanel(){
 screen.onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
+ if(b.dataset.do==='modes'){openModes();return}
  const id=b.dataset.do,mod=Number(b.dataset.chip),pref=b.dataset.pref
  if(busy)return
  if(state.phase==='draft'&&(state.offers.includes(mod)||id==='pass'||b.hasAttribute('data-replace'))){
@@ -695,7 +696,7 @@ $('#tools').onclick=e=>{const b=e.target.closest('button');if(b)action(b.dataset
 function activate(){lastAction=performance.now()+1;audio.unlock()}
 window.addEventListener('pointerdown',activate,{passive:true})
 window.addEventListener('keydown',e=>{
- if(!state||e.altKey||e.ctrlKey||e.metaKey||e.repeat||modal.open)return
+ if($('#campaign').hidden||!state||e.altKey||e.ctrlKey||e.metaKey||e.repeat||modal.open)return
  if(busy){if(e.key===' '||e.key==='Enter')VoltImpact.skip();return}
  const k=e.key.toLowerCase()
  const ops={'+':'+','=':'+','-':'−','*':'×',x:'×','/':'÷'}
@@ -725,6 +726,18 @@ function resume(){
  if(s.phase==='draft')s.offers=offers(s)
  return s
 }
+let arena
+function openModes(){
+ if(busy)return
+ modal.close()
+ $('#campaign').hidden=true
+ arena.home()
+}
+function campaign(){
+ $('#campaign').hidden=false
+ updateFit()
+ if(state.phase!=='play')openPanel(state.phase)
+}
 function launch(){
  en=document.documentElement.lang.startsWith('en')
  document.body.classList.toggle('still',calm())
@@ -737,7 +750,12 @@ function launch(){
   render(true)
   if(state.phase!=='play')openPanel(state.phase)
  }
- window.ggbIsPlaying=()=>!!lastAction&&performance.now()-lastAction<120000&&state.phase!=='end'&&(!modal.open||panel==='draft')
+ $('#modes').textContent=t('模式','Modes')
+ $('#modes').onclick=openModes
+ arena=VoltArena({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx,campaign,
+  progress:()=>({hand:state.hand,phase:state.phase,total:grouped(state.total),title:titleFor(state.hand)})})
+ if(location.hash!=='#campaign')openModes()
+ window.ggbIsPlaying=()=>$('#campaign').hidden?arena.playing():!!lastAction&&performance.now()-lastAction<120000&&state.phase!=='end'&&(!modal.open||panel==='draft')
 }
 if(window.GGB)GGB.start({'游戏大厅':'Back to GGB','玩法':'How to play','设置':'Settings','超载24点 · Volt 24 | Good Game Boy':'Volt 24 | Good Game Boy','三步凑成 24，叠加倍率、连锁暴击，挑战 48 手和无尽模式。':'Make 24, stack multipliers and chain criticals over 48 hands and endless mode.'},launch)
 else{delete document.documentElement.dataset.langPending;launch()}
