@@ -4,7 +4,7 @@ const rooms = {
  garden: {name:['种田经营','Slow Life'],sub:'SLOW LIFE',groups:[
   ['小店与田园','Shops & gardens','moon-brew burger-corner tideport canal-guilds'],
   ['守住家园','Hold the line','tidewake frostfire lastlight'],
-  ['歇一会儿','Coffee break','volt24 panic-flush gas-blast']]},
+  ['歇一会儿','Coffee break','volt24 panic-flush gas-blast fracture']]},
  dusk: {name:['硬核魂游','Soulslike'],sub:'SOULSLIKE',groups:[
   ['试刀之地','Trial by steel','eclipsefall emberblade godslayer eclipsefall2 iron-vow'],
   ['深渊同行','Bound together','ashen-couriers ravenhold'],
@@ -75,6 +75,9 @@ game('zero-hour','radio',2,'零点密电','Zero Hour','双人解谜','Co-op puzz
 game('rushline','sprint',3,'疾影','Rushline','天台竞速','Rooftop racer',
  '终点前，身后传来冲刺声。','二段跳飞过楼间缺口，落地滑铲过障碍。把最后一次冲刺留给直道，还是用它撞开朋友？先单人试跑，再上天台约战。',
  'One roof to go. Footsteps right behind you.','Double-jump the gap and slide under the next obstacle. Save your dash for the finish or bump your rival out of the way. Run a solo warm-up before racing a friend.')
+game('fracture','fracture',1,'崩界','Fracture','物理拆除','Demolition sandbox',
+ '三炮能拆掉一栋六层楼吗？','双击跳跃飞到楼顶，换个角度拆楼。试试三炮挑战，慢放回看楼板落在哪里。',
+ 'Can three shots bring down six floors?','Double-tap jump to fly. Try the three-shot challenge and replay your collapse in slow motion.')
 game('skyrail','rail',1,'云轨疾驰','Skyrail','极速跑酷','Endless runner',
  '刚擦过车头，下一列已经进站。','沿海滨高架左右换道，低头滑过横杆，双击踩上滑板。每过一千分列车就更难躲，捡到喷气背包，干脆飞过整条街。', 
  'You cleared one train. Here comes another.','Switch lanes along the coast, duck under the barrier and double-tap to ride your board. The pace jumps every 1,000 points. Grab a jetpack for a shortcut over the tracks.')

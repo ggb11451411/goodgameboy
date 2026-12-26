@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>崩界 · FRACTURE — GGB</title>
+<meta name="theme-color" content="#171a1a">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+:root{--yellow:#ffca38;--ink:#111719;--panel:rgba(11,18,22,.83);--left:max(env(safe-area-inset-left),clamp(16px,2.6vw,46px));--right:max(env(safe-area-inset-right),clamp(16px,2.6vw,46px));--top:max(env(safe-area-inset-top),clamp(20px,4vh,46px));--bottom:max(env(safe-area-inset-bottom),clamp(20px,4.6vh,50px))}
+body{background:#141b1f;color:#f9fbfb;margin:0;font:600 15px/1.4 Arial,'PingFang SC','Microsoft YaHei',sans-serif;overflow:hidden;position:fixed;inset:0}
+canvas,#hud,#shade,#loading,#pause,#tags{position:absolute;inset:0;width:100%;height:100%}
+canvas{cursor:crosshair;display:block}
+#hud,#shade,#tags{pointer-events:none}
+#shade{background:linear-gradient(#0c192b55,transparent 22%,transparent 72%,#03101d5e),radial-gradient(ellipse at center,transparent 51%,#0c182535)}
+button{color:inherit;border:0;padding:0;background:var(--panel);font:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;transition:background .12s,color .12s;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff25,0 3px 12px #0001}
+button>*{pointer-events:none}
+button.active,button:active,.gold{background:var(--yellow);color:var(--ink)}
+@media(hover:hover){button:hover:not(.active,.gold){background:#38454b}button.active:hover,.gold:hover{background:#ffdb68}}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.mono,small,kbd{font:600 12px/1.2 'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+#brand{display:flex;align-items:center;gap:12px;position:absolute;left:var(--left);top:var(--top);text-shadow:0 1px 6px #14263750}
+#brand svg{width:48px;height:48px;stroke:none;fill:var(--yellow);filter:drop-shadow(1px 2px 3px #141c2333)}
+h1{margin:0;font-size:29px;letter-spacing:5px;line-height:1;font-weight:950;font-style:italic}
+#brand small{letter-spacing:2.7px;display:block;margin-top:5px;font-size:11px;font-weight:900}
+#status{position:absolute;left:var(--left);top:calc(var(--top) + 73px);width:212px;padding:13px 15px 14px;border-left:3px solid var(--yellow);background:linear-gradient(98deg,#11191fdf,#131c24a6);border-radius:1px 3px 3px 1px}
+#status div{display:flex;align-items:center;justify-content:space-between}
+#status strong{font-size:14px;letter-spacing:1px}
+#status small{color:#e2e7eb;font-size:12px}
+#status b{color:var(--yellow);font:900 italic 22px Arial}
+#status .bottom{margin-top:7px;color:#ebf0f1;font-size:13px}
+#progress{background:repeating-linear-gradient(to right,#ffffff42 0 calc(5% - 2px),transparent calc(5% - 2px) 5%);height:5px;margin-top:9px}
+#progress i{width:0%;height:100%;background:var(--yellow);transition:width .25s}
+#nav{position:absolute;top:var(--top);right:var(--right);display:flex;gap:7px}
+#nav button{width:44px;height:44px}
+#nav #slow{width:83px;gap:7px}
+#compass{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);overflow:hidden;width:min(25vw,360px);height:56px;mask-image:linear-gradient(to right,transparent,black 23%,black 77%,transparent);text-shadow:0 2px 3px #0005}
+#compass div{position:absolute;left:50%;top:6px}
+#compass i{position:absolute;height:6px;border-left:1px solid #fffc}
+#compass i.big{height:11px}
+#compass small{position:absolute;top:16px;transform:translateX(-50%);font-size:12px}
+#compass b{position:absolute;top:0;left:50%;transform:translateX(-50%);border-top:8px solid var(--yellow);border-left:5px solid transparent;border-right:5px solid transparent}
+#reticle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;filter:drop-shadow(0 1px 1px #0008)}
+#reticle svg{width:100%;height:100%;stroke-width:2}
+#reticle.hit{color:var(--yellow);transform:translate(-50%,-50%) scale(1.4) rotate(45deg)}
+#distance{position:absolute;top:calc(50% + 26px);left:50%;transform:translateX(-50%);text-shadow:0 1px 3px #000;white-space:nowrap;color:#fff}
+#loadout{position:absolute;left:var(--left);bottom:var(--bottom);display:flex;gap:7px}
+.slot{width:106px;height:78px;position:relative;display:flex;flex-direction:column;gap:4px;font-size:14px;letter-spacing:.5px;box-shadow:inset 0 -3px #ffffff40}
+.slot.active{box-shadow:inset 0 -3px #fff29a}
+.slot kbd{position:absolute;top:6px;left:8px;font-size:12px;opacity:.9}
+.slot svg{width:68px;height:32px;stroke:none;fill:currentColor;margin-left:6px}
+#ammo{position:absolute;right:var(--right);bottom:var(--bottom);text-align:right;filter:drop-shadow(0px 2px 3px #0009)}
+#ammo div{display:flex;align-items:center;gap:14px;justify-content:flex-end}
+#ammo strong{font-size:21px;font-style:italic;letter-spacing:1px}
+#ammo b{font:bold italic 44px/1 Arial;color:var(--yellow)}
+#ammo small{font-size:13px;letter-spacing:1px}
+#ready{margin:8px 0 0 auto;width:170px;height:4px;background:#fff6}
+#ready i{background:var(--yellow);display:block;width:100%;height:100%}
+#tip,#notice,#win{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:3px;text-align:center}
+#tip{bottom:var(--bottom);background:#0a141b96;padding:10px 14px;color:#fff;font-size:14px;letter-spacing:.3px}
+#notice{top:23%;color:var(--ink);background:var(--yellow);padding:8px 16px}
+#win{top:14%;color:white;background:var(--panel);border-left:4px solid var(--yellow);padding:11px 22px;font-size:16px}
+#win small{color:var(--yellow);display:block;margin-top:3px}
+#boom{position:absolute;bottom:calc(var(--bottom) + 94px);left:var(--left);height:44px;padding:0 16px;background:#dc4528;color:white;gap:8px}
+#tags span{position:absolute;background:#bc321e;color:white;border:2px solid white;border-radius:100%;transform:translate(-50%,-50%);width:24px;height:24px;text-align:center;font:bold 13px/20px monospace;box-shadow:0 0 14px #ff4a00}
+#pause,#loading{display:grid;place-items:center;background:#0b141cb0;backdrop-filter:blur(8px);padding:12px}
+#loading{background:#101820;text-align:center}
+#loading b{display:block;color:var(--yellow);font:900 italic 25px Arial;letter-spacing:4px;margin-bottom:12px}
+#sheet{border-top:5px solid var(--yellow);padding:24px 28px;width:min(470px,96vw);background:#121a1fef;box-shadow:0 20px 60px #09121e44;border-radius:3px;overflow:auto;touch-action:pan-y;max-height:94dvh}
+#sheet *{touch-action:pan-y}
+#sheet h2{font-weight:900;font-size:25px;font-style:italic;letter-spacing:2px;margin:3px 0 14px}
+#sheet p{margin:12px 0;color:#d5dbdd;font-size:15px;line-height:1.7;font-weight:500}
+#sheet small{letter-spacing:1.6px;color:var(--yellow)}
+#sheet section{border-top:1px solid #ffffff29;padding:8px 0}
+#sheet section div{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;align-items:center}
+#sheet span{color:#b8c5ce}
+#sheet button{padding:10px 14px}
+#sheet footer{display:flex;gap:8px;margin-top:12px}
+#resume{flex:1}
+#stick,#shoot,#jump{display:none}
+#stats{position:absolute;top:calc(var(--top) + 55px);right:var(--right);background:var(--panel);padding:8px;color:#fff}
+.touch #stick,.touch #shoot,.touch #jump{display:grid;place-items:center;border-radius:50%;position:absolute}
+#stick{left:calc(var(--left) + 15px);bottom:calc(var(--bottom) + 91px);height:106px;width:106px;border:1px solid #fffb;background:#10233855;pointer-events:auto}
+#stick i{width:46px;height:46px;background:#fffd;border-radius:50%;box-shadow:0 3px 14px #0004}
+#shoot{right:var(--right);bottom:var(--bottom);width:81px;height:81px;background:#ffca38e8;color:#181b1e;outline:1px solid #ffffffaa;outline-offset:4px}
+#shoot svg{height:38px;width:38px}
+#jump{right:calc(var(--right) + 104px);bottom:calc(var(--bottom) + 12px);width:52px;height:52px}
+.touch #ammo,.touch kbd,.touch .desktop,.mobile{display:none}
+.touch .mobile{display:block}
+.touch #tip{bottom:calc(var(--bottom) + 110px)}
+.touch #boom{left:auto;right:var(--right);bottom:calc(var(--bottom) + 102px)}
+@media(max-width:1060px){#tip{bottom:calc(var(--bottom) + 104px)}#compass{width:21vw;left:44%}}
+@media(max-width:790px),(max-height:540px){
+:root{--top:max(env(safe-area-inset-top),14px);--bottom:max(env(safe-area-inset-bottom),15px)}
+#compass{display:none}#brand{gap:6px}#brand svg{width:34px;height:34px}h1{font-size:21px}#brand small{font-size:9px;letter-spacing:1.5px;margin-top:2px}
+#nav{gap:5px}#nav button{height:37px;width:37px}#nav #slow{width:56px;font-size:12px}#slow svg{display:none}
+#status{top:calc(var(--top) + 48px);width:148px;padding:6px 9px}#status strong{font-size:12px}#status b{font-size:16px}#status small,.bottom{font-size:11px!important}#progress{margin-top:4px}#status .bottom{margin-top:3px}
+#loadout{gap:4px}.slot{width:72px;height:59px;font-size:12px;gap:2px}.slot svg{width:54px;height:25px;margin:0}
+#ammo strong{font-size:16px}
+#stick{height:82px;width:82px;left:var(--left);bottom:calc(var(--bottom) + 72px)}
+#stick i{width:34px;height:34px}
+#shoot{height:62px;width:62px}#jump{width:42px;height:42px;right:calc(var(--right) + 78px)}
+#tip,.touch #tip{font-size:12px;bottom:calc(var(--bottom) + 80px);padding:7px 9px}
+#boom,.touch #boom{bottom:calc(var(--bottom) + 84px);height:36px;font-size:13px}
+#notice{top:30%;font-size:13px}#win{font-size:14px;top:calc(var(--top) + 54px);left:unset;right:var(--right);transform:none;padding:7px 10px}
+}
+@media(max-width:580px){
+#nav #audio{display:none}#status{width:145px}.slot{width:62px;height:60px}.slot svg{width:48px}
+#ammo{display:none}#tip,.touch #tip{bottom:calc(var(--bottom) + 172px);max-width:92vw}
+#notice{top:27%}#win{top:calc(var(--top) + 120px)}
+#sheet{padding:18px}
+}
+@media(max-width:380px){.slot{width:53px;font-size:11px}#jump{right:calc(var(--right) + 68px)}#shoot{width:56px;height:56px}}
+@media(max-height:460px){#tip,.touch #tip{bottom:var(--bottom);font-size:11px}#status{top:calc(var(--top) + 41px)}#sheet{padding:12px 20px}#sheet h2{font-size:20px;margin:1px 0}#sheet p{font-size:13px;line-height:1.45;margin:5px 0}#sheet section div{padding:1px 0;font-size:13px}#sheet section{padding:3px 0}#sheet footer{margin-top:5px}}
+
+#replay{position:absolute;top:calc(var(--top) + 178px);left:var(--left);gap:7px;padding:10px 14px;font-size:14px}
+#replay svg{width:19px;height:19px}
+#cinema{position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:9px;border-radius:4px;background:#0e141be0}
+#cinema button{padding:9px 14px;white-space:nowrap}
+#cinema input{width:min(36vw,440px);accent-color:var(--yellow)}
+#cinema span{white-space:nowrap}
+.showreel #hud>:not(#brand),.showreel #tags{display:none!important}
+@media(max-width:790px),(max-height:540px){#replay{top:calc(var(--top) + 113px);padding:6px 9px;font-size:12px}}
+@media(max-height:490px){.touch #replay{left:auto;right:var(--right);top:calc(var(--top) + 50px)}.touch #win{top:calc(var(--top) + 90px)}}
+@media(max-width:630px){#cinema input{width:29vw}#cinema span{display:none}#cinema button{font-size:13px;padding:9px}#cinema{gap:6px}}
+@media(max-width:570px){#win{top:calc(var(--top) + 84px)}}
+@media(max-height:460px) and (max-width:720px){#tip,.touch #tip{bottom:calc(var(--bottom) + 70px)}}
+#stats{max-width:45vw;text-align:right;white-space:pre-line;line-height:1.5}
+@media(max-width:490px){#sheet footer button{padding:10px 6px;font-size:13px}#sheet section button{padding:8px 12px}#sheet{max-height:90dvh}#stats{font-size:10px;right:10px;top:calc(var(--top) + 47px)}}
+#down{display:none}.touch.air #down{display:flex;position:absolute;right:calc(var(--right) + 104px);bottom:calc(var(--bottom) + 12px);width:52px;height:52px;border-radius:50%;transform:rotate(180deg)}
+.touch.air #jump{bottom:calc(var(--bottom) + 74px);color:var(--yellow)}
+@media(max-width:790px),(max-height:540px){.touch.air #down{width:42px;height:42px;right:calc(var(--right) + 78px)}.touch.air #jump{bottom:calc(var(--bottom) + 63px)}.touch.air #boom{bottom:calc(var(--bottom) + 114px)}}
+@media(max-width:380px){.touch.air #down{right:calc(var(--right) + 68px)}}
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<div id="shade"></div><div id="tags"></div>
+<div id="hud">
+<div id="brand"><svg viewBox="0 0 48 48"><path d="M2 10 21 0 17 17 5 23ZM1 27 16 20 13 31 1 37ZM25 0 46 10 46 23 22 13ZM21 17 46 28 46 39 18 28ZM17 32 43 42 31 48 15 41Z"/></svg><div><h1>崩界</h1><small>FRACTURE</small></div></div>
+<div id="status"><div><strong>结构破坏</strong><b id="percent">0%</b></div><div id="progress"><i></i></div><div class="bottom"><span id="mode">自由拆除</span><small id="count">0 次</small></div></div>
+<div id="compass" aria-hidden="true"><div></div><b></b></div>
+<div id="nav">
+<button id="slow" title="慢动作 T"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 0 20M7 3l-1 .5M3.5 6 3 7M2 11v2M3 17l.5 1M6 20l1 .5"/><path d="M10 8 16 12 10 16Z"/></svg>0.25×</button>
+<button id="audio" title="音效 M" aria-label="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="soundwaves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<button id="reset" title="重置 R" aria-label="重置场景"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button>
+<button id="menu" title="暂停 / 三炮挑战 / 操作说明 P" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg></button>
+</div>
+<div id="reticle"><svg viewBox="0 0 40 40"><path d="M4 20h8m16 0h8M20 4v8m0 16v8"/><circle cx="20" cy="20" r="1" fill="currentColor"/></svg></div>
+<span id="distance" class="mono"></span>
+<button id="replay" hidden><svg viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 0 6M3 4v5h5M10 8l6 4-6 4z"/></svg>坍塌回放</button>
+<div id="loadout">
+<button class="slot active" data-tool="0"><kbd>1</kbd><svg viewBox="0 0 82 34"><path d="M4 12H10V23H4ZM12 10H29V13H34V23H12ZM36 7H62L66 11H78V22H70L65 18H60L64 29H54L50 23H43V30H35L37 21ZM39 2H55V5H39Z"/></svg>冲击炮</button>
+<button class="slot" data-tool="1"><kbd>2</kbd><svg viewBox="0 0 82 34"><path d="M2 17 12 13 9 20ZM14 12H19L16 22H11ZM21 12H26L23 22H18ZM28 12H33V22H25ZM35 8H63L72 12V22H63L68 31H57L52 22H35ZM43 3H59V6H43Z"/></svg>穿孔钻</button>
+<button class="slot" data-tool="2"><kbd>3</kbd><svg viewBox="0 0 82 34"><path fill-rule="evenodd" d="M17 8H25V31H17ZM27 8H49V31H27ZM32 13V22H44V13ZM51 8H59V31H51ZM62 13H71V31H62ZM64 2H67V11H64ZM36 2H53V6H36Z"/></svg>遥控炸药</button>
+</div>
+<div id="ammo"><div><strong id="name">冲击炮</strong><b id="supply">∞</b></div><small id="sub">范围破坏</small><div id="ready"><i></i></div></div>
+<button id="boom" hidden>引爆</button>
+<div id="tip"></div><div id="notice" hidden></div><div id="win" hidden></div>
+<div id="stats" class="mono" hidden></div>
+<div id="stick"><i></i></div>
+<button id="shoot" aria-label="开火"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/></svg></button>
+<button id="jump" aria-label="跳跃"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-16 7 8-8 8 8"/></svg></button>
+<button id="down" aria-label="下降"><svg viewBox="0 0 24 24"><path d="m4 12 8-8 8 8m-16 7 8-8 8 8"/></svg></button>
+</div>
+<div id="cinema" hidden><button id="play">暂停</button><input id="seek" aria-label="回放时间" type="range" min="0" max="1" value="0" step="0.01"><span id="stamp" class="mono"></span><button id="rate">0.5×</button><button id="leave" class="gold">退出回放</button></div>
+<div id="pause" hidden><div id="sheet" role="dialog" aria-label="暂停选项">
+<small>GGB　/　PIER 06</small><h2>06 号码头 · 作业暂停</h2>
+<p>瞄准六层楼的任意构件。集中拆掉同一侧的底层支撑，让楼体倾倒。破坏率统计已脱离原结构的构件，碎块落地后还能继续拆。</p>
+<section class="desktop"><div>移动 · 加速 · 跳跃<span>WASD　Shift　空格</span></div><div>转向 · 射击<span>拖动鼠标　左键点击</span></div><div>锁定鼠标 · 解锁<span>L　Esc</span></div><div>切换工具 · 引爆<span>1 / 2 / 3　E</span></div><div>切换飞行 · 升降<span>双击空格　空格 / C</span></div><div>慢放 · 重置<span>T　R</span></div></section>
+<section class="mobile"><div>移动 · 转向<span>左侧摇杆　滑动画面</span></div><div>射击<span>点目标或按住开火键</span></div><div>切换飞行<span>双击跳跃，长按上下键升降</span></div></section>
+<section><div>画面模式<button id="quality"></button></div><div>运行数据<button id="metrics">隐藏</button></div><div>音效<button id="volume">开启</button></div></section>
+<p id="record"></p>
+<footer><button id="recover">回到起点</button><button id="challenge">三炮挑战</button><button id="resume" class="gold">继续游戏</button></footer>
+</div></div>
+<div id="loading"><div><b>崩界　/　FRACTURE</b><span id="loadText">正在装配 06 号码头…</span></div></div>
+<script defer src="/ggb-stats.js" data-page="fracture" data-label="Fracture"></script>
+<script src="game.js"></script>
+</body></html>
