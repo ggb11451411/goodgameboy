@@ -3,7 +3,7 @@
 const rooms = {
  garden: {name:['种田经营','Slow Life'],sub:'SLOW LIFE',groups:[
   ['小店与田园','Shops & gardens','moon-brew burger-corner tideport canal-guilds'],
-  ['守住家园','Hold the line','tidewake frostfire lastlight'],
+  ['守住家园','Hold the line','deadshift tidewake frostfire lastlight'],
   ['歇一会儿','Coffee break','volt24 panic-flush gas-blast fracture']]},
  dusk: {name:['硬核魂游','Soulslike'],sub:'SOULSLIKE',groups:[
   ['试刀之地','Trial by steel','eclipsefall emberblade godslayer eclipsefall2 iron-vow'],
@@ -18,6 +18,9 @@ const games = {}
 function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
  games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
 }
+game('deadshift','deadshift',1,'尸潮防线','Deadshift','僵尸射击 · 塔防','Zombie defense',
+ '巨拳砸下之前，集火打断它。','选一门主炮，守住十波尸潮。按住战场集火，松手自动开炮。试试把冰冻和闪电串起来，击退三个战区的首领，再带着整套火力挑战无尽模式。',
+ 'Break the charge before the fist comes down.','Choose a cannon and hold off ten waves. Press to focus fire or release to auto-aim. Combine upgrades, defeat each sector boss and take your build into Endless. Game text in Chinese.')
 game('tidewake','port',1,'潮痕港','Tidewake','港口经营 · 远航','Harbor RPG',
  '一封来自三十年后的信，要你熄灭灯塔。','从一块浮木开始重建港口，派遣船员，打捞 60 艘沉船。在十二座岛上追寻失踪船队，决定谁能拥有明天。',
  'A letter from your future self asks you to put out the light.','Rebuild a port from driftwood. Assign crews, dive through 60 wrecks and hunt a missing fleet across twelve islands. Who gets to keep tomorrow?')

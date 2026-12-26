@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a1419">
+<title>尸潮防线 · DEADSHIFT | Good Game Boy</title>
+<meta name="description" content="守住十波尸潮，击退三个战区的首领。选择机炮、榴弹炮或磁轨炮，组合强化技能，挑战无尽模式。手机和电脑都能免费玩。">
+<link rel="canonical" href="https://goodgameboy.com/deadshift/">
+<meta property="og:title" content="尸潮防线 · Deadshift">
+<meta property="og:description" content="选择主炮、集火破甲、呼叫空袭。你能撑过第几波？">
+<meta property="og:image" content="https://goodgameboy.com/deadshift/assets/cover.webp">
+<meta property="og:url" content="https://goodgameboy.com/deadshift/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="image" media="(min-aspect-ratio:1/1)" href="assets/cover.webp">
+<link rel="preload" as="image" media="(max-aspect-ratio:999/1000)" href="assets/portrait.webp">
+<link rel="preload" as="image" href="assets/skills.webp">
+<link rel="preload" as="image" href="assets/title.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style-battle.css">
+<link rel="stylesheet" href="panels.css">
+<script defer src="/ggb-stats.js" data-page="deadshift" data-label="Deadshift"></script>
+</head>
+<body>
+<main id="game">
+ <section id="home" aria-label="主界面">
+  <div id="art"></div><div class="shade"></div><canvas id="embers"></canvas>
+  <header class="line homebar">
+   <div class="brand"><img src="icon.svg" alt="">GGB<span>STUDIO</span></div>
+   <div class="line tokens" title="零件" data-ico="gearbit"><strong id="balance">0</strong></div>
+   <button id="sound" class="square" aria-label="音效" data-act="sound"></button>
+   <button class="square" aria-label="设置" data-act="settings" data-ico="settings"></button>
+  </header>
+  <div id="dock">
+   <div class="wordmark"><h1><img src="assets/title.webp" alt="尸潮防线"></h1>
+    <div class="eng"><i></i><span>DEADSHIFT</span><i></i></div>
+   </div>
+   <div class="actions">
+    <button class="zonebtn" data-act="maps" aria-label="选择战区">
+     <span class="loc" data-ico="loc"></span>
+     <span id="zoneid">01</span><span class="slash"></span><b id="zone">废城高架</b>
+     <span class="chmap" data-ico="swap">切换</span>
+    </button>
+    <button class="primary" data-act="play"><span data-ico="ammo"></span>开始战斗</button>
+    <div class="line minor">
+     <button data-ico="case" data-act="armory">军械库</button>
+     <button data-ico="book" data-act="guide">作战手册</button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="battle" hidden aria-label="战斗">
+  <canvas id="field" aria-label="按住战场指定集火目标，松开自动瞄准"></canvas>
+  <div id="hud">
+   <div class="upper">
+    <div class="line wave"><b id="stage">01</b><div><div id="stageName"></div><strong id="wave"></strong></div></div>
+    <div class="line total" data-ico="skull"><b id="kills">0</b></div>
+    <button id="speed" data-act="speed" aria-label="切换战斗速度">1×</button>
+    <button class="square" data-act="pause" data-ico="pause" aria-label="暂停"></button>
+   </div>
+   <div class="xpbox"><b id="lvl">LV.1</b><div class="meter"><i id="xp"></i></div></div>
+   <div id="boss" hidden><div class="line"><b id="bossname"></b><span id="bossact"></span></div><div class="meter"><i></i></div></div>
+   <div id="combo" hidden></div>
+   <div id="msg" hidden></div><div id="remind"></div>
+   <div class="lower">
+    <div class="health"><span data-ico="shield"></span><b>防线</b><div class="meter"><i id="hp"></i></div><b id="hpval"></b></div>
+    <div class="line bottomline">
+     <div id="ammo"><span data-ico="ammo"></span><div><strong id="rounds"></strong><small id="weapon"></small></div></div>
+     <button id="gear" data-act="pause" aria-label="查看当前配装"></button>
+     <button id="strike" data-act="strike"><span></span><b>空袭</b><em id="percent">30%</em></button>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="overlay" hidden><div id="panel" role="dialog" aria-modal="true"></div></section>
+ <output id="toast" hidden></output>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>
