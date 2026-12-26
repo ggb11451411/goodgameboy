@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>钢铁洪流 · Iron Rush | Good Game Boy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#101921">
+<meta name="description" content="在雪山高桥上驾驶战车，连穿火力门，轰碎载具墙，集结直升机与机甲对抗尸潮。">
+<link rel="canonical" href="https://goodgameboy.com/ironrush/">
+<meta property="og:title" content="钢铁洪流 · Iron Rush">
+<meta property="og:description" content="在雪山高桥上驾驶战车，连穿火力门，轰碎载具墙，集结直升机与机甲对抗尸潮。">
+<meta property="og:image" content="https://goodgameboy.com/covers/zh/ironrush.webp?v=2">
+<meta property="og:url" content="https://goodgameboy.com/ironrush/">
+<link rel="icon" href="/deadshift/icon.svg">
+<link rel="preload" as="image" href="/rush-core/atlas.webp">
+<link rel="preload" as="image" href="fjord.webp">
+<link rel="stylesheet" href="/rush-core/hud.css">
+<script defer src="/ggb-stats.js" data-page="ironrush" data-label="Iron Rush"></script>
+</head>
+<body data-id="ironrush">
+<main id="app">
+ <canvas aria-label="在雪山高桥上驾驶战车，连穿火力门，轰碎载具墙，集结直升机与机甲对抗尸潮。" id="world"></canvas>
+ <div id="splash"><i></i><span>GGB</span><b>钢铁洪流</b></div>
+ <section id="home" hidden>
+  <div class="row top"><h1 id="name">钢铁洪流</h1><div class="row"><button data-a="guide" class="sq"></button><button data-a="settings" class="sq"></button></div></div>
+  <div class="launch">
+    <button data-a="maps" id="map"></button>
+    <div class="row cta"><button class="minor" data-a="boost"></button><button class="main" data-a="go"></button><button class="minor" data-a="maps"></button></div>
+    <div id="tip"></div>
+  </div>
+ </section>
+ <section id="play" hidden>
+  <div class="status"><div class="row"><div class="badge" id="route"></div><div class="meter"><i id="bar"></i></div><strong id="progress"></strong><button class="sq" data-a="pause"></button></div>
+   <div class="row score"><span id="kill"></span><div id="combo"></div><span id="pickup"></span></div>
+   <div id="foe" hidden><div id="bossTitle"></div><div class="meter"><i id="bossHP"></i></div></div>
+  </div>
+  <div class="foot row">
+    <div class="readout"><div id="stat"></div><div id="detail"></div></div>
+    <button data-a="special" id="special"><span id="fill"></span><span id="bolt"></span><b id="ability"></b><span id="charge"></span></button>
+  </div>
+  <div id="hint" hidden></div>
+ </section>
+ <section id="modal" hidden><div id="screen" role="dialog" aria-modal="true"></div></section>
+ <div id="toast" hidden></div>
+</main>
+<script type="module" src="/rush-core/main.js"></script>
+</body></html>
