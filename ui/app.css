@@ -203,3 +203,26 @@ html{scroll-padding-bottom:var(--foot)}
  .doors:has(.fun) .door i{top:13px;right:13px;bottom:auto}
 }
 @media(max-height:670px){.door.fun .identity span{margin-top:4px}}
+
+/* Letters shelf */
+.letters{--type:#fff;--wash:#14334f;--accent:#ffdfb8;--font:Han;--latin:Han}
+.doors:has(.letters){grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(7px,1.2vh,15px)}
+.door.letters img,.banner.letters img{object-position:77% 29%}
+.letters .identity b{font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:700;font-size:clamp(21px,7.4cqw,40px);text-shadow:0 1px 9px #07183164}
+.letters .identity span{color:#ffdfb8}
+.letters:before{background:linear-gradient(90deg,#102741ec 0%,#1c405b9c 41%,transparent 79%)}
+.letters i{background:#ffdfb8;color:#122135}
+.story-title{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:center;padding:26% 6% 9%;background:linear-gradient(transparent,#09182bfa);color:white;font:700 clamp(16px,4vw,24px)/1.3 "Songti SC","Noto Serif CJK SC",serif;text-align:center;text-shadow:0 1px 6px #0007}
+.view-letters .grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:690px;margin-inline:auto}
+@media(min-width:880px),(min-width:610px) and (orientation:landscape){
+ .doors:has(.letters){grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:1fr;gap:clamp(6px,1.1vw,15px)}
+ .door.letters:before{background:linear-gradient(0deg,#0c1f37 2%,#142b45aa 30%,transparent 65%)}
+ .door.letters img{object-position:71% center}
+ .doors:has(.letters) .door .identity b{font-size:clamp(16px,15cqw,40px)}
+ .doors:has(.letters) .door.fun .identity b{font-size:clamp(15px,14cqw,35px)}
+ .doors:has(.letters) .door.letters .identity b{font-size:clamp(14px,12.8cqw,33px)}
+ .doors:has(.letters) .door .identity span{font-size:clamp(9px,5.6cqw,13px);letter-spacing:.08em}
+ .doors:has(.letters) .identity span:before{width:10px}
+ html:lang(en) .doors:has(.letters) .door .identity b{white-space:normal;overflow-wrap:anywhere;font-size:clamp(14px,11cqw,27px)}
+}
+@media(max-height:680px) and (orientation:portrait){.doors:has(.letters) .identity span{margin-top:3px}.doors:has(.letters) .identity b{font-size:clamp(19px,6.8cqw,29px)}}

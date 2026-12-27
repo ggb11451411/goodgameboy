@@ -48,7 +48,7 @@ function controls(){return '<div class="controls"><button data-act="lang" class=
 function home(){
  return '<section class="choose"><header><img class="logo" src="ggb.svg" alt="Good Game Boy">'+controls()+'</header>'+
  '<h1>'+tr('你是哪种玩家','What’s your play style')+'<em>?</em></h1>'+
- '<section class="doors">'+Object.entries(rooms).map(([key,r])=>'<button data-go="'+key+'" class="door '+key+'"><img src="'+(key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="" draggable="false"><div class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></div><i>'+icon("next",20)+'</i></button>').join('')+'</section></section>'+nav("home")
+ '<section class="doors">'+Object.entries(rooms).map(([key,r])=>'<button data-go="'+key+'" class="door '+key+'"><img src="'+(key==='letters'?'/letters/art/0cover.webp':key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="" draggable="false"><div class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></div><i>'+icon("next",20)+'</i></button>').join('')+'</section></section>'+nav("home")
 }
 const routeKey='ggb.app.back.v1', savedKey='ggb.bookmarks.v1', recentKey='ggb.app.recent.v1'
 const valid = id=>Object.hasOwnProperty.call(games,id)
@@ -68,20 +68,20 @@ addEventListener('storage',event=>{
 })
 let recent=entries(recentKey),calm=read('ggb.app.calm',false),fx=read('ggb.app.sound',false)
 let page='home',query='',filter=0,dialog='',selected='',origin=null,animating=false,timer=0
-const imgURL=id=>games[id]?.mini?funArt(games[id].art):'covers/'+tr('zh','en')+'/'+id+'.webp'
+const imgURL=id=>games[id]?.novel?'/letters/art/'+games[id].art+'.webp':games[id]?.mini?funArt(games[id].art):'covers/'+tr('zh','en')+'/'+id+'.webp'
 const fullName=g=>loc(g.name)+(loc(g.sub)?' · '+loc(g.sub):'')
 const listOf=r=>rooms[r].groups.flatMap(group=>group[2].split(' '))
 const header=label=>'<header>'+round('back','back',tr('返回','Back'))+'<h1>'+label+'</h1>'+controls()+'</header>'
 const star=g=>'<button data-star="'+g.id+'" aria-label="'+tr('收藏','Save')+' '+loc(g.name)+'" class="star" aria-pressed="'+fav.has(g.id)+'">'+icon('saved',19,true)+'</button>'
 function tile(id){
  const g=games[id]
- return '<article data-id="'+id+'"><button class="tile" data-game="'+id+'" aria-label="'+fullName(g)+'"><div class="poster"><img decoding="async" alt="'+fullName(g)+'" src="'+imgURL(id)+'" width="480" height="600"></div><p>'+loc(g.hook)+'</p></button>'+star(g)+'</article>'
+ return '<article data-id="'+id+'"><button class="tile" data-game="'+id+'" aria-label="'+fullName(g)+'"><div class="poster"><img decoding="async" alt="'+fullName(g)+'" src="'+imgURL(id)+'" width="480" height="600">'+(g.novel?'<b class="story-title">'+loc(g.name)+'</b>':'')+'</div><p>'+loc(g.hook)+'</p></button>'+star(g)+'</article>'
 }
 const grid=ids=>'<div class="grid">'+ids.map(tile).join('')+'</div>'
 const section=(title,ids)=>'<section class="row"><h2>'+title+'</h2>'+grid(ids)+'</section>'
 function shelf(key){
  const r=rooms[key]
- return '<section class="shelf"><div class="banner '+key+'"><img src="'+(key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="">'+
+ return '<section class="shelf"><div class="banner '+key+'"><img src="'+(key==='letters'?'/letters/art/0cover.webp':key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="">'+
  round('back','back',tr('返回','Back'))+'<h1 class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></h1></div>'+
  r.groups.map(([cn,us,ids])=>section(tr(cn,us),ids.split(' '))).join('')+
  '<button class="other" data-go="home">'+icon('library',19)+tr('切换玩家类型','Choose another style')+'</button></section>'+nav('home')
@@ -186,7 +186,7 @@ function detail(id){
  const offline=onlineOnly(id)&&!navigator.onLine
  modal('<section tabindex="-1" role="dialog" aria-modal="true" aria-label="'+fullName(g)+'" class="panel details"><div class="scroll"><div class="keyart">'+
   '<img class="big" alt="'+fullName(g)+'" width="480" height="600" src="'+imgURL(id)+'">'+round('dismiss','back',tr('关闭详情','Close details'))+star(g)+'</div>'+
-  '<div class="blurb"><div class="meta">'+icon(g.mode===1?'home':'pair',18)+info+'</div><h2>'+loc(g.hook)+'</h2><p>'+loc(g.pitch)+'</p></div></div>'+
+  '<div class="blurb"><div class="meta">'+icon(g.mode===1?'home':'pair',18)+info+'</div><h2>'+(g.novel?loc(g.name):loc(g.hook))+'</h2><p>'+loc(g.pitch)+'</p></div></div>'+
   '<footer>'+(id==='emberblade'?'<a class="ranking" href="/emberblade/#board">'+tr('查看烬刃排行榜','Emberblade leaderboard')+icon('next',17)+'</a>':'')+'<a data-launch="'+id+'" href="'+url+'" class="primary">'+icon('play',19)+tr('开始游戏','Play')+'</a>'+
   (offline?'<small>'+tr('这款游戏需要联网，请连接后再试。','Connect to the internet to play.')+'</small>':'')+'</footer></section>')
  dialog='detail';selected=id
@@ -280,6 +280,7 @@ addEventListener('pageshow',e=>{
  try{sessionStorage.removeItem(routeKey)}catch{}
 })
 function requestedView(){
+ if(location.hash==='#letters'&&rooms.letters)return 'letters'
  if(location.hash==='#saved')return 'saved'
  if(location.hash==='#games')return 'library'
  return ''
@@ -299,4 +300,3 @@ try{sessionStorage.removeItem(routeKey)}catch{}
 rememberLanguage()
 render()
 if(page!=='home'&&resume){const y=+resume.scroll||0;window.scrollTo(0,y);if(window.scrollY<y)requestAnimationFrame(()=>window.scrollTo(0,y))}
-

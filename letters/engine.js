@@ -1,0 +1,314 @@
+'use strict';
+const $=id=>document.getElementById(id), N=Number(location.pathname.includes('nocturne')||location.hash==='#night'),G=BOOKS[N],K='ggb.letters.v1.'+N;
+let icons={
+letter:'M2 5h20v14H2z M2 6l10 8 10-8 M2 19l7-7 M22 19l-7-7',
+fly:'M2 10L22 2l-8 20-4-8-8-4z M10 14L22 2',
+quill:'M3 21l13-13 M6 18l1-8 8-8c8-2 8 5 5 8l-4 4-5 1 2 2-7 1z',
+book:'M12 6Q7 2 2 4v15q5-2 10 2 5-4 10-2V4q-5-2-10 2v15',
+save:'M5 3h12l4 4v14H3V3z M8 3v6h8V3 M7 20v-7h10v7',
+load:'M4 3h16v18l-8-5-8 5z',
+picture:'M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 7 M8 8h.2',
+settings:'M2 5h4m4 0h12M2 12h12m4 0h4M2 19h5m4 0h11 M6 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M14 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M7 19a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+on:'M3 9H7l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q7 7 0 14',
+off:'M3 9H7l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6',
+full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12z M18 3v6m-3-3h6',
+sun:'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+history:'M4 10a8.5 8.5 0 1 1 1 7M3 5v6h6 M12 7v5l4 2',
+auto:'M6 4l13 8-13 8z',
+skip:'M2 5l9 7-9 7zM12 5l9 7-9 7z',
+menu:'M3 5h18M3 12h18M3 19h18',
+hide:'M2 12q10-15 20 0-10 15-20 0M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+close:'M5 5l14 14M5 19L19 5',
+lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3',
+home:'M2 11l10-9 10 9 M5 9v12h14V9 M10 21v-7h4v7',
+back:'M3 10h12a6 6 0 1 1 0 12M3 10l6 6M3 10l6-6',
+heart:'M12 21C-8 8 6-2 12 7c6-9 20 1 0 14z'
+};
+const ic=k=>k?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>':'';
+const btn=(id,text,icon='',extra='')=>'<button data-go="'+id+'" '+extra+'>'+ic(icon)+text+'</button>';
+const iconBtn=(id,k,name)=>btn(id,'',k,'aria-label="'+name+'" title="'+name+'"');
+const art=id=>'/letters/art/'+N+id+'.webp';
+const chars='abcdef', names=G.cast.map(c=>c[0]), E=G.ends;
+const scenes={};
+for(const chunk of G.script.trim().split(/^::/m).filter(Boolean)){
+ const [head,...rows]=chunk.trim().split('\n'),[id,title,to]=head.split('|');
+ let bg=0,face='',lines=[],options=[];
+ for(let r of rows.map(x=>x.trim()).filter(Boolean)){
+  if(r.startsWith('@')){bg=Number(r[1]);face=r.slice(2);continue}
+  if(r.startsWith('?')){let [caption,dest,value='0']=r.slice(1).split('|');options.push({caption,dest,value:+value});continue}
+  let who='';
+  if(r[1]===':'){who=({a:names[0],b:names[1],c:names[2],m:G.me,x:G.npc,l:'信笺',r:'录音'})[r[0]];r=r.slice(2)}
+  lines.push({who,body:r,bg,face})
+ }
+ if(scenes[id])throw Error('Duplicate '+id);
+ scenes[id]={id,title,to,lines,options}
+}
+const init=()=>({slots:{},seen:{},pics:{},ends:{},starts:{},prefs:{vol:55,amb:27,fx:42,speed:32,wait:24,font:21,only:true,muted:false,still:false}});
+let db=init(),playing=false,s,mode='',timer,typing=false,hiddenUI=false,mPanel='',confirmAction,toastTime,hasStorage=true,activeTrack=-1,ac;
+try{let stored=JSON.parse(localStorage.getItem(K));if(stored)db=stored}catch(e){hasStorage=false}
+let P=db.prefs;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTime);toastTime=setTimeout(()=>$('toast').hidden=true,2300)}
+function persist(){try{localStorage.setItem(K,JSON.stringify(db));return true}catch(e){if(hasStorage){hasStorage=false;toast('浏览器未允许存储，请在设置里导出存档')}return false}}
+const amb=new Audio('/letters/art/'+(4+N)+'.mp3');amb.loop=true;amb.preload='metadata';
+const sounds=[new Audio('/letters/art/'+N+'.mp3'),new Audio('/letters/art/3.mp3')];sounds.forEach(a=>{a.loop=true;a.preload='metadata'});
+function track(i=activeTrack<0?0:activeTrack){
+ if(activeTrack!==i){sounds.forEach(a=>a.pause());activeTrack=i}
+ sounds.forEach(a=>a.volume=P.vol/100);
+ amb.volume=(P.amb??27)/100;
+ if(P.muted||document.hidden||!P.amb||i===1||!playing)amb.pause();else if(amb.paused)amb.play().catch(()=>{});
+ const audio=sounds[i];
+ if(P.muted||!P.vol||document.hidden)audio.pause();
+ else if(audio.paused)audio.play().catch(()=>{});
+}
+function fx(big=false){
+ if(P.muted||!P.fx)return;
+ try{
+  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  let len=big?.21:.055,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),samples=buf.getChannelData(0);
+  for(let j=0;j<samples.length;j++){let x=j/samples.length;samples[j]=(Math.random()*2-1)*Math.exp(-x*5)*(big?Math.sin(11*x):1)}
+  let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buf;filter.type='bandpass';filter.frequency.value=big?2200:1200;gain.gain.value=P.fx/105;src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start()
+ }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(playing)ready();amb.pause();sounds.forEach(a=>a.pause())}else if(activeTrack>=0)track()});
+function apply(){
+ document.body.classList.toggle('night',!!N);document.body.classList.toggle('still',P.still);
+ document.documentElement.style.setProperty('--size',P.font+'px');
+ $('tools').innerHTML=iconBtn('sound',P.muted||sounds[activeTrack]?.paused!==false?'off':'on',P.muted||sounds[activeTrack]?.paused!==false?'开启声音':'静音')+(document.fullscreenEnabled||document.webkitFullscreenEnabled?iconBtn('full','full','切换全屏'):'');
+}
+sounds.forEach(a=>{a.onplaying=apply;a.onpause=apply});
+$('flakes').innerHTML=Array.from({length:22},()=>'<i style="--x:'+Math.random()*128+'%;--w:'+(5+Math.random()*10)+'px;--t:'+(10+Math.random()*15)+'s;--d:-'+Math.random()*30+'s"></i>').join('');
+document.title=G.title+' · GGB 双笺';
+$('brand').innerHTML=ic('letter')+'GGB <span>返回大厅</span>';
+$('switcher').innerHTML='<a href="'+(N?'/summer/':'/nocturne/')+'">'+ic(N?'sun':'moon')+BOOKS[1-N].title+'</a>';
+$('lettering').innerHTML='<b>'+G.title.slice(0,2)+'</b><strong>'+G.title.slice(2)+'</strong><small>'+ic(N?'moon':'fly')+'</small><i>'+G.en+'</i>';
+function paint(bg,face=''){
+ if($('world').dataset.bg!==String(bg)){
+  $('world').dataset.bg=bg;let layer=document.createElement('div');if(bg==='cover')layer.className='cover';else if(bg>=4)layer.className='event';
+  layer.style.backgroundImage='url('+art(bg)+')';$('world').append(layer);
+  while($('world').children.length>2)$('world').firstChild.remove();
+  setTimeout(()=>{if(layer!==$('world').lastChild)layer.remove()},600)
+ }
+ if($('actor').dataset.face!==face){
+  $('actor').dataset.face=face;
+  $('actor').innerHTML=face?'<img alt="'+names[chars.indexOf(face)%3]+'" src="'+art(face)+'" class="'+(chars.indexOf(face)>2?'close':'')+'">':'';
+ }
+}
+function title(){
+ stop();playing=false;closeModal();s=null;paint('cover');$('game').classList.remove('reading');$('title').hidden=false;$('play').hidden=true;$('finish').hidden=true;
+ const cont=!!db.slots.auto;
+ $('mainmenu').innerHTML=btn(cont?'continue':'new',cont?'继续故事':'开始故事',cont?'book':'quill')+btn(cont?'new':'load',cont?'新的故事':'读取存档',cont?'quill':'load')+btn('gallery','回忆鉴赏','picture')+btn('settings','系统设置','settings');
+ $('stamp').innerHTML=cont?btn('load','读取存档','load'):('已收集结局　'+Object.keys(db.ends).length+' / 7');
+ apply();if(activeTrack>=0)track(0)
+}
+const complete=()=>[0,2,4].every(n=>db.ends[n]||db.ends[n+1]);
+const current=()=>scenes[s.id],line=()=>current().lines[s.idx],key=()=>s.id+'.'+s.idx;
+function snap(slot){db.slots[slot]={state:clone(s),time:Date.now()};persist()}
+function start(id='intro'){s={id,idx:0,score:0,hist:[]};openStory()}
+function openStory(){stop();playing=false;closeModal();playing=true;hiddenUI=false;$('play').style.opacity='1';$('play').style.pointerEvents='';$('title').hidden=true;$('finish').hidden=true;$('play').hidden=false;$('game').classList.add('reading');show()}
+function stop(){mode='';clearTimeout(timer);if(typing&&s)reveal();refreshBar()}
+function refreshBar(){
+ $('bar').innerHTML=btn('history','回看','history')+btn('auto',mode==='auto'?'停止':'自动','auto',mode==='auto'?'class="active"':'')+btn('skip',mode==='skip'?'停止':'快进','skip',mode==='skip'?'class="active"':'')+btn('save','保存','save')+btn('load','读取','load')+btn('hide','隐藏','hide')+btn('menu','菜单','menu')
+}
+function reveal(){clearTimeout(timer);typing=false;$('line').textContent=line().body;$('cue').hidden=false}
+function pathNumber(){return 'abc'.indexOf(s.id[0])}
+function bonds(){
+ let i=pathNumber();if(i<0)return '';
+ let score=s.score, answers=s.hist.filter(([id,n,v,p])=>p>=0&&id!=='fork').length;
+ return '<div class="bond">'+ic('heart')+names[i]+'　'+(N?'信任':'心意')+' '+score+' / 3　·　已选 '+answers+' / 3</div>'
+}
+function show(){
+ clearTimeout(timer);const l=line(),sc=current(),read=!!db.seen[key()];
+ if(mode==='skip'&&P.only&&!read){mode='';toast('遇到未读内容，已停止快进')}
+ if(!s.idx&&!db.starts[s.id])db.starts[s.id]=clone(s);
+ if(l.bg>=4||l.face)db.pics[l.face||l.bg]=1;
+ paint(l.bg,l.face);track(sc.to?.startsWith('!')||sc.id==='truth'||l.bg>=4||chars.indexOf(l.face)>2?1:0);
+ $('hud').innerHTML='<span id="scene">'+ic('letter')+sc.title+'<small>'+G.places[l.bg]+'</small></span>'+iconBtn('quick','save','快速保存')+iconBtn('settings','settings','系统设置');
+ $('speaker').textContent=l.who;
+ $('line').scrollTop=0;$('line').textContent='';$('cue').hidden=true;$('options').innerHTML='';refreshBar();typing=false;
+ snap('auto');
+ let n=0;
+ function writeText(){
+  if(P.speed&&mode!=='skip'&&n<l.body.length){typing=true;$('line').textContent=l.body.slice(0,++n);timer=setTimeout(writeText,P.speed);return}
+  reveal();ready()
+ }
+ writeText()
+}
+function ready(){
+ db.seen[key()]=1;persist();
+ let sc=current();
+ if(s.idx===sc.lines.length-1&&sc.options.length){
+  mode='';refreshBar();$('cue').hidden=true;
+  $('options').innerHTML=sc.options.map((o,j)=>o.dest==='truth'&&!complete()?'':btn('pick:'+j,o.caption)).join('');return
+ }
+ if(mode)timer=setTimeout(()=>advance(true),mode==='skip'?90:P.wait*100+line().body.length*31)
+}
+function toggle(m){
+ if(typing){reveal();ready()}if($('options').children.length){toast('请先做出选择');return}
+ clearTimeout(timer);
+ if(mode===m){mode='';refreshBar();return}
+ mode=m;refreshBar();if(m==='skip')advance(true);else ready()
+}
+function hide(){stop();ready();hiddenUI=!hiddenUI;$('play').style.opacity=hiddenUI?'0':'1';$('play').style.pointerEvents=hiddenUI?'none':''}
+function advance(fromTimer=false){
+ if(!playing||mPanel||!$('ask').hidden)return;
+ if(hiddenUI){hide();return}
+ if(!fromTimer&&mode){stop();ready();return}
+ if(typing){reveal();ready();return}
+ if($('options').children.length)return;
+ if(s.idx+1<current().lines.length){s.idx++;show()}
+ else if(current().to.startsWith('!'))end(+current().to.slice(1));
+ else go(current().to);
+}
+function go(id,pick=-1){
+ s.hist.push([s.id,s.idx,s.score,pick]);if(pick>=0)s.score+=current().options[pick].value;
+ if(id.includes('/'))id=id.split('/')[s.score>=2?0:1];
+ s.id=id;s.idx=0;show()
+}
+function jump(j,k){
+ let h=s.hist;if(j<h.length){[s.id,,s.score]=h[j];s.hist=h.slice(0,j)}
+ s.idx=k;openStory()
+}
+function rewind(){
+ if(!s)return;
+ for(let i=s.hist.length-1;i>=0;i--)if(s.hist[i][3]>=0){jump(i,s.hist[i][1]);return}
+ toast('还没有做过选择')
+}
+function end(n){
+ stop();playing=false;$('play').hidden=true;db.ends[n]=clone(s);persist();$('finish').hidden=false;
+ $('finish').innerHTML='<div class="ending"><small>'+ (n===6?'TRUE END':names[n>>1]+'　·　'+(n%2?'另一封信':'恋爱结局'))+'</small><h2>'+E[n][0]+'</h2><p>'+E[n][1]+'</p><small>已收集 '+Object.keys(db.ends).length+' / 7</small><div class="endactions">'+(complete()&&n!==6?btn('truth','隐藏终章','letter','class="primary"'):'')+btn('letter:'+n,'读回信','letter')+(s.hist.some(h=>h[3]>=0)?btn('rewind','重选','back'):'')+btn('routes','章节','book')+btn('home','标题','home')+'</div></div>'
+}
+function ask(msg,fn){stop();confirmAction=fn;$('ask').hidden=false;$('ask').innerHTML='<div class="panel"><p>'+msg+'</p><div class="actions">'+btn('no','取消')+btn('yes','确定','','class="primary"')+'</div></div>'}
+function closeModal(){mPanel='';$('modal').hidden=true;$('modal').innerHTML='';if(playing&&s&&!typing)ready()}
+function panel(key,title,html){if(playing){stop();ready()}mPanel=key;$('modal').hidden=false;$('modal').innerHTML='<div class="panel"><div class="panelhead"><h2>'+title+'</h2>'+iconBtn('close','close','关闭')+'</div><div class="content">'+html+'</div></div>'}
+function slots(save=false){
+ let slots=save?['quick']:['auto','quick'];for(let j=1;j<=9;j++)slots.push(''+j);
+ let html='<div class="grid">'+slots.map(x=>{
+  const t=db.slots[x],st=t?.state,sc=st&&scenes[st.id],l=sc?.lines[st.idx];
+  return btn((save?'store:':'read:')+x,(l?'<img src="'+art(l.bg)+'" alt="">':'')+'<span><b>'+({auto:'自动存档',quick:'快速存档'}[x]||'存档 0'+x)+'</b><small>'+(l?sc.title+'<br>'+new Date(t.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'　'+(st.idx+1)+'/'+sc.lines.length:'空白')+'</small></span>','',!save&&!l?'disabled':'')
+ }).join('')+'</div>';
+ panel(save?'save':'load',save?'保存进度':'读取进度',html)
+}
+function historyPanel(){
+ let html='<div class="actions">'+btn('rewind','回到上次选择','back')+'</div><p class="about">点选任意一句，回到那一刻。</p><div class="log">';
+ [...s.hist,[s.id,s.idx,s.score,-1]].forEach(([id,n,score,pick],j)=>{
+  let sc=scenes[id];for(let k=0;k<=n;k++){let l=sc.lines[k];html+=btn('jump:'+j+':'+k,'<b>'+(l.who||sc.title)+'</b>'+l.body+(k===n&&pick>=0?'<small>选择了「'+sc.options[pick].caption+'」</small>':''),'','class="entry"')}
+ });
+ panel('history','对话回看',html+'</div>');let el=document.querySelector('.content');el.scrollTop=el.scrollHeight
+}
+const tabs=[['gallery','插画'],['profiles','人物'],['routes','章节'],['ends','结局与信'],['music','音乐']];
+function album(tab){
+ let html='<div class="tabs">'+tabs.map(([id,t])=>btn(id,t,'',tab===id?'class="on"':'')).join('')+'</div>';
+ let list=[];
+ function tile(id,img,name,detail,ok,cls=''){
+  let pic=ok?'<img class="'+cls+'" src="'+art(img)+'" alt="">':'<div class="sealed">'+ic('lock')+'</div>';
+  list.push(btn(id,pic+'<span><b>'+name+'</b><small>'+detail+'</small></span>','',ok?'':'disabled'))
+ }
+ if(tab==='gallery'){
+  tile('view:cover','cover',G.title,'主视觉',true);tile('view:mobile','mobile',G.title,'竖版插画',true);
+  for(let j=4;j<8;j++)tile('view:'+j,j,db.pics[j]?G.places[j]:'尚未解锁',j===7?'隐藏终章':names[j-4]+' · 恋爱结局',!!db.pics[j]);
+  for(let j=0;j<4;j++)tile('view:'+j,j,G.places[j],'场景',true)
+ }
+ if(tab==='profiles'){
+  G.cast.forEach(([name,age,role,info],j)=>tile('profile:'+j,chars[j],name+'　'+age+' 岁',role,true,'person'))
+ }
+ if(tab==='ends'){
+  html+='<p class="about">结局 '+Object.keys(db.ends).length+' / 7　·　'+(complete()?'隐藏终章已开启。':'三条人物线各达成任一结局后，解锁隐藏终章。')+'</p>';
+  E.forEach(([name],j)=>tile('letter:'+j,db.ends[j]?scenes[db.ends[j].id].lines.at(-1).bg:0,db.ends[j]?name:'未送达',j===6?'隐藏终章':names[j>>1]+(j%2?' · 另一封信':' · 恋爱结局'),!!db.ends[j]))
+ }
+ if(tab==='routes'){
+  html+='<div class="log">'+btn('new','从序章开始','quill','class="outline"')+(complete()?btn('truth','隐藏终章 · '+scenes.truth.title,'letter','class="outline"'):'')+
+  Object.keys(scenes).filter(id=>db.starts[id]&&!id.includes('_')&&id!=='truth'&&id!=='intro').map(id=>btn('chapter:'+id,scenes[id].title,'book','class="entry"')).join('')+'</div><p class="about">从首次进入章节时的状态重读。想改写后续，可从更早的章节做出不同选择。</p>'
+ }
+ if(tab==='music')html+='<div class="log">'+G.tracks.map((t,i)=>btn('track:'+i,t+(i===activeTrack&&!P.muted?'　·　播放中':''),'on','class="entry"')).join('')+'</div><p class="about">切换场景后，音乐将跟随剧情。可在系统设置单独调节音量。</p>';
+ panel(tab,'回忆鉴赏',html+'<div class="grid">'+list.join('')+'</div>')
+}
+function settings(){
+ const range=(k,l,min,max,step,flip=false)=>'<label>'+l+'<input type="range" data-setting="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(flip?max-P[k]:P[k])+'"></label>';
+ const check=(k,l)=>'<label>'+l+'<input type="checkbox" data-setting="'+k+'" '+(P[k]?'checked':'')+'></label>';
+ panel('settings','系统设置','<div class="settings">'+range('vol','背景音乐',0,100,1)+range('amb','环境声音',0,100,1)+range('fx','翻页音效',0,100,1)+range('font','对话字号',16,28,1)+range('speed','文字速度 · 最右为瞬显',0,80,1,true)+range('wait','自动播放间隔',6,60,1)+check('only','快进时跳过已读，遇到新内容停止')+check('still','减少动态效果')+check('muted','静音')+'<div class="actions">'+btn('export','导出存档')+btn('import','导入存档')+btn('reset','恢复默认设置')+'</div><p>'+ (hasStorage?'进度只保存在当前浏览器。':'当前浏览器不能持久保存，请及时导出。')+'两部作品的存档互相独立。导出文件包含全部存档、结局、插画和设置。</p><p>轻点画面或按空格推进。H 隐藏对话框，A 自动，F 快进，L 回看，Q 快存，Esc 返回。对话回看可跳转。全体恋爱角色均为成年人。</p></div>')
+}
+function fileOut(){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:K,data:db})],{type:'application/json'}));a.download=G.title+'-存档.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function fileIn(){
+ let f=document.createElement('input');f.type='file';f.accept='.json,application/json';
+ f.onchange=async()=>{
+  try{
+   if(!f.files[0]||f.files[0].size>3000000)throw Error();
+   let {game,data:d}=JSON.parse(await f.files[0].text());
+   if(game!==K)throw Error();
+   const valid=(id,i)=>typeof id==='string'&&Object.hasOwn(scenes,id)&&Number.isInteger(i)&&!!scenes[id].lines[i];
+   function state(v){return valid(v.id,v.idx)&&Number.isInteger(v.score)&&Array.isArray(v.hist)&&v.hist.length<70&&v.hist.every(([id,i,x,p])=>valid(id,i)&&Number.isInteger(x)&&Number.isInteger(p)&&p>=-1&&p<scenes[id].options.length)}
+   if(!Object.entries(d.slots).every(([k,v])=>/^(auto|quick|[1-9])$/.test(k)&&state(v.state)&&Number.isFinite(v.time))||!Object.entries(d.starts).every(([id,v])=>state(v)&&v.id===id)||!Object.entries(d.ends).every(([k,v])=>state(v)&&scenes[v.id].to==='!'+k))throw Error();
+   if(![d.pics,d.seen,d.slots,d.starts,d.ends,d.prefs].every(z=>z&&z.constructor===Object))throw Error();
+   if(!Object.entries(init().prefs).every(([k,v])=>typeof d.prefs[k]===typeof v&&(typeof v==='boolean'||(d.prefs[k]>=0&&d.prefs[k]<=100))))throw Error();
+   ask('用备份替换本作的全部本地进度？',()=>{db=d;P=db.prefs;persist();title();toast('存档已导入')})
+  }catch{toast('存档无效，或来自另一部作品')}
+ };f.click()
+}
+function menu(){panel('menu',G.title,bonds()+'<div class="log">'+[['history','对话回看'],['rewind','回到上次选择'],['save','保存进度'],['load','读取进度'],['gallery','回忆鉴赏'],['settings','系统设置'],['home','返回标题'],['lobby','返回游戏大厅']].map(([k,t])=>btn(k,t,'','class="entry"')).join('')+'</div>')}
+function act(cmd){
+ let [k,x,y]=cmd.split(':'),n=Number(x);
+ if(k==='yes'||k==='no'){$('ask').hidden=true;if(k==='yes')confirmAction();else if(playing)ready();return}
+ if(!$('ask').hidden)return;
+ if(tabs.some(a=>a[0]===k))return album(k);
+ switch(k){
+ case 'full':if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);break;
+ case 'sound':P.muted=!P.muted&&activeTrack>=0&&!sounds[activeTrack].paused;if(!P.muted&&!P.vol)P.vol=55;track();persist();apply();break;
+ case 'new':if(db.slots.auto)ask('开始新故事会覆盖自动存档。手动存档和已解锁的回忆会保留。',()=>start());else start();break;
+ case 'continue':s=clone(db.slots.auto.state);openStory();break;
+ case 'truth':if(complete())start('truth');break;
+ case 'home':title();break;
+ case 'lobby':location.assign('/#letters');break;
+ case 'pick':{const opt=current().options[n];if(!opt||opt.dest==='truth'&&!complete())return;go(opt.dest,n);break}
+ case 'skip':case 'auto':toggle(k);break;
+ case 'hide':hide();break;
+ case 'rewind':rewind();break;
+ case 'jump':jump(n,+y);break;
+ case 'menu':menu();break;
+ case 'settings':settings();break;
+ case 'close':closeModal();break;
+ case 'save':case 'load':slots(k==='save');break;
+ case 'quick':snap('quick');toast(hasStorage?'已快速保存':'已暂存，请导出备份');break;
+ case 'store':{const commit=()=>{snap(x);closeModal();toast(hasStorage?'进度已保存':'已暂存，请导出备份')};if(db.slots[x])ask('覆盖这个存档？',commit);else commit();break}
+ case 'read':{let load=()=>{s=clone(db.slots[x].state);openStory()};if(playing)ask('读取存档并离开当前进度？',load);else load();break}
+ case 'history':historyPanel();break;
+ case 'chapter':ask('从本章开头重读并更新自动存档？',()=>{s=clone(db.starts[x]);openStory()});break;
+ case 'view':mPanel='view';$('modal').innerHTML='<div class="viewer"><img src="'+art(x)+'" alt="插画"><div class="actions">'+btn('gallery','返回鉴赏','picture')+btn('close','关闭','close')+'</div></div>';break;
+ case 'profile':{let [name,age,role,info]=G.cast[n];panel('profile',name+'  ·  '+age+' 岁','<p>'+role+'</p><p class="about">'+info+'</p><div class="grid">'+[chars[n],chars[n+3]].map((c,i)=>btn('profile:'+x+':'+i,i&&!db.pics[c]?'<div class="sealed">'+ic('lock')+'</div>':'<img class="person" src="'+art(c)+'" alt="'+name+'">','',i&&!db.pics[c]?'disabled':'')).join('')+'</div><p class="about">'+G.hints[n]+'</p><div class="actions">'+btn('profiles','人物列表')+'</div>');if(y!==undefined){$('modal').innerHTML='<div class="viewer"><img src="'+art(chars[n+3*(+y)])+'" alt="'+name+'"><div class="actions">'+btn('profile:'+n,'返回人物','book')+'</div></div>'}break}
+ case 'letter':panel('letter',E[n][0],'<div class="letter">'+E[n][2]+'</div><div class="actions">'+btn('replay:'+n,'重读结局','book')+btn('ends','信件列表')+'</div>');break;
+ case 'replay':s=clone(db.ends[n]);s.idx=0;openStory();break;
+ case 'track':P.muted=false;if(!P.vol)P.vol=55;track(n);persist();album('music');break;
+ case 'reset':db.prefs=P=init().prefs;persist();apply();track();settings();break;
+ case 'import':fileIn();break;
+ case 'export':fileOut();break
+ }
+}
+document.addEventListener('input',e=>{
+ const el=e.target,k=el.dataset.setting;if(!k)return;
+ P[k]=el.type==='checkbox'?el.checked:k==='speed'?80-Number(el.value):Number(el.value);apply();persist();track()
+});
+document.addEventListener('change',e=>{if(e.target.dataset.setting==='fx')fx(true)});
+document.addEventListener('click',e=>{
+ if(!e.composedPath().includes($('game')))return;
+ const el=e.target.closest('button[data-go]');
+ if(hiddenUI){hide();return}
+ if(el){let k=el.dataset.go;if(k!=='sound'&&activeTrack<0)track(0);fx(k.startsWith('pick')||k==='new');act(k);return}
+ if(e.target===$('modal')){closeModal();return}
+ if(!mPanel&&playing&&$('ask').hidden){if(!typing)fx();advance()}
+});
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='INPUT'&&e.key!=='Escape')return;
+ if(e.key==='Escape'){if(!$('ask').hidden)act('no');else if(mPanel)closeModal();else if(hiddenUI)hide();else if(playing)menu();return}
+ if(mPanel||!playing||!$('ask').hidden)return;
+ let k=e.key.toLowerCase();
+ if(hiddenUI){hide();return}
+ if([' ','enter','arrowright'].includes(k)){if(k==='enter'&&e.target.tagName==='BUTTON')return;e.preventDefault();advance();return}
+ const action={h:'hide',a:'auto',f:'skip',l:'history',q:'quick',arrowleft:'history'}[k];if(action){e.preventDefault();act(action)}
+});
+title();if(!hasStorage)toast('存储不可用，请在设置里导出进度')
+
+window.ggbIsPlaying=()=>playing&&!mPanel&&$('ask').hidden&&!document.hidden;

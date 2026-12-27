@@ -114,3 +114,12 @@ const modesFor=id=>games[id].mini?(games[id].mode===4?['同屏聚会','Pass & pl
   1:['单机','Solo'],2:['双人联机','Online duo'],3:['单机 / 联机','Solo / Online']
 })[games[id].mode]
 
+
+rooms.letters={name:['恋爱视觉小说','Visual Novels'],sub:'VISUAL NOVELS',groups:[['双笺 · 两封来信','Two letters','summer nocturne']]}
+game('summer','0mobile',1,'盛夏未寄出的信','Letters Unsent','恋爱视觉小说 · 校园','Campus romance · Chinese text',
+ '电台停播前，你先拆谁的信？','海岬大学最后一次直播，三封信，一场没说完的告白。陪沈听澜重听旧录音，替唐梨按下快门，或与顾遥重返站台。三条人物线，七个结局。',
+ 'Whose letter will you open before the station goes silent?','In the final hours of a campus radio station, revisit an old recording, a photograph or a goodbye at the train station. Three romances and seven endings. Story in Chinese.')
+game('nocturne','1mobile',1,'永夜来信','Letters After Midnight','恋爱视觉小说 · 哥特悬疑','Gothic romance · Chinese text',
+ '七年前的死亡通知，要求你本人签收。','在七年没有天亮的灰鸦城，跟随守钟人、伪印师或长桥骑士，找出死亡通知的真正收件人。三条人物线，七个结局。',
+ 'Your death notice is seven years late. Sign here.','A bell keeper, a forger and a knight each hold part of the truth about a city trapped in night. Explore three romances and seven endings. Story in Chinese.')
+games.summer.novel=games.nocturne.novel=true
