@@ -196,3 +196,38 @@ body.still *{animation:none!important;transition:none!important}body.still #flak
  #world>div.cover{background-position:center -9vh}
 }
 @media(max-height:580px) and (orientation:landscape){#stamp:has(button){left:0;bottom:-3px}#mainmenu{top:46%;gap:.45vh}#stamp button{font-size:14px;height:30px}}
+
+/* Signing the letter */
+#naming{--visible-height:100dvh;position:fixed;inset:var(--visible-top,0px) 0 auto;top:calc(var(--visible-top,0px) + var(--visible-height) * .5);transform:translateY(-50%);margin:0 auto;width:min(90vw,460px);max-width:none;max-height:calc(var(--visible-height) - 18px);padding:0;border:1px solid var(--hair);border-radius:9px;color:var(--ink);background:var(--paper);box-shadow:0 28px 85px #040e253d;overflow-y:auto;overscroll-behavior:contain}
+#naming::backdrop{background:#07132680;backdrop-filter:blur(8px)}
+#nameForm{padding:24px 32px 30px;position:relative;background:linear-gradient(130deg,var(--soft),transparent 47%)}
+#nameForm .postmark{display:flex;align-items:center;justify-content:space-between;font:14px var(--serif);letter-spacing:.18em;color:var(--accent);margin-bottom:10px}
+.postmark i{border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;transform:rotate(12deg);width:44px;height:44px;font-size:20px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--hair)}
+.signature{border-bottom:1px solid var(--hair);display:flex;gap:10px;align-items:center;margin-top:16px}
+.signature:focus-within{border-bottom-color:var(--accent)}
+.signature small{flex:none;font:14px Georgia,serif;font-variant-numeric:tabular-nums}
+#heroName{flex:1;min-width:0;height:54px;user-select:text;-webkit-user-select:text;outline:none;border:0;background:none;padding:0;font:23px var(--serif);color:inherit;caret-color:var(--accent)}
+#heroName::placeholder{color:var(--ink);opacity:.48}
+#nameSample{font:17px/1.7 var(--serif);color:var(--accent);margin:20px 0 10px;overflow-wrap:anywhere}
+#nameHint,#nameError{font:14px/1.7 var(--sans);opacity:.83}
+#nameError{color:var(--accent);opacity:1}
+#nameForm .actions{margin-top:24px;justify-content:flex-end}
+#nameForm button{height:44px;min-width:78px;font:16px var(--serif)}
+#nameForm .primary{min-width:136px}
+#speaker{max-width:calc(100% - 3.6em);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playerName,.grid .saveName{display:block;color:var(--accent);font:17px/1.6 var(--serif);padding:0;overflow-wrap:anywhere}
+.grid .saveName{font-size:15px}
+.letter,.entry,.entry b{overflow-wrap:anywhere}
+@media(max-width:480px){
+ #nameForm{padding:17px 21px 23px}
+ #nameSample{font-size:16px;margin-top:15px}
+ #nameForm .actions{margin-top:18px}
+ #speaker{padding:.42em .8em;letter-spacing:.08em;max-width:calc(100% - 1.8em)}
+ #heroName{font-size:20px}
+}
+@media(orientation:landscape) and (max-height:580px){
+ #nameForm{padding:14px 23px}
+ #nameForm .postmark{display:none}
+ .signature,#nameForm .actions,#nameSample{margin-top:9px}
+ #heroName{height:42px}
+}

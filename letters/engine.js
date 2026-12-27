@@ -44,11 +44,27 @@ for(const chunk of G.script.trim().split(/^::/m).filter(Boolean)){
  if(scenes[id])throw Error('Duplicate '+id);
  scenes[id]={id,title,to,lines,options}
 }
+// An older cached launcher may still be open when the new engine loads.
+if(!$('naming')){
+ const dlg=document.createElement('dialog');dlg.id='naming';dlg.setAttribute('aria-labelledby','nameHeading');$('game').append(dlg)
+}
 const init=()=>({slots:{},seen:{},pics:{},ends:{},starts:{},prefs:{vol:55,amb:27,fx:42,speed:32,wait:24,font:21,only:true,muted:false,still:false}});
 let db=init(),playing=false,s,mode='',timer,typing=false,hiddenUI=false,mPanel='',confirmAction,toastTime,hasStorage=true,activeTrack=-1,ac;
 try{let stored=JSON.parse(localStorage.getItem(K));if(stored)db=stored}catch(e){hasStorage=false}
 let P=db.prefs;
 const clone=o=>JSON.parse(JSON.stringify(o));
+// Keep the script immutable. Older saves lack a player field and retain their original name.
+const segmenter=typeof Intl!=='undefined'&&typeof Intl.Segmenter==='function'?new Intl.Segmenter('zh',{granularity:'grapheme'}):null;
+const glyphs=text=>segmenter?Array.from(segmenter.segment(text),g=>g.segment):Array.from(text);
+const cleanName=raw=>typeof raw==='string'?raw.normalize('NFC').replace(/[\p{Cc}\p{Cf}\u2028\u2029\u2800\u3164\uffa0]/gu,'').replace(/\s+/gu,' ').trim():'';
+const validName=name=>typeof name==='string'&&name.length<=96&&name===cleanName(name)&&/[^\p{M}\s]/u.test(name)&&glyphs(name).length<=12;
+const savedName=state=>validName(state?.player)?state.player:G.me;
+const playerName=()=>savedName(s??db.slots.auto?.state??db);
+const personalize=text=>text.includes(G.me)?text.split(G.me).join(playerName()):text;
+const escapeText=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function namedLine(l){
+ return {...l,who:l.who===G.me?playerName():l.who,body:personalize(l.body)}
+}
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTime);toastTime=setTimeout(()=>$('toast').hidden=true,2300)}
 function persist(){try{localStorage.setItem(K,JSON.stringify(db));return true}catch(e){if(hasStorage){hasStorage=false;toast('浏览器未允许存储，请在设置里导出存档')}return false}}
 const amb=new Audio('/letters/art/'+(4+N)+'.mp3');amb.loop=true;amb.preload='metadata';
@@ -104,9 +120,61 @@ function title(){
  apply();if(activeTrack>=0)track(0)
 }
 const complete=()=>[0,2,4].every(n=>db.ends[n]||db.ends[n+1]);
-const current=()=>scenes[s.id],line=()=>current().lines[s.idx],key=()=>s.id+'.'+s.idx;
+const current=()=>scenes[s.id],line=()=>namedLine(current().lines[s.idx]),key=()=>s.id+'.'+s.idx;
 function snap(slot){db.slots[slot]={state:clone(s),time:Date.now()};persist()}
-function start(id='intro'){s={id,idx:0,score:0,hist:[]};openStory()}
+function start(id='intro',player=playerName()){s={id,idx:0,score:0,hist:[],player};openStory()}
+function chooseName(fresh){
+ const box=$('naming'),currentName=playerName(),replace=fresh&&!!db.slots.auto;
+ const title=fresh?'写下你的名字':'修改主角名字';
+ const note=replace?'开始后将覆盖自动存档，手动存档和回忆会保留。':fresh?'稍后可在系统设置中改名。':'改名不会覆盖手动存档和快速存档。';
+ box.innerHTML=`<form id="nameForm" autocomplete="off">
+   <div class="postmark"><span>${N?'灰鸦城 · 死信局':'海岬大学 · 广播台'}</span><i>${ic(N?'moon':'fly')}</i></div>
+   <h2 id="nameHeading"><label for="heroName">${title}</label></h2>
+   <div class="signature">${ic('quill')}<input id="heroName" type="text" placeholder="${G.me}" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="96" aria-describedby="nameHint nameError" dir="auto"><small id="nameCount"></small></div>
+   <p id="nameSample"></p>
+   <p id="nameHint">留空使用「${G.me}」。${note}</p>
+   <p id="nameError" role="alert" hidden></p>
+   <div class="actions"><button type="button" id="nameBack">取消</button><button class="primary" type="submit">${ic('letter')}${fresh?'开始故事':'确认改名'}</button></div>
+ </form>`;
+ const input=$('heroName'),error=$('nameError');
+ input.value=currentName===G.me?'':currentName;
+ function preview(){
+  const name=cleanName(input.value),size=glyphs(name).length;
+  $('nameCount').textContent=size+' / 12';
+  const invalid=name&&!validName(name);
+  input.setAttribute('aria-invalid',invalid?'true':'false');
+  error.hidden=!invalid;error.textContent=invalid?(size>12?'名字最多写 12 个字。':'请填入可显示的名字。'):'';
+  const shown=invalid?'……':name||G.me;
+  $('nameSample').textContent=N?'「致夜班邮差 '+shown+'，请本人签收。」':'「'+shown+'，今晚的最后一首歌，送给你。」';
+  return invalid?null:shown
+ }
+ input.oninput=preview;preview();
+ $('nameBack').onclick=()=>box.close();
+ const viewport=window.visualViewport;
+ function fit(){
+  if(!viewport)return;
+  box.style.setProperty('--visible-height',viewport.height+'px');
+  box.style.setProperty('--visible-top',viewport.offsetTop+'px')
+ }
+ box.onclose=()=>{viewport?.removeEventListener('resize',fit);viewport?.removeEventListener('scroll',fit)};
+ let composing=false;
+ box.oncancel=e=>{if(composing)e.preventDefault()};
+ input.oncompositionstart=()=>composing=true;input.oncompositionend=()=>{composing=false;preview()};
+ $('nameForm').onsubmit=e=>{
+  e.preventDefault();if(composing)return;
+  const name=preview();if(!name){input.focus();return}
+  box.close();
+  if(fresh){start('intro',name);return}
+  if(s)s.player=name;
+  if(db.slots.auto)db.slots.auto.state.player=name;else db.player=name;
+  if(playing){
+   $('speaker').textContent=line().who;reveal()
+  }
+  persist();closeModal();toast('主角名字已更新')
+ };
+ fit();viewport?.addEventListener('resize',fit);viewport?.addEventListener('scroll',fit);
+ box.showModal();input.focus({preventScroll:true});input.select()
+}
 function openStory(){stop();playing=false;closeModal();playing=true;hiddenUI=false;$('play').style.opacity='1';$('play').style.pointerEvents='';$('title').hidden=true;$('finish').hidden=true;$('play').hidden=false;$('game').classList.add('reading');show()}
 function stop(){mode='';clearTimeout(timer);if(typing&&s)reveal();refreshBar()}
 function refreshBar(){
@@ -129,9 +197,9 @@ function show(){
  $('speaker').textContent=l.who;
  $('line').scrollTop=0;$('line').textContent='';$('cue').hidden=true;$('options').innerHTML='';refreshBar();typing=false;
  snap('auto');
- let n=0;
+ const letters=glyphs(l.body);let n=0;
  function writeText(){
-  if(P.speed&&mode!=='skip'&&n<l.body.length){typing=true;$('line').textContent=l.body.slice(0,++n);timer=setTimeout(writeText,P.speed);return}
+  if(P.speed&&mode!=='skip'&&n<letters.length){typing=true;$('line').textContent+=letters[n++];timer=setTimeout(writeText,P.speed);return}
   reveal();ready()
  }
  writeText()
@@ -187,14 +255,14 @@ function slots(save=false){
  let slots=save?['quick']:['auto','quick'];for(let j=1;j<=9;j++)slots.push(''+j);
  let html='<div class="grid">'+slots.map(x=>{
   const t=db.slots[x],st=t?.state,sc=st&&scenes[st.id],l=sc?.lines[st.idx];
-  return btn((save?'store:':'read:')+x,(l?'<img src="'+art(l.bg)+'" alt="">':'')+'<span><b>'+({auto:'自动存档',quick:'快速存档'}[x]||'存档 0'+x)+'</b><small>'+(l?sc.title+'<br>'+new Date(t.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'　'+(st.idx+1)+'/'+sc.lines.length:'空白')+'</small></span>','',!save&&!l?'disabled':'')
+  return btn((save?'store:':'read:')+x,(l?'<img src="'+art(l.bg)+'" alt="">':'')+'<span><b>'+({auto:'自动存档',quick:'快速存档'}[x]||'存档 0'+x)+'</b><small>'+(l?'<span class="saveName">'+escapeText(savedName(st))+'</span>'+sc.title+'<br>'+new Date(t.time).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'　'+(st.idx+1)+'/'+sc.lines.length:'空白')+'</small></span>','',!save&&!l?'disabled':'')
  }).join('')+'</div>';
  panel(save?'save':'load',save?'保存进度':'读取进度',html)
 }
 function historyPanel(){
  let html='<div class="actions">'+btn('rewind','回到上次选择','back')+'</div><p class="about">点选任意一句，回到那一刻。</p><div class="log">';
  [...s.hist,[s.id,s.idx,s.score,-1]].forEach(([id,n,score,pick],j)=>{
-  let sc=scenes[id];for(let k=0;k<=n;k++){let l=sc.lines[k];html+=btn('jump:'+j+':'+k,'<b>'+(l.who||sc.title)+'</b>'+l.body+(k===n&&pick>=0?'<small>选择了「'+sc.options[pick].caption+'」</small>':''),'','class="entry"')}
+  let sc=scenes[id];for(let k=0;k<=n;k++){let l=namedLine(sc.lines[k]);html+=btn('jump:'+j+':'+k,'<b>'+escapeText(l.who||sc.title)+'</b>'+escapeText(l.body)+(k===n&&pick>=0?'<small>选择了「'+sc.options[pick].caption+'」</small>':''),'','class="entry"')}
  });
  panel('history','对话回看',html+'</div>');let el=document.querySelector('.content');el.scrollTop=el.scrollHeight
 }
@@ -228,7 +296,8 @@ function album(tab){
 function settings(){
  const range=(k,l,min,max,step,flip=false)=>'<label>'+l+'<input type="range" data-setting="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(flip?max-P[k]:P[k])+'"></label>';
  const check=(k,l)=>'<label>'+l+'<input type="checkbox" data-setting="'+k+'" '+(P[k]?'checked':'')+'></label>';
- panel('settings','系统设置','<div class="settings">'+range('vol','背景音乐',0,100,1)+range('amb','环境声音',0,100,1)+range('fx','翻页音效',0,100,1)+range('font','对话字号',16,28,1)+range('speed','文字速度 · 最右为瞬显',0,80,1,true)+range('wait','自动播放间隔',6,60,1)+check('only','快进时跳过已读，遇到新内容停止')+check('still','减少动态效果')+check('muted','静音')+'<div class="actions">'+btn('export','导出存档')+btn('import','导入存档')+btn('reset','恢复默认设置')+'</div><p>'+ (hasStorage?'进度只保存在当前浏览器。':'当前浏览器不能持久保存，请及时导出。')+'两部作品的存档互相独立。导出文件包含全部存档、结局、插画和设置。</p><p>轻点画面或按空格推进。H 隐藏对话框，A 自动，F 快进，L 回看，Q 快存，Esc 返回。对话回看可跳转。全体恋爱角色均为成年人。</p></div>')
+ const identity='<div class="row"><div>主角名字<b class="playerName">'+escapeText(playerName())+'</b></div>'+btn('rename','修改名字','quill','class="outline"')+'</div>';
+ panel('settings','系统设置','<div class="settings">'+identity+range('vol','背景音乐',0,100,1)+range('amb','环境声音',0,100,1)+range('fx','翻页音效',0,100,1)+range('font','对话字号',16,28,1)+range('speed','文字速度 · 最右为瞬显',0,80,1,true)+range('wait','自动播放间隔',6,60,1)+check('only','快进时跳过已读，遇到新内容停止')+check('still','减少动态效果')+check('muted','静音')+'<div class="actions">'+btn('export','导出存档')+btn('import','导入存档')+btn('reset','恢复默认设置')+'</div><p>'+ (hasStorage?'进度只保存在当前浏览器。':'当前浏览器不能持久保存，请及时导出。')+'两部作品的存档互相独立。导出文件包含主角名字、全部存档、结局、插画和设置。</p><p>轻点画面或按空格推进。H 隐藏对话框，A 自动，F 快进，L 回看，Q 快存，Esc 返回。对话回看可跳转。全体恋爱角色均为成年人。</p></div>')
 }
 function fileOut(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:K,data:db})],{type:'application/json'}));a.download=G.title+'-存档.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -239,9 +308,9 @@ function fileIn(){
   try{
    if(!f.files[0]||f.files[0].size>3000000)throw Error();
    let {game,data:d}=JSON.parse(await f.files[0].text());
-   if(game!==K)throw Error();
+   if(game!==K||(d.player!==undefined&&!validName(d.player)))throw Error();
    const valid=(id,i)=>typeof id==='string'&&Object.hasOwn(scenes,id)&&Number.isInteger(i)&&!!scenes[id].lines[i];
-   function state(v){return valid(v.id,v.idx)&&Number.isInteger(v.score)&&Array.isArray(v.hist)&&v.hist.length<70&&v.hist.every(([id,i,x,p])=>valid(id,i)&&Number.isInteger(x)&&Number.isInteger(p)&&p>=-1&&p<scenes[id].options.length)}
+   function state(v){return (v.player===undefined||validName(v.player))&&valid(v.id,v.idx)&&Number.isInteger(v.score)&&Array.isArray(v.hist)&&v.hist.length<70&&v.hist.every(([id,i,x,p])=>valid(id,i)&&Number.isInteger(x)&&Number.isInteger(p)&&p>=-1&&p<scenes[id].options.length)}
    if(!Object.entries(d.slots).every(([k,v])=>/^(auto|quick|[1-9])$/.test(k)&&state(v.state)&&Number.isFinite(v.time))||!Object.entries(d.starts).every(([id,v])=>state(v)&&v.id===id)||!Object.entries(d.ends).every(([k,v])=>state(v)&&scenes[v.id].to==='!'+k))throw Error();
    if(![d.pics,d.seen,d.slots,d.starts,d.ends,d.prefs].every(z=>z&&z.constructor===Object))throw Error();
    if(!Object.entries(init().prefs).every(([k,v])=>typeof d.prefs[k]===typeof v&&(typeof v==='boolean'||(d.prefs[k]>=0&&d.prefs[k]<=100))))throw Error();
@@ -258,7 +327,8 @@ function act(cmd){
  switch(k){
  case 'full':if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);break;
  case 'sound':P.muted=!P.muted&&activeTrack>=0&&!sounds[activeTrack].paused;if(!P.muted&&!P.vol)P.vol=55;track();persist();apply();break;
- case 'new':if(db.slots.auto)ask('开始新故事会覆盖自动存档。手动存档和已解锁的回忆会保留。',()=>start());else start();break;
+ case 'new':chooseName(true);break;
+ case 'rename':chooseName(false);break;
  case 'continue':s=clone(db.slots.auto.state);openStory();break;
  case 'truth':if(complete())start('truth');break;
  case 'home':title();break;
@@ -276,11 +346,11 @@ function act(cmd){
  case 'store':{const commit=()=>{snap(x);closeModal();toast(hasStorage?'进度已保存':'已暂存，请导出备份')};if(db.slots[x])ask('覆盖这个存档？',commit);else commit();break}
  case 'read':{let load=()=>{s=clone(db.slots[x].state);openStory()};if(playing)ask('读取存档并离开当前进度？',load);else load();break}
  case 'history':historyPanel();break;
- case 'chapter':ask('从本章开头重读并更新自动存档？',()=>{s=clone(db.starts[x]);openStory()});break;
+ case 'chapter':ask('从本章开头重读并更新自动存档？',()=>{s={...clone(db.starts[x]),player:playerName()};openStory()});break;
  case 'view':mPanel='view';$('modal').innerHTML='<div class="viewer"><img src="'+art(x)+'" alt="插画"><div class="actions">'+btn('gallery','返回鉴赏','picture')+btn('close','关闭','close')+'</div></div>';break;
  case 'profile':{let [name,age,role,info]=G.cast[n];panel('profile',name+'  ·  '+age+' 岁','<p>'+role+'</p><p class="about">'+info+'</p><div class="grid">'+[chars[n],chars[n+3]].map((c,i)=>btn('profile:'+x+':'+i,i&&!db.pics[c]?'<div class="sealed">'+ic('lock')+'</div>':'<img class="person" src="'+art(c)+'" alt="'+name+'">','',i&&!db.pics[c]?'disabled':'')).join('')+'</div><p class="about">'+G.hints[n]+'</p><div class="actions">'+btn('profiles','人物列表')+'</div>');if(y!==undefined){$('modal').innerHTML='<div class="viewer"><img src="'+art(chars[n+3*(+y)])+'" alt="'+name+'"><div class="actions">'+btn('profile:'+n,'返回人物','book')+'</div></div>'}break}
- case 'letter':panel('letter',E[n][0],'<div class="letter">'+E[n][2]+'</div><div class="actions">'+btn('replay:'+n,'重读结局','book')+btn('ends','信件列表')+'</div>');break;
- case 'replay':s=clone(db.ends[n]);s.idx=0;openStory();break;
+ case 'letter':panel('letter',E[n][0],'<div class="letter">'+escapeText(personalize(E[n][2]))+'</div><div class="actions">'+btn('replay:'+n,'重读结局','book')+btn('ends','信件列表')+'</div>');break;
+ case 'replay':s={...clone(db.ends[n]),player:playerName(),idx:0};openStory();break;
  case 'track':P.muted=false;if(!P.vol)P.vol=55;track(n);persist();album('music');break;
  case 'reset':db.prefs=P=init().prefs;persist();apply();track();settings();break;
  case 'import':fileIn();break;
@@ -293,6 +363,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.dataset.setting==='fx')fx(true)});
 document.addEventListener('click',e=>{
+ if($('naming').open||e.target.closest('#naming'))return;
  if(!e.composedPath().includes($('game')))return;
  const el=e.target.closest('button[data-go]');
  if(hiddenUI){hide();return}
@@ -301,6 +372,7 @@ document.addEventListener('click',e=>{
  if(!mPanel&&playing&&$('ask').hidden){if(!typing)fx();advance()}
 });
 document.addEventListener('keydown',e=>{
+ if($('naming').open||e.isComposing)return;
  if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.target.tagName==='INPUT'&&e.key!=='Escape')return;
  if(e.key==='Escape'){if(!$('ask').hidden)act('no');else if(mPanel)closeModal();else if(hiddenUI)hide();else if(playing)menu();return}
  if(mPanel||!playing||!$('ask').hidden)return;
@@ -311,4 +383,4 @@ document.addEventListener('keydown',e=>{
 });
 title();if(!hasStorage)toast('存储不可用，请在设置里导出进度')
 
-window.ggbIsPlaying=()=>playing&&!mPanel&&$('ask').hidden&&!document.hidden;
+window.ggbIsPlaying=()=>playing&&!$('naming').open&&!mPanel&&$('ask').hidden&&!document.hidden;
