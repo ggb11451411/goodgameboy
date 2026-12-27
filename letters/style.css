@@ -253,3 +253,100 @@ body.still *{animation:none!important;transition:none!important}body.still #flak
 @keyframes transmit{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 @media(max-width:510px){.radio{padding:19px 17px}.radio small{letter-spacing:normal}.radio strong{font-size:14px}.receipt{padding:22px 18px}.receipt i{right:-10px;height:54px;width:54px;font-size:15px}}
 @media(orientation:landscape) and (max-height:580px){#coldOpen{padding-bottom:22vh}.receipt,.radio{zoom:.64}.signal{height:40px}.receipt small{margin-top:6px}.receipt{transform:rotate(-2deg)}}
+
+/* Cast recordings */
+#tools .tryVoice{font-size:15px;gap:.45em;padding-inline:1em;width:auto}
+#speaker:has(#voiceLine){padding:0}
+#voiceLine{width:100%;min-height:2.3em;padding:.25em 1em;letter-spacing:.1em;gap:.55em}
+#voiceLine svg{width:1em}
+#voiceLine[data-play="on"] svg{color:#b23d28}
+#voiceLine[data-play="wait"] svg,.voiceCard[data-play="wait"] .listen{animation:voicepulse .55s ease-in-out infinite alternate}
+@keyframes voicepulse{to{opacity:.33}}
+.panel:has(.takes){width:min(840px,92vw);background:var(--paper)}
+.panel:has(.takes) .panelhead{border-bottom:0;padding-bottom:0}
+.panel:has(.takes) .content{padding-top:8px}
+.takes>p{font:14px var(--serif);letter-spacing:.08em;margin:0 0 20px}
+.takes .actions{justify-content:space-between;margin-top:21px}
+.takes .actions a{font:15px var(--serif);min-height:42px;gap:.32em}
+.takes .actions a:hover{color:var(--accent)}
+.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.voiceCard{position:relative;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;border:1px solid var(--hair);border-radius:6px;overflow:hidden;text-align:left;white-space:normal;background:var(--glass)}
+.portrait{position:relative;display:block;min-width:0;overflow:hidden;height:clamp(115px,27vh,234px);background:linear-gradient(35deg,#98cdd7aa,#f9e3bc88)}
+.night .portrait{background:linear-gradient(35deg,#604859,#222f4b)}
+.voiceCard:nth-child(2) .portrait{background:linear-gradient(35deg,#ecc4a1,#ffeee2)}
+.night .voiceCard:nth-child(2) .portrait{background:linear-gradient(35deg,#693046,#252040)}
+.voiceCard:nth-child(3) .portrait{background:linear-gradient(35deg,#97abc8,#e6e3f3)}
+.night .voiceCard:nth-child(3) .portrait{background:linear-gradient(35deg,#4c6a88,#1f253e)}
+.portrait img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 7%;transform:scale(1.13);transform-origin:50% 8%;transition:transform .55s}
+.voiceCard:hover .portrait img,.voiceCard[aria-pressed=true] .portrait img{transform:scale(1.19)}
+.voiceCard:hover,.voiceCard[aria-pressed=true]{border-color:var(--accent)}
+.quote{display:block;padding:14px}
+.quote b,.quote small,.quote span{display:block}
+.quote b{font:21px var(--serif);letter-spacing:.1em}
+.quote small{opacity:.8;font:13px/1.6 var(--sans);margin-top:5px}
+.quote span{font:15px/1.65 var(--serif);margin:9px 0 3px -.45em}
+.listen{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:var(--glass);box-shadow:0 1px 12px #0002;display:flex;gap:2.5px;align-items:center;justify-content:center;font-size:17px}
+.listen svg{margin-left:2px}
+.voiceCard[data-play="on"] .listen{color:var(--paper);background:var(--ink)}
+.voiceCard[data-play="on"] .listen svg{display:none}
+.voiceCard[data-play="on"] .listen i{display:block;width:2px;height:14px;background:currentColor;animation:listen .48s alternate infinite}
+.listen i:nth-of-type(2){animation-delay:-.28s!important;height:20px!important}
+.listen i:nth-of-type(3){animation-delay:-.38s!important}
+.listen i:nth-of-type(4){animation-delay:-.13s!important;height:9px!important}
+@keyframes listen{to{transform:scaleY(.28)}}
+@media(max-width:650px) and (orientation:portrait){
+ .cast{grid-template-columns:1fr;gap:11px}
+ .voiceCard{display:grid;grid-template-columns:30% 1fr;min-height:clamp(112px,16vh,145px)}
+ .portrait{height:100%}
+ .portrait img{object-position:50% 4%;transform:scale(1.24)}
+ .quote{padding:12px 10px;align-self:center}
+ .quote b{font-size:19px}
+ .quote small{font-size:12px}
+ .quote span{font-size:14px;line-height:1.48;margin-top:5px}
+ .listen{width:31px;height:31px;font-size:14px;right:8px;top:8px;box-shadow:none;border:1px solid var(--hair)}
+ .takes>p{margin:4px 0 15px;font-size:13px}
+ .takes .actions{margin-top:14px;gap:5px}
+ .takes .actions a,.takes .actions button{font-size:14px}
+ .takes .actions button{padding:9px 13px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .panel:has(.takes) .panelhead{padding-top:6px}
+ .panel:has(.takes) .content{padding-top:0}
+ .takes>p{font-size:12px;margin-bottom:7px}
+ .voiceCard{display:grid;grid-template-rows:21vh auto}
+ .portrait{height:auto}
+ .portrait img{object-position:50% 10%}
+ .quote{padding:6px 9px}.quote b{font-size:17px}.quote small{display:none}
+ .quote span{font-size:13px;line-height:1.35;margin-top:4px}
+ .listen{top:6px;right:6px;width:32px;height:32px;font-size:14px}
+ .takes .actions{margin-top:8px}
+ .takes .actions button{font-size:14px;padding:6px 12px}
+ #speaker #voiceLine{font-size:15px;min-height:1.9em}
+ #tools .tryVoice{font-size:14px}
+}
+@media(max-width:410px) and (orientation:portrait){
+ #stamp{font-size:12px;letter-spacing:.025em;gap:5px}
+ #stamp:before{display:none}
+ #tools .tryVoice{font-size:14px;padding-inline:.75em;letter-spacing:normal}
+ #tools .tryVoice svg{display:none}
+}
+@media(max-width:350px) and (orientation:portrait){
+ #stamp:not(:has(button)){display:none}
+ #tools{margin-left:auto}
+ .quote small{display:none}.cast{gap:8px}
+ .takes .actions a svg,.takes .actions button svg{display:none}
+}
+@media(max-height:615px) and (orientation:portrait){
+ .panel:has(.takes) .content{padding-block:2px 10px}
+ .takes .actions{margin-top:9px}
+ .takes>p{margin-bottom:10px}
+ .voiceCard{min-height:99px}
+ .quote{padding-block:7px}
+ .quote span{font-size:13px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .voiceCard{grid-template-rows:min(25vh,115px) auto}
+ .portrait img{object-fit:cover;width:min(100%,34vh);left:50%;transform:translateX(-50%);object-position:50% 5%}
+ .voiceCard:hover .portrait img,.voiceCard[aria-pressed=true] .portrait img{transform:translateX(-50%) scale(1.04)}
+ .voiceCard .portrait{background-size:cover}
+}

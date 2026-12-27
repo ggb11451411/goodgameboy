@@ -49,11 +49,12 @@ for(const chunk of G.script.trim().split(/^::/m).filter(Boolean)){
 if(!$('naming')){
  const dlg=document.createElement('dialog');dlg.id='naming';dlg.setAttribute('aria-labelledby','nameHeading');$('game').append(dlg)
 }
-const init=()=>({slots:{},seen:{},pics:{},ends:{},starts:{},prefs:{vol:55,amb:27,fx:42,speed:32,wait:24,font:21,only:true,muted:false,still:false}});
+const init=()=>({slots:{},seen:{},pics:{},ends:{},starts:{},prefs:{voice:90,vol:55,amb:27,fx:42,speed:32,wait:24,font:21,only:true,muted:false,still:false}});
 let db=init(),playing=false,s,mode='',timer,typing=false,hiddenUI=false,mPanel='',confirmAction,toastTime,hasStorage=true,activeTrack=-1,ac;
 // v1 saves point into the shorter script. Remap positions and read markers once,
 // leaving new lines unread and preserving previous branches and ending flags.
 function upgrade(d){
+ if(d.prefs&&d.prefs.voice===undefined)d.prefs.voice=90;
  if(d.edition===2)return d;
  const position=(id,idx)=>G.oldLines?.[id]?.[idx]??idx;
  for(const state of [...Object.values(d.slots).map(v=>v.state),...Object.values(d.starts),...Object.values(d.ends)]){
@@ -87,10 +88,145 @@ function persist(){try{localStorage.setItem(K,JSON.stringify(db));return true}ca
 const amb=new Audio('/letters/art/'+(4+N)+'.mp3');amb.loop=true;amb.preload='metadata';
 const opening=new Audio('/letters/art/'+N+'opening.mp3');opening.preload='none';
 const sounds=[new Audio('/letters/art/'+N+'.mp3'),new Audio('/letters/art/3.mp3')];sounds.forEach(a=>{a.loop=true;a.preload='metadata'});
+// Offset and duration are milliseconds in a small, independently decodable MP3.
+const cues=window.letterVoices?.[N]||{},hasVoices=!!window.letterVoices?.[N];
+const samples=N?['intro.32','intro.26','intro.21']:['silence.3','fork.2','intro.27'];
+const decoded=new Map(), buses=new Map();
+let speech=null,voiceFinish=0;
+function context(){
+ if(!ac){
+  ac=new(window.AudioContext||window.webkitAudioContext)();
+  // Use a gain node for volume on mobile Safari, where media.volume can be read-only.
+  for(const a of [...sounds,amb,opening]){
+   try{
+    const gain=ac.createGain(),stream=ac.createMediaElementSource(a);
+    stream.connect(gain);gain.connect(ac.destination);buses.set(a,{stream,gain});a.volume=1
+   }catch{}
+  }
+  levels()
+ }
+ if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{});
+ return ac
+}
+function levels(){
+ const duck=speech?.source?.buffer ? .23 : 1;
+ function level(a,value){
+  const bus=buses.get(a);
+  if(bus){
+   const param=bus.gain.gain;
+   param.cancelScheduledValues(ac.currentTime);
+   param.setTargetAtTime(value,ac.currentTime,duck===1 ? .12 : .022)
+  }else a.volume=value
+ }
+ sounds.forEach(a=>level(a,P.vol/100*(playing&&s?.id==='prologue' ? .24 : 1)*duck));
+ level(amb,(P.amb??27)/100*duck);
+ level(opening,P.fx/100*duck)
+}
+async function loadVoice(file){
+ if(decoded.has(file)){
+  const entry=decoded.get(file);decoded.delete(file);decoded.set(file,entry);return entry
+ }
+ const ctx=context();
+ const controller=new AbortController();
+ const request=(async()=>{
+  const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const res=await fetch('/letters/voice/'+file+'.mp3',{signal:controller.signal});
+   if(!res.ok)throw Error('voice unavailable');
+   const data=await res.arrayBuffer();
+   return await ctx.decodeAudioData(data)
+  }finally{clearTimeout(timeout)}
+ })();
+ decoded.set(file,request);
+ if(decoded.size>3)decoded.delete(decoded.keys().next().value);
+ try{return await request}catch(e){if(decoded.get(file)===request)decoded.delete(file);throw e}
+}
+function warmNext(){
+ if(!hasVoices||P.muted||!P.voice||document.hidden||mode==='skip'||window.navigator?.connection?.saveData)return;
+ let sc=current(),idx=s.idx;
+ for(let j=0;j<5;j++){
+  if(++idx>=sc.lines.length){
+   if(!scenes[sc.to])return;
+   sc=scenes[sc.to];idx=0
+  }
+  if(!available(sc.lines[idx]))continue;
+  const item=cues[sc.id+'.'+idx];
+  if(item){
+   if(!decoded.has(item[0]))loadVoice(item[0]).catch(()=>{});
+   return
+  }
+ }
+}
+function markVoice(job,state){
+ if(job.button){
+  job.button.dataset.play=state;
+  if(job.demo)job.button.setAttribute('aria-pressed',String(state!==''))
+ }
+}
+function stopVoice(done=false){
+ const job=speech;speech=null;
+ if(!job)return;
+ clearTimeout(job.timeout);markVoice(job,'');
+ if(job.source){
+  const {source,gain}=job;
+  source.onended=null;
+  if(!done){
+   gain.gain.setTargetAtTime(0,ac.currentTime,.005);
+   try{source.stop(ac.currentTime+.027)}catch{}
+  }else if(!job.demo)voiceFinish=Date.now();
+  levels()
+ }
+}
+async function say(id,demo=false,explicit=false){
+ stopVoice();voiceFinish=0;
+ const item=cues[id];
+ if(!item||document.hidden||(!demo&&(mode==='skip'||P.muted||!P.voice))){
+  if(explicit&&!demo)toast('请在设置中打开女主配音和声音');
+  return
+ }
+ const button=demo?$('sample'+samples.indexOf(id)):$('voiceLine');
+ const job=speech={id,button,demo};
+ markVoice(job,'wait');
+ job.timeout=setTimeout(()=>{if(speech===job){stopVoice();if(demo||explicit)toast('配音加载超时，请再点一次')}},demo?12000:6000);
+ try{
+  const ctx=context(),[file,start,length]=item;
+  const buffer=await loadVoice(file);
+  if(job!==speech||document.hidden)return;
+  if(ctx.state!=='running'){
+   await ctx.resume();
+   if(job!==speech)return
+  }
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=buffer;gain.gain.value=(demo?(P.voice||90):P.voice)/100;
+  source.connect(gain);gain.connect(ctx.destination);
+  job.source=source;job.gain=gain;clearTimeout(job.timeout);
+  job.timeout=setTimeout(()=>{if(job===speech)stopVoice()},length+1600);
+  source.onended=()=>{if(job===speech)stopVoice(true)};
+  levels();source.start(0,start/1000,length/1000);markVoice(job,'on')
+ }catch{
+  if(job===speech){stopVoice();if(demo||explicit)toast('暂时无法播放，请再点一次')}
+ }
+}
+function drawSpeaker(){
+ const who=line().who;
+ if(!cues[key()]){$('speaker').textContent=who;return}
+ $('speaker').innerHTML=btn('say',escapeText(who)+ic('on'),'','id="voiceLine" title="重听这句" aria-label="重听'+escapeText(who)+'的这句对白"')
+}
+function audition(){
+ const list=G.cast.map(([name,age,role],j)=>{
+  const [scene,i]=samples[j].split('.'),quote=scenes[scene].lines[+i].body;
+  return btn('sample:'+j,
+   '<span class="portrait"><img src="'+art(chars[j])+'" alt=""></span>'+
+   '<span class="quote"><b>'+name+'</b><small>'+role+'</small><span>「'+escapeText(quote)+'」</span></span>'+
+   '<span class="listen">'+ic('auto')+'<i></i><i></i><i></i><i></i></span>','',
+   'class="voiceCard" id="sample'+j+'" aria-pressed="false" aria-label="试听'+name+'"')
+ }).join('');
+ const enter=playing?btn('close','回到故事','book','class="primary"'):db.slots.auto?btn('continue','继续故事','book','class="primary"'):btn('begin','开始故事','quill','class="primary"');
+ panel('voices','配音试听','<div class="takes"><p>'+G.title+'　·　原创中文合成配音</p><div class="cast">'+list+'</div><div class="actions"><a href="/'+(N?'summer':'nocturne')+'/?voices=1">'+ic(N?'sun':'moon')+BOOKS[1-N].title+'</a>'+enter+'</div></div>')
+}
 function track(i=activeTrack<0?0:activeTrack){
  if(activeTrack!==i){sounds.forEach(a=>a.pause());activeTrack=i}
- sounds.forEach(a=>a.volume=P.vol/100*(playing && s?.id==='prologue' ? .24 : 1));
- amb.volume=(P.amb??27)/100;
+ levels();
  if(P.muted||document.hidden||!P.amb||i===1||!playing)amb.pause();else if(amb.paused)amb.play().catch(()=>{});
  const audio=sounds[i];
  if(P.muted||!P.vol||document.hidden)audio.pause();
@@ -99,18 +235,17 @@ function track(i=activeTrack<0?0:activeTrack){
 function fx(big=false){
  if(P.muted||!P.fx)return;
  try{
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-  if(ac.state==='suspended')ac.resume();
+  context();
   let len=big?.21:.055,buf=ac.createBuffer(1,ac.sampleRate*len,ac.sampleRate),samples=buf.getChannelData(0);
   for(let j=0;j<samples.length;j++){let x=j/samples.length;samples[j]=(Math.random()*2-1)*Math.exp(-x*5)*(big?Math.sin(11*x):1)}
   let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buf;filter.type='bandpass';filter.frequency.value=big?2200:1200;gain.gain.value=P.fx/105;src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start()
  }catch{}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(playing)ready();opening.pause();amb.pause();sounds.forEach(a=>a.pause())}else if(activeTrack>=0)track()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();stop();if(playing)ready();opening.pause();amb.pause();sounds.forEach(a=>a.pause())}else if(activeTrack>=0)track()});
 function apply(){
  document.body.classList.toggle('night',!!N);document.body.classList.toggle('still',P.still);
  document.documentElement.style.setProperty('--size',P.font+'px');
- $('tools').innerHTML=iconBtn('sound',P.muted||sounds[activeTrack]?.paused!==false?'off':'on',P.muted||sounds[activeTrack]?.paused!==false?'开启声音':'静音')+(document.fullscreenEnabled||document.webkitFullscreenEnabled?iconBtn('full','full','切换全屏'):'');
+ $('tools').innerHTML=(hasVoices?btn('voices','配音试听','on','class="tryVoice"'):'')+iconBtn('sound',P.muted||sounds[activeTrack]?.paused!==false?'off':'on',P.muted||sounds[activeTrack]?.paused!==false?'开启声音':'静音')+(document.fullscreenEnabled||document.webkitFullscreenEnabled?iconBtn('full','full','切换全屏'):'');
 }
 sounds.forEach(a=>{a.onplaying=apply;a.onpause=apply});
 $('flakes').innerHTML=Array.from({length:22},()=>'<i style="--x:'+Math.random()*128+'%;--w:'+(5+Math.random()*10)+'px;--t:'+(10+Math.random()*15)+'s;--d:-'+Math.random()*30+'s"></i>').join('');
@@ -134,7 +269,7 @@ if(!$('coldOpen')){
  const card=document.createElement('div');card.id='coldOpen';card.setAttribute('aria-hidden','true');$('play').prepend(card)
 }
 function title(){
- opening.pause();
+ stopVoice();opening.pause();
  stop();playing=false;closeModal();s=null;paint('cover');$('game').classList.remove('reading');$('title').hidden=false;$('play').hidden=true;$('finish').hidden=true;
  const cont=!!db.slots.auto;
  $('mainmenu').innerHTML=btn(cont?'continue':'new',cont?'继续故事':'开始故事',cont?'book':'quill')+btn(cont?'new':'load',cont?'新的故事':'读取存档',cont?'quill':'load')+btn('gallery','回忆鉴赏','picture')+btn('settings','系统设置','settings');
@@ -190,7 +325,7 @@ function chooseName(fresh){
   if(s)s.player=name;
   if(db.slots.auto)db.slots.auto.state.player=name;else db.player=name;
   if(playing){
-   $('speaker').textContent=line().who;reveal();if(s.id==='prologue'&&!$('coldOpen').hidden){if(N)$('coldOpen').querySelector('strong').textContent=name;else $('onAir').textContent=(s.idx<2?'校庆特辑　／　':'正在直播　／　')+name}
+   drawSpeaker();reveal();if(s.id==='prologue'&&!$('coldOpen').hidden){if(N)$('coldOpen').querySelector('strong').textContent=name;else $('onAir').textContent=(s.idx<2?'校庆特辑　／　':'正在直播　／　')+name}
   }
   persist();closeModal();toast('主角名字已更新')
  };
@@ -218,7 +353,7 @@ function firstScene(){
  card.hidden=!isOpen||s.idx===current().lines.length-1;
  if(!isOpen){if(!opening.paused)opening.pause();if(card.innerHTML)card.innerHTML='';return}
  if(!s.idx&&!P.muted&&P.fx&&mode!=='skip'){
-  opening.volume=P.fx/100;opening.currentTime=0;opening.play().catch(()=>{})
+  levels();opening.currentTime=0;opening.play().catch(()=>{})
  }
  if(card.hidden)return;
  if(N){
@@ -229,13 +364,13 @@ function firstScene(){
  }
 }
 function show(){
- clearTimeout(timer);const l=line(),sc=current(),read=!!db.seen[key()];
+ stopVoice();voiceFinish=0;clearTimeout(timer);const l=line(),sc=current(),read=!!db.seen[key()];
  if(mode==='skip'&&P.only&&!read){mode='';toast('遇到未读内容，已停止快进')}
  if(!s.idx&&!db.starts[s.id])db.starts[s.id]=clone(s);
  if(l.bg>=4||l.face)db.pics[l.face||l.bg]=1;
  paint(l.bg,l.face);firstScene();track(sc.to?.startsWith('!')||sc.id==='truth'||l.bg>=4||chars.indexOf(l.face)>2?1:0);
  $('hud').innerHTML='<span id="scene">'+ic('letter')+sc.title+'<small>'+G.places[l.bg]+'</small></span>'+iconBtn('quick','save','快速保存')+iconBtn('settings','settings','系统设置');
- $('speaker').textContent=l.who;
+ drawSpeaker();if(cues[key()])say(key());warmNext();
  $('line').scrollTop=0;$('line').textContent='';$('cue').hidden=true;$('options').innerHTML='';refreshBar();typing=false;
  snap('auto');
  const letters=glyphs(l.body);let n=0;
@@ -263,6 +398,9 @@ function toggle(m){
 function hide(){stop();ready();hiddenUI=!hiddenUI;$('play').style.opacity=hiddenUI?'0':'1';$('play').style.pointerEvents=hiddenUI?'none':''}
 function advance(fromTimer=false){
  if(!playing||mPanel||!$('ask').hidden)return;
+ if(fromTimer&&mode==='auto'&&(speech||Date.now()-voiceFinish<340)){
+  timer=setTimeout(()=>advance(true),100);return
+ }
  if(hiddenUI){hide();return}
  if(!fromTimer&&mode){stop();ready();return}
  if(typing){reveal();ready();return}
@@ -287,12 +425,18 @@ function rewind(){
  toast('还没有做过选择')
 }
 function end(n){
- stop();playing=false;$('play').hidden=true;db.ends[n]=clone(s);persist();$('finish').hidden=false;
+ stopVoice();stop();playing=false;$('play').hidden=true;db.ends[n]=clone(s);persist();$('finish').hidden=false;
  $('finish').innerHTML='<div class="ending"><small>'+ (n===6?'TRUE END':names[n>>1]+'　·　'+(n%2?'另一封信':'恋爱结局'))+'</small><h2>'+E[n][0]+'</h2><p>'+E[n][1]+'</p><small>已收集 '+Object.keys(db.ends).length+' / 7</small><div class="endactions">'+(complete()&&n!==6?btn('truth','隐藏终章','letter','class="primary"'):'')+btn('letter:'+n,'读回信','letter')+(s.hist.some(h=>h[3]>=0)?btn('rewind','重选','back'):'')+btn('routes','章节','book')+btn('home','标题','home')+'</div></div>'
 }
-function ask(msg,fn){stop();confirmAction=fn;$('ask').hidden=false;$('ask').innerHTML='<div class="panel"><p>'+msg+'</p><div class="actions">'+btn('no','取消')+btn('yes','确定','','class="primary"')+'</div></div>'}
-function closeModal(){mPanel='';$('modal').hidden=true;$('modal').innerHTML='';if(playing&&s&&!typing)ready()}
-function panel(key,title,html){opening.pause();if(playing){stop();ready()}mPanel=key;$('modal').hidden=false;$('modal').innerHTML='<div class="panel"><div class="panelhead"><h2>'+title+'</h2>'+iconBtn('close','close','关闭')+'</div><div class="content">'+html+'</div></div>'}
+function ask(msg,fn){stopVoice();stop();confirmAction=fn;$('ask').hidden=false;$('ask').innerHTML='<div class="panel"><p>'+msg+'</p><div class="actions">'+btn('no','取消')+btn('yes','确定','','class="primary"')+'</div></div>'}
+function closeModal(){
+ if(mPanel==='voices'&&location.search?.includes('voices=1')){
+  try{
+   const url=new URL(location.href);url.searchParams.delete('voices');history.replaceState(history.state,'',url)
+  }catch{}
+ }
+ stopVoice();mPanel='';$('modal').hidden=true;$('modal').innerHTML='';if(playing&&s&&!typing)ready()}
+function panel(key,title,html){stopVoice();opening.pause();if(playing){stop();ready()}mPanel=key;$('modal').hidden=false;$('modal').innerHTML='<div class="panel"><div class="panelhead"><h2>'+title+'</h2>'+iconBtn('close','close','关闭')+'</div><div class="content">'+html+'</div></div>'}
 function slots(save=false){
  let slots=save?['quick']:['auto','quick'];for(let j=1;j<=9;j++)slots.push(''+j);
  let html='<div class="grid">'+slots.map(x=>{
@@ -339,7 +483,7 @@ function settings(){
  const range=(k,l,min,max,step,flip=false)=>'<label>'+l+'<input type="range" data-setting="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+(flip?max-P[k]:P[k])+'"></label>';
  const check=(k,l)=>'<label>'+l+'<input type="checkbox" data-setting="'+k+'" '+(P[k]?'checked':'')+'></label>';
  const identity='<div class="row"><div>主角名字<b class="playerName">'+escapeText(playerName())+'</b></div>'+btn('rename','修改名字','quill','class="outline"')+'</div>';
- panel('settings','系统设置','<div class="settings">'+identity+range('vol','背景音乐',0,100,1)+range('amb','环境声音',0,100,1)+range('fx','翻页音效',0,100,1)+range('font','对话字号',16,28,1)+range('speed','文字速度 · 最右为瞬显',0,80,1,true)+range('wait','自动播放间隔',6,60,1)+check('only','快进时跳过已读，遇到新内容停止')+check('still','减少动态效果')+check('muted','静音')+'<div class="actions">'+btn('export','导出存档')+btn('import','导入存档')+btn('reset','恢复默认设置')+'</div><p>'+ (hasStorage?'进度只保存在当前浏览器。':'当前浏览器不能持久保存，请及时导出。')+'两部作品的存档互相独立。导出文件包含主角名字、全部存档、结局、插画和设置。</p><p>轻点画面或按空格推进。H 隐藏对话框，A 自动，F 快进，L 回看，Q 快存，Esc 返回。对话回看可跳转。全体恋爱角色均为成年人。</p></div>')
+ panel('settings','系统设置','<div class="settings">'+identity+(hasVoices?range('voice','女主配音',0,100,1)+'<div class="row"><small>点对话框里的名字可重听。</small>'+btn('voices','配音试听','on','class="outline"')+'</div>':'')+range('vol','背景音乐',0,100,1)+range('amb','环境声音',0,100,1)+range('fx','翻页音效',0,100,1)+range('font','对话字号',16,28,1)+range('speed','文字速度 · 最右为瞬显',0,80,1,true)+range('wait','自动播放间隔',6,60,1)+check('only','快进时跳过已读，遇到新内容停止')+check('still','减少动态效果')+check('muted','静音')+'<div class="actions">'+btn('export','导出存档')+btn('import','导入存档')+btn('reset','恢复默认设置')+'</div><p>'+ (hasStorage?'进度只保存在当前浏览器。':'当前浏览器不能持久保存，请及时导出。')+'两部作品的存档互相独立。导出文件包含主角名字、全部存档、结局、插画和设置。</p><p>轻点画面或按空格推进。H 隐藏对话框，A 自动，F 快进，L 回看，Q 快存，Esc 返回。对话回看可跳转。全体恋爱角色均为成年人。</p></div>')
 }
 function fileOut(){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({game:K,data:db})],{type:'application/json'}));a.download=G.title+'-存档.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
@@ -368,8 +512,12 @@ function act(cmd){
  if(!$('ask').hidden)return;
  if(tabs.some(a=>a[0]===k))return album(k);
  switch(k){
+ case 'voices':audition();break;
+ case 'begin':closeModal();chooseName(true);break;
+ case 'sample':if(speech?.demo&&speech.id===samples[n])stopVoice();else say(samples[n],true);break;
+ case 'say':if(playing&&!mPanel)say(key(),false,true);break;
  case 'full':if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);break;
- case 'sound':P.muted=!P.muted&&activeTrack>=0&&!sounds[activeTrack].paused;if(!P.muted&&!P.vol)P.vol=55;track();persist();apply();break;
+ case 'sound':stopVoice();P.muted=!P.muted&&activeTrack>=0&&!sounds[activeTrack].paused;if(!P.muted&&!P.vol)P.vol=55;track();persist();apply();break;
  case 'new':chooseName(true);break;
  case 'rename':chooseName(false);break;
  case 'continue':s=clone(db.slots.auto.state);openStory();break;
@@ -400,6 +548,10 @@ function act(cmd){
  case 'export':fileOut();break
  }
 }
+// iOS can suspend Web Audio on calls and app switches.
+document.addEventListener('pointerdown',()=>{
+ if(ac&&(ac.state==='suspended'||ac.state==='interrupted'))ac.resume().catch(()=>{})
+},{passive:true});
 document.addEventListener('input',e=>{
  const el=e.target,k=el.dataset.setting;if(!k)return;
  P[k]=el.type==='checkbox'?el.checked:k==='speed'?80-Number(el.value):Number(el.value);apply();persist();track()
@@ -410,7 +562,15 @@ document.addEventListener('click',e=>{
  if(!e.composedPath().includes($('game')))return;
  const el=e.target.closest('button[data-go]');
  if(hiddenUI){hide();return}
- if(el){let k=el.dataset.go;if(k!=='sound'&&activeTrack<0)track(0);fx(k.startsWith('pick')||k==='new');act(k);return}
+ if(el){
+  let k=el.dataset.go;
+  if(!k.startsWith('sample:')&&k!=='say'&&k!=='voices'){
+   if(!P.muted||k==='sound')try{context()}catch{}
+   if(k!=='sound'&&activeTrack<0)track(0);
+   fx(k.startsWith('pick')||k==='new')
+  }
+  act(k);return
+ }
  if(e.target===$('modal')){closeModal();return}
  if(!mPanel&&playing&&$('ask').hidden){if(!typing)fx();advance()}
 });
@@ -424,6 +584,6 @@ document.addEventListener('keydown',e=>{
  if([' ','enter','arrowright'].includes(k)){if(k==='enter'&&e.target.tagName==='BUTTON')return;e.preventDefault();advance();return}
  const action={h:'hide',a:'auto',f:'skip',l:'history',q:'quick',arrowleft:'history'}[k];if(action){e.preventDefault();act(action)}
 });
-title();if(!hasStorage)toast('存储不可用，请在设置里导出进度')
+title();if(hasVoices&&new URLSearchParams(location.search).get('voices')==='1')audition();if(!hasStorage)toast('存储不可用，请在设置里导出进度')
 
 window.ggbIsPlaying=()=>playing&&!$('naming').open&&!mPanel&&$('ask').hidden&&!document.hidden;
