@@ -37,9 +37,10 @@ for(const chunk of G.script.trim().split(/^::/m).filter(Boolean)){
  for(let r of rows.map(x=>x.trim()).filter(Boolean)){
   if(r.startsWith('@')){bg=Number(r[1]);face=r.slice(2);continue}
   if(r.startsWith('?')){let [caption,dest,value='0']=r.slice(1).split('|');options.push({caption,dest,value:+value});continue}
-  let who='';
+  let who='',requires='';
+  if(r.startsWith('[[')){requires=r.slice(2,r.indexOf(']]'));r=r.slice(r.indexOf(']]')+2)}
   if(r[1]===':'){who=({a:names[0],b:names[1],c:names[2],m:G.me,x:G.npc,l:'信笺',r:'录音'})[r[0]];r=r.slice(2)}
-  lines.push({who,body:r,bg,face})
+  lines.push({who,body:r,bg,face,requires})
  }
  if(scenes[id])throw Error('Duplicate '+id);
  scenes[id]={id,title,to,lines,options}
@@ -50,7 +51,23 @@ if(!$('naming')){
 }
 const init=()=>({slots:{},seen:{},pics:{},ends:{},starts:{},prefs:{vol:55,amb:27,fx:42,speed:32,wait:24,font:21,only:true,muted:false,still:false}});
 let db=init(),playing=false,s,mode='',timer,typing=false,hiddenUI=false,mPanel='',confirmAction,toastTime,hasStorage=true,activeTrack=-1,ac;
-try{let stored=JSON.parse(localStorage.getItem(K));if(stored)db=stored}catch(e){hasStorage=false}
+// v1 saves point into the shorter script. Remap positions and read markers once,
+// leaving new lines unread and preserving previous branches and ending flags.
+function upgrade(d){
+ if(d.edition===2)return d;
+ const position=(id,idx)=>G.oldLines?.[id]?.[idx]??idx;
+ for(const state of [...Object.values(d.slots).map(v=>v.state),...Object.values(d.starts),...Object.values(d.ends)]){
+  state.idx=position(state.id,state.idx);
+  for(const h of state.hist)h[1]=position(h[0],h[1])
+ }
+ const seen={};
+ for(const [k,v] of Object.entries(d.seen)){
+  let [id,n]=k.split('.');
+  if(Object.hasOwn(scenes,id)&&Number.isInteger(+n))seen[id+'.'+position(id,+n)]=v
+ }
+ d.seen=seen;d.edition=2;return d
+}
+try{let stored=JSON.parse(localStorage.getItem(K));db=upgrade(stored||db)}catch(e){db.edition=2;hasStorage=false}
 let P=db.prefs;
 const clone=o=>JSON.parse(JSON.stringify(o));
 // Keep the script immutable. Older saves lack a player field and retain their original name.
@@ -68,10 +85,11 @@ function namedLine(l){
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTime);toastTime=setTimeout(()=>$('toast').hidden=true,2300)}
 function persist(){try{localStorage.setItem(K,JSON.stringify(db));return true}catch(e){if(hasStorage){hasStorage=false;toast('浏览器未允许存储，请在设置里导出存档')}return false}}
 const amb=new Audio('/letters/art/'+(4+N)+'.mp3');amb.loop=true;amb.preload='metadata';
+const opening=new Audio('/letters/art/'+N+'opening.mp3');opening.preload='none';
 const sounds=[new Audio('/letters/art/'+N+'.mp3'),new Audio('/letters/art/3.mp3')];sounds.forEach(a=>{a.loop=true;a.preload='metadata'});
 function track(i=activeTrack<0?0:activeTrack){
  if(activeTrack!==i){sounds.forEach(a=>a.pause());activeTrack=i}
- sounds.forEach(a=>a.volume=P.vol/100);
+ sounds.forEach(a=>a.volume=P.vol/100*(playing && s?.id==='prologue' ? .24 : 1));
  amb.volume=(P.amb??27)/100;
  if(P.muted||document.hidden||!P.amb||i===1||!playing)amb.pause();else if(amb.paused)amb.play().catch(()=>{});
  const audio=sounds[i];
@@ -88,7 +106,7 @@ function fx(big=false){
   let src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=buf;filter.type='bandpass';filter.frequency.value=big?2200:1200;gain.gain.value=P.fx/105;src.connect(filter);filter.connect(gain);gain.connect(ac.destination);src.start()
  }catch{}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(playing)ready();amb.pause();sounds.forEach(a=>a.pause())}else if(activeTrack>=0)track()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();if(playing)ready();opening.pause();amb.pause();sounds.forEach(a=>a.pause())}else if(activeTrack>=0)track()});
 function apply(){
  document.body.classList.toggle('night',!!N);document.body.classList.toggle('still',P.still);
  document.documentElement.style.setProperty('--size',P.font+'px');
@@ -112,7 +130,11 @@ function paint(bg,face=''){
   $('actor').innerHTML=face?'<img alt="'+names[chars.indexOf(face)%3]+'" src="'+art(face)+'" class="'+(chars.indexOf(face)>2?'close':'')+'">':'';
  }
 }
+if(!$('coldOpen')){
+ const card=document.createElement('div');card.id='coldOpen';card.setAttribute('aria-hidden','true');$('play').prepend(card)
+}
 function title(){
+ opening.pause();
  stop();playing=false;closeModal();s=null;paint('cover');$('game').classList.remove('reading');$('title').hidden=false;$('play').hidden=true;$('finish').hidden=true;
  const cont=!!db.slots.auto;
  $('mainmenu').innerHTML=btn(cont?'continue':'new',cont?'继续故事':'开始故事',cont?'book':'quill')+btn(cont?'new':'load',cont?'新的故事':'读取存档',cont?'quill':'load')+btn('gallery','回忆鉴赏','picture')+btn('settings','系统设置','settings');
@@ -122,7 +144,7 @@ function title(){
 const complete=()=>[0,2,4].every(n=>db.ends[n]||db.ends[n+1]);
 const current=()=>scenes[s.id],line=()=>namedLine(current().lines[s.idx]),key=()=>s.id+'.'+s.idx;
 function snap(slot){db.slots[slot]={state:clone(s),time:Date.now()};persist()}
-function start(id='intro',player=playerName()){s={id,idx:0,score:0,hist:[],player};openStory()}
+function start(id='prologue',player=playerName()){s={id,idx:0,score:0,hist:[],player};openStory()}
 function chooseName(fresh){
  const box=$('naming'),currentName=playerName(),replace=fresh&&!!db.slots.auto;
  const title=fresh?'写下你的名字':'修改主角名字';
@@ -164,11 +186,11 @@ function chooseName(fresh){
   e.preventDefault();if(composing)return;
   const name=preview();if(!name){input.focus();return}
   box.close();
-  if(fresh){start('intro',name);return}
+  if(fresh){start('prologue',name);return}
   if(s)s.player=name;
   if(db.slots.auto)db.slots.auto.state.player=name;else db.player=name;
   if(playing){
-   $('speaker').textContent=line().who;reveal()
+   $('speaker').textContent=line().who;reveal();if(s.id==='prologue'&&!$('coldOpen').hidden){if(N)$('coldOpen').querySelector('strong').textContent=name;else $('onAir').textContent=(s.idx<2?'校庆特辑　／　':'正在直播　／　')+name}
   }
   persist();closeModal();toast('主角名字已更新')
  };
@@ -181,18 +203,37 @@ function refreshBar(){
  $('bar').innerHTML=btn('history','回看','history')+btn('auto',mode==='auto'?'停止':'自动','auto',mode==='auto'?'class="active"':'')+btn('skip',mode==='skip'?'停止':'快进','skip',mode==='skip'?'class="active"':'')+btn('save','保存','save')+btn('load','读取','load')+btn('hide','隐藏','hide')+btn('menu','菜单','menu')
 }
 function reveal(){clearTimeout(timer);typing=false;$('line').textContent=line().body;$('cue').hidden=false}
-function pathNumber(){return 'abc'.indexOf(s.id[0])}
+function pathNumber(){return /^[abc](_|[123]$)/.test(s.id)?'abc'.indexOf(s.id[0]):-1}
+function available(l,limit=s.hist.length){
+ return !l.requires||s.hist.some(([id],j)=>j<limit&&id===l.requires)
+}
+const routeAnswers=()=>s.hist.filter(([id,n,v,p])=>p>=0&&id!=='fork'&&id!=='prologue').length;
 function bonds(){
  let i=pathNumber();if(i<0)return '';
- let score=s.score, answers=s.hist.filter(([id,n,v,p])=>p>=0&&id!=='fork').length;
- return '<div class="bond">'+ic('heart')+names[i]+'　'+(N?'信任':'心意')+' '+score+' / 3　·　已选 '+answers+' / 3</div>'
+ let answers=routeAnswers(),total=answers>=2&&!s.hist.some(([id])=>id.endsWith('_walk'))?3:4;
+ return '<div class="bond">'+ic('heart')+names[i]+'　'+(N?'信任':'心意')+' '+s.score+' / '+total+'　·　已选 '+answers+' / '+total+'</div>'
+}
+function firstScene(){
+ const card=$('coldOpen'),isOpen=s.id==='prologue';
+ card.hidden=!isOpen||s.idx===current().lines.length-1;
+ if(!isOpen){if(!opening.paused)opening.pause();if(card.innerHTML)card.innerHTML='';return}
+ if(!s.idx&&!P.muted&&P.fx&&mode!=='skip'){
+  opening.volume=P.fx/100;opening.currentTime=0;opening.play().catch(()=>{})
+ }
+ if(card.hidden)return;
+ if(N){
+  card.innerHTML='<div class="receipt"><b>灰鸦城　·　死信局</b><span>死亡通知</span><strong>'+escapeText(playerName())+'</strong><small>第 七 次 投 递　／　限 本 人 签 收</small><i>死信</i></div>'
+ }else{
+  if(!s.idx||!card.innerHTML)card.innerHTML='<div class="radio"><div><b>● ON AIR</b><small>海岬之声　FM 97.6</small></div><div class="signal">'+Array.from({length:38},(_,i)=>'<i style="--h:'+(10+Math.floor(Math.abs(Math.sin(i*3.67)*Math.cos(i*.22))*88))+'%;--time:'+(210+i%7*82)+'ms"></i>').join('')+'</div><strong id="onAir"></strong></div>';
+  $('onAir').textContent=(s.idx<2?'校庆特辑　／　':'正在直播　／　')+playerName()
+ }
 }
 function show(){
  clearTimeout(timer);const l=line(),sc=current(),read=!!db.seen[key()];
  if(mode==='skip'&&P.only&&!read){mode='';toast('遇到未读内容，已停止快进')}
  if(!s.idx&&!db.starts[s.id])db.starts[s.id]=clone(s);
  if(l.bg>=4||l.face)db.pics[l.face||l.bg]=1;
- paint(l.bg,l.face);track(sc.to?.startsWith('!')||sc.id==='truth'||l.bg>=4||chars.indexOf(l.face)>2?1:0);
+ paint(l.bg,l.face);firstScene();track(sc.to?.startsWith('!')||sc.id==='truth'||l.bg>=4||chars.indexOf(l.face)>2?1:0);
  $('hud').innerHTML='<span id="scene">'+ic('letter')+sc.title+'<small>'+G.places[l.bg]+'</small></span>'+iconBtn('quick','save','快速保存')+iconBtn('settings','settings','系统设置');
  $('speaker').textContent=l.who;
  $('line').scrollTop=0;$('line').textContent='';$('cue').hidden=true;$('options').innerHTML='';refreshBar();typing=false;
@@ -207,7 +248,7 @@ function show(){
 function ready(){
  db.seen[key()]=1;persist();
  let sc=current();
- if(s.idx===sc.lines.length-1&&sc.options.length){
+ if(sc.options.length&&!sc.lines.slice(s.idx+1).some(l=>available(l))){
   mode='';refreshBar();$('cue').hidden=true;
   $('options').innerHTML=sc.options.map((o,j)=>o.dest==='truth'&&!complete()?'':btn('pick:'+j,o.caption)).join('');return
  }
@@ -226,13 +267,14 @@ function advance(fromTimer=false){
  if(!fromTimer&&mode){stop();ready();return}
  if(typing){reveal();ready();return}
  if($('options').children.length)return;
- if(s.idx+1<current().lines.length){s.idx++;show()}
+ let next=s.idx+1;while(next<current().lines.length&&!available(current().lines[next]))next++;
+ if(next<current().lines.length){s.idx=next;show()}
  else if(current().to.startsWith('!'))end(+current().to.slice(1));
  else go(current().to);
 }
 function go(id,pick=-1){
  s.hist.push([s.id,s.idx,s.score,pick]);if(pick>=0)s.score+=current().options[pick].value;
- if(id.includes('/'))id=id.split('/')[s.score>=2?0:1];
+ if(id.includes('/'))id=id.split('/')[s.score>=(routeAnswers()>=4?3:2)?0:1];
  s.id=id;s.idx=0;show()
 }
 function jump(j,k){
@@ -250,7 +292,7 @@ function end(n){
 }
 function ask(msg,fn){stop();confirmAction=fn;$('ask').hidden=false;$('ask').innerHTML='<div class="panel"><p>'+msg+'</p><div class="actions">'+btn('no','取消')+btn('yes','确定','','class="primary"')+'</div></div>'}
 function closeModal(){mPanel='';$('modal').hidden=true;$('modal').innerHTML='';if(playing&&s&&!typing)ready()}
-function panel(key,title,html){if(playing){stop();ready()}mPanel=key;$('modal').hidden=false;$('modal').innerHTML='<div class="panel"><div class="panelhead"><h2>'+title+'</h2>'+iconBtn('close','close','关闭')+'</div><div class="content">'+html+'</div></div>'}
+function panel(key,title,html){opening.pause();if(playing){stop();ready()}mPanel=key;$('modal').hidden=false;$('modal').innerHTML='<div class="panel"><div class="panelhead"><h2>'+title+'</h2>'+iconBtn('close','close','关闭')+'</div><div class="content">'+html+'</div></div>'}
 function slots(save=false){
  let slots=save?['quick']:['auto','quick'];for(let j=1;j<=9;j++)slots.push(''+j);
  let html='<div class="grid">'+slots.map(x=>{
@@ -262,7 +304,7 @@ function slots(save=false){
 function historyPanel(){
  let html='<div class="actions">'+btn('rewind','回到上次选择','back')+'</div><p class="about">点选任意一句，回到那一刻。</p><div class="log">';
  [...s.hist,[s.id,s.idx,s.score,-1]].forEach(([id,n,score,pick],j)=>{
-  let sc=scenes[id];for(let k=0;k<=n;k++){let l=namedLine(sc.lines[k]);html+=btn('jump:'+j+':'+k,'<b>'+escapeText(l.who||sc.title)+'</b>'+escapeText(l.body)+(k===n&&pick>=0?'<small>选择了「'+sc.options[pick].caption+'」</small>':''),'','class="entry"')}
+  let sc=scenes[id];for(let k=0;k<=n;k++){if(!available(sc.lines[k],j))continue;let l=namedLine(sc.lines[k]);html+=btn('jump:'+j+':'+k,'<b>'+escapeText(l.who||sc.title)+'</b>'+escapeText(l.body)+(k===n&&pick>=0?'<small>选择了「'+sc.options[pick].caption+'」</small>':''),'','class="entry"')}
  });
  panel('history','对话回看',html+'</div>');let el=document.querySelector('.content');el.scrollTop=el.scrollHeight
 }
@@ -287,8 +329,8 @@ function album(tab){
   E.forEach(([name],j)=>tile('letter:'+j,db.ends[j]?scenes[db.ends[j].id].lines.at(-1).bg:0,db.ends[j]?name:'未送达',j===6?'隐藏终章':names[j>>1]+(j%2?' · 另一封信':' · 恋爱结局'),!!db.ends[j]))
  }
  if(tab==='routes'){
-  html+='<div class="log">'+btn('new','从序章开始','quill','class="outline"')+(complete()?btn('truth','隐藏终章 · '+scenes.truth.title,'letter','class="outline"'):'')+
-  Object.keys(scenes).filter(id=>db.starts[id]&&!id.includes('_')&&id!=='truth'&&id!=='intro').map(id=>btn('chapter:'+id,scenes[id].title,'book','class="entry"')).join('')+'</div><p class="about">从首次进入章节时的状态重读。想改写后续，可从更早的章节做出不同选择。</p>'
+  html+='<div class="log">'+btn('new','从新序幕开始','quill','class="outline"')+(complete()?btn('truth','隐藏终章 · '+scenes.truth.title,'letter','class="outline"'):'')+
+  Object.keys(scenes).filter(id=>db.starts[id]&&(/^[abc]([123]|_walk)$/.test(id)||id==='intro'||id==='fork')).map(id=>btn('chapter:'+id,(/^[abc]/.test(id)?names['abc'.indexOf(id[0])]+'　':'')+scenes[id].title,'book','class="entry"')).join('')+'</div><p class="about">从首次进入章节时的状态重读。想改写后续，可从更早的章节做出不同选择。</p>'
  }
  if(tab==='music')html+='<div class="log">'+G.tracks.map((t,i)=>btn('track:'+i,t+(i===activeTrack&&!P.muted?'　·　播放中':''),'on','class="entry"')).join('')+'</div><p class="about">切换场景后，音乐将跟随剧情。可在系统设置单独调节音量。</p>';
  panel(tab,'回忆鉴赏',html+'<div class="grid">'+list.join('')+'</div>')
@@ -309,6 +351,7 @@ function fileIn(){
    if(!f.files[0]||f.files[0].size>3000000)throw Error();
    let {game,data:d}=JSON.parse(await f.files[0].text());
    if(game!==K||(d.player!==undefined&&!validName(d.player)))throw Error();
+   upgrade(d);
    const valid=(id,i)=>typeof id==='string'&&Object.hasOwn(scenes,id)&&Number.isInteger(i)&&!!scenes[id].lines[i];
    function state(v){return (v.player===undefined||validName(v.player))&&valid(v.id,v.idx)&&Number.isInteger(v.score)&&Array.isArray(v.hist)&&v.hist.length<70&&v.hist.every(([id,i,x,p])=>valid(id,i)&&Number.isInteger(x)&&Number.isInteger(p)&&p>=-1&&p<scenes[id].options.length)}
    if(!Object.entries(d.slots).every(([k,v])=>/^(auto|quick|[1-9])$/.test(k)&&state(v.state)&&Number.isFinite(v.time))||!Object.entries(d.starts).every(([id,v])=>state(v)&&v.id===id)||!Object.entries(d.ends).every(([k,v])=>state(v)&&scenes[v.id].to==='!'+k))throw Error();

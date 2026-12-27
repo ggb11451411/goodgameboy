@@ -231,3 +231,25 @@ body.still *{animation:none!important;transition:none!important}body.still #flak
  .signature,#nameForm .actions,#nameSample{margin-top:9px}
  #heroName{height:42px}
 }
+
+#coldOpen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-bottom:18vh;pointer-events:none;background:linear-gradient(#0a182756,#08141f8c 50%,#06182133)}
+.night #coldOpen{background:radial-gradient(ellipse at 50% 41%,#111d2d42,#02050fcb)}
+.radio,.receipt{position:relative;width:min(80vw,460px);box-shadow:0 16px 65px #0008;padding:22px 28px;text-align:center;overflow-wrap:anywhere;animation:transmit .55s ease-out both}
+.radio{background:#091823ef;border-radius:8px;outline:1px solid #96dadb50;outline-offset:-7px;color:#cef9ee;font:16px var(--sans);letter-spacing:.1em}
+.radio>div{display:flex;justify-content:space-between;align-items:center}
+.radio b{color:#ff645b;font:bold 14px monospace;text-shadow:0 0 12px #ff4521}
+.radio small{font:12px var(--sans)}
+.radio strong{font-weight:400;font-size:15px}
+.signal{height:66px;gap:3px;margin:12px 0 18px;border-block:1px solid #a6eacf30;background:linear-gradient(transparent 49%,#a6eacf50 50%,transparent 51%)}
+.signal i{flex:1;height:var(--h);background:#abead5;animation:meters var(--time) ease-in-out infinite alternate;box-shadow:0 0 6px #a6eacf80}
+@keyframes meters{to{transform:scaleY(.23)}}
+.receipt{max-width:385px;background:linear-gradient(119deg,#ddc5a0,#fff3d3 40%,#d9c2a3);color:#3b231f;outline:3px double #674331;outline-offset:-10px;font:16px var(--serif);transform:rotate(-4deg);letter-spacing:.15em}
+.receipt b,.receipt strong,.receipt small,.receipt span{display:block}
+.receipt b{font-size:14px;border-bottom:1px solid #5e463667;padding-bottom:9px;font-weight:normal}
+.receipt span{font-size:clamp(26px,4vh,40px);letter-spacing:.32em;margin:10px 0 8px}
+.receipt strong{font-size:21px;letter-spacing:.1em}
+.receipt small{font-size:12px;margin-top:15px;border-top:1px solid #5e463667;padding-top:8px;letter-spacing:normal}
+.receipt i{border:3px double currentColor;width:64px;height:64px;display:grid;place-items:center;border-radius:50%;color:#8f231bd6;font:bold 18px var(--serif);position:absolute;right:-16px;top:10%;transform:rotate(20deg);background:#ebdbb9cc}
+@keyframes transmit{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@media(max-width:510px){.radio{padding:19px 17px}.radio small{letter-spacing:normal}.radio strong{font-size:14px}.receipt{padding:22px 18px}.receipt i{right:-10px;height:54px;width:54px;font-size:15px}}
+@media(orientation:landscape) and (max-height:580px){#coldOpen{padding-bottom:22vh}.receipt,.radio{zoom:.64}.signal{height:40px}.receipt small{margin-top:6px}.receipt{transform:rotate(-2deg)}}
