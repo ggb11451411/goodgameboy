@@ -42,6 +42,7 @@ function change(dest){
  if(dest==='shark')sharkView=db.selected;
  if(dest==='settings')returnScene=run?'pause':'home';
  if(dest==='book'&&from!=='map')tabIndex=0;
+ if(guardTimer)clearTimeout(guardTimer);guardTimer=0;simulated=0;
  scene=dest;halt();heldBoost=null;
  SFX.pause(!!run&&scene!=='play');save();paintUI()
 }
@@ -52,7 +53,7 @@ function paintUI(keep=false){
  const content=({home,play:gameHud,shark:sharkPage,task:questPage,book:bookPage,map:mapPage,settings,evolve:evolution})[scene]||overlay;
  screenEl.innerHTML=content();lastHud=-1;
  if(sy)screenEl.querySelector('.scroll').scrollTop=sy;
- if(scene==='play')hud();
+ if(scene==='play'){simulated=0;document.querySelector('.act.boost').setAttribute('aria-label',T('按住冲刺','Hold to boost'));hud()}
  if(scene==='map')drawChart();
  if(scene==='shark'){
   document.querySelectorAll('[data-shark]').forEach((el,i)=>{const k=el.getContext('2d');k.translate(92,55);Fauna.shark(k,157,1,i,0,0,db.skins[i])});
@@ -158,6 +159,7 @@ function act(a){
 }
 function point(e){return {x:e.clientX,y:e.clientY}}
 function down(e){
+ beforeInput(e);
  SFX.unlock();if(scene!=='play')return;
  const b=e.target.closest('button');
  if(b&&b.dataset.do!=='boost')return;
@@ -173,7 +175,7 @@ function down(e){
  }
 }
 function move(e){
- if(scene!=='play')return;
+ beforeInput(e);if(scene!=='play')return;
  if(e.pointerType==='mouse'){
   if(!e.target.closest('button')&&heldBoost===null)aim=point(e);return
  }
@@ -196,13 +198,14 @@ function move(e){
  stick.dx=dx/f;stick.dy=dy/f;stick.x=e.clientX-stick.dx;stick.y=e.clientY-stick.dy
 }
 function up(e){
+ beforeInput(e);
  if(heldBoost===e.pointerId){thrust=false;heldBoost=null}
  if(stick&&e.pointerId===stick.id)stick=null;
  if(e.pointerType==='mouse')mouseBoost=false
 }
 function key(e){
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&scene==='play')e.preventDefault();
- if(e.repeat)return;SFX.unlock();keys[e.code]=true;
+ if(e.repeat)return;beforeInput(e);SFX.unlock();keys[e.code]=true;
  if(e.code==='Escape')back();
  else if(e.code==='KeyM'&&(scene==='play'||scene==='map'))scene==='play'?change('map'):back();
  else if(scene==='play'){
@@ -210,20 +213,48 @@ function key(e){
   if(e.code.startsWith('Arrow')||['KeyW','KeyS','KeyA','KeyD'].includes(e.code))aim=null
  }
 }
+// Advance to the timestamp of each input transition, before changing the controls.
+// A press and release between two renders still contributes its full duration.
+let simulated=0,guardTimer=0;
+function advanceTo(now){
+ if(scene!=='play'||now<=simulated)return;
+ if(!simulated)simulated=prev||now;
+ let left=Math.min(.25,(now-simulated)/1000);
+ simulated=now;
+ while(left>.00001&&scene==='play'){
+  const h=Math.min(left,1/60);step(h);updateCamera(h);left-=h
+ }
+}
+function beforeInput(e){
+ if(scene!=='play'||!e.timeStamp)return;
+ const time=e.timeStamp>1e12?performance.now():e.timeStamp;
+ if(e.type!=='pointermove'||time-simulated>12)advanceTo(time)
+}
+// Use the same monotonic clock for slow displays. No catch-up after a pause,
+// missing tab or screen lock. Fast displays don't need the extra callbacks.
+function checkFrame(){
+ guardTimer=0;
+ if(scene!=='play'||document.hidden)return;
+ const now=performance.now();
+ if(now-simulated>34)advanceTo(now);
+ if(scene==='play'&&now-prev>32)guardTimer=setTimeout(checkFrame,34)
+}
 function loop(now){
- const dt=clamp((now-prev)/1000,0,.10);prev=now;clock+=dt;
+ const dt=clamp((now-prev)/1000,0,.10);clock+=dt;
  if(scene==='play'){
-  let left=dt;while(left>.00001&&scene==='play'){const h=Math.min(left,1/60);step(h);left-=h}
-  budget(dt);updateCamera(dt);drawWorld();
+  advanceTo(now);
+  if(!guardTimer&&dt>.042)guardTimer=setTimeout(checkFrame,34);
+  budget(dt);drawWorld();
   if(scene==='play'&&(lastHud<0||run.t-lastHud>.047)){hud();SFX.update(clamp(run.p.y/6900),+run.boost,run.near>=0)}
  }else if(!run){
   if(now-renderTick>33){renderTick=now;c.clearRect(0,0,W,H);motes(clock,true);if(scene==='shark')tank()}
  }
+ prev=now;
  requestAnimationFrame(loop)
 }
 window.addEventListener('resize',resize);
 window.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);window.addEventListener('lostpointercapture',up);
-window.addEventListener('keydown',key);window.addEventListener('keyup',e=>{keys[e.code]=false});
+window.addEventListener('keydown',key);window.addEventListener('keyup',e=>{beforeInput(e);keys[e.code]=false});
 screenEl.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(b&&!b.disabled)act(b.dataset.do);
  if(e.target.id==='chart'){
