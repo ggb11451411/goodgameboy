@@ -492,3 +492,6 @@ export class Scene{
   if(this.flash>0&&this.shake){c.globalAlpha=this.flash;c.fillStyle='#ffedc9';c.fillRect(0,0,W,H);c.globalAlpha=1}
  }
 }
+
+// The squad renderer shares the atlas, effects and bridge with the other runners.
+export {sprite,shadow,rectR,grad,line,path,flare,frost,effect,label,disk}

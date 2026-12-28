@@ -99,16 +99,16 @@
   },
   "ironrush": {
     "title": [
-      "钢铁洪流 · 坦克射击与火力升级",
-      "Iron Rush – Tank Shooter and Power Gates"
+      "钢铁洪流 · 三道编队射击",
+      "Iron Rush – Three-Lane Squad Shooter"
     ],
     "start": [
-      "左右拖动坦克，它会向前自动开炮。先从左侧穿门，再切到右边集中打碎直升机所在的墙。",
-      "Drag the tank sideways to aim its automatic cannon. Take the gates on the left, then slide right to break through the gunship wall."
+      "点按或左右拖动换道。开局先走左道，连穿 3 扇蓝门招人。切到右道打碎机枪箱，全队立刻换枪，再回中道清理尸群。",
+      "Tap or drag to change lanes. Start on the left and pass through three blue gates to recruit. Shoot open the machine gun crate on the right to arm everyone, then return to the middle to clear the horde."
     ],
     "tip": [
-      "装甲吃紧时走蓝门修复两点。火力快到 10 或 35 时选橙门，争取提早换上双管或四联主炮。",
-      "Blue gates repair two armor points. Near 10 or 35 power, take an orange gate to reach twin or quad guns sooner."
+      "队伍最多 99 人，重复拿到同一种武器就能升级。子弹只会直飞，首领换道后，先跟到同一道，再发动集火。",
+      "Recruit up to 99 soldiers. Pick up the same weapon again to upgrade it. Shots fly straight, so when the boss changes lanes, follow it before activating focused fire."
     ]
   },
   "tidewake": {
