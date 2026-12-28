@@ -33,6 +33,9 @@ function warmShark(){
  else setTimeout(prepare,140)
 }
 function resize(){
+ if(scene==='play'&&(W!==innerWidth||H!==innerHeight)){
+  releaseStick();thrust=false;heldBoost=null
+ }
  W=innerWidth;H=innerHeight;maxD=db.quality?Math.max(1,Math.min(devicePixelRatio||1,2.2,Math.sqrt(2800000/(W*H)))):1;
  frameN=frameSum=recover=0;buffer(maxD);if(run)updateCamera(0,true)
 }
@@ -103,7 +106,7 @@ function hud(){
  const rush=document.querySelector('.act.boost');
  rush.classList.toggle('active',g.boost);rush.classList.toggle('empty',g.spent);
  rush.style.setProperty('--charge',Math.floor(g.energy*3.6)+'deg');
- const hint=isTouch?T('拖动游动 · 第二根手指按住冲刺','Drag to steer · Hold a second finger to boost'):T('鼠标或 WASD 游动 · 按住左键或空格冲刺','Mouse or WASD to swim · Hold click or Space to boost');
+ const hint=isTouch?T('左摇杆游动 · 按住闪电冲刺','Left stick to swim · Hold ⚡ to boost'):T('鼠标或 WASD 游动 · 按住左键或空格冲刺','Mouse or WASD to swim · Hold click or Space to boost');
  const tutorial=db.run<=2&&g.t<8;
  const tip=g.hp/g.max<.21?T('快捕食！','Feed now!'):g.starving>.7&&g.t%6<2?T('饥饿 · 进食恢复生命','Hungry · Eat to heal'):tutorial?(g.t<4?hint:g.p.y<530&&g.zone===0?T('向上冲刺跃出海面 · 沿岸有泳客','Boost up to breach · Swimmers along the coast'):T('对准猎物 · 橙标冲刺吃 · 红标避开','Aim at prey · Boost for amber · Avoid red')):g.t-g.growthAt<1.15?T('体型成长','Growth'):g.t-g.goldAt<1.5?T('鎏金鱼群','Golden shoal'):'';
  write('touchHelp',tip);
@@ -161,50 +164,57 @@ function act(a){
  }save()
 }
 function point(e){return {x:e.clientX,y:e.clientY}}
+function steer(e){
+ // Clamp the thumb, never the origin. Returning along the same path gives
+ // the same input even if the finger has travelled well outside the ring.
+ const x=e.clientX-stick.x,y=e.clientY-stick.y,r=Math.hypot(x,y);
+ const scale=stick.range/Math.max(stick.range,r);
+ stick.dx=x*scale;stick.dy=y*scale;
+ stick.power=clamp((r/stick.range-.15)/.85);
+ stick.pad.firstElementChild.style.transform='translate3d('+stick.dx+'px,'+stick.dy+'px,0)'
+}
+function releaseStick(){
+ if(!stick)return;
+ stick.pad.classList.remove('active');
+ stick.pad.firstElementChild.style.transform='';
+ stick=null
+}
 function down(e){
  beforeInput(e);
  SFX.unlock();if(scene!=='play')return;
  const b=e.target.closest('button');
- if(b&&b.dataset.do!=='boost')return;
- const mouse=e.pointerType==='mouse';
- if(b||(!mouse&&stick&&stick.id!==e.pointerId)){
-  if(heldBoost!==null)return;
+ if(b){
+  if(b.dataset.do!=='boost'||heldBoost!==null)return;
   thrust=true;heldBoost=e.pointerId;
-  (b||screenEl).setPointerCapture?.(e.pointerId);
- }else if(mouse){mouseBoost=true;aim=point(e)}
- else{
-  stick={...point(e),id:e.pointerId,dx:0,dy:0};aim=null;
-  screenEl.setPointerCapture?.(e.pointerId)
+  b.setPointerCapture?.(e.pointerId);
+ }else if(e.pointerType==='mouse'){mouseBoost=true;aim=point(e)}
+ else if(!stick){
+  const pad=$('joystick');if(!pad)return;
+  const rect=pad.getBoundingClientRect(),radius=rect.width/2;
+  const x=rect.left+radius,y=rect.top+radius;
+  if(Math.hypot(e.clientX-x,e.clientY-y)>radius+12)return;
+  stick={pad,x,y,id:e.pointerId,range:radius*.64};aim=null;
+  pad.setPointerCapture?.(e.pointerId);
+  pad.classList.add('active');steer(e)
  }
 }
 function move(e){
  beforeInput(e);if(scene!=='play')return;
  if(e.pointerType==='mouse'){
-  if(!e.target.closest('button')&&heldBoost===null)aim=point(e);return
+  if(!stick&&!e.target.closest('button')&&heldBoost===null)aim=point(e);return
  }
- if(!stick||stick.id!==e.pointerId)return;
- const x=e.clientX-stick.x,y=e.clientY-stick.y;
- // Accumulate real movement (not event count) before shifting the stick centre.
- const lx=e.clientX-(stick.px??stick.x),ly=e.clientY-(stick.py??stick.y);
- stick.px=e.clientX;stick.py=e.clientY;
- const prev=Math.hypot(stick.dx,stick.dy),r=Math.hypot(lx,ly);
- let dx=x,dy=y;
- if(prev>11&&r>.1&&lx*stick.dx+ly*stick.dy<-.78*r*prev){
-  stick.rx=(stick.rx||0)+lx;stick.ry=(stick.ry||0)+ly;
-  const travel=Math.hypot(stick.rx,stick.ry);
-  if(travel>=9){
-   const k=Math.min(31,travel+6)/travel;dx=stick.rx*k;dy=stick.ry*k;
-   stick.rx=stick.ry=0
-  }
- }else if(r>.1)stick.rx=stick.ry=0;
- const f=Math.max(1,Math.hypot(dx,dy)/31);
- stick.dx=dx/f;stick.dy=dy/f;stick.x=e.clientX-stick.dx;stick.y=e.clientY-stick.dy
+ if(stick&&stick.id===e.pointerId)steer(e)
 }
 function up(e){
  beforeInput(e);
  if(heldBoost===e.pointerId){thrust=false;heldBoost=null}
- if(stick&&e.pointerId===stick.id)stick=null;
+ if(stick&&e.pointerId===stick.id)releaseStick();
  if(e.pointerType==='mouse')mouseBoost=false
+ // Secondary touches don't synthesize a click on many mobile browsers.
+ if(scene==='play'&&e.type==='pointerup'&&e.pointerType==='touch'&&!e.isPrimary){
+  const b=e.target.closest('.hudBtns button');
+  if(b&&b.contains(document.elementFromPoint(e.clientX,e.clientY)))act(b.dataset.do)
+ }
 }
 function key(e){
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)&&scene==='play')e.preventDefault();

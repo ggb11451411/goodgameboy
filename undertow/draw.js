@@ -3,23 +3,23 @@ const c=ctx,seaColors=['#006d82','#034b54','#62afcd','#084660','#34176c','#7b281
 let renderTick=0;
 function updateCamera(dt,snap=false){
  const v=camera,g=run,p=g.p,L=length(),portrait=H>W;
- // A long shark needs room to turn vertically. Preserve that space on ultrawide phones.
- const span=Math.max(730,3.62*L+142);
- const base=portrait?Math.max(W/(278+L*1.72),H/(1090+L*2.4)):
-  Math.max(W/(span*1.48),Math.min(W/span,H/(222+L*1.08)));
- const z=base*(g.near>=0?.79:1)*(g.boost||g.air?.91:1);
+ // Reserve a pursuit lane ahead of the nose, even for a fully-grown monarch.
+ const span=Math.max(850,3.72*L+220);
+ const base=portrait?Math.max(W/(330+L*2.18),H/(1240+L*3.18)):
+  Math.max(W/(span*1.48),Math.min(W/span,H/(248+L*1.36)));
+ const z=base*(g.near>=0?.81:1)*(1-.105*Math.max(p.surge||0,+g.air));
  const follow=k=>snap?1:1-Math.exp(-dt*k);
- v.scale+=(z-v.scale)*follow(3.4);v.w=W/v.scale;v.h=H/v.scale;
- // Velocity leads the view, but a change of heading alone never whips it across the screen.
- const lx=clamp(p.vx*.39,-v.w*.21,v.w*.21);
- const ly=clamp(p.vy*(g.air?.12:.27),-v.h*.20,v.h*.20);
- v.lx=snap?lx:v.lx+(lx-v.lx)*follow(5.8);v.ly=snap?ly:v.ly+(ly-v.ly)*follow(7.4);
- const edge=Math.min(v.w*.38,L*.64),tx=clamp(p.x+v.lx-v.w*.5,-edge,Reef.W-v.w+edge);
- const ty=clamp(p.y+v.ly-v.h*(g.air?.43:.50),-v.h*.76,Reef.H-v.h*.83);
- const ax=snap?tx:v.x+(tx-v.x)*follow(8.3),ay=snap?ty:v.y+(ty-v.y)*follow(g.air?13:10);
- const padX=Math.min(.39,.13+L*.53/v.w),padY=Math.min(.43,.10+L*.52/v.h);
- v.x=clamp(ax,p.x-v.w*(1-padX),p.x-v.w*padX);
- v.y=clamp(ay,p.y-v.h*(1-padY),p.y-v.h*padY);
+ v.scale+=(z-v.scale)*follow(4.2);v.w=W/v.scale;v.h=H/v.scale;
+ // Smooth a bounded offset from the swimmer. Interpolating a top-left corner
+ // instead would move the whole scene diagonally at every change of zoom.
+ const lx=clamp(p.vx*.31,-v.w*.145,v.w*.145);
+ const ly=clamp(p.vy*(g.air?.07:.21),-v.h*.105,v.h*.105);
+ v.lx=snap?lx:v.lx+(lx-v.lx)*follow(5.5);v.ly=snap?ly:v.ly+(ly-v.ly)*follow(6);
+ const edge=Math.min(v.w*.38,L*.64),padX=Math.min(.39,.10+L*.53/v.w),padY=Math.min(.43,.10+L*.52/v.h);
+ const tx=clamp(p.x+v.lx-v.w*.5,-edge,Reef.W-v.w+edge);
+ const ty=clamp(p.y+v.ly-v.h*.50,-v.h*(portrait?.36:.44),Reef.H-v.h*.85);
+ v.x=clamp(tx,p.x-v.w*(1-padX),p.x-v.w*padX);
+ v.y=clamp(ty,p.y-v.h*(1-padY),p.y-v.h*padY);
 }
 function circle(c,x,y,r,col,stroke=0){
  c.beginPath();c.arc(x,y,Math.max(.01,r),0,TAU);
@@ -132,10 +132,10 @@ function body(e,type,L=0){
  const g=run,t=g.t+(e.v||0),size=L||e.L;
  c.save();c.translate(e.x,e.y);c.rotate(e.a);
  const flip=type===1&&e.facing?e.facing:cos(e.a)<0?-1:1;
- c.scale(1,flip*(type===1?.82+.18*Math.abs(cos(e.a)):1));
+ c.scale(1,flip*(type===1?.57+.43*Math.min(1,Math.abs(cos(e.a))*1.55):1));
  if(type===1){
-  const opening=g.bite?clamp(g.bite/.145)**2:(g.seek||0)*.92;
-  Fauna.shark(c,size,t,g.id,opening,+g.boost,db.skins[g.id],(e.bank||0)*flip,e.motion||0)
+  const opening=Math.max(g.jaw||0,clamp((g.bite-.055)/.083));
+  Fauna.shark(c,size,t,g.id,opening,e.surge||0,db.skins[g.id],(e.bank||0)*flip,e.motion||0,e.beat,flip)
  }
  else if(type===2)Fauna.boss(c,size,t,e.i,e.phase===2?1:0);
  else if(e.k>=16)Fauna.shark(c,size,t,e.k-16,0,0,0);
@@ -270,14 +270,14 @@ function currentWake(g,L){
  const p=g.p,t=g.t,s=p.motion||0;
  if(s<.1||g.air)return;
  c.save();c.translate(p.x,p.y);c.rotate(p.a);c.scale(L,L);
- const kick=g.boost?.12:.05,waves=g.boost?17:7;
+ const kick=.05+.07*(p.surge||0),waves=7+Math.round(12*(p.surge||0));
  c.lineCap='round';c.strokeStyle=g.fury?'#ffeda1':'#d0ffff';
  for(let j=0;j<waves;j++){
   const [m,r,b,phase]=dust[j],q=(m+t*(.61+b*.27))%1,side=j%2?1:-1;
-  const x=-.17-q*(g.boost?1.15:.72);
+  const x=-.17-q*(.72+.43*(p.surge||0));
   const y=side*(.045+r*.12+q*kick)+sin(phase+t*4+q*5)*(.01+q*.025)+(p.bank||0)*q*q*.166;
   const l=(.012+b*.016+kick*q)*s;
-  c.globalAlpha=s*(1-q)*(.23+b*.10);c.lineWidth=.003+b*.002;
+  c.globalAlpha=s*(1-q)*(.23+b*.10+.22*(p.surge||0));c.lineWidth=.003+b*.002;
   c.beginPath();c.moveTo(x,y);c.lineTo(x-l,y+l*.05*side);c.stroke()
  }
  c.restore()
@@ -298,7 +298,20 @@ function spray(g,L){
 }
 function effects(){
  const g=run,p=g.p,L=length();
- for(const o of g.fx){const f=clamp(o.life/o.ttl);c.globalAlpha=f;if(o.ring)circle(c,o.x,o.y,o.size*(1-f*f),o.c,1+f*6);else circle(c,o.x,o.y,o.size*f,o.c)}
+ for(const o of g.fx){
+  const f=clamp(o.life/o.ttl);
+  if(o.prey!=null){
+   const u=f*f;
+   c.save();c.globalAlpha=Math.min(1,f*2);
+   c.translate(g.mouth.x+(o.x-g.mouth.x)*u,g.mouth.y+(o.y-g.mouth.y)*u);
+   c.rotate(o.a);c.scale(1,cos(o.a)<0?-1:1);
+   Fauna.fish(c,o.L*(.18+.82*f),g.t+o.v,o.prey);c.restore();
+   continue
+  }
+  c.globalAlpha=f;
+  if(o.ring)circle(c,o.x,o.y,o.size*(1-f*f),o.c,1+f*6);
+  else circle(c,o.x,o.y,o.size*f,o.c)
+ }
  c.globalAlpha=1;
  for(const o of g.pops){c.globalAlpha=clamp(o.life*2.4);label(o.s,o.x,o.y,o.c,clamp(o.size*camera.scale,12,22)/camera.scale)}
  c.globalAlpha=1;
@@ -311,7 +324,9 @@ function drawWorld(){
  for(const e of g.foes){
   if(e.dead||!visible(e,e.L*.64+17))continue;
   if(e.gold)glow(e.x,e.y,e.L*.9,'#ffbd06ef');
-  c.globalAlpha=e.gold?1:.92;body(e,0);c.globalAlpha=1;levelMark(e);
+  c.globalAlpha=e.gold?1:.92;
+  if(e.rise!=null)c.globalAlpha*=clamp((t-e.rise)/.36);
+  body(e,0);c.globalAlpha=1;levelMark(e);
 
  }
  bosses();
@@ -330,9 +345,6 @@ function drawWorld(){
  if(waypoint>=0)arrow(guide.direct(),'#7bffde');
  if(g.ping>0){
   const closest=g.loot.filter(o=>o.type===2).sort((a,b)=>dist(p,a)-dist(p,b))[0];if(closest)arrow(closest,'#ffdb72')
- }
- if(stick){
-  circle(c,stick.x,stick.y,47,'#b9fffc24');circle(c,stick.x,stick.y,47,'#d9fffdb3',1.5);circle(c,stick.x+stick.dx,stick.y+stick.dy,21,'#dbfffd9e')
  }
 }
 function arrow(o,col){

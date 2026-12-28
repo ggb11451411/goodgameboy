@@ -79,7 +79,7 @@ function mapPage(){
  }).join('')+'</div>',playing?T('点地标切换导航。返回后跟随蓝绿色箭头。','Select a marker to toggle guidance. Follow the teal arrow.'):T('已发现的地标可以作为出发点，未发现的可设为目标。','Start at a known site or set a course for a new one.'))
 }
 function instructions(){
- return '<div class="instructions"><p>'+T('靠近猎物自动撕咬。橙标要冲刺才能吃，红标先避开。四秒没吃就会掉血，进食能恢复生命，连吃触发无敌狂猎。','Swim into prey to bite. Boost to eat amber targets and avoid red ones. Eat within four seconds to prevent hunger. Chain bites for frenzy.')+'</p><p>'+T('冲刺撞击首领，躲开红色攻击范围。趁首领力竭再次撕咬。巡逻艇和潜航器可用冲刺撞毁。','Ram bosses with boost. Dodge red attacks and bite exhausted bosses. Ram patrols to destroy them.')+'</p><p>'+(isTouch?T('任意位置拖动游动，第二根手指按住屏幕或闪电键冲刺。海图里可用声呐找宝箱。','Drag anywhere to steer. Hold a second finger or the lightning button to boost. Scan for chests on the chart.'):T('鼠标或 WASD 游动，左键或空格冲刺。Q 声呐，M 海图，Esc 暂停。','Mouse / WASD to swim, click or Space to boost. Q sonar, M chart, Esc pause.'))+'</p></div>'
+ return '<div class="instructions"><p>'+T('靠近猎物自动撕咬。橙标要冲刺才能吃，红标先避开。四秒没吃就会掉血，进食能恢复生命，连吃触发无敌狂猎。','Swim into prey to bite. Boost to eat amber targets and avoid red ones. Eat within four seconds to prevent hunger. Chain bites for frenzy.')+'</p><p>'+T('冲刺撞击首领，躲开红色攻击范围。趁首领力竭再次撕咬。巡逻艇和潜航器可用冲刺撞毁。','Ram bosses with boost. Dodge red attacks and bite exhausted bosses. Ram patrols to destroy them.')+'</p><p>'+(isTouch?T('推左下摇杆游动，轻推慢游，松手滑行。按住右下闪电键冲刺。海图里可用声呐找宝箱。','Use the left stick to swim. Push gently to slow down, release to glide. Hold the lightning button to boost. Scan for chests on the chart.'):T('鼠标或 WASD 游动，左键或空格冲刺。Q 声呐，M 海图，Esc 暂停。','Mouse / WASD to swim, click or Space to boost. Q sonar, M chart, Esc pause.'))+'</p></div>'
 }
 function settings(){
  return shell('<div class="list compact">'+[[T('音效与音乐','Audio'),'audio',db.on],[T('屏幕震动','Camera shake'),'shake',db.shake],[T('高画质','High quality'),'quality',db.quality],['语言 / Language','lang',db.en?'EN':'中文']].map(([n,a,v])=>'<article class="row">'+n+btn(a,typeof v==='string'?v:v?T('开','On'):T('关','Off'),'secondary')+'</article>').join('')+instructions()+'<p>'+ (noSave?T('浏览器禁止存档','Storage disabled'):T('进度自动保存在当前浏览器。','Progress saves in this browser.'))+'</p></div>')
@@ -102,9 +102,15 @@ function overlay(){
    '<div class="gains">'+(record()?currency(g.coins)+currency(g.pearls,'gem'):T('自由探索不计入进度','Free dive • no rewards'))+'</div>'+btn('start',T('再次狩猎','Dive again'),'primary')+btn('home',T('返回海港','Return to port'),'textbtn'))
  }
 }
+function joystick(){
+ if(!isTouch)return '';
+ return '<div id="joystick" role="group" aria-label="'+T('游动摇杆','Swim joystick')+'"><i></i>'+
+  '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="32" stroke="currentColor" stroke-dasharray="1 5.28" fill="none" opacity=".55"/>'+
+  '<path fill="currentColor" d="M44 11 50 6 56 11 50 9Z M89 44 94 50 89 56 91 50Z M44 89 50 94 56 89 50 91Z M11 44 6 50 11 56 9 50Z"/></svg></div>'
+}
 function gameHud(){
  return '<div class="hud"><div class="vitals"><div class="profile">'+ic('shark',24)+'<b>'+tx(Sharks[run.id][0])+'</b><span id="tier"></span></div><div class="hp">'+ic('heart',14)+meter(1)+'</div><div class="stamina">'+ic('boost',14)+meter(1)+'</div><div id="rage"></div></div>'+
  '<div class="hudScore"><strong id="score">0</strong><span id="area"></span><div id="combo"></div></div>'+
  '<div class="hudBtns"><div class="tally">'+ic('coin',17)+'<span id="haul"></span><span id="timer"></span></div>'+ico('map','map',T('海图','Chart'))+ico('pause','pause',T('暂停','Pause'))+'</div><div id="bossbar"><strong></strong>'+meter(1)+'</div>'+
- '<div id="touchHelp"></div><div class="actions">'+btn('boost',ic('boost',34)+'<small>'+(isTouch?T('冲刺','Boost'):'SPACE')+'</small>','act boost')+'</div></div>'
+ joystick()+'<div id="touchHelp"></div><div class="actions">'+btn('boost',ic('boost',34)+'<small>'+(isTouch?T('冲刺','Boost'):'SPACE')+'</small>','act boost')+'</div></div>'
 }

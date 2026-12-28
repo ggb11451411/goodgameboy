@@ -74,13 +74,13 @@ function restoreDive(g){
  }
  if(!g.swimmers&&window.Surface)Surface.init(g);
  g.hit='';g.boost=false;g.spent=false;g.p.vx=g.p.vy=0;g.bite=0;g.inv=Math.max(g.inv,1.1);
- g.p.omega=g.p.bank=g.p.motion=g.seek=0;
+ g.p.omega=g.p.bank=g.p.motion=g.p.surge=g.seek=g.jaw=0;
  g.p.facing=cos(g.p.a)<0?-1:1;
  g.mouth={x:g.p.x,y:g.p.y};
  g.path=null;g.banked=g.bosses.every(b=>b.hp<=0);
  return g
 }
-const isTouch=matchMedia('(pointer:coarse)').matches;
+const isTouch=navigator.maxTouchPoints>0||matchMedia('(any-pointer:coarse)').matches;
 const pics={};for(const s of ['lagoon','wreck','vent','abyss','coast']){const p=new Image();p.src=s+'.webp';pics[s]=p}
 function record(){return mode!==2}
 function notice(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(notice.id);notice.id=setTimeout(()=>$('toast').classList.remove('show'),1800)}

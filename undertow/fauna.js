@@ -26,7 +26,7 @@ function at(c,x,y,a=0,sx=1,sy=sx){c.save();c.translate(x,y);if(a)c.rotate(a);c.s
 function local(c,L){c.save();c.scale(L/1000,L/1000);c.lineCap=c.lineJoin='round'}
 const cache=new Map()
 let area=0
-function picture(c,key,res,rect,paint,flex,wave){
+function picture(c,key,res,rect,paint,segments){
  key+=':'+res
  let v=cache.get(key)
  const [x,y,w,h]=rect
@@ -45,7 +45,7 @@ function picture(c,key,res,rect,paint,flex,wave){
   area+=cv.width*cv.height;v=cv
  }else cache.delete(key)
  cache.set(key,v)
- if(flex&&c.transform)bend(c,v,rect,flex,wave);else c.drawImage(v,x,y,w,h)
+ if(segments&&c.transform)bend(c,v,rect,segments);else c.drawImage(v,x,y,w,h)
 }
 const palette=[
  ['#00142b','#082c51','#166b9f','#64bad8','#dcfdff','#99e9fc'],
@@ -110,9 +110,9 @@ function tailFin(c,p,i){
  if(i===1)path(c,'M-114 100 Q-105 85 -98 61 L-82 74 Z',a)
  path(c,'M-76 -11 Q-39 -16 7 -20 L75 -16 L81 13 L-7 17 L-78 4 Z',grad(c,-68,0,42,0,a+'00',a+'8c',b))
 }
-function tail(c,p,i,t,boost,key,res,hinge,heading,stroke){
- const wave=sin(t),sway=cos(t),h=p[5]
- at(c,-326,hinge,heading+.13*stroke*sin(t+.35),1.04+.034*sway-.08*abs(wave),i===0?.98:1)
+function tail(c,p,i,key,res,x,y,heading,wave){
+ const h=p[5]
+ at(c,x,y,heading,1.015-.055*wave*wave,i===0?.98:1)
  picture(c,'tail'+key,res,[-183,-190,280,365],cc=>tailFin(cc,p,i))
  if(i===9){
   for(let j=0;j<2;j++)line(c,'M-90 67 Q-122 104 -132 '+(145+j*16+10*wave),h+'b6',3-j)
@@ -402,36 +402,42 @@ function pectoral(c,p,i){
  line(c,'M-24 -4 Q-14 32 -90 84',e+'44',2)
  line(c,'M-7 9 Q-31 46 -94 92',e+'54',2)
 }
-// The caudal peduncle follows a damped traveling wave. Adjacent bone
-// segments share endpoints. The skull stays rigid, with its own jaw pivot.
-function bend(c,v,rect,flex,swim){
- const [x,y,w,h]=rect,n=v.width>550?5:v.width>330?4:3,bound=65,span=bound-x,seg=span/n
+// A fixed-length spine from the shoulders to the tail socket. The scratch
+// points are consumed synchronously, with no per-animal animation state.
+const spineX=new Float64Array(7),spineY=new Float64Array(7),shoulder=90,spineLength=416
+function bend(c,v,rect,n){
+ const [x,y,w,h]=rect,seg=spineLength/n
  const sx=v.width/w
- let y0=+flex(-326)
- if(abs(y0)<1.6&&abs(swim)<.14){c.drawImage(v,x,y,w,h);return}
- let ax=x,ay=flex(ax)
- for(let j=1;j<=n;j++){
-  const bx=j===n?bound:x+j*seg,by=flex(bx)
-  const xr=bx+.48/sx
+ for(let j=0;j<n;j++){
+  const right=shoulder-j*seg,left=j===n-1?x:right-seg,width=right-left+1.3/sx
   c.save()
-  c.transform(1,(by-ay)/(bx-ax),0,1,ax,ay)
-  c.drawImage(v,(ax-x)*sx,0,(xr-ax)*sx,v.height,0,y,xr-ax,h)
+  c.transform((spineX[j]-spineX[j+1])/seg,(spineY[j]-spineY[j+1])/seg,0,1,spineX[j],spineY[j])
+  c.drawImage(v,(left-x)*sx,0,width*sx,v.height,left-right,y,width,h)
   c.restore()
-  ax=bx;ay=by
  }
- c.drawImage(v,(bound-x)*sx,0,(w-bound+x)*sx,v.height,bound,y,w-bound+x,h)
+ c.drawImage(v,(shoulder-x)*sx,0,(w-shoulder+x)*sx,v.height,shoulder,y,w-shoulder+x,h)
 }
-function shark(c,L,t,i=0,bite=0,boost=0,skin=0,bank=0,speed=.65){
+function shark(c,L,t,i=0,bite=0,boost=0,skin=0,bank=0,speed=.65,beat,facing=1){
  i=palette[i]?i:0
  const p=skin===1?albino:skin===2?dark:palette[i]
  const [a,b,d,e,f,h]=p
  const roll=max(-1,min(1,bank)),power=max(0,min(1,speed))
- // The head aligns instantly with the bite vector. The stock and tail lag the turn.
- const phase=t*(5.7+.56*(1-i/9))+i+.23*boost*sin(t*8.6),sw=sin(phase),k=mass[i]
- const stroke=(.30+.69*power+.57*boost),bendAmt=roll*67
- const flex=x=>{const u=max(0,(90-x)/416);return u*u*(bendAmt+stroke*23*sin(phase-2.1*u))}
- const hinge=flex(-326),heading=Math.atan2(flex(-311)-hinge,15)
+ // Menus and wild sharks use their own steady clocks. Keep the player's
+ // wave in world orientation when the side profile flips in a vertical dive.
+ const phase=beat??(t*(5.7+.56*(1-i/9))+i),sw=sin(phase),k=mass[i]
+ const stroke=(.23+.77*power+.28*boost)*(1-.23*abs(roll))
  const res=L>576?1004:L>280?696:L>164?496:336
+ const n=res>=696?6:res>=496?4:3,seg=spineLength/n
+ spineX[0]=shoulder;spineY[0]=0
+ let heading=0
+ for(let j=0;j<n;j++){
+  const u=(j+.5)/n
+  heading=-u*(.50*roll+.29*stroke*facing*sin(phase-3.25*u))
+  spineX[j+1]=spineX[j]-seg*cos(heading)
+  spineY[j+1]=spineY[j]-seg*sin(heading)
+ }
+ // The trailing fin reverses after the peduncle, pivoting at its endpoint.
+ const wave=stroke*facing*sin(phase-4.08)
  local(c,L);c.scale(1,k)
  // Opposite pectoral, dimmer and foreshortened; roll trades near and far fin spans.
  at(c,179,47,-.17+.1*sw+.23*roll,.95,.90+roll*.23-.07*sw)
@@ -442,8 +448,8 @@ function shark(c,L,t,i=0,bite=0,boost=0,skin=0,bank=0,speed=.65){
  })
  c.restore()
  const key=i+'-'+skin
- tail(c,p,i,phase,boost,key,res,hinge,heading,stroke)
- picture(c,'s'+key,res,[-359,-271,876,406],cc=>torso(cc,p,i,skin,L>310,cc!==c),flex,stroke*sw)
+ tail(c,p,i,key,res,spineX[n],spineY[n],heading-.18*wave,wave)
+ picture(c,'s'+key,res,[-359,-271,876,406],cc=>torso(cc,p,i,skin,L>310,cc!==c),n)
  jaws(c,p,i,min(1,max(0,bite)+.012+.01*sin(t*2.25)),key,max(516,res))
  if(i===3){at(c,333,-22,.055*roll,1,.83+.13*roll);c.translate(-333,22);headWing(c,p);c.restore()}
  at(c,139,21,.015+.05*sin(t*2.3+i)+.068*sw-.16*boost+.24*roll,1-.16*roll,.99+.063*sw-.30*roll)

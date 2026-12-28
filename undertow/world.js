@@ -35,18 +35,40 @@ function makeFish(x,y,k,a,flock,gold=false){
  const apex=k>15;
  run.foes.push({x,y,k,a,flock,gold,L:(apex?Sharks[k-16][3]:lengths[k])*rand(.88,1.1),need:gold?1:apex?Sharks[k-16][5]+1:needs[k],v:rand(0,TAU),speed:apex?158:k===7?19:k===14?65:rand(42,95),stun:0,aggro:0});
 }
+function clearWater(p,x,y,r){
+ const n=Math.ceil(Math.hypot(x-p.x,y-p.y)/58);
+ for(let j=1;j<n;j++)if(Reef.solid(p.x+(x-p.x)*j/n,p.y+(y-p.y)*j/n,r))return false;
+ return true
+}
+function shoalAhead(g){
+ const p=g.p;
+ if(g.t<1.6||g.t<g.nextShoal||g.air||p.motion<.22||g.foes.length>166)return;
+ const fx=cos(p.a),fy=sin(p.a),size=length(),speed=Math.hypot(p.vx,p.vy);
+ const range=clamp(size*.55+speed*1.22,580,1050);
+ // Don't count schools behind the tail or on the far side of a reef.
+ let count=0;
+ for(const e of g.foes){
+  const dx=e.x-p.x,dy=e.y-p.y,a=dx*fx+dy*fy;
+  if(a<0||a>range||abs(dx*fy-dy*fx)>a*.46+size*.18||!edible(e))continue;
+  if(clearWater(p,e.x,e.y,12)&&++count>=4)return
+ }
+ for(let i=0;i<9;i++){
+  const a=p.a+rand(-1,1)*(.24+i*.07),d=range*rand(1,1.16);
+  const x=p.x+cos(a)*d,y=p.y+sin(a)*d;
+  if(y<90||Reef.solid(x,y,113)||!clearWater(p,x,y,31))continue;
+  const pool=schools[Reef.biome(x,y)].filter(k=>needs[k]<=power()&&lengths[k]<=138&&k!==7);
+  const k=pool.length?pick(pool):0,n=lengths[k]>90?4:7,dir=a+Math.PI+rand(-.52,.52);
+  for(let j=0;j<n;j++){
+   const along=(j-(n-1)/2)*26,across=rand(-42,42);
+   makeFish(x+fx*along-fy*across,y+fy*along+fx*across,k,dir+rand(-.12,.12),a);
+   g.foes.at(-1).rise=g.t
+  }
+  g.nextShoal=g.t+1.45;return
+ }
+}
 function populate(){
  const g=run;g.foes=g.foes.filter(e=>!e.dead&&dist(e,g.p)<2200);
- const p=g.p;
- if(g.t>2&&g.foes.filter(e=>e.need<=power()&&dist(p,e)<630).length<5&&g.foes.length<172){
-  for(let tries=0;tries<8;tries++){
-   const a=p.a+rand(-.76,.76),x=p.x+cos(a)*rand(632,735),y=p.y+sin(a)*rand(570,680);
-   if(y<100||Reef.solid(x,y,105))continue;
-   const k=pick(p.y>2200?[0,0,8]:[0,1]),dir=Math.sign(cos(a))>0?Math.PI:0;
-   for(let j=0;j<6;j++)makeFish(x+rand(-90,90),y+rand(-48,48),k,dir,a);
-   break
-  }
- }
+ shoalAhead(g);
  for(let n=0;n<20&&g.foes.length<134;n++){
   const loc=place(true);if(!loc)continue;
   const zone=Reef.biome(loc.x,loc.y),a=rand(0,TAU),flock=rand(0,6);
@@ -105,6 +127,11 @@ function eat(e){
  }
  g.chomp=g.lastMeal=g.t;g.starving=0;
 
+ if(e.k<16){
+  // Keep a short-lived image of the catch travelling into the jaws.
+  const life=big?.118:.088;
+  g.fx.push({x:e.x,y:e.y,vx:0,vy:0,life,ttl:life,prey:e.k,a:e.a,L:e.L,v:e.v});
+ }
  particle(e,gold?'#ffda69':'#d2fcff',big?14:6,big?155:108,3.5);
  if(big)g.shake=.065;
  sound(gold?'gem':big?'big':'bite');
@@ -118,6 +145,19 @@ function sonar(){
  g.sonar=9;g.ping=4;ring(g.p,'#6afaff',1120,1.32);sound('pulse');
  for(const e of g.foes)if(e.k<16&&dist(e,g.p)<670)markBio(e.k)
 }
+// Stop driving into a ledge as the snout reaches it. Discard inward speed
+// only, so the shark can slide along the face or turn away without a kick.
+function skimReef(p,L,dt){
+ const f=L*.39,r=L*.068;
+ const x=p.x+cos(p.a)*f+p.vx*dt,y=p.y+sin(p.a)*f+p.vy*dt;
+ const nose={x,y};
+ if(!Reef.resolve(nose,r))return;
+ const dx=nose.x-x,dy=nose.y-y,d2=dx*dx+dy*dy;
+ const into=p.vx*dx+p.vy*dy;
+ if(into>=0||d2<1e-8)return;
+ const factor=into/d2;
+ p.vx-=dx*factor;p.vy-=dy*factor
+}
 function swim(dt){
  const g=run,p=g.p,id=g.id,L=length(),s=Sharks[id];
  const follow=k=>1-Math.exp(-k*dt);
@@ -125,8 +165,7 @@ function swim(dt){
  let mag=Math.min(1,Math.hypot(x,y));
  if(stick){
   x=stick.dx;y=stick.dy;
-  const r=Math.hypot(x,y);
-  mag=clamp((r-2)/25)**.64;
+  mag=stick.power;
  }else if(!x&&!y&&aim){
   x=aim.x-(p.x-camera.x)*camera.scale;y=aim.y-(p.y-camera.y)*camera.scale;
   mag=clamp((Math.hypot(x,y)-7)/55)
@@ -140,28 +179,41 @@ function swim(dt){
   if(g.energy<=0&&!g.fury)g.spent=true
  }else g.energy=Math.min(100,g.energy+dt*24);
  const dir=mag>.02?Math.atan2(y,x):p.a,delta=rotateBy(p.a,dir);
- const speed=s[4]*(1+.05*db.up[1])*(g.boost?(id===2?2.18:1.96):mag);
+ const cruise=s[4]*(1+.05*db.up[1]),speed=cruise*(g.boost?(id===2?2.18:1.96):mag);
  const mass=clamp(.56*(s[3]-152)/230+.44*(L-152)/390),radius=Math.min(64,L*.168);
- // Steering torque, thrust and drag are separate. Input bends the spine straight
- // away; the shark keeps some forward momentum through a turn, more when large.
+ p.surge=(p.surge||0)+(+g.boost-(p.surge||0))*follow(g.boost?14:8);
  if(!g.air){
-  const turning=mag>.02,rate=(7.45-2.30*mass)*(g.boost?.89:1);
+  const turning=mag>.02,rate=(6.18-1.53*mass)*(1-.13*p.surge)*(1.1-.1*(p.motion||0));
   let error=delta;
-  if(abs(error)>3.04){
-   const choose=abs(p.omega||0)>.2?Math.sign(p.omega):p.y<130?Math.sign(cos(p.a)):Reef.solid(p.x,p.y+130,50)?-Math.sign(cos(p.a)):Math.sign(error);
-   error=choose*abs(error);
+  if(abs(error)>3.02){
+   // At the antipode keep the current arc, preferring open water when
+   // starting a U-turn next to the surface, a cave roof or the seabed.
+   const turnSide=abs(p.omega||0)>.24?Math.sign(p.omega):Math.sign(error);
+   const d=(radius+.43*L)*turnSide,dx=-sin(p.a)*d,dy=cos(p.a)*d;
+   const blocked=(x,y)=>y<0||Reef.solid(x,y,radius);
+   const avoid=abs(p.omega||0)<=.24&&blocked(p.x+dx,p.y+dy)&&!blocked(p.x-dx,p.y-dy);
+   error=(avoid?-turnSide:turnSide)*abs(error);
   }
-  const desired=turning?clamp(error*(9.4-1.8*mass),-rate,rate):0;
-  p.omega=(p.omega||0)+(desired-(p.omega||0))*follow(19-4*mass);
+  const authority=stick?Math.min(1,mag*2.15):1;
+  const desired=turning?clamp(error*(10.5-1.5*mass),-rate,rate)*authority:0;
+  p.omega=(p.omega||0)+(desired-(p.omega||0))*follow(turning?22-4*mass:34);
   const turn=p.omega*dt;
   if(turning&&turn*error>=0&&abs(turn)>abs(error)){p.a+=error;p.omega=0}
   else p.a+=turn;
-  p.bank=(p.bank||0)+(p.omega/rate-(p.bank||0))*follow(12);
-  const throttle=1-.29*abs(p.omega/rate);
-  const forward=speed*throttle;
-  const f=follow((forward>0?12.8-3.4*mass:5.15-1.28*mass));
-  p.vx+=(cos(p.a)*forward-p.vx)*f;p.vy+=(sin(p.a)*forward-p.vy)*f;
-  if(!forward&&Math.hypot(p.vx,p.vy)<1.2)p.vx=p.vy=0
+  p.bank=(p.bank||0)+(p.omega/rate-(p.bank||0))*follow(11-2*mass);
+  // Independent thrust and lateral water resistance. Brake into a reversal
+  // before committing to the new line, then accelerate out of the arc.
+  const fx=cos(p.a),fy=sin(p.a);
+  const brake=clamp((abs(error)-.35)/2.4);
+  const target=speed*(1-.24*abs(p.omega/rate))*(1-.65*brake);
+  const along=fx*p.vx+fy*p.vy,across=fx*p.vy-fy*p.vx;
+  const drive=target>along?(g.boost?10.8:9.2)-2.25*mass:
+   target>0?10+3*brake:4.8-1.05*mass+2.4*clamp(along/cruise-1);
+  const forward=along+(target-along)*follow(drive);
+  const slip=across*Math.exp(-(12-3*mass)*dt);
+  p.vx=fx*forward-fy*slip;p.vy=fy*forward+fx*slip;
+  if(!speed&&Math.hypot(p.vx,p.vy)<1.2)p.vx=p.vy=0;
+  if(p.vx||p.vy)skimReef(p,L,dt)
  }else{
   p.vx+=(mag*180*cos(dir)-p.vx)*follow(.65);p.vy+=dt*958;
   p.a+=rotateBy(p.a,Math.atan2(p.vy,p.vx))*follow(14);
@@ -183,8 +235,11 @@ function swim(dt){
  }
  const horizontal=cos(p.a);
  if(abs(horizontal)>.12||!p.facing)p.facing=horizontal<0?-1:1;
- p.motion=clamp(Math.hypot(p.x-oldX,p.y-oldY)/(dt*s[4]));
- const tail={x:p.x-horizontal*L*.405,y:p.y-sin(p.a)*L*.405};
+ const pace=clamp(Math.hypot(p.x-oldX,p.y-oldY)/(dt*cruise));
+ p.motion=(p.motion||0)+(pace-(p.motion||0))*follow(13);
+ p.beat=((p.beat||0)+dt*(2.35+5.75*p.motion+4.85*p.surge+1.2*abs(p.bank||0))*(1-.20*mass))%TAU;
+ const bend=L*(.14*(p.bank||0)+.08*p.motion*sin(p.beat-3.4)),dy=sin(p.a);
+ const tail={x:p.x-horizontal*L*.405-dy*bend,y:p.y-dy*L*.405+horizontal*bend};
  if(p.motion>.05&&g.t>=(g.trailAt||0)){
   g.trailAt=g.t+(g.boost?.018:.043);
   particle(tail,g.fury?'#ffc438':'#a4f8ff',g.boost?3:1,43,g.boost?4:2.2)
@@ -195,15 +250,18 @@ function swim(dt){
 }
 function wildlife(dt){
  const g=run,p=g.p,L=length(),m=g.mouth,id=g.id;
- const slow=1;g.seek=0;
+ const dx=cos(p.a),dy=sin(p.a),rush=p.surge||0;
+ g.seek=0;
  for(const e of g.foes){
   if(e.dead)continue;
   const d=dist(e,p);if(d>1530)continue;
   const edibleNow=edible(e),k=e.k,a=towards(e,p),pred=(k>=16||[9,11,12,13].includes(k)),attack=pred&&!edibleNow&&d<380;
   e.stun=Math.max(0,e.stun-dt);
-  let v=e.speed,step=dt*slow;
-  if(attack||d<132&&edibleNow&&k!==7){
-    e.a+=clamp(rotateBy(e.a,attack?a:a+Math.PI),-step*3.8,step*3.8);v*=attack?1.47:1.55
+  let v=e.speed,step=dt;
+  const panic=edibleNow&&k!==7&&d<L*.5+230&&dist(m,e)<115+.18*L+60*rush;
+  if(attack||panic){
+    const escape=towards(m,e)+sin(e.v)*.48;
+    e.a+=clamp(rotateBy(e.a,attack?a:escape),-step*3.8,step*3.8);v*=attack?1.47:1.55
   }else e.a+=sin(g.t*1.4+e.flock)*step*.32;
   if(!e.stun){
    e.x+=cos(e.a)*v*step;e.y+=sin(e.a)*v*step*(k<3&&!attack?.6:1);
@@ -212,16 +270,19 @@ function wildlife(dt){
   }
   if(d>L+e.L+65)continue;
   // Only the head can feed. Anticipate the approach so the jaw opens before contact.
-  const ex=e.x-p.x,ey=e.y-p.y,dx=cos(p.a),dy=sin(p.a);
+  const ex=e.x-p.x,ey=e.y-p.y;
   const forward=ex*dx+ey*dy,side=Math.abs(ey*dx-ex*dy),half=e.L*.29;
-  const width=L*(id===3?.208:.133)+Math.min(39,e.L*.21)+9+(g.boost?8:0);
-  const reach=L*.49+half+(g.boost?16:5);
-  if(edibleNow&&forward>L*.04-half*.42&&side<width*1.2&&forward<reach+73){
-    g.seek=Math.max(g.seek,clamp(1-(forward-reach)/73));
-  }
-  if(edibleNow&&forward>L*.04-half*.42&&side<width&&forward<reach&&
-    !Reef.solid(p.x+.5*ex,p.y+.5*ey,2)&&!Reef.solid(p.x+.79*ex,p.y+.79*ey,2)){
-    eat(e);
+  const width=L*(id===3?.208:.136)+Math.min(39,e.L*.21)+9+14*rush;
+  const reach=L*.465+half+6+17*rush;
+  const lead=85+67*rush;
+  if(edibleNow&&forward>L*.065-half*.42&&side<width*1.35&&forward<reach+lead&&clearWater(p,e.x,e.y,3)){
+    g.seek=Math.max(g.seek,clamp(1-(forward-reach)/lead));
+    if(side<width&&forward<reach)eat(e);
+    else if(e.L<L*.56&&forward<reach+49&&forward>L*.23){
+     // The last handspan of a near miss pulls the prey in, never the controls.
+     const pull=1-Math.exp(-dt*(5+6*rush));
+     e.x+=(m.x-e.x)*pull;e.y+=(m.y-e.y)*pull;
+    }
   }else if(!edibleNow&&d<L*.165+e.L*.26+4&&!e.stun&&(pred||[3,4,7].includes(k))){
     hurt(pred?15+e.need*2.3:13,k>15?tx(Sharks[k-16][0]):tx(species[k]),e.x);e.a=a+Math.PI;e.stun=.7;
   }
@@ -330,6 +391,7 @@ function step(dt){
  if(g.hp<=0||mode===1&&g.t>=150){finish(mode===1&&g.hp>0);return}
  swim(dt);wildlife(dt);
  if(g.hp>0&&window.Surface)Surface.step(g,dt);
+ g.jaw=(g.jaw||0)+(g.seek-(g.jaw||0))*(1-Math.exp(-dt*24));
  if(g.hp>0)treasures(dt);
  if(g.hp>0)encounters(dt);
  if(g.hp>0)bossAI(dt);
