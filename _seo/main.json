@@ -503,6 +503,20 @@
       "Declining the listed price starts an auction you can still enter. Tap a space to review its rents. Complete a color group and build evenly. Play to the last solvent player or compare net worth after 20 or 40 rounds."
     ]
   },
+  "doudizhu": {
+    "title": [
+      "斗地主 · 三人经典玩法、好友联机与单机练习",
+      "Dou Dizhu – How to Play with Friends or Bots"
+    ],
+    "start": [
+      "每人发 17 张牌，轮到你可以叫 1 至 3 分，必须高过当前最高分，也可以不叫。最高分当地主，拿走 3 张底牌并先出。拖动选牌，跟牌要出同牌型、同张数且更大的牌，没把握就点「提示」。两家都不出，最后出牌的人重新领出。农民有一人先出完，两人就一起赢。",
+      "Each player gets 17 cards. Pass or raise the bid up to 3. The highest bidder becomes the landlord, takes three extra cards and leads. Drag to select a higher play of the same kind and length, or tap 提示 for a hint. After two passes, the last player to play leads again. The two farmers win together if either goes out first."
+    ],
+    "tip": [
+      "队友只剩一张牌，轮到你领出时，试试送一张小单牌。反过来，地主只剩一张，就尽量出对子或顺子。每名农民与地主按叫分 × 100 枚筹码结算，每打出一次炸弹或王炸就翻倍，春天或反春再翻倍。筹码归零，下局免费补至 10,000 枚。",
+      "If your partner has one card left, try leading a low single. If the landlord has one left, lead a pair or a straight. Each farmer plays against the landlord for 100 chips times the winning bid. Each bomb or joker pair doubles that amount. It doubles again if the farmers never play or the losing landlord plays only once. A zero balance refills to 10,000 for free next round."
+    ]
+  },
   "prism": {
     "title": [
       "UNO · 2–10 人联机与同机接牌游戏",
