@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="/ggb-cloud.js?v=player-261228a" data-game="emberblade"></script>
 <script src="/ggb-touch.js?v=1" data-game></script>
 <script defer src="/ggb-stats.js" data-page="emberblade" data-label="烬刃"></script>
 <style>html[data-lang-pending] body>:not(#ggb-picker){display:none!important}html[data-lang-pending],html[data-lang-pending] body{background:#101216!important;overflow:hidden!important}</style>
@@ -848,8 +849,9 @@ GGB.start({
  "排行榜": "Leaderboard",
  "mailto:ggbwonanshen@gmail.com?subject=烬刃%20问题反馈": "mailto:ggbwonanshen@gmail.com?subject=Emberblade%20feedback",
  "问题反馈": "Feedback"
-}, () => {
+}, async () => {
 'use strict';
+if(window.GGBCloud?.active)await window.GGBCloud.ready;
 const ggbT = globalThis.GGB?.t ?? (text => text);
 
 const $=id=>document.getElementById(id),PI=Math.PI,TAU=2*PI,{sin,cos,abs,min,max,floor,round,sign,sqrt,pow}=Math;
@@ -918,7 +920,7 @@ function ink(){
  document.documentElement.style.setProperty('--brush','url('+b.toDataURL()+')')
 }
 let mode='title',activeMenu=[],choice=0,back=null,locked=false,touchMode=innerWidth<=innerHeight||matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0,mute=false;
-const getData=k=>{try{return JSON.parse(localStorage.getItem('eb3.'+k))}catch{return null}},setData=(k,v)=>{try{localStorage.setItem('eb3.'+k,JSON.stringify(v))}catch{}};
+const getData=k=>{try{return JSON.parse((window.GGBCloud?.store||localStorage).getItem('eb3.'+k))}catch{return null}},setData=(k,v)=>{try{(window.GGBCloud?.store||localStorage).setItem('eb3.'+k,JSON.stringify(v))}catch{}};
 let save=getData('run'),record=getData('record'),audio,master,reverb,noise,nextNote=0,beat=0;
 let reserve=getData('reserve');
 const canContinue=()=>!!(save||reserve);

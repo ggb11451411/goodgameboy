@@ -8,8 +8,9 @@ import {score,sound,sfx,suspendAudio} from './sound.js?v=vow9'
 const $=id=>document.getElementById(id),show=(id,v=true)=>{const el=$(id);if(el.hidden!==!v)el.hidden=!v},txt=(id,x)=>{if($(id).textContent!==String(x))$(id).textContent=x}
 const key='ggb.eclipsefall.1',menu=$('card'),opening=$('opening'),touch=matchMedia('(pointer:coarse)').matches
 let volatile=false
-function load(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
-function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{volatile=true}}
+function load(k){try{return JSON.parse((window.GGBCloud?.store||localStorage).getItem(k))}catch{return null}}
+function put(k,v){try{(window.GGBCloud?.store||localStorage).setItem(k,JSON.stringify(v))}catch{volatile=true}}
+if(window.GGBCloud?.active)await window.GGBCloud.ready;
 let S=load(key),cfg={sound:true,shake:true,quality:1,assist:true,...load(key+'.prefs')},g,V,back=null,deadTime=0,bannerEnd=0,toastEnd=0,prev=performance.now(),lastStep=0,saving=0,mode='home',over=0
 if(S&&S.zone===0&&!S.stage&&S.checkpoint===0&&!S.kills&&!S.lost)S.checkpoint=24
 const prefs=()=>{put(key+'.prefs',cfg);$('sound').querySelector('use').setAttribute('href',cfg.sound?'#audio':'#muted')}

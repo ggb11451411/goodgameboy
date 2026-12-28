@@ -13,8 +13,9 @@ import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
 const T=(cn,eng)=>en?eng:cn,tr=a=>Array.isArray(a)?a[+en]:a||'',pad=i=>String(i).padStart(2,'0')
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const key='ggb.eclipsefall2.v1.',read=(k,f=null)=>{try{return JSON.parse(localStorage.getItem(key+k))??f}catch{return f}}
-function store(k,v){try{localStorage.setItem(key+k,JSON.stringify(v));return true}catch{return false}}
+const key='ggb.eclipsefall2.v1.',read=(k,f=null)=>{try{return JSON.parse((window.GGBCloud?.store||localStorage).getItem(key+k))??f}catch{return f}}
+function store(k,v){try{(window.GGBCloud?.store||localStorage).setItem(key+k,JSON.stringify(v));return true}catch{return false}}
+if(window.GGBCloud?.active)await window.GGBCloud.ready;
 const kit=armory({T,tr,esc})
 const inventoryLabel=T('背包','Inventory'),roleLabel=T('选择职业','Choose your class')
 $('#bag').title=inventoryLabel+' · I'
@@ -98,7 +99,7 @@ function epilogue(){
  if(location.hash!=='#after-eclipsefall')return
  history.replaceState(history.state,'',location.pathname+location.search)
  let run
- try{run=JSON.parse(localStorage.getItem('ggb.eclipsefall.1'))}catch{return}
+ try{run=JSON.parse((window.GGBCloud?.store||localStorage).getItem('ggb.eclipsefall.1'))}catch{return}
  if(![1,2].includes(run?.ending))return
  const dawn=run.ending===1,soloSave=read('solo')
  const outcome=dawn?T('黎明无王','Dawn Without a King'):T('长夜加冕','Crown of Night')

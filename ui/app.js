@@ -211,9 +211,10 @@ function together(){
  <div class="filter-pair">${select('players',tr('玩家人数','Players'),sizes)}${select('style',tr('合作或对战','Play style'),types)}</div>
  <div id="results">${results()}</div></section>`
 }
-// These milestones are read-only views of actual game data on this device.
+// Read only the signed-in save slots for supported games.
 function awards(){
- const sun=read('ggb.eclipsefall.1',null),run=read('eb3.record',null),ocean=read('ggb.undertow.1',null)
+ const progress=k=>{try{return JSON.parse((window.GGBCloud?.store||localStorage).getItem(k))}catch{return null}}
+ const sun=progress('ggb.eclipsefall.1'),run=progress('eb3.record'),ocean=read('ggb.undertow.1',null)
  const ends=n=>Object.keys(read('ggb.letters.v1.'+n,null)?.ends||{}).filter(k=>/^[0-6]$/.test(k)).length
  const stats=[
   ['eclipsefall',tr('十二誓尽破','All oaths broken'),sun?.ending||sun?.ng>0?12:(Number(sun?.zone)||0)*2+(Number(sun?.stage)||0),12],
@@ -229,17 +230,19 @@ function awards(){
    <span class="thumb">${image(games[id])}</span><span class="caption"><strong>${title}</strong><small>${loc(games[id].name)}</small></span>
    <span class="record ${done?'won':''}">${done?icon('cup',18):''}${goal?Math.min(n,goal)+' / '+goal:n||'–'}</span></button>`
  }).join('')
- return `<p class="device-note">${tr('读取此浏览器中已有的游戏记录。','Based on saves in this browser.')}</p><div class="rows">${rows}</div>`
+ return `<p class="device-note">${tr('根据当前存档和本机记录显示。','Based on current saves and local records.')}</p><div class="rows">${rows}</div>`
 }
 function me(){
  return `<section class="catalog profile">
- <div class="profile-card"><span class="avatar">${icon('me',38)}</span><span><h1>${esc(nickname||tr('本机玩家','Local player'))}</h1><small>${tr('本机档案 · 收藏和进度保留在当前浏览器','Local profile · Saved in this browser')}</small></span>${action('rename','edit',tr('修改大厅昵称','Edit lobby name'))}</div>
+ ${window.GGBCloud?.profile(en)||''}
+ <div class="profile-card"><span class="avatar">${icon('me',38)}</span><span><h1>${esc(nickname||tr('本机玩家','Local player'))}</h1><small>${tr('大厅昵称、收藏和最近玩过仅保存在本机','Lobby name, favorites and history stay on this device')}</small></span>${action('rename','edit',tr('修改大厅昵称','Edit lobby name'))}</div>
  ${segments('tab',[['saved',tr('收藏','Favorites')],['recent',tr('最近玩过','Recent')],['awards',tr('成就','Milestones')]])}
  <div id="results">${results()}</div>
  <div class="personal-links"><a href="/emberblade/?ggbLang=${lang()}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',16)}</a>
  <button data-act="options">${icon('gear',18)}${tr('大厅设置','Settings')}${icon('arrow',16)}</button></div></section>`
 }
 const views={home,together,library,me}
+addEventListener('ggb-cloud',()=>{if(state.page==='me'&&!dialog)render()})
 function render(){
  document.documentElement.lang=tr('zh-Hans','en')
  document.documentElement.classList.toggle('calm',calm)
@@ -474,6 +477,9 @@ document.addEventListener('click',e=>{
  const d=target.dataset
  if(target.tagName==='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return
  if(d.launch){
+  if(window.GGBCloud?.busy&&['eclipsefall','emberblade','eclipsefall2','volt24'].includes(d.launch)){
+   e.preventDefault();feedback(tr('正在读取存档，请稍候','Loading saves. Please wait.'));return
+  }
   if(!navigator.onLine&&onlineOnly(d.launch)){
    e.preventDefault()
    if(dialog)sheet.querySelector('.offline').textContent=tr('请先连接网络','Internet required')

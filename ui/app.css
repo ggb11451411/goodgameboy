@@ -296,3 +296,29 @@ dialog footer{padding:11px 20px calc(15px + env(safe-area-inset-bottom));border-
 .calm *,.calm *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
 
+
+/* Player account and cloud saves */
+.vault{background:linear-gradient(115deg,#212421,#181b1e 76%);padding:18px;margin:4px 0 12px;border-radius:19px;border:1px solid #ffffff13;max-width:680px}
+.vault-top{display:flex;align-items:center;font-weight:700;color:var(--green);gap:7px;font-size:13px;letter-spacing:.02em}
+.vault h2{font-size:clamp(19px,5.2vw,25px);line-height:1.25;margin:12px 0 6px;overflow-wrap:anywhere;font-weight:800}
+.vault small{display:block;font-size:12px;color:var(--dim);line-height:1.65}
+.vault .vault-warn{color:#ffce86}
+.vault>small.vault-warn{margin-top:6px}
+.vault button{font-size:14px;border-radius:12px;min-height:42px;background:#ffffff10;color:var(--text);font-weight:650;padding:8px 18px}
+.vault button:disabled{opacity:.55;cursor:wait}
+.vault button.vault-primary{background:var(--green);color:#172004}
+.vault-actions{display:flex;flex-wrap:wrap;margin-top:15px;gap:9px}
+.vault>.vault-actions button{flex:1 1 auto}
+.vault-list{margin-top:18px}
+.vault-list>button{margin:0 0 14px;width:100%}
+.vault-list>small{margin-top:12px}
+.vault-row{padding:15px 0;border-top:1px solid var(--line)}
+.vault-row>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;justify-content:space-between}
+.vault-row b{font-size:15px}
+.vault-row span{color:var(--dim);font-size:12px}
+.vault-row small{margin-top:5px}
+.vault-row .vault-actions{margin-top:9px}
+.vault-list .vault-actions button{padding:6px 13px;font-size:13px;min-height:38px}
+.vault-list [data-cloud=delete]{background:none;color:#f8a498}
+@media(min-width:800px){.vault{padding:23px 26px;margin-bottom:25px}.vault>.vault-actions button{max-width:162px}}
+@media(max-width:360px){.vault{padding:14px}.vault button{padding:7px 12px}.vault>.vault-actions{gap:6px}}

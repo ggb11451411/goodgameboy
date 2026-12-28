@@ -14,9 +14,9 @@ const S=VoltScore
 const palette=['#43e4ff','#ffdc3d','#ff6851','#f899ff','#ffaf50','#a6f094']
 const knobs=['M4 12h16M12 4v16','M4 12h16','M5.7 5.7l12.6 12.6M5.7 18.3 18.3 5.7','M4 12h16M12 5v.4M12 18.6v.4']
 const KEY='ggb.volt24.v1.'
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch{return d}}
+const read=(k,d)=>{try{return JSON.parse((window.GGBCloud?.store||localStorage).getItem(KEY+k))??d}catch{return d}}
 let persist=true
-const write=(k,d)=>{try{localStorage.setItem(KEY+k,JSON.stringify(d))}catch{persist=false}}
+const write=(k,d)=>{try{(window.GGBCloud?.store||localStorage).setItem(KEY+k,JSON.stringify(d))}catch{persist=false}}
 const prefs=Object.assign({sound:true,music:false,fast:false,still:false},read('prefs',{}))
 audio.set(prefs.sound,prefs.music)
 let en=false
@@ -738,7 +738,8 @@ function campaign(){
  updateFit()
  if(state.phase!=='play')openPanel(state.phase)
 }
-function launch(){
+async function launch(){
+ if(window.GGBCloud?.active)await window.GGBCloud.ready;
  en=document.documentElement.lang.startsWith('en')
  document.body.classList.toggle('still',calm())
  $('#totalTxt').textContent=t('总分 ›','SCORE ›')
