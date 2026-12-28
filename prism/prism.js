@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 if(window.__prism) return; window.__prism=true;
-/* GGB • Pure, serializable match state. Send a player only Prism.view(match, seat). */
+/* 棱彩 • Pure, serializable match state. Send a player only Prism.view(match, seat). */
 const Prism = (() => {
   'use strict';
   const colors = ['r', 'b', 'g', 'y'];
@@ -151,7 +151,6 @@ const Prism = (() => {
         break;
       case 'two':
         line += '，' + penalty(g, next(g), 2);
-        steps = 2;
         break;
       case 'four':
         g.phase = 'challenge';
@@ -311,11 +310,11 @@ const icons={
 const icon=(id)=>'<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[id]+'"/></svg>';
 const logo='<div class="ggb" aria-label="GGB"><svg viewBox="0 0 73 25" fill="currentColor"><path d="M24 8H10L8 17H15L15.6 14H12L13 10H23L20 23H0L5 2H25ZM47 8H33L31 17H38L38.6 14H35L36 10H46L43 23H23L28 2H48ZM51 2H68Q74 2 71 9Q70 12 67 12Q71 13 69 18Q68 23 62 23H46ZM57 7L56.3 10H62L63 7ZM55 15L54.3 18H61L62 15Z" fill-rule="evenodd"/></svg></div>';
 const palette={
- r:['#ff5e54','#de342d','#922828','#ff9483'],
- y:['#ffc640','#f39b18','#ac5b10','#ffde74'],
- b:['#428efa','#1e65de','#174ca7','#74bdff'],
- g:['#2bc48d','#0f9c72','#036050','#75eeb2'],
- w:['#22374a','#142738','#091c27','#59616b']
+ r:['#f12437','#d80921','#a9091b','#ff6770'],
+ y:['#ffce17','#ffb20d','#eb8400','#ffe86c'],
+ b:['#147fff','#0753dd','#1138a8','#62bdff'],
+ g:['#03bb66','#02934d','#006647','#54e699'],
+ w:['#262631','#15141d','#07060a','#57535f']
 };
 const marks={
  r:'<circle r="5.5"/>', y:'<path d="M0-7 6 0 0 7-6 0Z"/>',
@@ -342,31 +341,48 @@ function face(v){
  const path=(key,transform='')=>'<path fill-rule="evenodd" transform="'+transform+'" d="'+pip[key]+'"/>';
  return v==='two'||v==='four'?path('plus','translate(-29 0) scale(.68)')+path(v==='two'?2:4,'translate(17 0) scale(.9)'):v==='9'?path(6,'rotate(180)'):path(v);
 }
-const streak=Array.from({length:24},(_,n)=>'<path transform="rotate('+n*15+')" d="M0 0L-7-165H16Z"/>').join('');
-const rays={
- r:'<g transform="translate(82 110)" fill="#ffbd90" opacity=".26">'+streak+'</g>',
- y:'<g transform="translate(50 99) rotate(22)" fill="#fff7a6" opacity=".28">'+Array.from({length:16},(_,i)=>'<path d="M0 0Q-26-45 0-166L35-158Q-8-43 0 0" transform="rotate('+i*22.5+')"/>').join('')+'</g>',
- g:'<g fill="none" stroke="#a4ffbd" stroke-width="9" opacity=".24">'+Array.from({length:17},(_,i)=>'<path d="M-12 '+(i*16-60)+'l85 49 90-48"/>').join('')+'</g>',
- b:'<g fill="none" stroke="#8ae9ff" stroke-width="8" opacity=".28" transform="rotate(-31 64 90)">'+Array.from({length:18},(_,i)=>'<path d="M-85 '+(i*16-55)+'q32-29 70 0t70 0t70 0t70 0"/>').join('')+'</g>',
- w:'<g transform="translate(66 94) rotate(18)">'+['r','y','g','b'].map((c,n)=>'<path fill="'+palette[c][0]+'" transform="rotate('+n*90+')" d="M0 0Q-25-55 0-160H160V0Q60-25 0 0"/>').join('')+'</g><g fill="#fff" opacity=".12" transform="translate(66 94)">'+streak+'</g>'
-};
+const titlePath='<path fill-rule="evenodd" d="M0 0H34V58Q34 74 51 74Q68 74 68 58V0H102V59Q102 103 51 103Q0 103 0 59Z M112 0H144L182 52V0H215V100H184L145 47V100H112Z M278-3C312-3 333 17 333 50C333 83 312 103 278 103C244 103 223 83 223 50C223 17 244-3 278-3Z M278 26C264 26 257 35 257 50C257 65 264 74 278 74C292 74 299 65 299 50C299 35 292 26 278 26Z"/>';
 function cardDesc(k){return k?(k.c==='w'?'':colorNames[k.c])+(ranks[k.v]||k.v):'牌背'}
-function card(k){
- const c=k?.c||'w',v=k?.v,[base,medium,ink,light]=palette[c], cream='#fffbea';
- const center=v?face(v):'', scale=(v==='four'||v==='two')?.29:.335;
- const corner='<g transform="translate(22 24)" fill="'+cream+'"><g transform="scale('+scale+')">'+center+'</g><g transform="translate(0 21) scale(.82)">'+marks[c]+'</g></g>';
- let interior='<rect width="120" height="176" x="6" y="6" rx="8" fill="#0d3639"/><g style="clip-path:inset(6px round 8px)"><g color="#2b5959" fill="none" stroke="currentColor" stroke-width="2" transform="translate(66 94)">'+Array.from({length:14},(_,i)=>'<path d="M0-'+(10+8*i)+' '+(7+6*i)+' 0 0 '+(10+8*i)+' -'+(7+6*i)+' 0Z"/>').join('')+'</g></g><g transform="translate(66 94)">'+['r','y','g','b'].map((c,n)=>'<path d="M0-43L17-17 0 0-17-17Z" transform="rotate('+n*90+')" fill="'+palette[c][0]+'" stroke="#0d3639" stroke-width="3"/>').join('')+'<g fill="'+cream+'" transform="scale(.45)">'+face("wild")+'</g></g><rect x="11" y="11" width="110" height="166" rx="5" stroke="#ffeda1" stroke-width="1.4" fill="none"/>';
- if(k)interior='<rect x="6" y="6" width="120" height="176" rx="8" fill="'+base+'"/><g style="clip-path:inset(6px round 8px)"><path fill="'+medium+'" opacity=".7" d="M6 158Q83 158 126 42V182H6Z"/>'+rays[c]+'<path d="M6 6H127V15L6 84Z" fill="#fff" opacity=".085"/><path d="M6 182H126V150L6 174Z" fill="'+ink+'" opacity=".19"/></g><g transform="translate(66 94) rotate(-9) skewX(-7) scale('+(v==='two'||v==='four'?1:1.18)+')"><g fill="'+ink+'" transform="translate(-2 5)" stroke="'+ink+'" stroke-linejoin="round" stroke-width="2">'+center+'</g><g fill="'+cream+'">'+center+'</g></g>'+corner+'<g transform="rotate(180 66 94)">'+corner+'</g>';
- return '<svg class="card" aria-hidden="true" viewBox="0 0 132 188" fill="none"><rect width="132" height="188" rx="13" fill="'+cream+'"/>'+interior+'</svg>';
+// The deck's lightning motif is repeated in miniature on the hands around the table.
+const bolt='M111 14 23 98H54L25 173 110 82H80Z';
+function backArt(){
+ return '<rect x="6" y="6" width="120" height="176" rx="8" fill="#0b0a0e"/>'+
+ '<path fill="#1e1c22" d="M6 63 63 6h32L6 95ZM36 182l90-90v32l-58 58Z"/>'+
+ '<path fill="#39363d" d="M6 57 57 6h-4L6 53ZM75 182l51-51v4l-47 47Z"/>'+
+ '<rect x="10" y="10" width="112" height="168" rx="5" fill="none" stroke="#e82632" stroke-width="1.6"/>'+
+ '<path fill="#960418" transform="translate(3 4)" d="'+bolt+'"/><path fill="#ef0a28" d="'+bolt+'"/>'+
+ '<path fill="#ff493e" d="M111 14 23 98H37L93 44ZM110 82 25 173 78 98Z"/>'+
+ '<path fill="#f22034" d="M20 84 28 69 74 33ZM113 102l-8 15-47 38Z"/>'+
+ '<g transform="rotate(-12 66 94) translate(17 78) scale(.31) skewX(-10)" stroke-linejoin="round">'+
+ '<g transform="translate(-3 9)" stroke="#09080d" fill="#09080d" stroke-width="22">'+titlePath+'</g>'+
+ '<g fill="#09080d" stroke="#09080d" stroke-width="22">'+titlePath+'</g><g fill="#ffb51e" transform="translate(-1 6)">'+titlePath+'</g><g fill="#fffdf5">'+titlePath+'</g></g>';
 }
-function wordmark(){
- const shapes='<path fill-rule="evenodd" d="M0 0H34V58Q34 74 51 74Q68 74 68 58V0H102V59Q102 103 51 103Q0 103 0 59Z M112 0H144L182 52V0H215V100H184L145 47V100H112Z M278-3C312-3 333 17 333 50C333 83 312 103 278 103C244 103 223 83 223 50C223 17 244-3 278-3Z M278 26C264 26 257 35 257 50C257 65 264 74 278 74C292 74 299 65 299 50C299 35 292 26 278 26Z"/>';
- return '<svg class="word" viewBox="-6 -13 430 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(53 -5) skewX(-11)" stroke-linejoin="round"><g transform="translate(-4 10)" stroke="#042323" stroke-width="15" fill="#042323">'+shapes+'</g><g fill="#042323" stroke="#042323" stroke-width="15">'+shapes+'</g><g fill="#e6ac47" transform="translate(-1 5)">'+shapes+'</g><g fill="#fff9dd">'+shapes+'</g></g></svg>';
+const reverseArt=backArt();
+function faceArt(c,v){
+ const [base,medium,ink,light]=palette[c], center=face(v);
+ const pair=v==='four'||v==='two', small=pair?.298:.356;
+ const corner='<g transform="translate(22 25)" fill="#fff" stroke="#15111b" stroke-linejoin="round" paint-order="stroke">'+
+ '<g transform="skewX(-6) scale('+small+')" stroke-width="6">'+center+'</g>'+
+ '<g transform="translate(-1 22) scale(.85)" stroke-width="2.2">'+marks[c]+'</g></g>';
+ const accents=c==='w'?'<g transform="translate(66 94) rotate(14)">'+['r','y','g','b'].map((col,i)=>'<g transform="rotate('+90*i+')"><path fill="'+palette[col][0]+'" d="M1-1V-49L42-26V-1Z"/><path fill="'+palette[col][1]+'" d="M1-1 42-26V-1Z"/></g>').join('')+'</g>':'';
+ const under=v==='6'||v==='9'?'<path d="M-18 44h38v5h-38z"/>':'';
+ const weight=v==='skip'||v==='reverse'||v==='wild'?1.11:pair?1.055:1.32;
+ return '<rect x="6" y="6" width="120" height="176" rx="8" fill="'+base+'"/>'+
+ '<path fill="'+medium+'" d="M6 128 126 50V174Q126 182 118 182H14Q6 182 6 174Z"/>'+
+ '<path fill="'+light+'" opacity=".57" d="M6 121 126 28V39L6 125ZM6 114 126 18V21L6 117Z"/>'+
+ '<path fill="'+ink+'" opacity=".55" d="M6 155 126 65V72L6 170ZM6 174 126 77 11 181Q6 180 6 174Z"/>'+
+ '<rect x="6.6" y="6.6" width="118.8" height="174.8" rx="7.5" stroke="'+ink+'" opacity=".45" stroke-width="1.2" fill="none"/>'+accents+
+ '<g transform="translate(66 92) rotate(-6) skewX(-8) scale('+weight+')" stroke-linejoin="round">'+
+ '<g transform="translate(-2 4)" fill="#15111b" stroke="#15111b" stroke-width="5">'+center+under+'</g>'+
+ '<g fill="#fffef8" stroke="#15111b" stroke-width="4.8" paint-order="stroke">'+center+under+'</g></g>'+corner+'<g transform="rotate(180 66 94)">'+corner+'</g>';
+}
+function card(k){
+ return '<svg class="card" aria-hidden="true" viewBox="0 0 132 188" fill="none"><rect width="132" height="188" rx="13" fill="#fffdf8"/>'+(k?faceArt(k.c,k.v):reverseArt)+'</svg>';
 }
 function splash(){
- const deck=[['r','7'],['y','reverse'],['g','3'],['b','two']];
- return '<div class="display" aria-hidden="true"><div class="float">'+deck.map(([c,v],i)=>'<div class="demo d'+i+'"><div>'+card({c,v})+'</div></div>').join('')+'</div>'+wordmark()+
- '<svg class="spark" viewBox="0 0 540 320" fill="#ffdb78"><path d="M33 80Q36 107 55 108Q36 110 33 137Q31 111 11 108Q31 105 33 80M460 40Q462 62 476 63Q461 64 460 84Q458 65 445 63Q458 62 460 40M510 190Q512 204 524 205Q512 206 510 220Q508 206 496 205Q508 204 510 190"/><path d="M95 16Q96 30 106 31Q96 32 95 46Q94 32 84 31Q94 30 95 16M488 38Q489 48 497 49Q489 50 488 60Q487 50 479 49Q487 48 488 38" fill="#fff8dd"/><g stroke="#ffdb78" stroke-width="5" stroke-linecap="round"><path d="M50 46l17 19M36 67l18 9M508 112l-14 14M517 131l-14 6"/></g></svg></div>';
+ const deck=[{c:'b',v:'7'},{c:'y',v:'reverse'},{c:'g',v:'3'},{c:'r',v:'two'},null];
+ return '<div class="display" aria-hidden="true"><div class="float">'+deck.map((k,i)=>'<div class="demo d'+i+'"><div>'+card(k)+'</div></div>').join('')+'</div>'+
+ '<svg class="spark" viewBox="0 0 540 320" fill="#ffdb78"><path d="M34 76Q36 99 55 101Q36 103 34 126Q31 103 13 101Q31 99 34 76M458 39Q460 61 477 62Q460 64 458 84Q456 64 439 62Q456 61 458 39M505 231Q507 245 519 246Q507 247 505 261Q503 247 491 246Q503 245 505 231"/><path d="M101 22Q102 36 112 37Q102 38 101 52Q100 38 90 37Q100 36 101 22M474 18Q475 28 484 29Q475 30 474 40Q473 30 465 29Q473 28 474 18" fill="#fff8dd"/></svg></div>';
 }
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -444,7 +460,7 @@ function help(){
  rule('b','3','抽一张，或拿明牌','点牌背盲抽，抽到能接的牌可以马上打出，也可以留着。拿右边的明牌会直接结束回合。')+
  rule('y','skip','跳过','下家停一回合。')+
  rule('g','reverse','反转','改变出牌方向。两人对局时，你再出一次。')+
- rule('b','two','罚抽两张','下家抽 2 张并停一回合。所有罚抽都不能叠加。')+
+ rule('b','two','罚抽两张','下家自动摸 2 张，接着正常出牌。新摸到的牌也能出。罚抽不能叠加。')+
  rule('w','wild','换色','任何颜色都能接。打出后，你来选接下来的颜色。')+
  rule('w','four','换色 +4 与质疑','手里没有当前色时可以出 +4。下家接受就抽 4 张并停一回合。若质疑成功，出牌人抽 4 张，下家照常出牌。质疑失败则抽 6 张并停一回合。')+
  '<div class="explain"><h3>最后一张要报牌</h3><p>还剩两张时，先点「报牌」再出牌。漏报可以抢先补报。下一次行动前被抓，要罚抽 2 张。</p></div><p class="muted">好友房每次行动限时 60 秒，超时由电脑代打。刷新页面可回到原座位。</p>'+cta('close','知道了','','full'),'wide')
@@ -516,7 +532,7 @@ function tapCard(id){
 }
 function seat(p,i){
  const turn=view.turn===i, active=turn?' active':'', n=view.players[i].count;
- const backs=Array.from({length:Math.min(n,5)},(_,i)=>'<i style="--i:'+(i-(Math.min(5,n)-1)/2)+'"></i>').join('');
+ const backs=Array.from({length:Math.min(n,5)},(_,i)=>'<i style="--i:'+(i-(Math.min(5,n)-1)/2)+'">'+card()+'</i>').join('');
  return '<div class="seat'+active+'" title="'+esc(p.name)+' · '+n+' 张"><div class="mini">'+backs+'</div><div class="pName">'+(p.bot?icon('bot'):seatIcon(i))+'<b>'+esc(p.name)+'</b><span class="'+(n<=2?'low':'')+'">'+n+'</span></div></div>'
 }
 function handHTML(){
@@ -535,7 +551,10 @@ function instructions(){
  if(!mine)msg='<span>等待 <b>'+esc(p.name)+'</b>'+(v.phase==='challenge'?' 处理 +4':' 出牌')+'</span>';
  else if(v.phase==='challenge')msg='<strong>收到 +4</strong>'+cta('accept','抽 4 张','','small white')+cta('challenge','质疑','','small');
  else if(v.phase==='drawn')msg='<strong>打出新牌？</strong>'+cta('pass','保留并跳过','','small white');
- else msg='<strong>轮到你了</strong><span>'+(v.legal.length?'点亮起的牌打出':'抽一张或拿明牌')+'</span>';
+ else {
+   const justDrewTwo=v.last?.type==='play'&&v.top.v==='two';
+   msg='<strong>轮到你了</strong><span>'+(v.legal.length?(justDrewTwo?'摸 2 张后照常出牌':'点亮起的牌打出'):'抽一张或拿明牌')+'</span>';
+ }
  let action='';
  if(v.unsafe!==null){
    const self=v.unsafe===v.me;
@@ -560,8 +579,8 @@ function table(animate){
  const oldScroll=$('#cards')?.scrollLeft||0;
  const earlier=$$('.handcard').map(el=>el.dataset.do);
  const wasMine=!!$('.mymove');
- const dirSvg='<svg class="direction '+(v.dir===1?'':'ccw')+'" viewBox="0 0 420 265" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M70 54Q173-17 324 41l-14-18m14 18-24 2M350 211Q247 282 96 224l14 18m-14-18 24-2"/></g></svg>';
- page.innerHTML=head(title,true)+'<section class="match '+(n>5?'many':'')+' '+(n>7?'crowded':'')+'">'+
+ const dirSvg='<svg class="direction '+(v.dir===1?'':'ccw')+'" viewBox="0 0 420 265" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M76 48Q176-10 310 28M344 217Q244 275 110 237"/><path fill="currentColor" stroke="none" d="M326 34 292 38 305 26 302 9ZM94 231 128 227 115 239 118 256Z"/></g></svg>';
+ page.innerHTML=head(title,true)+'<section class="match '+(n===3?'ring duo':n===4?'ring':n>5?'many':'')+' '+(n>7?'crowded':'')+'">'+
  '<div class="rail"></div><div class="opponents" style="--seats:'+(n-1)+'">'+opponents+'</div>'+
  '<div class="felt"><div class="piles">'+dirSvg+
  '<button class="pile deck" data-do="draw" '+(active&&v.stock?'':'disabled')+'><div class="pack">'+card()+'</div><span>抽一张</span></button>'+

@@ -527,8 +527,8 @@
       "Tap 创建房间 to host, then send the six-digit code to friends. They can join through 加入房间. Choose 同机轮流 to pass one device around. Tap a highlighted card on your turn. The first player to run out of cards wins."
     ],
     "tip": [
-      "拿明牌会结束回合，盲抽到能接的牌可以马上打出。还剩两张时，先按「报牌」再出一张。若下家对你的 +4 质疑成功，你要罚抽四张。",
-      "Taking the face-up card ends your turn. A playable blind draw can go straight onto the pile. With two cards left, tap 报牌 before playing one. If you play +4 while holding the active color, a successful challenge makes you draw four."
+      "收到 +2 时，先摸两张，再正常出牌，新摸的牌也能打。拿明牌会结束回合，盲抽到能接的牌可以马上打出。还剩两张时，先按「报牌」再出一张。若下家对你的 +4 质疑成功，你要罚抽四张。",
+      "After a +2, draw two and take your turn as usual. You can play either new card if it matches. Taking the face-up card ends your turn. A playable blind draw can go straight onto the pile. With two cards left, tap 报牌 before playing one. If you play +4 while holding the active color, a successful challenge makes you draw four."
     ]
   }
 }

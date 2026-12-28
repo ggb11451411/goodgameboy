@@ -94,7 +94,7 @@ const roomPath=panel=>'/fun/?ggbLang='+lang()+(panel?'&panel='+panel:'')
 const miniImages=new Map()
 function art(g){
  if(g.novel)return '/letters/art/'+g.art+'.webp'
- if(!g.mini)return '/covers/'+lang()+'/'+g.id+'.webp'+(g.id==='prism'?'?v=2':'')
+ if(!g.mini)return '/covers/'+lang()+'/'+g.id+'.webp'+(g.id==='prism'?'?v=3':'')
  if(!miniImages.has(g.art))miniImages.set(g.art,funArt(g.art))
  return miniImages.get(g.art)
 }
