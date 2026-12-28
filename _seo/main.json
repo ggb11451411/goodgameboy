@@ -488,5 +488,19 @@
       "重走另一条人物线时，在系统设置里勾选「快进时跳过已读，遇到新内容停止」，就不会错过改动过的证词。",
       "When you follow a different character, enable the read-only skip option in 系统设置. Fast-forward will stop as soon as you reach unfamiliar testimony."
     ]
+  },
+  "bay-tycoon": {
+    "title": [
+      "海湾大富翁 · 2–6 人联机与同屏地产桌游",
+      "Bay Tycoon – Property Trading for 2–6 Players"
+    ],
+    "start": [
+      "同屏时点玩家旁的「真人」或「电脑」切换席位。远程玩就选「好友联机」，房主创建房间，其他人在本游戏内输入六位码。等大家到齐再开局。",
+      "Choose 同屏游玩 for pass-and-play. For online play, open 好友联机, then 创建房间 to host. Friends enter your six-digit code in this game and tap 加入房间. Wait for everyone before starting."
+    ],
+    "tip": [
+      "拒绝原价买地后，你仍可以参加拍卖。换地前先点地块查看租金，凑齐同色街区后要均匀建房。经典局玩到只剩一人，20 轮和 40 轮局则比净资产。",
+      "Declining the listed price starts an auction you can still enter. Tap a space to review its rents. Complete a color group and build evenly. Play to the last solvent player or compare net worth after 20 or 40 rounds."
+    ]
   }
 }

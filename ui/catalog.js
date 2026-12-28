@@ -41,6 +41,9 @@ game('burger-corner','burger',1,'汉堡街角','Burger Corner','餐厅经营','R
 game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
  '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
  'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
+game('bay-tycoon','bay-tycoon',SOLO|ONLINE|LOCAL,'海湾大富翁','Bay Tycoon','地产桌游','Property trading',
+ '买下整条街，还是让朋友抬价？','2–6 人同屏轮流玩，或用六位房间码远程联机。掷骰买地、竞拍车站、谈判换地，凑齐同色街区就能盖房收租。缺人时可以让电脑补位。',
+ 'Buy the street or call for bids?','Trade deeds, bid on stations and build hotels on a 40-space board. Play with bots, share one screen or invite 2–6 players with a six-digit room code. Chinese interface.')
 game('canal-guilds','canal',SOLO|ONLINE|LOCAL,'江南行商','Canal Guilds','商路桌游','Trade & strategy',
  '只差一匹绸，织坊却被抢了。','派伙计采茶、烧瓷、织绸，赶在商船离岸前交货。约上两三人抢船单、争三城商印，也能先和电脑过几招。',
  'One bolt of silk short. Your rival took the loom.','Send workers for tea, silk and porcelain. Fill shipping orders before your rivals and claim the seals of three towns. Play against the computer or at a table of two or three.')
@@ -133,6 +136,7 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
+ 'bay-tycoon':'tabletop strategy sim',
  'frostbell':'action souls','blacktide':'action sim survival','redline':'run arcade',
  'breakwater':'shooter arcade action',
  'eclipsefall':'action souls','eclipsefall2':'action souls','emberblade':'action souls',
@@ -155,6 +159,7 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
+ 'bay-tycoon':'大富翁 买地 收租 棋盘 地产 拍卖 掷骰 交易 多人 桌游 棋类 盖房 board game property trading dice',
  'frostbell':'魂游 霜钟 弹反 横版 骑士 soulslike parry','blacktide':'海盗 海战 大航海 帆船 港口 贸易 舰炮 pirates ship naval','redline':'赛车 飙车 漂移 拉力赛 氮气 改装 racing drift cars rally',
  'breakwater':'街机 横版射击 跑射 闯关 合作 双打 像素 八向射击 platform shooter pixel run and gun',
  'eclipsefall':'葬日1 葬日一 魂游 硬核 黑日 3D souls soulslike',
@@ -182,7 +187,7 @@ const groupSize=(g,mode)=>{
  if(!(mode&g.mode))return null
  if(mode===SOLO)return [1,1]
  if(g.id==='canal-guilds')return [2,3]
- if(g.id==='volt24')return [2,6]
+ if(g.id==='volt24'||g.id==='bay-tycoon')return [2,6]
  return partySizes[g.id]||[2,2]
 }
 const fits=(g,mode,n=0)=>{
@@ -226,11 +231,11 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
-const sharedPicks=ids('breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
-const networkPicks=ids('volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
+const arrivals=ids('bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const sharedPicks=ids('bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
+const networkPicks=ids('bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
-const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
+const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){
  const terms=query.toLowerCase().trim().split(/\s+/).map(normalize).filter(Boolean)
  const filtered=list.filter(id=>{
