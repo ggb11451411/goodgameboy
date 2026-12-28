@@ -131,6 +131,7 @@ function oceanBG(){
 function body(e,type,L=0){
  const g=run,t=g.t+(e.v||0),size=L||e.L;
  c.save();c.translate(e.x,e.y);c.rotate(e.a);
+ if(type===1){c.translate(e.pivot||0,0);c.scale(e.fit||1,1)}
  const flip=type===1&&e.facing?e.facing:cos(e.a)<0?-1:1;
  c.scale(1,flip*(type===1?.57+.43*Math.min(1,Math.abs(cos(e.a))*1.55):1));
  if(type===1){
@@ -269,7 +270,7 @@ function lifeboat(t){
 function currentWake(g,L){
  const p=g.p,t=g.t,s=p.motion||0;
  if(s<.1||g.air)return;
- c.save();c.translate(p.x,p.y);c.rotate(p.a);c.scale(L,L);
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);c.translate(p.pivot||0,0);c.scale(L*(p.fit||1),L);
  const kick=.05+.07*(p.surge||0),waves=7+Math.round(12*(p.surge||0));
  c.lineCap='round';c.strokeStyle=g.fury?'#ffeda1':'#d0ffff';
  for(let j=0;j<waves;j++){

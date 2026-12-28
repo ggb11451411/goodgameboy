@@ -158,6 +158,28 @@ function skimReef(p,L,dt){
  const factor=into/d2;
  p.vx-=dx*factor;p.vy-=dy*factor
 }
+// A pivot can bring both ends into rock without translating the centre.
+// Turn into depth between close shelves. Keep the projected mouth, wake
+// and bite in the same space, without changing mass or blocking steering.
+function fitTurn(p,L,dt){
+ const fx=cos(p.a),fy=sin(p.a);
+ function room(sign,extent){
+  const hit=d=>Reef.solid(p.x+sign*fx*d,p.y+sign*fy*d,L*.022);
+  let lo=0,hi=extent;
+  if(hit(hi*.55))hi*=.55;
+  else if(!hit(hi))return hi;
+  else lo=hi*.55;
+  for(let i=0;i<6;i++){
+   const m=(lo+hi)/2;
+   if(hit(m))hi=m;else lo=m
+  }
+  return lo
+ }
+ const fore=room(1,L*.47),aft=room(-1,L*.52);
+ const limit=clamp((fore+aft)/(.99*L),.52,1);
+ p.fit=Math.min(limit,1-(1-(p.fit??1))*Math.exp(-dt*12));
+ p.pivot=Math.min(fore-.47*L*p.fit,Math.max(0,.52*L*p.fit-aft))
+}
 function swim(dt){
  const g=run,p=g.p,id=g.id,L=length(),s=Sharks[id];
  const follow=k=>1-Math.exp(-k*dt);
@@ -233,18 +255,20 @@ function swim(dt){
  if(Reef.resolve(p,radius)){
   p.vx=(p.x-oldX)/dt;p.vy=(p.y-oldY)/dt
  }
+ fitTurn(p,L,dt);
  const horizontal=cos(p.a);
  if(abs(horizontal)>.12||!p.facing)p.facing=horizontal<0?-1:1;
  const pace=clamp(Math.hypot(p.x-oldX,p.y-oldY)/(dt*cruise));
  p.motion=(p.motion||0)+(pace-(p.motion||0))*follow(13);
  p.beat=((p.beat||0)+dt*(2.35+5.75*p.motion+4.85*p.surge+1.2*abs(p.bank||0))*(1-.20*mass))%TAU;
  const bend=L*(.14*(p.bank||0)+.08*p.motion*sin(p.beat-3.4)),dy=sin(p.a);
- const tail={x:p.x-horizontal*L*.405-dy*bend,y:p.y-dy*L*.405+horizontal*bend};
+ const back=L*.405*p.fit-p.pivot,nose=L*.34*p.fit+p.pivot;
+ const tail={x:p.x-horizontal*back-dy*bend,y:p.y-dy*back+horizontal*bend};
  if(p.motion>.05&&g.t>=(g.trailAt||0)){
   g.trailAt=g.t+(g.boost?.018:.043);
   particle(tail,g.fury?'#ffc438':'#a4f8ff',g.boost?3:1,43,g.boost?4:2.2)
  }
- g.mouth={x:p.x+horizontal*L*.34,y:p.y+sin(p.a)*L*.34};
+ g.mouth={x:p.x+horizontal*nose,y:p.y+dy*nose};
  const b=Reef.biome(p.x,p.y);if(b!==g.zone){g.oldZone=g.zone;g.zone=b;g.zoneAt=g.t}
  g.depth=Math.max(g.depth,Math.floor(p.y/10));if(record())db.depth=Math.max(db.depth,g.depth)
 }
@@ -273,7 +297,7 @@ function wildlife(dt){
   const ex=e.x-p.x,ey=e.y-p.y;
   const forward=ex*dx+ey*dy,side=Math.abs(ey*dx-ex*dy),half=e.L*.29;
   const width=L*(id===3?.208:.136)+Math.min(39,e.L*.21)+9+14*rush;
-  const reach=L*.465+half+6+17*rush;
+  const reach=L*.465*p.fit+p.pivot+half+6+17*rush;
   const lead=85+67*rush;
   if(edibleNow&&forward>L*.065-half*.42&&side<width*1.35&&forward<reach+lead&&clearWater(p,e.x,e.y,3)){
     g.seek=Math.max(g.seek,clamp(1-(forward-reach)/lead));
