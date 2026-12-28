@@ -11,13 +11,16 @@ const rooms = {
   ['回合与谋略','Tactics & cards','drowned-bells saltbound']]},
  arena: {name:['联机竞技','Multiplayer'],sub:'MULTIPLAYER',groups:[
   ['好友对战与合作','Play together','iron-vow rushline volt24 twin-comets canal-guilds zero-hour ashen-couriers ravenhold eclipsefall2'],
-  ['单机挑战','Solo challenges','skyrail orbit-feast']]}
+  ['单机挑战','Solo challenges','echo-twelve skyrail orbit-feast']]}
 }
 // 1 = solo, 2 = online, 3 = both. Never mark AI races as multiplayer.
 const games = {}
 function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
  games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
 }
+game('echo-twelve','echo-twelve',1,'十二秒同谋','Echo Twelve','时间循环 · 机关解谜','Time-loop puzzle',
+ '十二秒后，谁来替你守住这扇门？','踩住开关，留下分身。让过去的你运送能源、给现在的你开路。三条时间线，二十间实验室，还有每日挑战。',
+ 'Who holds the door when time resets?','Seal an echo to hold a switch, carry a core and open a path for your future self. Escape 20 chambers across three timelines and try a daily puzzle.')
 game('deadshift','deadshift',1,'尸潮突围','Deadshift','僵尸射击 · 数字门','Squad runner',
  '两个人上路，能带多少人冲出去？','拖动队长穿过数字门，打爆轮胎解锁机枪、霰弹枪和磁轨炮。带上冰弩手冲过 12 段废土公路，别让僵尸追上来。',
  'Two survivors start the run. How many make it out?','Steer through number gates, shoot tires to unlock new weapons and freeze the horde with your ice archer. Clear 12 highways and take on Endless.')

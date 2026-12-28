@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#091015">
+<title>十二秒同谋 · Echo Twelve | Good Game Boy</title>
+<meta name="description" content="给自己 12 秒，留下回声，穿过时间实验室。20 关单人时间循环解谜，支持触屏和键盘。Work with your past selves in 20 time-loop puzzles.">
+<link rel="canonical" href="https://goodgameboy.com/echo-twelve/">
+<meta property="og:title" content="十二秒同谋 · Echo Twelve">
+<meta property="og:description" content="12 秒，三条时间线，一次逃离。20 chambers. Three timelines. One escape.">
+<meta property="og:image" content="https://goodgameboy.com/covers/zh/echo-twelve.webp">
+<link rel="icon" href="/ggb.svg">
+<link rel="preload" href="shaft.webp" as="image">
+<link rel="stylesheet" href="game.css">
+<script defer src="/ggb-stats.js" data-page="echo-twelve" data-label="Echo Twelve"></script>
+</head>
+<body>
+<div id="ambient"></div>
+<main id="app">
+ <section id="menu">
+  <div id="keyart"></div><canvas id="rain" aria-hidden="true"></canvas>
+  <nav><a id="home" href="/"><span>‹</span> GGB</a><i></i><button data-do="lang"></button><button data-do="sound"></button></nav>
+  <div class="intro">
+   <div class="brand"><b class="mark"></b><span id="kicker"></span></div>
+   <h1 id="title"></h1><div id="subtitle"></div>
+   <p id="tagline"></p>
+   <div class="choices">
+    <button class="primary" data-do="start"><span></span><i class="arrow"></i></button>
+    <button data-do="levels"></button><button data-do="daily"></button>
+   </div>
+  </div>
+  <footer><span id="stat"></span><i></i><button data-do="guide"></button></footer>
+ </section>
+ <section id="play" hidden>
+  <div class="console">
+   <div id="head"><button data-do="pause" class="icon"><i class="pause"></i></button><div><small id="sector"></small><h2 id="roomName"></h2></div><i class="fill"></i><button data-do="sound"></button></div>
+   <div id="meter">
+    <div id="read"><span id="clock">12.00</span><small>SEC</small><span id="loops"></span></div>
+    <div id="tracks"><i></i><i></i><i></i><b></b></div>
+   </div>
+   <div id="machine"><canvas id="world" role="img" tabindex="0"></canvas><div id="flash"></div><div id="notice" role="status"></div></div>
+   <div id="task"><div id="brief"><b id="goal"></b><p id="how"></p></div><button data-do="hint" class="icon">?</button></div>
+   <div id="panel"><button data-do="undo"></button><button data-do="retry"></button><button data-do="seal" class="primary"></button></div>
+   <div id="keys"></div>
+  </div>
+ </section>
+ <section id="veil" hidden><div id="modal" role="dialog" aria-modal="true" tabindex="-1"></div></section>
+</main>
+<script src="chambers.js"></script><script src="engine.js"></script>
+<script src="machine.js"></script><script src="game.js"></script>
+</body></html>
