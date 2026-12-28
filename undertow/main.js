@@ -53,7 +53,10 @@ function paintUI(keep=false){
  const content=({home,play:gameHud,shark:sharkPage,task:questPage,book:bookPage,map:mapPage,settings,evolve:evolution})[scene]||overlay;
  screenEl.innerHTML=content();lastHud=-1;
  if(sy)screenEl.querySelector('.scroll').scrollTop=sy;
- if(scene==='play'){simulated=0;document.querySelector('.act.boost').setAttribute('aria-label',T('按住冲刺','Hold to boost'));hud()}
+ if(scene==='play'){
+  simulated=prev?Math.max(prev,performance.now()):0;
+  slowDisplay=false;if(!guardTimer)guardTimer=setTimeout(checkFrame,40);
+  document.querySelector('.act.boost').setAttribute('aria-label',T('按住冲刺','Hold to boost'));hud()}
  if(scene==='map')drawChart();
  if(scene==='shark'){
   document.querySelectorAll('[data-shark]').forEach((el,i)=>{const k=el.getContext('2d');k.translate(92,55);Fauna.shark(k,157,1,i,0,0,db.skins[i])});
@@ -215,7 +218,7 @@ function key(e){
 }
 // Advance to the timestamp of each input transition, before changing the controls.
 // A press and release between two renders still contributes its full duration.
-let simulated=0,guardTimer=0;
+let simulated=0,guardTimer=0,slowDisplay=false;
 function advanceTo(now){
  if(scene!=='play'||now<=simulated)return;
  if(!simulated)simulated=prev||now;
@@ -237,13 +240,14 @@ function checkFrame(){
  if(scene!=='play'||document.hidden)return;
  const now=performance.now();
  if(now-simulated>34)advanceTo(now);
- if(scene==='play'&&now-prev>32)guardTimer=setTimeout(checkFrame,34)
+ if(scene==='play'&&(slowDisplay||now-prev>32))guardTimer=setTimeout(checkFrame,34)
 }
 function loop(now){
  const dt=clamp((now-prev)/1000,0,.10);clock+=dt;
  if(scene==='play'){
   advanceTo(now);
-  if(!guardTimer&&dt>.042)guardTimer=setTimeout(checkFrame,34);
+  slowDisplay=dt>.042;
+  if(!guardTimer&&slowDisplay)guardTimer=setTimeout(checkFrame,34);
   budget(dt);drawWorld();
   if(scene==='play'&&(lastHud<0||run.t-lastHud>.047)){hud();SFX.update(clamp(run.p.y/6900),+run.boost,run.near>=0)}
  }else if(!run){
