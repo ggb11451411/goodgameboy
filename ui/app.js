@@ -83,9 +83,9 @@ const fullName=g=>loc(g.name)+(loc(g.sub)?' · '+loc(g.sub):'')
 function urlFor(g){
  const hint=state.mode===SOLO?'solo':state.mode===ONLINE?'online':''
  const entry=g.mini?'/fun/?game='+g.art+'&'+(hint?'mode='+hint+'&':''):'/'+g.id+'/?'
- if(g.id==='bay-tycoon'){
+ if(g.id==='bay-tycoon'||g.id==='prism'){
   const kind=hint||(state.mode===LOCAL?'local':'')
-  return entry+'ggbLang='+lang()+(kind?'&mode='+kind:'')+(kind==='local'&&state.players>=2&&state.players<=6?'&players='+state.players:'')
+  return entry+'ggbLang='+lang()+(kind?'&mode='+kind:'')+(kind==='local'&&state.players>=2&&state.players<=(g.id==='prism'?10:6)?'&players='+state.players:'')
  }
  return entry+'ggbLang='+lang()
 }
@@ -204,7 +204,7 @@ function library(){
 }
 function together(){
  const shared=state.mode===LOCAL
- const sizes=[[0,tr('人数不限','Any group size')],...Array.from({length:shared?11:5},(_,i)=>[i+2,(i+2)+tr(' 人',' players')])]
+ const sizes=[[0,tr('人数不限','Any group size')],...Array.from({length:shared?11:9},(_,i)=>[i+2,(i+2)+tr(' 人',' players')])]
  const types=[['',tr('全部玩法','All styles')],['coop',tr('合作','Co-op')],['versus',tr('对战','Versus')]]
  if(shared)types.push(['party',tr('传手机聚会','Pass & play')])
  const promo=shared?
@@ -398,7 +398,7 @@ function cleanRoute(s){
  if(v.page==='together'){
   v.mode=s.mode===ONLINE?ONLINE:LOCAL
   if(['coop','versus','party'].includes(s.style)&&!(v.mode===ONLINE&&s.style==='party'))v.style=s.style
-  if(Number.isInteger(s.players)&&s.players>=2&&s.players<=(v.mode===LOCAL?12:6))v.players=s.players
+  if(Number.isInteger(s.players)&&s.players>=2&&s.players<=(v.mode===LOCAL?12:10))v.players=s.players
  }
  if(v.page==='me'&&['saved','recent','awards'].includes(s.tab))v.tab=s.tab
  return v
@@ -580,4 +580,3 @@ wipeRoute()
 rememberLanguage()
 const fresh=currentURL.searchParams.get('start')==='1'
 restore(fresh?null:history.state?.lobby||(!location.hash&&resume))
-

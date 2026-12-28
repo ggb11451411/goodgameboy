@@ -41,6 +41,9 @@ game('burger-corner','burger',1,'汉堡街角','Burger Corner','餐厅经营','R
 game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
  '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
  'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
+game('prism','prism',SOLO|ONLINE|LOCAL,'棱彩','Prism','四色接牌','Color matching',
+ '下家只剩一张，换哪种颜色？','每人 7 张，接同色、同数字或同符号的牌。选明牌还是盲抽？用反转和换色打乱对手，剩一张时记得报牌。2–10 人可用六位码联机，也能同机轮流或和电脑对战。',
+ 'One card left across the table. Which color will you call?','Match colors, numbers or symbols and race to empty your hand. Take a visible card or draw blind. Call your last card before someone catches you. Play online with a six-digit code, pass one device among 2–10 players or practice with bots. Chinese interface.')
 game('bay-tycoon','bay-tycoon',SOLO|ONLINE|LOCAL,'海湾大富翁','Bay Tycoon','地产桌游','Property trading',
  '买下整条街，还是让朋友抬价？','2–6 人同屏轮流玩，或用六位房间码远程联机。掷骰买地、竞拍车站、谈判换地，凑齐同色街区就能盖房收租。缺人时可以让电脑补位。',
  'Buy the street or call for bids?','Trade deeds, bid on stations and build hotels on a 40-space board. Play with bots, share one screen or invite 2–6 players with a six-digit room code. Chinese interface.')
@@ -136,6 +139,7 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
+ 'prism':'tabletop party',
  'bay-tycoon':'tabletop strategy sim',
  'frostbell':'action souls','blacktide':'action sim survival','redline':'run arcade',
  'breakwater':'shooter arcade action',
@@ -159,6 +163,7 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
+ 'prism':'四色牌 四色接牌 纸牌 颜色 配对 桌游 报牌 扑克 反转 跳过 罚抽 加四 卡牌 换色 多人 聚会 cards color colour matching party multiplayer',
  'bay-tycoon':'大富翁 买地 收租 棋盘 地产 拍卖 掷骰 交易 多人 桌游 棋类 盖房 board game property trading dice',
  'frostbell':'魂游 霜钟 弹反 横版 骑士 soulslike parry','blacktide':'海盗 海战 大航海 帆船 港口 贸易 舰炮 pirates ship naval','redline':'赛车 飙车 漂移 拉力赛 氮气 改装 racing drift cars rally',
  'breakwater':'街机 横版射击 跑射 闯关 合作 双打 像素 八向射击 platform shooter pixel run and gun',
@@ -186,6 +191,7 @@ const onlineOnly=id=>games[id].mode===ONLINE
 const groupSize=(g,mode)=>{
  if(!(mode&g.mode))return null
  if(mode===SOLO)return [1,1]
+ if(g.id==='prism')return [2,10]
  if(g.id==='canal-guilds')return [2,3]
  if(g.id==='volt24'||g.id==='bay-tycoon')return [2,6]
  return partySizes[g.id]||[2,2]
@@ -231,11 +237,11 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
-const sharedPicks=ids('bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
-const networkPicks=ids('bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
+const arrivals=ids('prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const sharedPicks=ids('prism bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
+const networkPicks=ids('prism bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
-const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
+const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 prism bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){
  const terms=query.toLowerCase().trim().split(/\s+/).map(normalize).filter(Boolean)
  const filtered=list.filter(id=>{
