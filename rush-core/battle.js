@@ -1,4 +1,5 @@
 import {clamp,rng,makeCourse,WPN,ALLY,names} from './mission.js'
+import {lane,center,muzzle,escortX,launch,advanceShells} from './lanes.js?v=ir3'
 const abs=Math.abs,min=Math.min,max=Math.max
 export class Run{
  constructor(tank,level,mods=[0,0,0],emit=()=>{},en=false,seed=0){
@@ -8,7 +9,7 @@ export class Run{
   this.hp=tank?120+mods[0]*10:2+mods[0];this.max=tank?this.hp:99;this.power=tank?1:this.hp
   this.kills=0;this.combo=0;this.chain=0;this.peak=0;this.score=0;this.opened=0;this.gates=0;this.earned=0
   this.gun=0;this.energy=40;this.ult=0;this.burst=0;this.cd=0;this.iceCd=.53;this.fire=0;
-  this.strike=[];this.items=[];this.allies=[0,0,0];this.assistCD=[0,0,0];this.shield=0;this.cold=0
+  this.shells=[];this.strike=[];this.items=[];this.allies=[0,0,0];this.assistCD=[0,0,0];this.shield=0;this.cold=0
   this.mode='run';this.boss=null;this.weaponLv=1;this.lastGate=-1
   makeCourse(this)
  }
@@ -18,7 +19,7 @@ export class Run{
  get foe(){return this.level%3+(this.tank?3:0)}
  get bossName(){return names[this.foe][this.en]}
  get cap(){return this.tank?165:161}
- get ability(){return this.tank?(this.en?'BARRAGE':'炮火覆盖'):(this.en?'BLIZZARD':'寒冰箭雨')}
+ get ability(){return this.tank?(this.en?'LANE SALVO':'单道轰炸'):(this.en?'BLIZZARD':'寒冰箭雨')}
  tr(c,e){return this.en?e:c}
  emit(k,o){this.event(k,o)}
  pop(t,x,z,color='#ffe474',big=false){this.emit('pop',{t,x,z,color,big})}
@@ -28,7 +29,7 @@ export class Run{
  gain(n){this.energy=min(100,this.energy+n*(1+.08*this.mods[2]))}
  use(){
   if(this.energy<99.99||this.mode!=='run')return false
-  this.energy=0;this.ult=3.6+this.mods[2]*.22;this.emit('cast',{ice:!this.tank});this.burst=this.tank?7:3
+  this.energy=0;this.ult=3.6+this.mods[2]*.22;this.emit('cast',{ice:!this.tank,x:this.x});this.burst=this.tank?7:3
   if(!this.tank){this.cold=this.ult;for(let a of this.active)if(a.type==='mob')a.frost=this.cold}
   this.pop(this.ability,this.x,21,'#adfaff',true)
   return true
@@ -61,7 +62,7 @@ export class Run{
    if(a.rail&&!a.hot)this.hp=min(this.max,this.hp+2)
    if(n<0)this.lose(8,true)
    if(old<10&&this.power>=10||old<35&&this.power>=35){
-    this.emit('evolve',{rank:this.rank});this.pop(this.rank===1?this.tr('双管重坦','TWIN TURRET'):this.tr('四联主炮','QUAD CANNON'),this.x,16,'#ffeb8b',true)
+    this.emit('evolve',{rank:this.rank,x:this.x});this.pop(this.rank===1?this.tr('双管重坦','TWIN TURRET'):this.tr('四联主炮','QUAD CANNON'),this.x,16,'#ffeb8b',true)
    }
   }else{
    if(n<0)this.lose(-n,true)
@@ -107,13 +108,14 @@ export class Run{
   }else if(a.type==='boss'){this.emit('boom',{x:a.x,z:a.z,r:33});this.score+=500;this.end(true)}
  }
  explode(x,z,r,d,src=0){
-  this.emit('boom',{x,z,r,ice:src===2})
+  this.emit('boom',{x,z,r,ice:src===2,salvo:this.tank&&src===3})
   for(let a of this.active){
    if(!a.alive||a.type==='gate'||a.type==='block'||abs(a.z-z)>r)continue
+   if(this.tank&&lane(a.x)!==lane(x))continue
    if((a.x-x)**2+(a.z-z)**2<r*r)this.hit(a,a.type==='wall'||a.type==='box'?d*.4:d,src)
   }
  }
- // Aim follows the chosen lane. Only the escort can engage a different lane at full strength.
+ // Only the Deadshift squad has assisted aim.
  aim(x,side=false,main=false){
   let best=null,b=1e6
   for(let a of this.active){
@@ -121,16 +123,16 @@ export class Run{
    let dx=abs(x-a.x),m=a.type==='mob',boss=a.type==='boss',crate=a.type==='box'||a.type==='wall'||a.type==='gate'
    if(side&&crate)continue
    if(!boss){
-    const range=m?(this.tank?(side?35:50):(side?36:53)):(a.type==='drum'?52:70)
+    const range=m?(side?36:53):(a.type==='drum'?52:70)
     if(a.z>range)continue
    }
    let d
    if(boss){if(dx>21&&!side)continue;d=61+dx*.27}
    else if(crate){
-    if(dx>(a.w*.5+(this.tank?1:3)))continue
+    if(dx>(a.w*.5+3))continue
     d=(main?-64:15)+a.z*.19
    }else{
-    if(!side&&m&&dx>(this.tank?19:14)+max(0,(28-a.z)*.88))continue
+    if(!side&&m&&dx>14+max(0,(28-a.z)*.88))continue
     d=a.z*.66+dx*(side?.7:1.45)-(a.type==='drum'&&dx<11?34:0)
     if(a.z<16&&dx<9)d-=45
    }
@@ -145,9 +147,9 @@ export class Run{
   if(!a)return
   if((a.type==='wall'||a.type==='box'||a.type==='gate')&&!main)d*=.32
   if(a.type==='boss'&&abs(this.x-a.x)>21)d*=.48
-  if(kind===4||kind===6||kind===8||kind===9){
-    this.hit(a,d,kind===8?3:0)
-    this.explode(tx,tz,kind===4?14:kind===6?5.9+this.rank*.61:kind===8?14:10,d*.63)
+  if(kind===4){
+    this.hit(a,d)
+    this.explode(tx,tz,14,d*.63)
   }else if(kind===3||kind===5){
     let num=0;this.hit(a,d,kind===5?2:0)
     for(let e of this.active){
@@ -171,14 +173,15 @@ export class Run{
   }else{
    let count=[1,2,4][this.rank]
    for(let i=0;i<count;i++){
-    this.projectile(clamp(this.x+(i-(count-1)/2)*3,-46,46),0,d*(i?.67:1),6,i>=2,i===0)
+    const x=muzzle(this.x,(i-(count-1)/2)*3.8)
+    launch(this,x,6,d*(i?.67:1),i===0)
    }
   }
   this.emit('shot',{g:this.tank?1:this.gun===3?2:this.gun===4?1:0})
  }
  // All telegraphs are resolved against the player's actual centre at impact.
  bossStart(){
-  this.dist=this.finish
+  this.dist=this.finish;this.shells.length=0
   let hp=(this.tank?13000:8450)*(1+this.diff*.167)
   this.boss={type:'boss',alive:true,x:0,orig:0,z:85,r:15,hp,max:hp,hit:0,t:6+this.foe%3,elapsed:0,next:1.25,step:0}
   this.active=this.active.filter(a=>a.type==='mob'&&a.alive&&a.z>0)
@@ -192,7 +195,12 @@ export class Run{
   a.elapsed+=dt
   let q=a.hp<a.max*.45,spd=q?1.25:1,k=this.foe
   a.z=max(49,a.z-22*dt)
-  a.x=Math.sin(a.elapsed*(.9+k%3*.13))*(q?25:18)
+  if(this.tank){
+   // Stay in each lane long enough to line up a shot, then visibly cross over.
+   a.travel=(a.travel||0)+dt*spd/(1.94-(k%3)*.12)
+   const i=Math.floor(a.travel)%4,t=clamp((a.travel%1-.73)/.27,0,1),path=[0,32,0,-32,0]
+   a.x=path[i]+(path[i+1]-path[i])*t*t*(3-2*t)
+  }else a.x=Math.sin(a.elapsed*(.9+k%3*.13))*(q?25:18)
   a.next-=dt*spd
   if(a.next<=0){
    let i=a.step++,x=this.x,s=i%2?1:-1
@@ -229,7 +237,8 @@ export class Run{
   if(this.chain<=0)this.combo=0
   for(let k of ['ult','fire','cold','shield'])this[k]=max(0,this[k]-dt)
   this.gain(dt*(this.boss?5:1.95))
-  let dx=clamp(this.target-this.x,-dt*144,dt*144)
+  let limit=dt*(this.tank?216:144)
+  let dx=clamp(this.target-this.x,-limit,limit)
   this.x=clamp(this.x+dx,-44,44);this.vx+=(dx/dt-this.vx)*min(1,dt*12)
   const step=(this.speed+min(10,this.diff*.65))*dt
   this.distVis+=this.boss?step*.23:step
@@ -249,7 +258,11 @@ export class Run{
      if(a.ambush&&a.z<61)a.x+=clamp(this.x-a.x,-1,1)*dt*22
      a.z-=a.v*dt
      let chase=a.z<(this.tank?47:41)
-     a.x+=chase?clamp(this.x-a.x,-1,1)*dt*(this.tank?13:9)*(a.t===5?1.55:1):Math.sin(this.time*3.7+a.phase)*dt*2.2
+     if(this.tank){
+      const mid=center(a.x)
+      const drift=chase?clamp((center(this.x)===mid?this.x:mid)-a.x,-1,1)*5:Math.sin(this.time*3.7+a.phase)*2.2
+      a.x=clamp(a.x+drift*dt,mid-16,mid+16)
+     }else a.x+=chase?clamp(this.x-a.x,-1,1)*dt*9*(a.t===5?1.55:1):Math.sin(this.time*3.7+a.phase)*dt*2.2
     }
     if(a.z<=2){
      if(abs(a.x-this.x)<(this.tank?9:6+min(14,this.hp*.44))){this.lose(this.tank?(a.elite?13:5):a.elite?4:1);a.alive=false}
@@ -266,8 +279,13 @@ export class Run{
    }
    if(this.mode!=='run')return
   }
+  // Hold new fire during a lane change. Shots in flight keep their own x.
+  const ready=!this.tank||abs(this.x-this.target)<.01
   this.cd-=dt
-  if(this.cd<=0){this.fireVolley();this.cd+=this.interval}
+  if(this.cd<=0){
+   if(ready){this.fireVolley();this.cd+=this.interval}
+   else this.cd=0
+  }
   this.iceCd-=dt
   if(!this.tank&&this.hp>=2&&this.iceCd<=0){
    this.projectile(clamp(this.x+5,-45,45),-3,19+this.mods[1]*3,5,true)
@@ -275,14 +293,15 @@ export class Run{
   }
   if(this.tank)for(let i=0;i<3;i++){
    this.assistCD[i]-=dt
-   if(this.allies[i]>0&&this.assistCD[i]<=0){
-    this.projectile(this.x+[-13,12,-8][i],[9,-6,7][i],(1+.35*(this.allies[i]-1))*[24,67,34][i], [7,8,9][i],true)
+   if(ready&&this.allies[i]>0&&this.assistCD[i]<=0){
+    launch(this,escortX(this.x,i),7+i,(1+.35*(this.allies[i]-1))*[24,67,34][i])
     this.assistCD[i]=[.103,.54,.275][i]
    }
   }
-  if(this.burst>0&&this.ult<(this.tank?this.burst*.5+.15:this.burst*1.17+.2)){
+  if(this.tank)advanceShells(this,dt)
+  if(ready&&this.burst>0&&this.ult<(this.tank?this.burst*.5+.15:this.burst*1.17+.2)){
    this.burst--
-   let z=this.boss?this.boss.z:(17+this.burst*11),x=this.boss?this.boss.x:this.tank?(this.burst%3-1)*15:0
+   let z=this.boss?this.boss.z:(17+this.burst*11),x=this.tank?center(this.x):this.boss?this.boss.x:0
    this.explode(x,z,this.tank?29:44,this.tank?142:83,this.tank?3:2)
   }
   if(this.mode==='run'&&this.boss&&this.boss.elapsed>38)this.lose(999,true)

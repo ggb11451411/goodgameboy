@@ -1,5 +1,6 @@
-import {Scene,load} from './paint.js'
-import {Run} from './battle.js'
+import {Scene,load} from './paint.js?v=ir3'
+import {Run} from './battle.js?v=ir3'
+import {WIDTH,slot,lane} from './lanes.js?v=ir3'
 import {ROUTES,UPG,WPN,clamp,costs} from './mission.js'
 import {AudioBus} from './sound.js'
 const $=id=>document.getElementById(id),cv=$('world'),id=document.body.dataset.id,tank=id==='ironrush',mode=+tank
@@ -43,7 +44,7 @@ function setup(){
  b('maps','maps',tr('关卡','Stages'),true);b('go','go',tank?tr('启动战车','ROLL OUT'):tr('开始突围','RUN'),true)
  b('pause','pause',tr('暂停','Pause'))
  set('map','<strong>'+pad(stage+1)+'</strong> '+levelName(stage)+icon('next'));$('map').setAttribute('aria-label',tr('切换关卡','Select stage'))
- set('tip',icon('drag')+tr('左右拖动开始 · 自动开火','Drag to start · Auto-fire'))
+ set('tip',icon('drag')+(tank?tr('点按或拖动换道 · 只打正前方','Tap or drag · Fire straight ahead'):tr('左右拖动开始 · 自动开火','Drag to start · Auto-fire')))
  set('bolt',icon(tank?'flash':'ice'))
 }
 function prepare(){
@@ -89,11 +90,11 @@ function hud(){
  $('fill').style.transform='scaleY('+g.energy*.01+')'
  set('charge',full?tr('释放','FIRE'):Math.floor(g.energy)+'%');$('special').classList.toggle('ready',full)
  let hint=''
- if(g.boss&&g.boss.elapsed<2.8)hint=tr('跟住首领开火，躲开红色区域','Track the boss. Dodge the red lanes.')
+ if(g.boss&&g.boss.elapsed<2.8)hint=tank?tr('切到首领所在道开火 · 躲开红区','Fire in the boss’s lane · Dodge red zones'):tr('跟住首领开火，躲开红色区域','Track the boss. Dodge the red lanes.')
  else if(stage===0&&!g.boss){
-   if(g.time<2.55)hint=tank?tr('向左拖 · 连穿数字门叠火力','Slide left for rapid power-ups'):tr('向右穿蓝门 · 增加队员','Move right through blue to gain allies')
-   else if(g.time<4.45)hint=tank?tr('切到右边 · 打碎直升机墙','Slide right and break the gunship wall'):tr('切向两侧 · 打爆轮胎换枪','Move to a side and shoot the tires')
-   else if(g.time<8.4&&tank)hint=tr('蓝门修甲，橙门加更多火力','Blue repairs armor. Orange adds more power.')
+   if(g.time<2.55)hint=tank?tr('点左道穿门 · 炮弹只打当前道','Tap left for power · Shots stay in your lane'):tr('向右穿蓝门 · 增加队员','Move right through blue to gain allies')
+   else if(g.time<4.45)hint=tank?tr('切到右道 · 打碎直升机墙','Switch right to break the gunship wall'):tr('切向两侧 · 打爆轮胎换枪','Move to a side and shoot the tires')
+   else if(g.time<8.4&&tank)hint=tr('贴边走蓝门修甲 · 橙门加更多火力','Outer blue repairs · Orange boosts firepower')
  }
  $('hint').hidden=!hint;if(hint)set('hint',hint)
 }
@@ -106,10 +107,10 @@ function dialog(name,title,sub,body,close=true){
 function stack(...items){return '<div class="stack">'+items.join('')+'</div>'}
 function guide(){
  let list=tank?[
-  ['↔',tr('左右拖动坦克，自动朝前开炮。靠近尸群会损失装甲。','Drag left or right. Your tank fires ahead. Avoid contact to save armor.')],
-  ['+1',tr('蓝门加火力，修 2 点装甲。橙门火力更多。达到 10、35 点后换装双管、四联主炮。','Blue gates add power and repair 2 armor. Orange gates give more power. At 10 and 35 power, the guns evolve.')],
+  ['↔',tr('点按或左右拖动换道。坦克和援军只沿当前车道直射。换道后，已发射的炮弹仍沿原道飞行。','Tap or drag to switch lanes. Your tank and allies fire straight down one lane. Rounds already fired stay in their lane.')],
+  ['+1',tr('橙门加更多火力。贴外沿过蓝门，额外修 2 点装甲。火力到 10、35 时换装双管、四联主炮。','Orange gives more power. Move to the edge for blue gates to repair 2 armor. Guns evolve at 10 and 35 power.')],
   ['▦',tr('对准方块墙开火，击碎后召来直升机、火箭车或机甲。撞上未打碎的墙会受损。','Destroy tiled walls to recruit gunships, missile trucks or mechs. An intact wall hurts you.')],
-  ['100%',tr('点右下角炮火覆盖，连续轰炸。首领出现后紧跟它开火并躲开红区，限时 38 秒。','Call a barrage with the bottom-right button. Follow the boss, dodge red lanes and finish it within 38s.')]
+  ['100%',tr('点右下角连续轰炸当前道。切到首领所在道开火，避开红区，38 秒内击败它。','Tap bottom right to bombard your lane. Switch to the boss’s lane to fire. Dodge red zones and beat it within 38s.')]
  ]:[
   ['↔',tr('拖动小队，脚下队长的位置决定过哪扇门。主枪朝前自动射击，冰弩手能冻住僵尸。','Drag your squad. Your leader chooses the gate. Auto-fire clears the road, and the ice archer freezes enemies.')],
   ['+9',tr('蓝门加人，红门减人。带「击破」的门打到 0 变成 +16。小队上限 99 人。','Blue adds allies. Red removes them. Shoot a BREAK gate down to zero for +16. Squad limit 99.')],
@@ -200,6 +201,15 @@ cv.addEventListener('pointerdown',e=>{
  if(launch){backPlay=false;go(false)}
  if(state!=='play'||run.mode!=='run')return
  cv.setPointerCapture(e.pointerId)
+ if(tank){
+  const p=clamp(1-(scene.floor-e.clientY)*scene.k/scene.sy,.5,1)
+  const tap=clamp((e.clientX-scene.w/2)*100/(scene.rw*p),-44,44)
+  // Allow a thumb to start a relative drag low on screen without moving the tank on touch-down.
+  const relative=e.pointerType!=='mouse'&&e.clientY>=scene.h*.61&&!launch
+  if(!relative)run.target=slot(tap)
+  drag={id:e.pointerId,x:e.clientX,base:relative?run.target:tap,touch:e.pointerType!=='mouse',tap:relative?tap:null,start:e.timeStamp}
+  return
+ }
  let base=run.x
  if(e.pointerType==='mouse'||e.clientY<scene.h*.61){
    let p=clamp(1-(scene.floor-e.clientY)*scene.k/scene.sy,.5,1)
@@ -209,11 +219,19 @@ cv.addEventListener('pointerdown',e=>{
 })
 cv.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId||state!=='play')return
+ if(tank&&drag.tap!=null){
+  if(Math.abs(e.clientX-drag.x)<7)return
+  drag.tap=null
+ }
  let gain=100*(drag.touch?1.4:1)/scene.rw,raw=drag.base+(e.clientX-drag.x)*gain
  if(Math.abs(raw)>44){drag.base=clamp(raw,-44,44);drag.x=e.clientX}
- run.target=clamp(raw,-44,44)
+ run.target=tank?slot(raw):clamp(raw,-44,44)
 })
-for(let type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null})
+for(let type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{
+ if(drag?.id!==e.pointerId)return
+ if(type==='pointerup'&&drag.tap!=null&&e.timeStamp-drag.start<350)run.target=slot(drag.tap)
+ drag=null
+})
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.altKey||e.ctrlKey||!scene)return
  let k=e.key.toLowerCase()
@@ -227,7 +245,10 @@ document.addEventListener('keydown',e=>{
   e.preventDefault()
   if(state==='home')go(false)
   else if(k===' '&&!e.repeat)action('special')
-  key[k]=1
+  if(tank&&['arrowleft','arrowright','a','d'].includes(k)){
+   const dir=k==='a'||k==='arrowleft'?-1:1
+   if(!e.repeat)run.target=slot((lane(run.target)+dir)*WIDTH)
+  }else key[k]=1
  }
 })
 document.addEventListener('keyup',e=>{delete key[e.key.toLowerCase()]})
@@ -239,7 +260,7 @@ function loop(t){
  if(state==='play'){
   if(run.mode==='run'){
    acc+=dt;let dir=+(!!(key.arrowright||key.d))-(!!(key.arrowleft||key.a))
-   if(dir)run.target=clamp(run.target+dir*dt*92,-44,44)
+   if(!tank&&dir)run.target=clamp(run.target+dir*dt*92,-44,44)
    while(acc>=1/60){run.tick(1/60);acc-=1/60}
    hud()
   }else if((done-=dt)<=0){results()}

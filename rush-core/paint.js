@@ -1,3 +1,4 @@
+import {WIDTH,center,escortX} from './lanes.js?v=ir3'
 import {rect} from './rect.js'
 import {clamp,rng,WPN,ALLY} from './mission.js'
 const {abs,min,max,round,sin,cos,PI,floor,random:R}=Math
@@ -45,7 +46,7 @@ function deck(){
   for(let i=0;i<2;i++){let x=i?1118:34;c.fillStyle='#d2dad5ad';c.fillRect(x-4,k,8,330);c.fillStyle='#ffd37ec4';c.fillRect(x+(i?7:-11),k,4,330)}
  }
  for(let k=0;k<1650;k+=165){
-  c.fillStyle='#e2dfd858';for(let i=0;i<2;i++)c.fillRect(i?768:384,k,5,77)
+  c.fillStyle='#efeedea8';for(let i=0;i<2;i++)c.fillRect((i?768:384)-3,k,6,86)
  }
  for(let i=0;i<2700;i++){
    let u=r()*1152;c.fillStyle=r()<.5?'#38393e14':'#f4f2d912';c.fillRect(u,r()*1650,r()*5,r()*130)
@@ -93,7 +94,7 @@ export class Scene{
     break
    case 'beam':{
     let kind=a.kind
-    if(a.target||R()<.4||kind===6)fx('trace',kind===3?.16:kind===5?.21:.096,{...a,style:kind,kind:'trace'})
+    if(a.target||R()<.4)fx('trace',kind===3?.16:kind===5?.21:.096,{...a,style:kind,kind:'trace'})
     break
    }
    case 'kill':
@@ -106,13 +107,15 @@ export class Scene{
     for(let i=0;i<7;i++)fx('tile',.35+R()*.3,{x:a.x+R()*23-11.5,z:a.z,xs:30*(R()-.5),zs:6+R()*28,scale:1+2.75*R(),spin:9*(R()-.5)})
     break
    case 'reward':this.kick=5;sparks(a.x,a.z,25,true,true);fx('blast',.49,{x:a.x,z:a.z,r:21,ice:true});break
-   case 'cast':this.kick=7;this.flash=.27;fx('ring',.63,{x:0,z:15,r:115,ice:a.ice});break
+   case 'cast':this.kick=7;this.flash=.27;fx('ring',.63,{x:a.ice?0:a.x,z:15,r:a.ice?115:15,ice:a.ice});break
    case 'hurt':this.kick=8;this.tint=.55;break
-   case 'evolve':this.kick=6;this.flash=.29;fx('ring',.5,{x:0,z:2,r:40});break
+   case 'evolve':this.kick=6;this.flash=.29;fx('ring',.5,{x:a.x,z:2,r:15});break
    case 'boss':this.kick=6;break
    case 'boom':
     if(a.r>10||R()<.45){
-     fx('blast',a.r>10?.48:.27,a)
+     if(a.salvo){
+      for(const dz of [-11,0,11])fx('blast',.42,{x:a.x,z:a.z+dz,r:14})
+     }else fx('blast',a.r>10?.48:.27,a)
      if(a.r>10){sparks(a.x,a.z,13,a.ice);this.kick=max(this.kick,a.r>20?4:2)}
     }
     break
@@ -202,6 +205,32 @@ export class Scene{
   }
   c.fillStyle=grad(c,0,H*.33,bridge?'#d8e8f58c':'#f9d6958a',bridge?'#c6edff25':'#ffc87c29','#f3d59e00')
   c.fillRect(0,0,W,H*.33)
+ }
+ laneGuide(g){
+  const c=this.c,mid=center(g.target),bottom=-9,top=125
+  const [l,b]=this.project(mid-WIDTH/2,bottom),[r]=this.project(mid+WIDTH/2,bottom)
+  const [L,t]=this.project(mid-WIDTH/2,top),[R]=this.project(mid+WIDTH/2,top)
+  path(c,grad(c,t,b-t,'#59eaff00','#64ddff14','#45dcff2b'),L,t,R,t,r,b,l,b)
+  const edge=grad(c,t,b-t,'#97f8ff00','#88eaff55','#adfcffeb')
+  for(const [a,d] of [[L,l],[R,r]]){
+   line(c,a,t,d,b,edge,Math.max(1.5,this.rw*.004))
+  }
+ }
+ shells(g){
+  const c=this.c,u=this.rw/100
+  c.save()
+  c.lineCap='round'
+  for(const s of g.shells){
+   // Both ends project from the same road coordinate, independent of the tank and targets.
+   const [x,y,p]=this.project(s.x,s.z),[X,Y,q]=this.project(s.x,max(0,s.z-(s.kind===6?6:4)))
+   const w=max(.95,u*p*(s.kind===6?1.22:s.kind===8?1:.72)),col=shotColors[s.kind]
+   const head=y-5*u*p,tail=Y-5*u*q
+   line(c,X,tail,x,head,col+'55',w*2.25)
+   line(c,X,tail,x,head,col,w)
+   line(c,X,tail,x,head,'#fffef0',w*.48)
+   disk(c,x,head,w*.63,'#ffffea')
+  }
+  c.restore()
  }
  gate(a,g){
   let c=this.c,[x,y,p]=this.project(a.x,a.z),w=this.rw*.01*p*a.w,h=min(w*.92,this.h*(a.rail?.065:.085)*p,this.rw*.158*p),n=a.n
@@ -371,20 +400,20 @@ export class Scene{
     for(let j=0;j<12;j++){c.fillStyle='#b3a99837';c.fillRect(x-h*.096,yy+h*.078*j+(n%3)*1.8,h*.19,h*.04)}}
    for(let i of [1,2]){
     if(!g.allies[i])continue
-    let x=clamp(px+(i===1?1:-1)*h*.84,h*.28,this.w-h*.28)
-    shadowed(c,'v'+(3+i),x,yy+h*.1,h*.71)
+    const x=this.w/2+escortX(g.x,i)*u
+    shadowed(c,'v'+(3+i),x,yy+h*.35,h*.48)
    }
-   c.save();c.translate(px,yy);c.rotate(.00094*g.vx)
+   c.save();c.translate(px,yy)
    shadow(c,0,-h*.18,h*1.24,h*.73)
    sprite(c,'v'+g.rank,0,g.fire*18,h)
    for(let s of [-1,1]){c.globalCompositeOperation='lighter';c.drawImage(flare,s*h*.29-h*.145,-h*.24,h*.29,h*.29)}
-   if(running&&g.fire>.018)for(let i=0;i<2**g.rank;i++){
+   if(running&&g.fire>.018&&abs(g.x-g.target)<.01)for(let i=0;i<2**g.rank;i++){
     let x=(i-(2**g.rank-1)/2)*h*.156
-    effect(c,1,x,-h,h*(g.fire*3.3+.13))
+    effect(c,1,x,-h,h*(g.fire*2.25+.085))
    }
    c.restore()
    if(g.allies[0]){
-    const x=clamp(px+h*(px<this.w*.5?1:-1)*1.12+sin(t*2)*h*.21,h*.29,this.w-h*.29),y=yy-h*1.04+cos(t*5)*h*.075
+    const x=clamp(this.w/2+escortX(g.x,0)*u,h*.35,this.w-h*.35),y=yy-h*.99+cos(t*5)*h*.06
     shadow(c,x,y+h*.51,h*.82,h*.37);sprite(c,'v3',x,y,h*.83)
     c.save();c.translate(x,y-h*.59);c.scale(1,.58);c.rotate(t*44)
     for(let i=0;i<4;i++){c.rotate(PI*.5);c.fillStyle='#282627ac';c.fillRect(-h*.016,0,h*.032,h*.51)}
@@ -397,13 +426,13 @@ export class Scene{
   for(let f of this.effects){
    const p=f.t/f.d
    if(f.kind==='trace'){
-    let tank=g.tank,b=f.style,off=tank?(b===6?17:8):b===5?13:16
-    let x1=this.w*.5+(f.x+(tank?0:2.25))*u,y1=this.floor-min(off*u,this.h*(tank?.142:.122))-f.origin*u
+    let b=f.style,off=b===5?13:16
+    let x1=this.w*.5+(f.x+2.25)*u,y1=this.floor-min(off*u,this.h*.122)-f.origin*u
     let [x,y,s]=this.project(f.tx,f.tz)
     y-=s*u*(f.target?.type==='wall'?13:f.target?.type==='boss'?15:5)
     if(y>y1)y1=this.floor-2*u
     let end=min(1,.25+p*1.65),start=b===3||b===5?0:max(0,end-(b===4?.54:.26))
-    let dx=x-x1,dy=y-y1,q=(b===6||b===3||b===4?1.12:.62)*u,col=shotColors[b]
+    let dx=x-x1,dy=y-y1,q=(b===3||b===4?1.12:.62)*u,col=shotColors[b]
     c.globalAlpha=1-p*.74
     line(c,x1+dx*start,y1+dy*start,x1+dx*end,y1+dy*end,col,q)
     line(c,x1+dx*start,y1+dy*start,x1+dx*end,y1+dy*end,'#fffade',q*.46)
@@ -440,11 +469,12 @@ export class Scene{
   c.setTransform(this.ratio,0,0,this.ratio,0,0)
   c.save();if(imp>.2)c.translate((R()-.5)*imp,(R()-.5)*imp)
   this.ground(g)
+  if(g.tank&&!waiting)this.laneGuide(g)
   if(g.boss)for(let a of g.strike)this.warning(a)
   const act=g.active.slice().sort((a,b)=>b.z-a.z)
   for(let a of act)if(a.alive&&a.type!=='gate')this.entity(a,g)
   for(let a of act)if(a.alive&&a.type==='gate')this.entity(a,g)
-  this.drawVfx(g);this.player(g,waiting)
+  this.drawVfx(g);if(g.tank)this.shells(g);this.player(g,waiting)
   c.restore()
   c.fillStyle=grad(c,0,H*.19,'#08131cc2','#08131c22','#08131c00');c.fillRect(0,0,W,H*.19)
   c.fillStyle=grad(c,H*.81,H*.19,'#07101900','#07101948',waiting?'#04090beb':'#071019cc');c.fillRect(0,H*.81,W,H*.19)
