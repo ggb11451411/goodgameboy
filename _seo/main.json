@@ -99,16 +99,16 @@
   },
   "ironrush": {
     "title": [
-      "钢铁洪流 · 三道编队射击",
-      "Iron Rush – Three-Lane Squad Shooter"
+      "钢铁洪流 · 自由滑动编队射击",
+      "Iron Rush – Squad Shooter with Free Movement"
     ],
     "start": [
-      "点按或左右拖动换道。开局先走左道，连穿 3 扇蓝门招人。切到右道打碎机枪箱，全队立刻换枪，再回中道清理尸群。",
-      "Tap or drag to change lanes. Start on the left and pass through three blue gates to recruit. Shoot open the machine gun crate on the right to arm everyone, then return to the middle to clear the horde."
+      "按住画面任意位置左右滑动，小队跟着手指移动，松手就停在当前位置。开局先穿过左侧 3 扇蓝门，再向右滑，对准机枪箱打碎它。",
+      "Drag anywhere to steer your squad left or right. Release to hold your position. Start with the three blue gates on the left, then slide right and line up your shots with the minigun crate."
     ],
     "tip": [
-      "队伍最多 99 人，重复拿到同一种武器就能升级。子弹只会直飞，首领换道后，先跟到同一道，再发动集火。",
-      "Recruit up to 99 soldiers. Pick up the same weapon again to upgrade it. Shots fly straight, so when the boss changes lanes, follow it before activating focused fire."
+      "队伍最多 99 人，重复拿到同一种武器就能升级。子弹不会追踪目标。首领移动时，跟着它调整位置，对准后再集火。",
+      "Recruit up to 99 soldiers and collect the same weapon again to upgrade it. Bullets fly straight, so follow the boss as it moves and line up your shots before using Rapid Fire."
     ]
   },
   "tidewake": {

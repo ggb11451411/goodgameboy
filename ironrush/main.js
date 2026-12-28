@@ -1,5 +1,5 @@
-import {Scene,load} from './view.js?v=sq4'
-import {Run,WIDTH,center,lane,guns} from './squad.js?v=sq4'
+import {Scene,load} from './view.js?v=glide5'
+import {Run,bound,guns} from './squad.js?v=glide5'
 import {ROUTES,clamp,costs} from '../rush-core/mission.js'
 import {AudioBus} from '../rush-core/sound.js'
 const $=id=>document.getElementById(id),cv=$('world'),id='ironrush'
@@ -41,16 +41,17 @@ function setup(){
  b('maps','maps',tr('关卡','Stages'),true);b('go','go',tr('小队出发','DEPLOY'),true)
  b('pause','pause',tr('暂停','Pause'))
  set('map','<strong>'+pad(stage+1)+'</strong> '+levelName(stage)+icon('next'));$('map').setAttribute('aria-label',tr('切换关卡','Select stage'))
- set('tip',icon('drag')+tr('左道招人 · 中道清怪 · 右道打箱换枪','Left to recruit · Middle to fight · Right for guns'))
+ set('tip',icon('drag')+tr('左右滑动 · 左边招人 · 右边打箱换枪','Drag to steer · Recruit left · Get guns right'))
  set('bolt',icon('flash'))
- for(const [i,w] of [tr('招人','RECRUIT'),tr('清怪','FIGHT'),tr('武器','WEAPON')].entries())set('name'+i,w)
+ set('glide',icon('drag')+tr('按住左右滑动','Drag to move'))
 }
 function prepare(){
+ stopInput();steered=false
  run=new Run(true,stage,user.mods,events,en,stage>11?Math.floor(Math.random()*100000):0)
  scene.reset();scene.shake=user.shake
 }
 function home(){
- backPlay=false;state='home';panel='';drag=null;$('home').hidden=false;$('play').hidden=$('modal').hidden=true;$('toast').hidden=true
+ backPlay=false;state='home';panel='';$('home').hidden=false;$('play').hidden=$('modal').hidden=true;$('toast').hidden=true
  audio.music(false);prepare();setup()
 
 }
@@ -63,7 +64,7 @@ function go(fresh=true){
  hud()
 }
 function events(k,d){
- if(k==='end'){audio.play('end',d);audio.music(false);done=.62;settle(d.win);drag=null;return}
+ if(k==='end'){audio.play('end',d);audio.music(false);done=.62;settle(d.win);stopInput();return}
  scene.emit(k,d)
  if(k==='cast'){audio.play('strike');audio.play('blast',{src:7})}
  else if(k==='reward'){audio.play('pick');audio.play('blast',{src:7})}
@@ -84,30 +85,25 @@ function hud(){
  set('stat',g.hp+'<small>'+tr('人 · 编队','SOLDIERS')+'</small>')
  set('detail',loc(guns[g.gun])+'  Lv.'+g.weaponLv)
  $('stat').classList.toggle('join',g.join>0);$('detail').classList.toggle('picked',g.pick>0)
- const active=lane(g.target)+1
- for(let i=0;i<3;i++){
-  $('lane'+i).classList.toggle('selected',i===active)
-  if(g.boss)set('name'+i,i===lane(g.boss.x)+1?tr('首领','BOSS'):[tr('左道','LEFT'),tr('中道','MID'),tr('右道','RIGHT')][i])
-  else set('name'+i,[tr('招人','RECRUIT'),tr('清怪','FIGHT'),tr('武器','WEAPON')][i])
- }
+ $('glide').hidden=stage!==0||g.time>5||steered
  $('foe').hidden=!g.boss
  if(g.boss){let b=g.boss;set('bossTitle','<strong>'+g.bossName+'</strong><b>'+Math.max(0,Math.ceil(b.hp/b.max*100))+'%</b>');$('bossHP').style.transform='scaleX('+clamp(b.hp/b.max,0,1)+')'}
  let full=g.energy>=99.99
  $('fill').style.transform='scaleY('+g.energy*.01+')'
  set('charge',full?tr('释放','FIRE'):Math.floor(g.energy)+'%');$('special').classList.toggle('ready',full)
  let hint=''
- if(g.boss&&g.boss.elapsed<3.1)hint=tr('跟首领同道 · 躲红区','Follow boss · Dodge red')
+ if(g.boss&&g.boss.elapsed<3.1)hint=tr('对准首领 · 躲红区','Follow boss · Dodge red')
  else if(stage===0&&!g.boss){
-  if(g.time<3.46)hint=tr('← 先走左道加人','← Recruit on the left')
+  if(g.time<3.46)hint=tr('← 滑到蓝门招人','← Recruit on the left')
   else if(g.time<9.7&&!g.opened)hint=tr('打碎右边机枪箱 →','Break the gun crate →')
-  else if(g.time<12)hint=tr('回中道 · 直射清怪','Middle lane to fight')
+  else if(g.time<12)hint=tr('移到中间清怪','Slide back to the middle')
   else if(g.time<15)hint=tr('没打碎箱子也不扣人','Missed crates are safe')
   else if(full&&g.time<34)hint=tr('点右下角集火','Tap Rapid Fire')
  }
  $('hint').hidden=!hint;if(hint)set('hint',hint)
 }
 function dialog(name,title,sub,body,close=true){
- state='panel';panel=name;drag=null
+ state='panel';panel=name;stopInput()
  const box=$('screen')
  box.innerHTML='<div class="eyebrow">'+sub+'</div><h2>'+title+'</h2>'+(close?'<button aria-label="'+tr('返回','Back')+'" data-a="back" class="sq x">'+icon('close')+'</button>':'')+body
  box.setAttribute('aria-label',title);$('modal').hidden=false;box.scrollTop=0
@@ -115,12 +111,12 @@ function dialog(name,title,sub,body,close=true){
 function stack(...items){return '<div class="stack">'+items.join('')+'</div>'}
 function guide(){
  let list=[
-  ['+3',tr('点按车道或左右拖动。走左道穿过蓝门招人，每个人都会增加火力，最多 99 人。','Tap a lane or drag sideways. Pass through blue gates on the left. Each recruit adds firepower, up to 99 soldiers.')],
-  ['▦',tr('切到右道，打碎武器箱，全队立刻换枪。重复拿同款升一级，最高 4 级。错过箱子不扣人。','Shoot open a crate on the right to arm everyone. Duplicates level up that weapon to level 4. Missing a crate costs nothing.')],
-  ['↑',tr('回中道清理尸群。子弹沿当前道直飞，换道后已射出的子弹留在原道。敌人撞上队伍会减员。','Clear the middle lane. Shots keep going straight in the lane they started in. Contact with enemies costs soldiers.')],
-  ['100%',tr('点右下角集火，短时间提升全队射速和伤害。首领换道就跟上，红色预警出现时及时避开。','Tap Rapid Fire to boost fire rate and damage. Match the boss’s lane and dodge the red warnings.')]
+  ['+3',tr('在画面上按住左右滑动，松手就停。穿过左边的蓝门招人，最多 99 人，每人都会增加火力。','Drag anywhere to steer. Release to hold position. Pass through blue gates on the left to add firepower, up to 99 soldiers.')],
+  ['▦',tr('对准右边的武器箱，打碎后全队立刻换枪。重复拿同款升一级，最高 4 级。错过箱子不扣人。','Shoot open a crate on the right to arm everyone. Duplicates level up that weapon to level 4. Missing a crate costs nothing.')],
+  ['↑',tr('边移动边开火，子弹从枪口向前直飞。对准尸群扫射，敌人撞上队伍会减员。','The squad fires straight ahead even while moving. Sweep across the horde. Contact with enemies costs soldiers.')],
+  ['100%',tr('点右下角集火，短时间提升全队射速和伤害。移动到首领正下方，红色预警出现时及时避开。','Tap Rapid Fire to boost fire rate and damage. Line up with the boss and dodge the red warnings.')]
  ]
- dialog('guide',tr('作战手册','Field guide'),'IRON RUSH',list.map(([h,t])=>'<div class="hintbox"><span>'+h+'</span>'+t+'</div>').join('')+'<p class="footnote">'+tr('键盘 A / D 或 ← → 移动，空格放技能，P 暂停。','Move with A / D or ← →, Space for ability, P to pause.')+'</p>'+stack(btn(backPlay?'resume':'go',tr('进入战斗','To battle'),'main')))
+ dialog('guide',tr('作战手册','Field guide'),'IRON RUSH',list.map(([h,t])=>'<div class="hintbox"><span>'+h+'</span>'+t+'</div>').join('')+'<p class="footnote">'+tr('按住 A / D 或 ← → 移动，空格放技能，P 暂停。','Move with A / D or ← →, Space for ability, P to pause.')+'</p>'+stack(btn(backPlay?'resume':'go',tr('进入战斗','To battle'),'main')))
 }
 let backPlay=false
 function maps(){
@@ -165,7 +161,7 @@ function settle(win){
 }
 function results(){
  let g=run,win=g.mode==='won';backPlay=false
- let info=win?(stage===11?tr('全部关卡已突破，无尽挑战已开启。','Campaign complete. Endless unlocked.'):tr('通关用时 ','Clear time ')+Math.floor(g.time)+'s'):g.boss?tr('跟随首领换道，红区落下前及时闪开。','Follow the boss and step out of the red zones.'):tr('先去左道招人，再去右道打武器箱。','Recruit on the left and shoot open a crate on the right.')
+ let info=win?(stage===11?tr('全部关卡已突破，无尽挑战已开启。','Campaign complete. Endless unlocked.'):tr('通关用时 ','Clear time ')+Math.floor(g.time)+'s'):g.boss?tr('跟着首领左右移动，红区落下前及时闪开。','Follow the boss and step out of the red zones.'):tr('先向左滑过蓝门招人，再向右滑，打碎武器箱。','Recruit on the left and shoot open a crate on the right.')
  dialog('report',win?tr('突围成功','Victory'):tr('突围失败','Overrun'),levelName(stage),summary()+'<div class="statline">'+tr('得分 ','Score ')+g.score+'<span>'+tr('零件 +','Parts +')+g.earned+'</span></div><p class="footnote">'+info+'</p>'+stack(win?btn('next',stage===11?tr('挑战无尽','Go endless'):tr('下一关','Next stage'),'main'):btn('go',tr('再来一次','Retry'),'main'),'<div class="row">'+(win?btn('go',tr('重打','Replay')):btn('boost',tr('强化','Upgrade')))+btn('home',tr('返回','Home'))+'</div>'),false)
 }
 function action(a){
@@ -198,33 +194,46 @@ function action(a){
  }
 }
 document.addEventListener('click',e=>{let a=e.target.closest('button[data-a]');if(a&&!a.disabled)action(a.dataset.a)})
+const keys=new Set()
+let steered=false
+function stopInput(){
+ keys.clear()
+ const id=drag?.id
+ drag=null
+ if(id!=null&&cv.hasPointerCapture?.(id))cv.releasePointerCapture(id)
+}
+function steer(delta){
+ if(!delta)return
+ run.target=bound(run.target+delta)
+ if(Math.abs(run.target)>.8)steered=true
+}
 cv.addEventListener('pointerdown',e=>{
  if(e.button!==0||drag||!scene)return
- let launch=state==='home'
- if(launch){backPlay=false;go(false)}
+ if(state==='home'){backPlay=false;go(false)}
  if(state!=='play'||run.mode!=='run')return
+ keys.clear()
  cv.setPointerCapture(e.pointerId)
- const tap=clamp((e.clientX-scene.w/2)*100/scene.rw,-50,50)
- // A low thumb can start a relative drag. A tap anywhere selects that lane.
- const relative=e.pointerType!=='mouse'&&e.clientY>=scene.h*.57&&e.clientY<scene.h*.795&&!launch
- if(!relative)run.target=center(tap)
- drag={id:e.pointerId,x:e.clientX,base:relative?run.target:tap,relative,tap:relative?tap:null,start:e.timeStamp}
+ // Re-grip anywhere without shifting the squad under the finger.
+ drag={id:e.pointerId,x:e.clientX}
 })
-cv.addEventListener('pointermove',e=>{
- if(!drag||drag.id!==e.pointerId||state!=='play')return
- if(drag.tap!=null){
-  if(Math.abs(e.clientX-drag.x)<7)return
-  drag.tap=null
- }
- let raw=drag.base+(e.clientX-drag.x)*100*(drag.relative?1.45:1)/scene.rw
- if(Math.abs(raw)>50){drag.base=clamp(raw,-50,50);drag.x=e.clientX}
- if(Math.abs(raw-run.target)>WIDTH*.54)run.target=center(raw)
-})
-for(let type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{
+function slide(e){
+ if(drag?.id!==e.pointerId||state!=='play'||run.mode!=='run')return
+ steer((e.clientX-drag.x)*100/scene.rw)
+ // Rebase at every sample, even at a rail, so reversals respond immediately.
+ drag.x=e.clientX
+}
+cv.addEventListener('pointermove',slide)
+for(const type of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(type,e=>{
  if(drag?.id!==e.pointerId)return
- if(type==='pointerup'&&drag.tap!=null&&e.timeStamp-drag.start<350)run.target=center(drag.tap)
+ if(type==='pointerup')slide(e)
  drag=null
 })
+const movement={arrowleft:-1,a:-1,arrowright:1,d:1}
+function moveKeys(dt){
+ if(!keys.size)return
+ const x=Number(keys.has('arrowright')||keys.has('d'))-Number(keys.has('arrowleft')||keys.has('a'))
+ steer(x*dt*106)
+}
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.altKey||e.ctrlKey||!scene)return
  let k=e.key.toLowerCase()
@@ -238,21 +247,22 @@ document.addEventListener('keydown',e=>{
   e.preventDefault()
   if(state==='home')go(false)
   else if(k===' '&&!e.repeat)action('special')
-  if(['arrowleft','arrowright','a','d'].includes(k)){
-   const dir=k==='a'||k==='arrowleft'?-1:1
-   if(!e.repeat)run.target=center((lane(run.target)+dir)*WIDTH)
+  if(movement[k]&&!drag&&!e.repeat&&!keys.has(k)){
+   keys.add(k);steer(movement[k]*1.45)
   }
  }
 })
+document.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();last=performance.now()})
-window.addEventListener('blur',()=>{drag=null;pause()})
-window.addEventListener('resize',()=>{scene?.resize();drag=null})
+window.addEventListener('blur',()=>{stopInput();pause()})
+window.addEventListener('resize',()=>{stopInput();scene?.resize()})
+const quantum=1/120
 function loop(t){
  let dt=clamp((t-last)*.001,0,.13);last=t
  if(state==='play'){
   if(run.mode==='run'){
    acc+=dt
-   while(acc>=1/60){run.tick(1/60);acc-=1/60}
+   while(acc>=quantum){moveKeys(quantum);run.tick(quantum);acc-=quantum}
    hud()
   }else if((done-=dt)<=0){results()}
   scene.render(run,dt,false)

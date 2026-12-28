@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <!-- GGB:meta -->
-<title>钢铁洪流 · 三道编队射击 | Iron Rush – GGB</title>
-<meta name="description" content="带领 6 人小队冲过 12 座高桥。左道穿蓝门招人，右道打碎武器箱让全队换枪，中道集中火力清理尸群。全队只沿当前车道直射。">
+<title>钢铁洪流 · 自由滑动编队射击 | Iron Rush – GGB</title>
+<meta name="description" content="带领 6 人小队冲过 12 座高桥。左右滑动控制编队，移动时全队持续向前直射。穿过左侧蓝门招人，打碎右侧武器箱给全队换枪，回到中间清理尸群。">
 <link rel="canonical" href="https://goodgameboy.com/ironrush/">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Good Game Boy">
-<meta property="og:title" content="钢铁洪流 · 三道编队射击 | Iron Rush – GGB">
-<meta property="og:description" content="带领 6 人小队冲过 12 座高桥。左道穿蓝门招人，右道打碎武器箱让全队换枪，中道集中火力清理尸群。全队只沿当前车道直射。">
+<meta property="og:title" content="钢铁洪流 · 自由滑动编队射击 | Iron Rush – GGB">
+<meta property="og:description" content="带领 6 人小队冲过 12 座高桥。左右滑动控制编队，移动时全队持续向前直射。穿过左侧蓝门招人，打碎右侧武器箱给全队换枪，回到中间清理尸群。">
 <meta property="og:url" content="https://goodgameboy.com/ironrush/">
 <meta property="og:image" content="https://goodgameboy.com/covers/zh/ironrush.webp">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"钢铁洪流","alternateName":"Iron Rush","url":"https://goodgameboy.com/ironrush/","image":"https://goodgameboy.com/covers/zh/ironrush.webp","description":"带领 6 人小队冲过 12 座高桥。左道穿蓝门招人，右道打碎武器箱让全队换枪，中道集中火力清理尸群。全队只沿当前车道直射。","genre":"编队射击 · 数字门","gamePlatform":"Web browser","playMode":["https://schema.org/SinglePlayer"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Good Game Boy","url":"https://goodgameboy.com/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"钢铁洪流","alternateName":"Iron Rush","url":"https://goodgameboy.com/ironrush/","image":"https://goodgameboy.com/covers/zh/ironrush.webp","description":"带领 6 人小队冲过 12 座高桥。左右滑动控制编队，移动时全队持续向前直射。穿过左侧蓝门招人，打碎右侧武器箱给全队换枪，回到中间清理尸群。","genre":"编队射击 · 数字门","gamePlatform":"Web browser","playMode":["https://schema.org/SinglePlayer"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Good Game Boy","url":"https://goodgameboy.com/"}}</script>
 <!-- /GGB:meta -->
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101921">
@@ -24,11 +24,11 @@
 <link rel="preload" as="image" href="fjord.webp">
 <link rel="stylesheet" href="/rush-core/hud.css">
 <script defer src="/ggb-stats.js" data-page="ironrush" data-label="Iron Rush"></script>
-<link rel="stylesheet" href="./squad.css?v=sq4">
+<link rel="stylesheet" href="./squad.css?v=glide5">
 </head>
 <body data-id="ironrush">
 <main id="app">
- <canvas aria-label="点按或拖动切换左中右车道。左道招人，中道清怪，右道打武器箱。全队只沿当前道直射。" id="world"></canvas>
+ <canvas aria-label="按住画面左右滑动控制小队，松手停下。左侧招兵，右侧打武器箱，全队始终向前直射。" id="world"></canvas>
  <div id="splash"><i></i><span>GGB</span><b>钢铁洪流</b></div>
  <section id="home" hidden>
   <div class="row top"><h1 id="name">钢铁洪流</h1><div class="row"><button data-a="guide" class="sq"></button><button data-a="settings" class="sq"></button></div></div>
@@ -47,15 +47,11 @@
     <div class="readout"><div id="stat"></div><div id="detail"></div></div>
     <button data-a="special" id="special"><span id="fill"></span><span id="bolt"></span><b id="ability"></b><span id="charge"></span></button>
   </div>
-  <div id="lanes" aria-hidden="true">
-   <div id="lane0"><svg viewBox="0 0 24 24"><path d="M3 20v-2a6 6 0 0 1 12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 9h7M19.5 5.5v7"/></svg><span id="name0"></span></div>
-   <div id="lane1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1V8M12 16V23M1 12H8M16 12H23"/></svg><span id="name1"></span></div>
-   <div id="lane2"><svg viewBox="0 0 24 24"><path d="M2 7h16v3h-3v2h-4l2 5-4 1-2-6H6l-4 2zM18 8h5M7 7V4h5v3"/></svg><span id="name2"></span></div>
-  </div>
+  <div id="glide" hidden></div>
   <div id="hint" hidden></div>
  </section>
  <section id="modal" hidden><div id="screen" role="dialog" aria-modal="true"></div></section>
  <div id="toast" hidden></div>
 </main>
-<script type="module" src="./main.js?v=sq4"></script>
+<script type="module" src="./main.js?v=glide5"></script>
 </body></html>

@@ -27,8 +27,8 @@ game('deadshift','deadshift',1,'尸潮突围','Deadshift','僵尸射击 · 数�
  '两个人上路，能带多少人冲出去？','拖动队长穿过数字门，打爆轮胎解锁机枪、霰弹枪和磁轨炮。带上冰弩手冲过 12 段废土公路，别让僵尸追上来。',
  'Two survivors start the run. How many make it out?','Steer through number gates, shoot tires to unlock new weapons and freeze the horde with your ice archer. Clear 12 highways and take on Endless.')
 game('ironrush','ironrush',1,'钢铁洪流','Iron Rush','编队射击 · 数字门','Squad shooter',
- '再招几个人，还是现在就去抢机枪？','带领 6 人小队冲过 12 座高桥。左道穿蓝门招人，右道打碎武器箱让全队换枪，中道集中火力清理尸群。全队只沿当前车道直射。',
- 'Recruit a few more soldiers or grab the machine gun now?','Lead six soldiers across 12 bridges. Go left to recruit, right to shoot open weapon crates for the whole squad, or down the middle to clear the horde. Shots stay in their lane.')
+ '再招几个人，还是现在就去抢机枪？','带领 6 人小队冲过 12 座高桥。左右滑动控制编队，移动时全队持续向前直射。穿过左侧蓝门招人，打碎右侧武器箱给全队换枪，回到中间清理尸群。',
+ 'Recruit a few more soldiers or grab the machine gun now?','Lead six soldiers across 12 bridges. Drag left or right as your squad fires straight ahead. Recruit at blue gates on the left, shoot open weapon crates on the right and clear the horde in the middle.')
 game('tidewake','port',1,'潮痕港','Tidewake','港口经营 · 远航','Harbor RPG',
  '一封来自三十年后的信，要你熄灭灯塔。','从一块浮木开始重建港口，派遣船员，打捞 60 艘沉船。在十二座岛上追寻失踪船队，决定谁能拥有明天。',
  'A letter from your future self asks you to put out the light.','Rebuild a port from driftwood. Assign crews, dive through 60 wrecks and hunt a missing fleet across twelve islands. Who gets to keep tomorrow?')
@@ -189,7 +189,7 @@ const aliases={
  'undertow':'鲨鱼 吞噬 大鱼吃小鱼 深海 shark diving','orbit-feast':'黑洞 吞噬 black hole',
  'volt24':'暴击24点 二十四点 扑克 抢答 速算 24 points','moon-brew':'种田 农场 farming farm',
  'tideport':'钓鱼 捕鱼','burger-corner':'汉堡 烹饪 cooking','deadshift':'丧尸 打僵尸 zombies',
- 'lastlight':'塔防 守塔','ironrush':'小队 编队 直射 尸潮 僵尸 武器箱 三道 squad zombie weapons lanes','zero-hour':'无线电 密码 电台',
+ 'lastlight':'塔防 守塔','ironrush':'小队 编队 直射 尸潮 僵尸 武器箱 滑动 自由移动 squad zombie weapons drag','zero-hour':'无线电 密码 电台',
  'summer':'galgame 恋爱 校园 双笺 文字剧情 romance','nocturne':'galgame 恋爱 悬疑 双笺 剧情 romance',
  'fun-hint':'猜词 组队 分队 暗号','fun-spy':'谁是卧底 推理 undercover spy','fun-draw':'你画我猜 画画 draw guess',
  'fun-pool':'台球 桌球 撞球 billiards','fun-ice':'空气冰球 air hockey',

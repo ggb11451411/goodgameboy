@@ -143,7 +143,14 @@ export class Scene{
     c.drawImage(land,(W-a)*.5+sin(.008*pos)*(a-W)*.17,(H-b)*.5+sin(pos*.005-.8)*(b-H)*.43,a,b)
   }else{c.fillStyle='#936948';c.fillRect(0,0,W,H)}
   let inc=max(2,round(H/225))
-  for(let y=0;y<H;y+=inc){
+  if(bridge&&this.k===0&&this.sy>0){
+   // On a flat projection one texture tile spans a constant height.
+   const span=repeat*this.sy,phase=(this.floor+pos*this.sy)%span
+   for(let y=phase-span;y<H;y+=span){
+    const top=round(y*this.ratio)/this.ratio
+    c.drawImage(road,(W-sw)*.5,top,sw,round((y+span)*this.ratio)/this.ratio-top)
+   }
+  }else for(let y=0;y<H;y+=inc){
     let z=(this.floor-y)/(this.sy-(this.floor-y)*this.k),z1=(this.floor-y-inc)/(this.sy-(this.floor-y-inc)*this.k)
     let p=1/(1+this.k*(z+z1)*.5),w=sw*p*(bridge?1:2.94),xx=(W-w)*.5
     let sy=(((1-(z+pos)/repeat)%1+1)%1)*road.height,dh=min((z-z1)/repeat*road.height+.66,road.height-sy)

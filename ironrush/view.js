@@ -1,6 +1,6 @@
-import {Scene as Bridge,load,sprite,shadow,rectR,grad,line,path,flare,frost,effect,label,disk} from '../rush-core/paint.js?v=sq4'
+import {Scene as Bridge,load,sprite,shadow,rectR,grad,line,path,flare,frost,effect,label,disk} from '../rush-core/paint.js?v=glide5'
 import {clamp} from '../rush-core/mission.js'
-import {guns,columns,spacing,WIDTH,lane} from './squad.js?v=sq4'
+import {guns,columns,spacing,span,touchingGate} from './squad.js?v=glide5'
 export {load}
 const {min,max,abs,ceil,floor,sin,PI}=Math
 const colors=['#ffd87e','#ffe18a','#ff9960','#7bffff','#ff6742']
@@ -46,33 +46,32 @@ function weapon(c,id){
 export class Scene extends Bridge{
  resize(){
   super.resize()
-  // Orthographic projection keeps all three lanes vertical, including the far edges.
+  // The same scale is used for fingers, soldiers and every shot.
   this.k=0;this.rw=min(this.w*.91,this.h*.89)
-  this.floor=this.h*(this.wide?.697:.69);this.sy=this.h*.00397
+  this.floor=this.h*(this.wide?.727:.713);this.sy=this.h*.00397
  }
- ground(g){
-  super.ground(g)
-  const c=this.c,w=this.rw/3
-  for(const i of [-1,0,1]){
-   let x=this.w/2+i*w
-   c.fillStyle=grad(c,0,this.h*.88,'#07142044','#0e192000','#1d344512','#07132088')
-   c.fillRect(x-w*.5+1,0,w-2,this.h)
-  }
+ reset(){
+  super.reset()
+  this.sway=0
+ }
+ advance(dt,g){
+  super.advance(dt,g)
+  const speed=clamp((g.vx||0)/135,-1,1)
+  this.sway+=(speed-this.sway)*(1-Math.exp(-dt*15))
  }
  laneGuide(g){
-  const c=this.c,t=lane(g.target),w=this.rw/3,x=this.w/2+t*w
-  const tint=g.boss?'#91eafa':['#42e6ff','#ffe7a2','#ffb452'][t+1]
-  const b=this.floor+this.h*.1
-  c.fillStyle=grad(c,0,b,tint+'00',tint+'15',tint+'27')
-  c.fillRect(x-w/2,0,w,b)
-  for(const s of [-1,1]){
-   let X=x+w*.49*s
-   line(c,X,0,X,b,grad(c,0,b,tint+'00',tint+'66',tint+'ee'),max(1.3,w*.014))
-  }
+  // A narrow, moving pool of light follows the formation, with no fixed rails.
+  const c=this.c,u=this.rw*.01,x=this.w/2+g.x*u,b=this.floor+this.h*.085
+  const w=(span(g.hp)+1)*u
+  c.fillStyle=grad(c,this.floor*.42,b-this.floor*.42,'#70dcff00','#76dfff0d','#5acaff2b')
+  c.fillRect(x-w,this.floor*.42,2*w,b-this.floor*.42)
+  const y=this.floor-this.h*.105,z=max(3,min(u*1.1,this.h*.009))
+  path(c,'#124254a0',x-z*1.7,y+z,x,y-z*1.65,x+z*1.7,y+z,x,y+z*.6)
+  path(c,'#a6f6ff',x-z*1.25,y+z*.5,x,y-z,x+z*1.25,y+z*.5,x,y)
  }
  gate(a,g){
   const c=this.c,[x,y]=this.project(a.x,a.z),w=this.rw*a.w*.01,h=min(w*.48,this.h*.057)
-  const hot=lane(g.target)===-1&&a.z<54
+  const hot=touchingGate(g,a)&&a.z<54
   c.save();c.translate(x,y)
   shadow(c,0,0,w*1.4,h*.33)
   rectR(c,-w/2,-h,w,h,grad(c,-h,h,'#82faff','#009ae8ea','#005ed7b0','#16c9ff'),h*.07)
@@ -138,7 +137,8 @@ export class Scene extends Bridge{
   const c=this.c,u=this.rw*.01,t=this.time,px=this.w*.5+g.x*u
   const cols=columns(g.hp),rows=ceil(g.hp/cols),gap=spacing(cols)*u
   const h=min(this.h*.083,gap*2.04,16*u),dy=rows===1?0:min(h*.54,this.h*.092/(rows-1))
-  const y=this.floor-(waiting?this.h*.043:0)
+  const y=this.floor-(waiting?this.h*(this.wide?.073:.066):0)
+  const sway=waiting?0:this.sway
   if(g.shield>0||g.ult>0||g.pick>0||g.join>0){
    c.drawImage(g.ult>0||g.pick>0?flare:frost,px-u*22,y-h*1.42,u*44,h*2+dy*rows)
   }
@@ -147,13 +147,19 @@ export class Scene extends Bridge{
    const row=floor(j/cols),i=j%cols
    const file=i===0?0:ceil(i/2)*(i%2?-1:1)
    const lead=j===0,fresh=g.join>0&&j>=g.hp-g.added
-   const X=px+file*gap,Y=y+row*dy+abs(file)*h*.074+(fresh?g.join*h*.47:0)
+   // The front rank stays on its firing axes. The rear ranks trail a turn slightly.
+   const trail=clamp(-sway*min(row*1.14,4.1),-36.25-g.x,36.25-g.x)
+   const X=px+file*gap+trail*u,Y=y+row*dy+abs(file)*h*.074+(fresh?g.join*h*.47:0)
    const height=h*(lead?1.13:1),phase=t*(waiting?4:11)+j*1.41
    const key=(lead?0:4)+floor(phase)%4
    shadow(c,X,Y,height*.66,height*.23)
    if(fresh)c.drawImage(frost,X-height*.45,Y-height,height*.9,height)
-   sprite(c,'run'+key,X,Y-abs(sin(phase*PI/2))*height*.034,height)
-   if(!waiting&&row===0&&g.fire>.02&&g.x===g.target){
+   const bounce=abs(sin(phase*PI/2))*height*.034
+   if(row>0&&abs(sway)>.045){
+    c.save();c.translate(X,Y-bounce);c.rotate(sway*.085)
+    sprite(c,'run'+key,0,0,height);c.restore()
+   }else sprite(c,'run'+key,X,Y-bounce,height)
+   if(!waiting&&row===0&&g.fire>.02){
     c.save();c.globalCompositeOperation='lighter'
     effect(c,1,X,Y-height*.93,height*(g.fire*1.7+.083));c.restore()
    }
