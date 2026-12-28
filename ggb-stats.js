@@ -58,6 +58,19 @@
     params.game_name = name;
     started = false;
   };
+  // Only static identifiers from the catalog, never room details, search terms or player data.
+  if (lobby) window.ggbLobbyLaunch = (game_id, placement) => {
+    if (!enabled || !/^[a-z][a-z0-9-]{1,39}$/.test(game_id)) return;
+    if (['hero','editor','recent','new','together','library','awards','saved'].includes(placement))
+      tag('event','lobby_launch',{game_id,placement});
+  };
+  if (page === 'fun') window.ggbRoundStat = (event, play_mode) => {
+    if (!enabled || !/^fun-[a-z]{2,10}$/.test(params.game_id)) return false;
+    if (!['playroom_finish','playroom_rematch'].includes(event) ||
+        !['solo','local','online'].includes(play_mode)) return false;
+    tag('event',event,{game_id:params.game_id,play_mode});
+    return true;
+  };
   function enable() {
     if (enabled || gpc) return;
     enabled = true;
@@ -110,7 +123,16 @@
     aside{box-sizing:border-box;position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom));
     z-index:2147483645;margin:auto;max-width:480px;padding:16px;border:1px solid #53575c;
     background:#11151bf7;border-radius:14px;box-shadow:0 8px 40px #0008;max-height:85dvh;overflow:auto}
-    strong{font-size:16px}p{margin:5px 0 12px;color:#d2d7dd}nav{display:flex;gap:10px}
+    strong{font-size:15px}p{margin:5px 0 10px;color:#d2d7dd}nav{display:flex;gap:10px}
+    @media(max-width:520px){aside{font-size:13px;padding:12px}nav button{min-height:42px}}
+    :host([inline]){display:block;margin:20px 0 0}
+    :host([inline]) aside{position:static;box-shadow:none;background:#191b20;border-color:#373a40;max-width:none;max-height:none}
+    :host([inline]) .prefs{display:none}
+    @media(min-width:820px){
+      :host([inline]) aside:not([hidden]){display:grid;grid-template-columns:1fr 220px;align-items:center;column-gap:20px}
+      :host([inline]) p{margin-bottom:0}
+      :host([inline]) nav{grid-column:2;grid-row:1/3}
+    }
     nav button{flex:1;font-weight:600}.prefs{display:block;margin:14px auto 28px;color:#c3c9d1;background:transparent;font-size:13px}
     a{color:#d0fc46}
   </style><button class="prefs" hidden></button>
@@ -122,22 +144,30 @@
   }
   const el = s => root.querySelector(s);
   const panel = el('aside'), prefs = el('.prefs');
+  function place(inline) {
+    if (!lobby) return;
+    host.toggleAttribute('inline',inline);
+    const social = document.querySelector('#app .social');
+    if (inline && social) social.after(host);
+    else document.querySelector('main')?.appendChild(host);
+  }
   const choose = consent => {
     try { localStorage.setItem(key,consent); } catch {}
     panel.hidden = true;
+    place(false);
     if (consent === 'yes') enable(); else stop();
   };
   el('#yes').onclick = () => choose('yes');
   el('#no').onclick = () => choose('no');
   function show() {
     el('strong').textContent = tr('允许游玩统计吗？','Allow gameplay analytics?');
-    el('span').textContent = tr('同意后，Google Analytics 会使用 Cookie 统计访问来源、玩家人数和游玩时长。不开启广告功能。拒绝不影响游戏，随时可在大厅底部更改。','With your permission, Google Analytics uses cookies to measure traffic sources, players and play time. Ads features are off. Declining won’t affect play. Change this at the bottom of the lobby.');
+    el('span').textContent = tr('允许 Google Analytics 使用 Cookie 统计来源、人数、时长、开局和重玩。无广告，拒绝也能玩。可在大厅更改。','Google Analytics uses cookies to measure visits, referrals, play time, launches and replays. No ads. Declining won’t affect play. Change this in the lobby.');
     el('a').textContent = tr('隐私说明','Privacy');
     el('#no').textContent = tr('拒绝','Decline');
     el('#yes').textContent = tr('允许','Allow');
     panel.hidden = false;
   }
-  prefs.onclick = show;
+  prefs.onclick = () => { place(false); show(); };
   function mount() {
     if (gpc) return;
     const main = lobby && document.querySelector('main');
@@ -148,11 +178,16 @@
     }
     const value = read();
     if (value === 'yes') enable();
-    else if (value !== 'no') show();
+    else if (value !== 'no') { place(true); show(); }
+    if (lobby) window.ggbRefreshConsent = () => {
+      prefs.textContent = tr('游玩统计设置','Analytics settings');
+      if (!panel.hidden) { place(host.hasAttribute('inline')); show(); }
+    };
   }
   addEventListener('storage', e => {
     if (e.key !== key && e.key !== null) return;
     panel.hidden = true;
+    if (!gpc) place(false);
     if (read()==='yes') enable(); else stop();
   });
   addEventListener('pagehide', () => { away = true; sample(true); });

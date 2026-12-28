@@ -1,26 +1,13 @@
 'use strict'
-// A single catalog powers the shelves, the search index and each detail screen.
-const rooms = {
- garden: {name:['种田经营','Slow Life'],sub:'SLOW LIFE',groups:[
-  ['小店与田园','Shops & gardens','moon-brew burger-corner tideport canal-guilds'],
-  ['守住家园','Hold the line','deadshift ironrush tidewake frostfire lastlight'],
-  ['歇一会儿','Coffee break','volt24 panic-flush gas-blast fracture']]},
- dusk: {name:['硬核魂游','Soulslike'],sub:'SOULSLIKE',groups:[
-  ['试刀之地','Trial by steel','eclipsefall emberblade godslayer eclipsefall2 iron-vow'],
-  ['深渊同行','Bound together','ashen-couriers ravenhold'],
-  ['回合与谋略','Tactics & cards','drowned-bells saltbound']]},
- arena: {name:['联机竞技','Multiplayer'],sub:'MULTIPLAYER',groups:[
-  ['好友对战与合作','Play together','iron-vow rushline volt24 twin-comets canal-guilds zero-hour ashen-couriers ravenhold eclipsefall2'],
-  ['单机挑战','Solo challenges','undertow echo-twelve skyrail orbit-feast']]}
-}
-// 1 = solo, 2 = online, 3 = both. Never mark AI races as multiplayer.
+// Mode flags may be combined. A friend room, a shared screen and solo play are independent.
+const SOLO=1, ONLINE=2, LOCAL=4
 const games = {}
 function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
  games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
 }
 game('undertow','undertow',1,'渊猎','Undertow','海洋吞噬 · 生存','Ocean survival',
- '从珊瑚湾一路猎到深渊。','追逐鱼群，冲破海面，撞毁巡逻艇。在八片海域中解锁十种鲨鱼，挑战四位深海首领。',
- 'Hunt from sunlit reefs to the abyss.','Chase shoals, breach the surface and ram patrols. Unlock ten sharks across eight regions and take on four deep-sea guardians.')
+ '从珊瑚湾一路猎到深渊。','追逐鱼群，冲破海面，撞毁巡逻艇。沿着海岸潜入海沟，解锁十种鲨鱼，挑战四位深海首领。',
+ 'Hunt from sunlit reefs to the abyss.','Chase shoals, breach the surface and ram patrols. Follow the coast into the trench, unlock ten sharks and face four deep-sea guardians.')
 game('echo-twelve','echo-twelve',1,'十二秒同谋','Echo Twelve','时间循环 · 机关解谜','Time-loop puzzle',
  '十二秒后，谁来替你守住这扇门？','踩住开关，留下分身。让过去的你运送能源、给现在的你开路。三条时间线，二十间实验室，还有每日挑战。',
  'Who holds the door when time resets?','Seal an echo to hold a switch, carry a core and open a path for your future self. Escape 20 chambers across three timelines and try a daily puzzle.')
@@ -42,7 +29,7 @@ game('burger-corner','burger',1,'汉堡街角','Burger Corner','餐厅经营','R
 game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
  '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
  'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
-game('canal-guilds','canal',3,'江南行商','Canal Guilds','商路桌游','Trade & strategy',
+game('canal-guilds','canal',SOLO|ONLINE|LOCAL,'江南行商','Canal Guilds','商路桌游','Trade & strategy',
  '只差一匹绸，织坊却被抢了。','派伙计采茶、烧瓷、织绸，赶在商船离岸前交货。约上两三人抢船单、争三城商印，也能先和电脑过几招。',
  'One bolt of silk short. Your rival took the loom.','Send workers for tea, silk and porcelain. Fill shipping orders before your rivals and claim the seals of three towns. Play against the computer or at a table of two or three.')
 game('frostfire','ice',1,'极寒余火','Frostfire','生存建造','Survival',
@@ -69,7 +56,7 @@ game('iron-vow','steel',3,'刃契','Iron Vow','冷兵器对决','Melee duel',
 game('ashen-couriers','bond',2,'灰烬信使','Ashen Couriers','双人协作平台','Co-op platformer',
  '一人坠落，两人同死。','在渡船上换位掌舵，逃过身后崩塌的栈道，再同时跳起敲响古钟。十章六十关，断链或阵亡都会让两人回到上一个共同落脚点。',
  'One fall takes you both.','Trade places to steer the ferry, outrun a collapsing bridge and leap together to toll the bells. If either courier dies, both return to the last shared checkpoint.','共命篇','One Lifeline')
-game('ravenhold','crow',2,'鸦堡','Ravenhold','双人战棋','Co-op tactics',
+game('ravenhold','crow',ONLINE|LOCAL,'鸦堡','Ravenhold','双人战棋','Co-op tactics',
  '你举盾的方向，决定弩手能不能活。','骑士顶上窄口，弩手绕到侧翼做好标记。把下一步商量好，两人同时行动，在三十场战斗里拆掉六位首领的防线。',
  'The archer lives or dies by your shield.','Block the choke point while your crossbow partner flanks and marks a target. Agree on a move, act together and beat six bosses over 30 battles.')
 game('drowned-bells','bell',1,'溺钟','Drowned Bells','弹反回合制','Timed turn-based RPG',
@@ -78,10 +65,10 @@ game('drowned-bells','bell',1,'溺钟','Drowned Bells','弹反回合制','Timed 
 game('saltbound','ship',1,'雾海牌局','Saltbound','牌组构筑','Deckbuilder',
  '甲板下只剩四口气，还往下潜吗？','在三十片海域打磨牌组，靠第五张牌翻倍逆转海战。战斗间隙潜捞沉船、避开暗礁，还能熔掉旧牌强化主力。',
  'Four breaths left. Dive again?','Explore 30 seas and make every fifth card echo. Dive for wrecks, pilot through reefs and melt a spare card to forge another.')
-game('twin-comets','comet',2,'双星突围','Twin Comets','双人飞行射击','Co-op shooter',
+game('twin-comets','comet',SOLO|ONLINE,'双星突围','Twin Comets','双人飞行射击','Co-op shooter',
  '僚机失控了。掉头去救，还是先护住运输舰？','两个人，一红一蓝两架战机。轮流引开炮火，在密集弹幕里撕出一条航线，穿过六片星域，迎击敌方指挥舰。',
  'Your wingmate is down. The convoy is exposed.','Fly Red Wing and Blue Wing together. Trade cover, rescue each other and punch a hole through the barrage on your way to the command ships in six star sectors.')
-game('zero-hour','radio',2,'零点密电','Zero Hour','双人解谜','Co-op puzzles',
+game('zero-hour','radio',ONLINE|LOCAL,'零点密电','Zero Hour','双人解谜','Co-op puzzles',
  '你掌方向，我管升降。','两座电台，共用一套机关。比对雷达亮点，拼回失踪的录音，再让两条波形重合。三十份卷宗，共一百组谜题。',
  'You steer. I handle the lift.','Share controls across two stations. Match the contact on both radars, splice the missing tape and align two waveforms across 30 cases and 100 puzzles.')
 game('rushline','sprint',3,'疾影','Rushline','天台竞速','Rooftop racer',
@@ -107,21 +94,14 @@ game('gas-blast','gas',1,'屁力升空','Gas Blast','单指飞行','One-touch fl
  'One little toot. A whole lot of altitude.','Hold to fart your way skyward and release to dive. Weave between ducks, plungers and fans in 50 levels and try to grab all 150 rolls of toilet paper.')
 // Pocket table entries use the same IDs for favourites, recent games and stats.
 if (typeof lineup!=='undefined') {
- rooms.fun={name:['趣味小游戏','Playroom'],sub:'PLAYROOM',groups:categories.map(([zh,en],i)=>[zh,en,lineup.filter(row=>row[1]===i).map(row=>'fun-'+row[0]).join(' ')])}
  for (const [slug,cat,zh,en,cn,us] of lineup) {
   const key='fun-'+slug
-  const mode=cat===1?4:slug==='pin'?1:3
-  game(key,slug,mode,zh,en,...categories[cat],zh,cn,en,us)
+  const mode=cat===1?LOCAL:slug==='pin'?SOLO:SOLO|ONLINE|LOCAL
+  const kind=cat===0?['街机','Arcade']:categories[cat]
+  game(key,slug,mode,zh,en,...kind,zh,cn,en,us)
   games[key].mini=true
  }
 }
-const onlineOnly=id=>games[id].mode===2
-const modesFor=id=>games[id].mini?(games[id].mode===4?['同屏聚会','Pass & play']:games[id].mode===1?['单人','Solo']:['同屏 / 单人 / 好友房','Couch / solo / room']):id==='volt24'?['单机 / 2–6 人联机','Solo / 2–6 online']:({
-  1:['单机','Solo'],2:['双人联机','Online duo'],3:['单机 / 联机','Solo / Online']
-})[games[id].mode]
-
-
-rooms.letters={name:['恋爱视觉小说','Visual Novels'],sub:'VISUAL NOVELS',groups:[['双笺 · 两封来信','Two letters','summer nocturne']]}
 game('summer','0mobile',1,'盛夏未寄出的信','Letters Unsent','恋爱视觉小说 · 校园','Campus romance · Chinese text',
  '七秒钟，全校听见我向三个人求婚。','直播灯亮着，话筒却没插上。下一段即将播出三位当事人的私房话。先拉闸，还是用空白磁带顶掉录音？三条人物线，七个结局。',
  'Three proposals in seven seconds. On the campus radio.','The entire campus just heard you propose to three women. Your mic is unplugged. Stop the tape before it plays their private replies. Three romances and seven endings. Story in Chinese.')
@@ -129,3 +109,121 @@ game('nocturne','1mobile',1,'永夜来信','Letters After Midnight','恋爱视�
  '给我送死亡通知的人，长着我的脸。','邮务长说，昨晚给门外那个人开门后，他又埋了你一次。在第十三声钟响前，找到愿意为你作证的人。三条人物线，七个结局。',
  'The courier with your death notice has your face.','A bell keeper, a forger and a knight each hold part of the truth about a city trapped in night. Explore three romances and seven endings. Story in Chinese.')
 games.summer.novel=games.nocturne.novel=true
+
+// A game can live on several shelves. Play modes and supported headcounts
+// are kept separate so e.g. a three-player search never shows a two-seat room.
+const genres={
+ action:['动作冒险','Action & adventure'],souls:['魂系挑战','Soulslike'],
+ shooter:['射击防守','Shooters & defense'],run:['跑酷竞速','Racing & runners'],
+ survival:['生存探索','Survival'],sim:['模拟经营','Simulation'],
+ puzzle:['休闲益智','Casual & puzzles'],strategy:['策略战棋','Strategy'],
+ tabletop:['棋牌桌游','Cards & board'],arcade:['街机游戏','Arcade'],
+ party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
+}
+const genresByGame={
+ 'eclipsefall':'action souls','eclipsefall2':'action souls','emberblade':'action souls',
+ 'godslayer':'action','iron-vow':'action','ashen-couriers':'action puzzle',
+ 'undertow':'survival action','echo-twelve':'puzzle','deadshift':'shooter run','ironrush':'shooter run',
+ 'tidewake':'sim survival','moon-brew':'sim','burger-corner':'sim','tideport':'sim',
+ 'canal-guilds':'tabletop strategy sim','frostfire':'survival sim strategy','lastlight':'shooter strategy',
+ 'ravenhold':'strategy tabletop','drowned-bells':'strategy action','saltbound':'tabletop strategy',
+ 'twin-comets':'shooter','zero-hour':'puzzle','rushline':'run','skyrail':'run',
+ 'fracture':'puzzle sim','orbit-feast':'puzzle','volt24':'tabletop puzzle',
+ 'panic-flush':'puzzle','gas-blast':'puzzle','summer':'novel','nocturne':'novel',
+ 'fun-ice':'arcade party','fun-pool':'arcade','fun-guard':'shooter strategy arcade',
+ 'fun-fuse':'party arcade','fun-coil':'arcade party','fun-pong':'arcade party','fun-mole':'party arcade',
+ 'fun-drift':'puzzle arcade','fun-tiles':'puzzle','fun-chain':'strategy puzzle',
+ 'fun-hint':'party puzzle','fun-spy':'party','fun-draw':'party',
+ 'fun-eight':'tabletop','fun-fort':'tabletop strategy','fun-color':'tabletop party',
+ 'fun-poker':'tabletop','fun-check':'tabletop party','fun-fish':'tabletop','fun-chess':'tabletop strategy',
+ 'fun-jump':'tabletop strategy','fun-go':'tabletop strategy','fun-five':'tabletop strategy',
+ 'fun-fleet':'tabletop strategy','fun-isle':'tabletop puzzle','fun-xo':'tabletop puzzle',
+ 'fun-pin':'arcade','fun-city':'tabletop sim strategy'
+}
+const aliases={
+ 'eclipsefall':'葬日1 葬日一 魂游 硬核 黑日 3D souls soulslike',
+ 'eclipsefall2':'葬日2 葬日二 十八狱 魂游 法师 3D souls soulslike',
+ 'emberblade':'五境篇 尽刃 魂游 横版 肉鸽 roguelike',
+ 'godslayer':'肉鸽 roguelike','iron-vow':'格斗 骑士 1v1 duel fighter',
+ 'undertow':'鲨鱼 吞噬 大鱼吃小鱼 深海 shark diving','orbit-feast':'黑洞 吞噬 black hole',
+ 'volt24':'暴击24点 二十四点 扑克 抢答 速算 24 points','moon-brew':'种田 农场 farming farm',
+ 'tideport':'钓鱼 捕鱼','burger-corner':'汉堡 烹饪 cooking','deadshift':'丧尸 打僵尸 zombies',
+ 'lastlight':'塔防 守塔','ironrush':'坦克 tank','zero-hour':'无线电 密码 电台',
+ 'summer':'galgame 恋爱 校园 双笺 文字剧情 romance','nocturne':'galgame 恋爱 悬疑 双笺 剧情 romance',
+ 'fun-hint':'猜词 组队 分队 暗号','fun-spy':'谁是卧底 推理 undercover spy','fun-draw':'你画我猜 画画 draw guess',
+ 'fun-pool':'台球 桌球 撞球 billiards','fun-ice':'空气冰球 air hockey',
+ 'fun-pong':'乒乓球 pong','fun-coil':'贪吃蛇 snake','fun-chess':'国际象棋 chess',
+ 'fun-go':'围棋','fun-five':'五子棋','fun-xo':'井字棋 三连棋 tic tac toe','fun-check':'比大小',
+ 'fun-poker':'扑克 德州','fun-city':'买地 地产','fun-isle':'点格棋','fun-fleet':'海战 战舰'
+}
+const partySizes={'fun-hint':[4,Infinity],'fun-draw':[2,Infinity],'fun-spy':[3,12]}
+const partyPlay=new Set(Object.keys(partySizes))
+const coop=new Set(['zero-hour','twin-comets','ashen-couriers','ravenhold','eclipsefall2','fun-guard','fun-drift'])
+const ids=s=>s.split(' ').filter(id=>Object.hasOwn(games,id))
+const allIDs=Object.keys(games)
+const onlineOnly=id=>games[id].mode===ONLINE
+const groupSize=(g,mode)=>{
+ if(!(mode&g.mode))return null
+ if(mode===SOLO)return [1,1]
+ if(g.id==='canal-guilds')return [2,3]
+ if(g.id==='volt24')return [2,6]
+ return partySizes[g.id]||[2,2]
+}
+const fits=(g,mode,n=0)=>{
+ if(!mode)return true
+ const range=groupSize(g,mode)
+ return !!range&&(!n||(n>=range[0]&&n<=range[1]))
+}
+const groupLabel=(g,mode)=>{
+ const range=groupSize(g,mode)
+ if(!range)return ''
+ const [min,max]=range
+ return min===max?String(min):max===Infinity?min+'+':min+'–'+max
+}
+const normalize=s=>s.toLowerCase().normalize('NFKC').replace(/[\s·/・_-]+/g,'')
+for(const g of Object.values(games)){
+ g.tags=(genresByGame[g.id]||'').split(' ').filter(k=>genres[k])
+ g.style=partyPlay.has(g.id)?'party':coop.has(g.id)?'coop':g.mode===SOLO?'':'versus'
+ const labels=[...g.name,...g.sub,g.id,...g.genre,...g.tags.flatMap(k=>genres[k]),aliases[g.id]||'']
+ g.shortIndex=normalize(labels.join('|'))
+ if(g.mini)labels.push('趣味小游戏 playroom')
+ if(g.mode&SOLO)labels.push('单人 单机 solo')
+ if(g.mode&LOCAL)labels.push('同屏 本地 同机 一起玩 shared screen couch local')
+ if(g.mode&ONLINE)labels.push('在线 联机 远程联机 好友房 online')
+ if(fits(g,LOCAL,2))labels.push('双人同屏 同屏双人 两人同屏 2人同屏')
+ if(fits(g,ONLINE,2))labels.push('双人联机 联机双人 两人联机 2人联机')
+ for(let n=3;n<=12;n++)if(fits(g,LOCAL,n)||fits(g,ONLINE,n))labels.push(n+'人')
+ if(g.mode&(ONLINE|LOCAL))labels.push('多人 multiplayer')
+ if(fits(g,ONLINE,2)||fits(g,LOCAL,2))labels.push('双人 两人 2人 2 players duo')
+ if(g.style==='coop')labels.push('双人合作 协作 co-op')
+ if(g.style==='versus')labels.push('对战 竞技 pvp versus')
+ if(g.tags.includes('souls'))labels.push('魂游')
+ g.index=normalize(labels.concat(g.hook,g.pitch).join('|'))
+}
+// Editorial order is intentionally separate from release date, device history
+// and group demand. No traffic estimates or synthetic popularity ranks.
+const features=[
+ ['eclipsefall','/eclipsefall/dusk.webp','3D 魂系动作 · 单人','3D action RPG · Solo'],
+ ['emberblade','/emberblade/cover.webp','横版动作 · 单人','Action roguelite · Solo'],
+ ['eclipsefall2','/eclipsefall2/blood.webp','魂系探索 · 单人 / 双人','Action RPG · Solo / Co-op'],
+ ['zero-hour','/zero-hour/cover.webp','双人解谜 · 合作','Puzzles · Two-player co-op']
+]
+const editorIDs=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
+const arrivals=ids('undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const sharedPicks=ids('fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
+const networkPicks=ids('volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
+const unique=list=>[...new Set(list)]
+const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...editorIDs,...allIDs])
+function findGames(list,mode=0,genre='',query='',style='',players=0){
+ const terms=query.toLowerCase().trim().split(/\s+/).map(normalize).filter(Boolean)
+ const filtered=list.filter(id=>{
+  const g=games[id]
+  return fits(g,mode,players)&&(!genre||g.tags.includes(genre))&&(!style||g.style===style)
+   &&terms.every(term=>g.index.includes(term))
+ })
+ if(!terms.length)return filtered
+ const exact=terms.join('')
+ const weight=g=>g.name.some(x=>normalize(x)===exact)?0:
+   g.name.some(x=>normalize(x).includes(exact))?1:terms.every(t=>g.shortIndex.includes(t))?2:3
+ return filtered.sort((a,b)=>weight(games[a])-weight(games[b]))
+}

@@ -56,23 +56,32 @@ function setup(key,reset=true){
  stop();cup=null;id=key;G=games[id];if(reset)variant=0;pageLang();route(id)
  const solo=G.solo||G.bot||G.cpu,party=catalog[id][1]===1
  const local=party?t('传手机开始','Pass & play'):t('双人同屏','Two on one screen')
+ const focus=key===url.searchParams.get('game')?url.searchParams.get('mode'):null
+ const remote=G.net&&focus==='online',single=solo&&focus==='solo'
+ const localButton=!G.onlySolo?action(local,'local','',remote||single?'':'prime'):''
+ const soloButton=solo?action(G.bot||G.cpu?t('挑战电脑','Play CPU'):t('单人挑战','Solo'),'bot','',G.onlySolo||single?'prime':''):''
+ const roomButtons=G.net?'<div class="duo">'+action(t('创建房间','Host room'),'host','',remote?'prime':'')+action(t('输入房号','Join room'),'join')+'</div>'+directOption():''
+ const choices=remote?roomButtons+localButton+soloButton:single?soloButton+localButton+roomButtons:localButton+soloButton+roomButtons
  const opt=G.options?.map((names,i)=>action(t(...names),'variant',i,variant===i?'active':'')).join('')
  root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
  (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
- stack((!G.onlySolo?action(local,'local','','prime'):'')+(solo?action(G.bot||G.cpu?t('挑战电脑','Play CPU'):t('单人挑战','Solo'),'bot','',G.onlySolo?'prime':''):'')+
- (G.net?'<div class="duo">'+action(t('创建房间','Host room'),'host')+action(t('输入房号','Join room'),'join')+'</div>'+directOption():'')+action(t('分享这款游戏','Share game'),'share','','subtle'))+'</section>'
+ stack(choices+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="/">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
 }
 function match(m){
  mode=m;privateSeat=-1;closeSheet();paused=false;window.scrollTo(0,0);rev++;cancelAnimationFrame(raf);clearTimeout(waitAI)
  S={turn:0,score:[0,0],end:null,tick:0,round:1}
  G.init?.();dropSave();mount();refresh();prev=performance.now();raf=requestAnimationFrame(loop)
 }
+let roundReported=false
+const roundMode=()=>online()?'online':bot()?'solo':'local'
 function mount(){
+ roundReported=false
  if(location.hostname==='goodgameboy.com'){
+  const code='fun-'+id
+  window.ggbFunStats?.(code,catalog[id][2])
   try{
-   const recent=JSON.parse(localStorage.getItem('ggb.app.recent.v1')||'[]'),code='fun-'+id
+   const recent=JSON.parse(localStorage.getItem('ggb.app.recent.v1')||'[]')
    localStorage.setItem('ggb.app.recent.v1',JSON.stringify([code,...recent.filter(k=>k!==code)].slice(0,22)))
-   window.ggbFunStats?.(code,catalog[id][2])
   }catch{}
  }
  save('recent',[id,...read('recent',[]).filter(k=>k!==id)].slice(0,12))
@@ -91,6 +100,8 @@ function finish(w,msg=''){if(S.end)return;S.end={w,msg};ping(w<0?200:890,.25)}
 function compare(extra=''){finish(Math.sign(S.score[1]-S.score[0])===0?-1:+(S.score[1]>S.score[0]),extra)}
 function result(){
  const {w,msg}=S.end;if(cup)return cupResult(w)
+ // Count a finished table once, on the host only. Rendering a result again is not a second round.
+ if(!guest()&&!roundReported)roundReported=!!window.ggbRoundStat?.('playroom_finish',roundMode())
  const heading=w===2?t('合作成功','Team win'):w===3?t('本局结束','Game over'):w<0?t('平局','Draw'):side(w)+t(' 获胜',' wins')
  const best=id==='pin'||(mode==='bot'&&id==='mole')
  if(best)save('best.'+id,Math.max(read('best.'+id,0),S.score[0]))
@@ -177,7 +188,10 @@ document.addEventListener('click',e=>{
  case 'bot':case 'local':match(k);break
  case 'act':dispatch(v);break
  case 'reveal':privateSeat=S.turn;refresh();break
- case 'again':if(!guest()){match(mode);syncNow()}break
+ case 'again':if(!guest()){
+  if(S?.end&&roundReported&&!cup)window.ggbRoundStat?.('playroom_rematch',roundMode())
+  match(mode);syncNow()
+ }break
  case 'restore':restoreGame();break
  case 'exit':case 'pause':pause(k==='exit');break
  case 'resume':resume();break

@@ -10,5 +10,6 @@ if(startKey&&Object.hasOwn(games,startKey)){
  if(invite&&/^\d{6}$/.test(invite)){
   if(params.has('enter')&&here())launchRoom(invite)
   else joinSheet(invite)
- }
+ }else if(params.get('panel')==='cup')chooseCup()
+ else if(params.get('panel')==='join')joinSheet()
 }

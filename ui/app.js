@@ -1,6 +1,17 @@
 'use strict'
 const $=id=>document.getElementById(id)
 const paths={
+ me:'<circle cx="12" cy="12" r="9.6"/><circle cx="12" cy="9.5" r="3.2"/><path d="M5.8 19.2a6.45 6 0 0 1 12.4 0"/>',
+ couch:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 5v14M6.1 12h2.8m-1.4-1.4v2.8m8.1-1h.01m2-1.5h.01"/>',
+ wifi:'<path d="M2 8a15.6 15.6 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle fill="currentColor" cx="12" cy="19.4" r="1"/>',
+ cup:'<path d="M7 3h10v6a5 5 0 1 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 14v5m-4 2h8"/>',
+ arrow:'<path d="m9 5 7 7-7 7"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ swap:'<path d="M4 9a8.5 8.5 0 0 1 14-3l2 2m0-5v5h-5m5 7a8.5 8.5 0 0 1-14 3l-2-2m0 5v-5h5"/>',
+ edit:'<path d="m14 5 5 5M4 15 16.5 2.5 21.5 7 9 20l-6 1z"/>',
+ check:'<path d="m4 13 5 5L20 6"/>',
+ code:'<path d="M10 3 6 21m12-18-4 18M4 9h17M2 15h17"/>',
+ info:'<circle cx="12" cy="12" r="9.3"/><path d="M12 11v5m0-9v.1"/>',
  globe:'<circle cx="12" cy="12" r="9.4"/><ellipse cx="12" cy="12" rx="4" ry="9.4"/><path d="M3 12h18"/>',
  gear:'<path d="M10 2h4l.7 2.6 2 .9 2.4-1.2 2.2 3.5-2 1.9v3.9l2 2.1-2.2 3.5-2.5-1.1-1.9 1-.7 2.9h-4l-.8-2.9-1.9-1-2.5 1.1-2.1-3.5 2-2.1V9.7l-2-1.9 2.1-3.5 2.5 1.2 1.9-.9Z"/><circle cx="12" cy="11.9" r="3.6"/>',
  next:'<path d="M5 12h14m-6.5-6.5L19 12l-6.5 6.5"/>',
@@ -28,7 +39,7 @@ function preferredLanguage(){
  for(const storage of ['localStorage','sessionStorage']){
   try{const lang=window[storage].getItem(pref);if(['zh','en'].includes(lang))return lang}catch{}
  }
- return navigator.language.toLowerCase().startsWith('en')?'en':'zh'
+ return !navigator.language.toLowerCase().startsWith('zh')?'en':'zh'
 }
 let en=preferredLanguage()==='en'
 function rememberLanguage(){
@@ -42,184 +53,303 @@ if(currentURL.searchParams.has('ggbLang')){
 }
 const tr=(a,b)=>en?b:a
 const loc=pair=>pair[en?1:0]
-const nav=active=>'<nav>'+[['home','发现','Discover'],['library','游戏库','Library'],['saved','收藏','Saved']].map(([k,a,b])=>'<button data-go="'+k+'" aria-current="'+(k===active?'page':'false')+'">'+icon(k,24,k==='saved'&&active===k)+'<span>'+tr(a,b)+'</span></button>').join('')+'</nav>'
-const round=(action,id,label)=>'<button class="round" data-act="'+action+'" aria-label="'+label+'">'+icon(id,22)+'</button>'
-function controls(){return '<div class="controls"><button data-act="lang" class="language" aria-label="'+tr('Switch to English','切换至中文')+'">'+icon('globe',17)+tr('EN','中文')+'</button>'+round('options','gear',tr('设置','Settings'))+'</div>'}
-function home(){
- return '<section class="choose"><header><img class="logo" src="ggb.svg" alt="Good Game Boy">'+controls()+'</header>'+
- '<h1>'+tr('你是哪种玩家','What’s your play style')+'<em>?</em></h1>'+
- '<section class="doors">'+Object.entries(rooms).map(([key,r])=>'<button data-go="'+key+'" class="door '+key+'"><img src="'+(key==='letters'?'/letters/art/0cover.webp':key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="" draggable="false"><div class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></div><i>'+icon("next",20)+'</i></button>').join('')+'</section></section>'+nav("home")
-}
+
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const routeKey='ggb.app.back.v1', savedKey='ggb.bookmarks.v1', recentKey='ggb.app.recent.v1'
-const valid = id=>Object.hasOwnProperty.call(games,id)
-const entries = key=>{const v=read(key,[]);return Array.isArray(v)?v.filter(valid):[]}
-const fav = new Set(entries(savedKey))
-function syncBookmarks(){
- const stored=read(savedKey,null)
- if(!Array.isArray(stored))return
- fav.clear()
- for(const id of stored)if(valid(id))fav.add(id)
- if(page==='saved')$('results').innerHTML=results()
- document.querySelectorAll('[data-star]').forEach(el=>el.setAttribute('aria-pressed',String(fav.has(el.dataset.star))))
+const valid=id=>Object.hasOwn(games,id)
+const entries=key=>{const v=read(key,[]);return Array.isArray(v)?unique(v.filter(id=>typeof id==='string'&&valid(id))):[]}
+const fav=new Set(entries(savedKey))
+let recent=entries(recentKey),calm=!!read('ggb.app.calm',false),fx=!!read('ggb.app.sound',false)
+let nickname=read('ggb.lobby.nickname','')
+if(typeof nickname!=='string')nickname=''
+const navItems=[['home','home','发现','Discover'],['together','pair','一起玩','Together'],['library','library','游戏库','Library'],['me','me','我的','Me']]
+const initial=page=>({page,mode:page==='together'?LOCAL:0,genre:'',style:'',players:0,query:'',sort:'default',tab:'saved',mix:0,feature:-1})
+let state=initial('home'),noticeTimer,opener,dialog=''
+const root=$('app'),sheet=$('overlay')
+const analytics=()=>document.getElementById('ggb-stats-choice')?.shadowRoot
+const count=n=>tr(n+' 款游戏',n+(n===1?' game':' games'))
+const nav=()=>`<nav class="tabs" aria-label="${tr('主导航','Main')}">${navItems.map(([p,i,cn,us])=>`<button data-go="${p}" aria-current="${state.page===p?'page':'false'}">${icon(i,23)}<span>${tr(cn,us)}</span></button>`).join('')}</nav>`
+const action=(k,i,label,c='round')=>`<button class="${c}" data-act="${k}" aria-label="${esc(label)}">${icon(i,21)}</button>`
+const brand=()=>`<a href="/" class="brand" data-go="home" aria-label="Good Game Boy"><img src="/ggb.svg" width="80" height="26" alt="GGB"></a>`
+const searchField=()=>`<label class="search">${icon('find',19)}<input type="search" id="query" aria-label="${tr('搜游戏名或玩法','Search games and genres')}" placeholder="${tr('搜游戏名或玩法','Games or genres')}" autocomplete="off" enterkeyhint="search" maxlength="64" value="${esc(state.query)}"></label>`
+function header(){
+ const search=state.page==='library'?searchField():`<button data-act="search" class="search quick">${icon('find',18)}${tr('搜游戏或玩法','Search games')}</button>`
+ const lang=`<button class="lang" data-act="lang" aria-label="${tr('Switch to English','切换至中文')}">${icon('globe',17)}${tr('EN','中文')}</button>`
+ return `<header class="topbar">${brand()}${nav()}<div class="tools">${search}${lang}${state.page==='me'?action('options','gear',tr('设置','Settings')):''}</div></header>`
 }
-addEventListener('storage',event=>{
- if(event.key===savedKey)syncBookmarks()
- if(event.key===recentKey){recent=entries(recentKey);if(page==='library'&&filter===3)$('results').innerHTML=results()}
-})
-let recent=entries(recentKey),calm=read('ggb.app.calm',false),fx=read('ggb.app.sound',false)
-let page='home',query='',filter=0,dialog='',selected='',origin=null,animating=false,timer=0
-const imgURL=id=>games[id]?.novel?'/letters/art/'+games[id].art+'.webp':games[id]?.mini?funArt(games[id].art):'covers/'+tr('zh','en')+'/'+id+'.webp'
+const lang=()=>tr('zh','en')
 const fullName=g=>loc(g.name)+(loc(g.sub)?' · '+loc(g.sub):'')
-const listOf=r=>rooms[r].groups.flatMap(group=>group[2].split(' '))
-const header=label=>'<header>'+round('back','back',tr('返回','Back'))+'<h1>'+label+'</h1>'+controls()+'</header>'
-const star=g=>'<button data-star="'+g.id+'" aria-label="'+tr('收藏','Save')+' '+loc(g.name)+'" class="star" aria-pressed="'+fav.has(g.id)+'">'+icon('saved',19,true)+'</button>'
-function tile(id){
- const g=games[id]
- return '<article data-id="'+id+'"><button class="tile" data-game="'+id+'" aria-label="'+fullName(g)+'"><div class="poster"><img decoding="async" alt="'+fullName(g)+'" src="'+imgURL(id)+'" width="480" height="600">'+(g.novel?'<b class="story-title">'+loc(g.name)+'</b>':'')+'</div><p>'+loc(g.hook)+'</p></button>'+star(g)+'</article>'
+function urlFor(g){
+ const hint=state.mode===SOLO?'solo':state.mode===ONLINE?'online':''
+ const entry=g.mini?'/fun/?game='+g.art+'&'+(hint?'mode='+hint+'&':''):'/'+g.id+'/?'
+ return entry+'ggbLang='+lang()
 }
-const grid=ids=>'<div class="grid">'+ids.map(tile).join('')+'</div>'
-const section=(title,ids)=>'<section class="row"><h2>'+title+'</h2>'+grid(ids)+'</section>'
-function shelf(key){
- const r=rooms[key]
- return '<section class="shelf"><div class="banner '+key+'"><img src="'+(key==='letters'?'/letters/art/0cover.webp':key==='fun'?funArt('banner'):'ui/'+key+'.webp')+'" alt="">'+
- round('back','back',tr('返回','Back'))+'<h1 class="identity"><b>'+loc(r.name)+'</b><span>'+loc([r.sub,r.name[0]])+'</span></h1></div>'+
- r.groups.map(([cn,us,ids])=>section(tr(cn,us),ids.split(' '))).join('')+
- '<button class="other" data-go="home">'+icon('library',19)+tr('切换玩家类型','Choose another style')+'</button></section>'+nav('home')
+const roomPath=panel=>'/fun/?ggbLang='+lang()+(panel?'&panel='+panel:'')
+const miniImages=new Map()
+function art(g){
+ if(g.novel)return '/letters/art/'+g.art+'.webp'
+ if(!g.mini)return '/covers/'+lang()+'/'+g.id+'.webp'
+ if(!miniImages.has(g.art))miniImages.set(g.art,funArt(g.art))
+ return miniImages.get(g.art)
 }
-const empty=(label,text)=>'<div class="empty"><span>'+icon(page==='saved'?'saved':'find',33)+'</span><strong>'+label+'</strong><p>'+text+'</p><button class="other" data-go="home">'+tr('发现游戏','Discover games')+icon('next',18)+'</button></div>'
-function collection(){
- const mine=page==='saved'
- return '<section class="collection">'+header(mine?tr('收藏','Saved'):tr('游戏库','Library'))+
- (mine?'':'<label class="search">'+icon("find",20)+'<input id="query" type="search" maxlength="42" autocomplete="off" placeholder="'+tr('搜索游戏名或玩法','Find a game or genre')+'"></label>'+
- '<div class="filters">'+[tr('全部','All'),tr('单机','Solo'),tr('联机','Online'),tr('最近玩过','Recent')].map((x,i)=>'<button data-filter="'+i+'" aria-pressed="'+(filter===i)+'">'+x+'</button>').join('')+'</div>')+
- '<div id="results">'+results()+'</div></section>'+nav(page)
+function image(g,priority=false){
+ return `<img src="${art(g)}" alt="" width="${g.mini?400:480}" height="${g.mini?300:600}" decoding="async" loading="${priority?'eager':'lazy'}" draggable="false">`
+}
+const shortLabels={
+ undertow:['海洋生存','Ocean survival'],emberblade:['横版动作','Action'],eclipsefall:['魂系动作','Action RPG'],eclipsefall2:['地牢探索','Dungeons'],
+ 'moon-brew':['种植经营','Garden sim'],'iron-vow':['格斗对决','Duels'],'echo-twelve':['时间解谜','Time puzzles'],'canal-guilds':['商路桌游','Trading'],
+ 'zero-hour':['双人解谜','Co-op puzzles'],godslayer:['动作肉鸽','Roguelite'],saltbound:['卡组构筑','Deckbuilder'],frostfire:['生存建造','Survival'],
+ 'ashen-couriers':['双人合作','Co-op'],lastlight:['手绘塔防','Defense'],tideport:['出海钓鱼','Fishing']
+}
+const shortGenre=g=>loc(shortLabels[g.id]||g.genre)
+const titleForMode=mode=>({0:tr('全部','All'),1:tr('单人','Solo'),2:tr('联机','Online'),4:tr('同屏','Shared')})[mode]
+function modeLabel(g){
+ const modes=[]
+ if(g.mode&SOLO)modes.push(g.id==='twin-comets'?tr('僚机陪练','AI wingman'):tr('单人','Solo'))
+ if(g.mode&LOCAL)modes.push(['zero-hour','ravenhold'].includes(g.id)?tr('同机轮流','Pass & play'):tr('同屏','Shared'))
+ if(g.mode&ONLINE)modes.push(tr('联机','Online'))
+ return modes.join(' / ')
+}
+const seats=(g,m)=>groupLabel(g,m)+tr(' 人',' players')
+const star=g=>`<button class="star" data-star="${g.id}" aria-label="${tr('收藏','Save')} ${esc(loc(g.name))}" aria-pressed="${fav.has(g.id)}">${icon('saved',20)}</button>`
+const launchAttrs=(g,origin)=>`data-launch="${g.id}" href="${esc(urlFor(g))}" data-source="${origin}" aria-label="${tr('开始游戏','Play')} ${esc(fullName(g))}"`
+const play=(g,origin)=>`<a ${launchAttrs(g,origin)} class="play">${icon('play',15)}</a>`
+const heading=(title,right='')=>`<div class="section-head"><h2>${title}</h2>${right}</div>`
+const more=(action,label)=>`<button class="more" data-act="${action}">${label}${icon('arrow',15)}</button>`
+function poster(id,origin){
+ const g=games[id],label=esc(fullName(g))
+ return `<button class="poster" data-game="${id}" data-source="${origin}" aria-label="${label}">
+  <span class="cover">${image(g,true)}${g.novel||g.mini?'<b>'+label+'</b>':''}</span><span>${shortGenre(g)}</span></button>`
+}
+function gameRow(id,origin){
+ const g=games[id],label=esc(fullName(g)),group=state.page==='together'
+ const desc=group?seats(g,state.mode)+' · '+(g.style==='coop'?tr('合作','Co-op'):g.style==='party'?tr('聚会','Party'):tr('对战','Versus')):origin==='new'?shortGenre(g):shortGenre(g).split(' · ')[0]+' · '+modeLabel(g)
+ return `<article class="game-row" data-id="${id}">
+  <button class="show" data-game="${id}" data-source="${origin}" aria-label="${label}"><span class="thumb${g.mini?' mini':''}">${image(g)}</span>
+  <span class="caption"><strong>${label}</strong><small>${desc}</small></span></button>${origin==='new'?'':star(g)}${play(g,origin)}</article>`
+}
+const gameRows=(ids,origin)=>`<div class="rows">${ids.map(id=>gameRow(id,origin)).join('')}</div>`
+const defaultFeature=()=>((Math.floor((Date.now()-Date.UTC(2026,11,28))/604800000)%features.length)+features.length)%features.length
+function featureIndex(){
+ if(state.feature>=0)return state.feature
+ const preferred=defaultFeature()
+ if(!recent.slice(0,3).includes(features[preferred][0]))return preferred
+ return features.findIndex(([id])=>!recent.slice(0,3).includes(id))
+}
+function hero(){
+ const i=featureIndex(),[id,path,zh,us]=features[i],g=games[id]
+ return `<section class="hero scene-${id}" aria-label="${tr('本周主打','Weekly spotlight')}">
+   <img src="${path}" class="scene" fetchpriority="high" alt="" draggable="false">
+   <button class="feature-info" data-game="${id}" data-source="hero" aria-label="${esc(fullName(g))} · ${tr('详情','Details')}">
+   <span class="kicker">${tr('本周主打','SPOTLIGHT')}</span>
+   <span class="wordmark">${loc(g.name)}</span><span class="feature-meta">${tr(zh,us)}</span></button>
+   <a class="primary" ${launchAttrs(g,'hero')}>${icon('play',16)}${tr('立即玩','Play now')}</a>
+   <div class="steps">${features.map(([k],n)=>`<button aria-label="${esc(loc(games[k].name))}" data-feature="${n}" aria-pressed="${i===n}"><i></i></button>`).join('')}</div>
+  </section>`
+}
+function editor(){
+ const skip=new Set([features[featureIndex()][0],...recent.slice(0,3)])
+ const pool=editorIDs.filter(id=>!skip.has(id)),start=(state.mix*3)%pool.length
+ const picks=pool.concat(pool).slice(start,start+3)
+ return `<section class="editor">${heading(tr('编辑精选',"Editor's picks"),`<button class="more" data-act="shuffle">${icon('swap',15)}${tr('换一组','Shuffle')}</button>`)}<div class="posters">${picks.map(id=>poster(id,'editor')).join('')}</div></section>`
+}
+function continueRow(){
+ if(!recent.length)return ''
+ return `<section class="recent">${heading(tr('最近玩过','Recently played'),more('recent',tr('全部记录','History')))}<div class="history">${recent.slice(0,3).map(id=>{
+  const g=games[id]
+  return `<a class="resume" ${launchAttrs(g,'recent')}><span class="resume-art${g.mini?' mini':''}">${image(g,true)}<i>${icon('play',11)}</i></span><b>${loc(g.name)}</b></a>`
+ }).join('')}</div></section>`
+}
+const cup=()=>`<a class="more cup" href="${esc(roomPath('cup'))}">${icon('cup',16)}${tr('好友淘汰赛','Knockout cup')}${icon('arrow',14)}</a>`
+function friends(){
+ const entry=(mode,i,title,sub)=>`<button data-friends="${mode}">${icon(i,25)}<span><b>${title}</b><small>${sub}</small></span>${icon('arrow',15)}</button>`
+ return `<section class="social">${heading(tr('和朋友玩','Play together'),cup())}<div class="choices">${entry(LOCAL,'couch',tr('同屏玩','One screen'),tr('共用一台设备','Share a device'))}${entry(ONLINE,'wifi',tr('远程联机','Online'),tr('各用一台设备','Separate devices'))}</div></section>`
+}
+function home(){
+ const returning=recent.length>0
+ return `<section class="discover ${returning?'returning':''}"><h1 class="sr">${tr('发现游戏','Discover games')}</h1>
+  ${continueRow()}<div class="front">${hero()}${editor()}</div>${friends()}
+  <section class="new">${heading(tr('最近上新','New releases'),more('newest',tr('查看全部','See all')))}${gameRows(arrivals.slice(0,6),'new')}</section>
+  <button class="browse" data-go="library">${icon('library',18)}${tr('浏览全部 '+allIDs.length+' 款游戏','Explore all '+allIDs.length+' games')}${icon('next',18)}</button></section>`
+}
+
+function segments(field,items){
+ return `<div class="segments">${items.map(([v,label,i])=>`<button data-field="${field}" data-choice="${v}" aria-pressed="${state[field]===v}">${i?icon(i,19):''}${label}</button>`).join('')}</div>`
+}
+function select(field,label,items){
+ return `<label class="drop"><select aria-label="${label}" data-select="${field}">${items.map(([val,name])=>`<option value="${val}" ${String(state[field])===String(val)?'selected':''}>${name}</option>`).join('')}</select>${icon('down',14)}</label>`
+}
+const resultsTitle=(n,show)=>`<div class="count"><span aria-live="polite">${count(n)}</span>${show?`<button data-act="clear">${tr('清空筛选','Reset')}${icon('close',14)}</button>`:''}</div>`
+function empty(collection=false){
+ const saved=state.tab==='saved'
+ return `<div class="empty">${icon(!collection?'find':saved?'saved':'recent',35)}<h2>${collection?(saved?tr('还没有收藏','No favorites yet'):tr('还没有游玩记录','No games played yet')):tr('没有符合条件的游戏','No matches')}</h2>
+ <p>${collection?(saved?tr('点游戏旁的星星，留着下次玩。','Tap the star to save a game for later.'):tr('打开过的游戏会出现在这里。','Games you open will appear here.')):tr('试试其他关键词或放宽筛选条件。','Try another word or fewer filters.')}</p>
+ <button class="secondary" data-act="${collection?'discover':'clear'}">${collection?tr('去发现游戏','Discover games'):tr('清空筛选','Clear filters')}</button></div>`
 }
 function results(){
- if(page==='saved')return fav.size?grid([...fav].reverse()):empty(tr('还没有收藏','No saved games yet'),tr('点封面右上角的星星，把游戏留在这里。','Tap a star on any cover to keep it here.'))
- const q=query.trim().toLowerCase().replace(/\s/g,'')
- const ids=(filter===3?recent:Object.keys(games)).filter(id=>{
-  const g=games[id]
-  return (filter===0||filter===3||(g.mode&filter))&&(!q||[id,...g.name,...g.sub,...g.genre,...g.hook,...g.pitch].join(' ').toLowerCase().replace(/\s/g,'').includes(q))
- })
- return ids.length?grid(ids):filter===3&&!q?empty(tr('还没有游玩记录','No games played yet'),tr('开一局，回来就能在这里找到它。','Start a game to see it here.')):empty(tr('没找到这款游戏','No matches'),tr('试试中文名、英文名或其他筛选条件。','Try a title, genre or another filter.'))
+ const {page,mode,genre,style,players,sort,tab,query}=state
+ if(page==='me'){
+  if(tab==='awards')return awards()
+  const list=tab==='saved'?[...fav].reverse():recent
+  return list.length?gameRows(list,tab):empty(true)
+ }
+ const together=page==='together'
+ const lead=together?(mode===LOCAL?sharedPicks:networkPicks):sort==='new'?arrivals:[]
+ const list=findGames(unique([...lead,...libraryOrder]),mode,genre,query,style,players)
+ if(sort==='name')list.sort((a,b)=>loc(games[a].name).localeCompare(loc(games[b].name),tr('zh-Hans','en')))
+ return resultsTitle(list.length,genre||players||style||query||(!together&&(mode||sort!=='default')))+(list.length?gameRows(list,page):empty())
+}
+function library(){
+ const genre=select('genre',tr('类型','Genre'),[['',tr('所有类型','All genres')],...Object.entries(genres).map(([k,v])=>[k,loc(v)])])
+ const sort=select('sort',tr('排序','Order'),[['default',tr('推荐排序','Suggested')],['new',tr('新游优先','New first')],['name',tr('按名称','Name')]])
+ return `<section class="catalog"><h1>${tr('游戏库','Library')}</h1>
+ ${segments('mode',[0,SOLO,LOCAL,ONLINE].map(m=>[m,titleForMode(m)]))}
+ <div class="filter-pair">${genre}${sort}</div><div id="results">${results()}</div></section>`
+}
+function together(){
+ const shared=state.mode===LOCAL
+ const sizes=[[0,tr('人数不限','Any group size')],...Array.from({length:shared?11:5},(_,i)=>[i+2,(i+2)+tr(' 人',' players')])]
+ const types=[['',tr('全部玩法','All styles')],['coop',tr('合作','Co-op')],['versus',tr('对战','Versus')]]
+ if(shared)types.push(['party',tr('传手机聚会','Pass & play')])
+ const promo=shared?
+  ['cup','cup',tr('好友淘汰赛','Knockout cup'),tr('2–12 人 · 随机配对，轮流对决','2–12 players · Take turns in pairs')]:
+  ['join','code',tr('加入小游戏好友房','Join a Playroom game'),tr('输入六位房号 · 其他游戏请在游戏内加入','Playroom codes only. For other games, join in-game.')]
+ return `<section class="catalog friends">
+ <div class="page-title"><h1>${tr('一起玩','Play together')}</h1><a class="more" href="${esc(roomPath())}">${tr('趣味小游戏','Playroom')}${icon('arrow',15)}</a></div>
+ ${segments('mode',[[LOCAL,tr('同屏玩','One screen'),'couch'],[ONLINE,tr('远程联机','Online'),'wifi']])}
+ <a class="event" href="${esc(roomPath(promo[0]))}">${icon(promo[1],26)}<span><b>${promo[2]}</b><small>${promo[3]}</small></span>${icon('arrow',18)}</a>
+ <div class="filter-pair">${select('players',tr('玩家人数','Players'),sizes)}${select('style',tr('合作或对战','Play style'),types)}</div>
+ <div id="results">${results()}</div></section>`
+}
+// These milestones are read-only views of actual game data on this device.
+function awards(){
+ const sun=read('ggb.eclipsefall.1',null),run=read('eb3.record',null),ocean=read('ggb.undertow.1',null)
+ const ends=n=>Object.keys(read('ggb.letters.v1.'+n,null)?.ends||{}).filter(k=>/^[0-6]$/.test(k)).length
+ const stats=[
+  ['eclipsefall',tr('十二誓尽破','All oaths broken'),sun?.ending||sun?.ng>0?12:(Number(sun?.zone)||0)*2+(Number(sun?.stage)||0),12],
+  ['emberblade',tr('踏遍五境','Five realms cleared'),run?.normal15||run?.hard15?1:0,1],
+  ['undertow',tr('第一次出猎','First hunt'),ocean?.total,10],
+  ['fun-pin',tr('弹球最高分','Pinball best'),read('ggb.fun.best.pin',0),0],
+  ['fun-mole',tr('单人最高分','Solo best'),read('ggb.fun.best.mole',0),0],
+  ['summer',tr('收集结局','Endings'),ends(0),7],['nocturne',tr('收集结局','Endings'),ends(1),7]
+ ]
+ const rows=stats.map(([id,title,value,goal])=>{
+  const n=Math.max(0,Math.floor(Number(value)||0)),done=goal>0&&n>=goal
+  return `<button class="achievement" data-game="${id}" data-source="awards">
+   <span class="thumb">${image(games[id])}</span><span class="caption"><strong>${title}</strong><small>${loc(games[id].name)}</small></span>
+   <span class="record ${done?'won':''}">${done?icon('cup',18):''}${goal?Math.min(n,goal)+' / '+goal:n||'–'}</span></button>`
+ }).join('')
+ return `<p class="device-note">${tr('读取此浏览器中已有的游戏记录。','Based on saves in this browser.')}</p><div class="rows">${rows}</div>`
+}
+function me(){
+ return `<section class="catalog profile">
+ <div class="profile-card"><span class="avatar">${icon('me',38)}</span><span><h1>${esc(nickname||tr('本机玩家','Local player'))}</h1><small>${tr('本机档案 · 收藏和进度保留在当前浏览器','Local profile · Saved in this browser')}</small></span>${action('rename','edit',tr('修改大厅昵称','Edit lobby name'))}</div>
+ ${segments('tab',[['saved',tr('收藏','Favorites')],['recent',tr('最近玩过','Recent')],['awards',tr('成就','Milestones')]])}
+ <div id="results">${results()}</div>
+ <div class="personal-links"><a href="/emberblade/?ggbLang=${lang()}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',16)}</a>
+ <button data-act="options">${icon('gear',18)}${tr('大厅设置','Settings')}${icon('arrow',16)}</button></div></section>`
+}
+const views={home,together,library,me}
+function render(){
+ document.documentElement.lang=tr('zh-Hans','en')
+ document.documentElement.classList.toggle('calm',calm)
+ document.title=tr('Good Game Boy · 游戏大厅','Good Game Boy · Arcade')
+ root.innerHTML=header()+views[state.page]()
+ window.ggbRefreshConsent?.()
 }
 function feedback(message){
- const node=$('notice')
- node.textContent=message;node.className='visible'
- clearTimeout(timer);timer=setTimeout(()=>{node.className=''},1600)
+ const node=$('notice');node.textContent=message;node.className='visible'
+ clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{node.className=''},1700)
+}
+function modal(type,heading,html){
+ if(!dialog)opener=document.activeElement
+ dialog=type
+ sheet.setAttribute('aria-label',heading)
+ sheet.innerHTML=html
+ if(!sheet.open)sheet.showModal()
+ document.body.classList.add('blocked')
+ const first=sheet.querySelector('[autofocus],button')
+ if(first)first.focus({preventScroll:true})
+}
+function dismiss(){
+ if(!dialog)return
+ dialog=''
+ sheet.close();sheet.replaceChildren();document.body.classList.remove('blocked')
+ if(opener?.isConnected)opener.focus({preventScroll:true})
+}
+const closeBtn=()=>action('close','close',tr('关闭','Close'))
+function detail(id,origin){
+ const g=games[id]
+ if(!g)return
+ const tags=g.tags.map(tag=>`<button data-genre="${tag}">${loc(genres[tag])}</button>`).join('')
+ const modes=[SOLO,LOCAL,ONLINE].filter(m=>g.mode&m).map(m=>{
+  if(m===SOLO)return id==='twin-comets'?tr('僚机陪练','AI wingman'):titleForMode(m)
+  const label=m===LOCAL&&['zero-hour','ravenhold'].includes(id)?tr('同机轮流','Pass & play'):titleForMode(m)
+  return label+' '+seats(g,m)
+ })
+ const copy=g.mini||g.novel?'':`<b>${loc(g.hook)}</b>`
+ modal('game',fullName(g),`<div class="inside">
+ <div class="dialog-head">${closeBtn()}${star(g)}</div>
+ <div class="game-detail">
+ <div class="keyart${g.mini?' mini':''}">${image(g,true)}</div>
+ <div class="copy"><h2>${esc(fullName(g))}</h2><span class="genre">${loc(g.genre)}</span><div class="tags">${tags}</div></div>
+ </div>
+ <div class="capabilities">${icon(g.mode===SOLO?'home':'pair',17)}<span>${modes.join(' · ')}</span></div>
+ <div class="blurb">${copy}<p>${loc(g.pitch)}</p></div>
+ ${id==='emberblade'?`<a class="leader" href="/emberblade/?ggbLang=${lang()}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',15)}</a>`:''}
+ </div><footer><a class="primary wide" ${launchAttrs(g,origin)}>${icon('play',18)}${tr('开始游戏','Play')}</a><small class="offline" role="status">${onlineOnly(id)&&!navigator.onLine?tr('请先连接网络','Internet required'):''}</small></footer>`)
+}
+const toggle=(k,label,on)=>`<button class="option" data-act="${k}" role="switch" aria-checked="${on}">${label}<b></b></button>`
+const dialogHeading=t=>`<div class="dialog-head"><h2>${t}</h2>${closeBtn()}</div>`
+function options(){
+ const t=tr('大厅设置','Settings')
+ modal('options',t,`<div class="inside settings">${dialogHeading(t)}
+ <button class="option" data-act="lang">${tr('界面语言','Language')}<strong>${tr('简体中文','English')} ${icon('globe',18)}</strong></button>
+ ${toggle('fx',tr('大厅音效','Menu sounds'),fx)}
+ ${toggle('calm',tr('减少动画','Reduce motion'),calm)}
+ ${analytics()?`<button class="option" data-act="privacy">${tr('游玩统计设置','Analytics settings')}${icon('arrow',16)}</button>`:''}
+ <button class="option" data-act="reset">${tr('清除最近游玩记录','Clear recent games')}${icon('recent',19)}</button>
+ <p>${tr('清除游玩记录会保留收藏和存档。清除浏览器的网站数据可能会丢失存档。','Clearing recent games keeps favorites and saves. Clearing browser data can erase your progress.')}</p></div>`)
+}
+function rename(){
+ const t=tr('大厅昵称','Lobby nickname')
+ modal('rename',t,`<form id="nickname" class="inside settings">${dialogHeading(t)}
+ <input id="playername" aria-label="${t}" maxlength="20" placeholder="${tr('本机玩家','Local player')}" value="${esc(nickname)}">
+ <p>${tr('仅在当前浏览器显示，不改变游戏内角色名和排行榜昵称。','Only shown in this browser. In-game names and leaderboards stay unchanged.')}</p>
+ <button type="submit" class="primary wide">${tr('保存','Save')}</button></form>`)
+ $('playername').focus({preventScroll:true})
+}
+function confirmClear(){
+ const t=tr('清除最近游玩记录？','Clear recent games?')
+ modal('reset',t,`<div class="inside settings">${dialogHeading(t)}<p>${tr('收藏、成就和游戏存档都会保留。','Favorites, milestones and game saves will stay.')}</p>
+ <button class="primary wide" data-act="erase">${tr('清除记录','Clear history')}</button></div>`)
+}
+
+function syncStarButtons(){
+ document.querySelectorAll('[data-star]').forEach(el=>el.setAttribute('aria-pressed',String(fav.has(el.dataset.star))))
+}
+function syncStorage(){
+ const raw=read(savedKey,null)
+ if(Array.isArray(raw)){fav.clear();entries(savedKey).forEach(id=>fav.add(id))}
+ if(Array.isArray(read(recentKey,null)))recent=entries(recentKey)
+ const name=read('ggb.lobby.nickname','')
+ if(typeof name==='string')nickname=name
 }
 function setStar(id){
- const added=!fav.has(id)
- if(added)fav.add(id);else fav.delete(id)
- const existing=read(savedKey,[])
- const other=Array.isArray(existing)?existing.filter(id=>typeof id==='string'&&!valid(id)):[]
+ if(!valid(id))return
+ const add=!fav.has(id)
+ if(add)fav.add(id);else fav.delete(id)
+ const old=read(savedKey,[])
+ const other=Array.isArray(old)?old.filter(x=>typeof x==='string'&&!valid(x)):[]
  write(savedKey,[...fav,...other])
- document.querySelectorAll('[data-star="'+id+'"]').forEach(el=>{
-  el.setAttribute('aria-pressed',added+'')
-  if(!calm&&el.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
-   el.animate([{transform:'scale(1)'},{transform:'scale(1.19)'},{transform:'scale(1)'}],{duration:245})
- })
- if(page==='saved')$('results').innerHTML=results()
- feedback(added?tr('已收藏','Saved'):tr('已移出收藏','Removed'))
-}
-const reduce=()=>calm||matchMedia('(prefers-reduced-motion:reduce)').matches
-// Keep the original consent control mounted across screen changes.
-const analytics=()=>document.getElementById('ggb-stats-choice')?.shadowRoot
-function render(){
- document.title=tr('Good Game Boy · 游戏大厅','Good Game Boy · Arcade')
- const prefs=analytics()?.querySelector('.prefs')
- if(prefs){
-  prefs.textContent=tr('游玩统计设置','Analytics settings')
-  if(!analytics().querySelector('aside').hidden)prefs.click()
- }
- document.documentElement.lang=en?'en':'zh-Hans'
- document.documentElement.className=(calm?'calm ':'')+'view-'+page
- $('app').innerHTML=page==='home'?home():rooms[page]?shelf(page):collection()
- if($('query'))$('query').value=query
- document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()
- warm()
-}
-const warmPool=new Map()
-let warmGeneration=0
-function warm(){
- const gen=++warmGeneration
- const ids=page==='home'?Object.keys(rooms).flatMap(r=>listOf(r).slice(0,2)):[]
- const step=()=>{
-  if(!ids.length||gen!==warmGeneration)return
-  const url=imgURL(ids.shift())
-  if(warmPool.has(url)){setTimeout(step,40);return}
-  const img=new Image()
-  img.decoding='async';img.fetchPriority='low';img.src=url
-  img.decode().catch(()=>{}).then(()=>{if(gen===warmGeneration)warmPool.set(url,img);setTimeout(step,68)})
- }
- if(ids.length) setTimeout(step,250)
-}
-function go(dest){
- if(!rooms[dest]&&!['library','saved','home'].includes(dest))dest='home'
- if(requestedView()&&requestedView()!==dest)history.replaceState(history.state,'',location.pathname+location.search)
- if(page===dest){window.scrollTo({top:0,behavior:reduce()?'instant':'smooth'});return}
- query='';filter=0;page=dest;render();window.scrollTo(0,0)
-}
-function modal(markup){
- if(!dialog)origin=document.activeElement
- $('overlay').innerHTML='<div class="shade" data-act="dismiss"></div>'+markup
- document.body.classList.add('blocked')
- $('app').setAttribute('aria-hidden','true');$('app').inert=true
- $('overlay').querySelector('button')?.focus({preventScroll:true})
-}
-function dismiss(instant=false){
- if(!dialog||animating)return
- const done=()=>{animating=false;dialog='';selected='';$('overlay').replaceChildren()
-  document.body.classList.remove('blocked')
-  $('app').removeAttribute('aria-hidden');$('app').inert=false
-  if(origin&&origin.isConnected)origin.focus({preventScroll:true})
- }
- if(instant||reduce()){done();return}
- animating=true
- const el=$('overlay').lastChild
- el.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(38px)',opacity:0}],{duration:150,easing:'ease-in',fill:'forwards'}).finished.then(done,done)
-}
-function detail(id){
- const g=games[id];if(!g)return
- const info=loc(g.genre)+'　·　'+(id==='canal-guilds'?tr('单机 / 2–3 人联机','Solo / 2–3 online'):loc(modesFor(id)))
- const url=(g.mini?'./fun/?game='+g.art+'&':'./'+id+'/?')+'ggbLang='+tr('zh','en')
- const offline=onlineOnly(id)&&!navigator.onLine
- modal('<section tabindex="-1" role="dialog" aria-modal="true" aria-label="'+fullName(g)+'" class="panel details"><div class="scroll"><div class="keyart">'+
-  '<img class="big" alt="'+fullName(g)+'" width="480" height="600" src="'+imgURL(id)+'">'+round('dismiss','back',tr('关闭详情','Close details'))+star(g)+'</div>'+
-  '<div class="blurb"><div class="meta">'+icon(g.mode===1?'home':'pair',18)+info+'</div><h2>'+(g.novel?loc(g.name):loc(g.hook))+'</h2><p>'+loc(g.pitch)+'</p></div></div>'+
-  '<footer>'+(id==='emberblade'?'<a class="ranking" href="/emberblade/#board">'+tr('查看烬刃排行榜','Emberblade leaderboard')+icon('next',17)+'</a>':'')+'<a data-launch="'+id+'" href="'+url+'" class="primary">'+icon('play',19)+tr('开始游戏','Play')+'</a>'+
-  (offline?'<small>'+tr('这款游戏需要联网，请连接后再试。','Connect to the internet to play.')+'</small>':'')+'</footer></section>')
- dialog='detail';selected=id
-}
-function toggle(id,label,status){
- return '<button class="option" data-act="'+id+'" role="switch" aria-checked="'+status+'"><span>'+label+'</span><b></b></button>'
-}
-function options(){
- modal('<section role="dialog" aria-modal="true" aria-label="'+tr('设置','Settings')+'" class="panel settings"><header><h2>'+tr('设置','Settings')+'</h2>'+round('dismiss','close',tr('关闭','Close'))+'</header>'+
-  '<button class="option" data-act="lang"><span>'+tr('界面语言','Language')+'</span><strong>'+tr('简体中文','English')+icon("next",16)+'</strong></button>'+
-  toggle('fx',tr('大厅音效','Menu sounds'),fx)+toggle('calm',tr('减少动画','Reduce motion'),calm)+
-  (analytics()?'<button class="option" data-act="privacy"><span>'+tr('游玩统计设置','Analytics settings')+'</span>'+icon('next',20)+'</button>':'')+
-  '<button class="option" data-act="reset"><span>'+tr('清除最近游玩记录','Clear recent games')+'</span>'+icon('recent',20)+'</button>'+
-  '<small>'+tr('收藏和记录保存在这台设备上。清除记录不会删除游戏存档。','Favorites and history stay on this device. Clearing history leaves your game saves intact.')+'</small>'+
-  '<small>'+tr('游戏存档保存在当前浏览器。清除网站数据可能会丢失进度，联机和排行榜需要联网。','Game saves stay in this browser. Clearing site data can erase progress. Multiplayer and leaderboards need an internet connection.')+'</small><div class="build">GOOD GAME BOY</div></section>')
- dialog='options'
-}
-function rememberRoute(){
- write(routeKey,{page,filter,query,scroll:scrollY},true)
-}
-function launch(id){
- recent=[id,...recent.filter(x=>x!==id)].slice(0,22)
- write(recentKey,recent);rememberRoute();warmPool.clear()
-}
-window.ggbBack=()=>{
- if(dialog){dismiss();return true}
- if(page!=='home'){go('home');return true}
- return false
+ if(state.page==='me'&&state.tab==='saved')$('results').innerHTML=results()
+ syncStarButtons()
+ if(!dialog)feedback(add?tr('已加入收藏','Saved to favorites'):tr('已移出收藏','Removed from favorites'))
 }
 let audio
 function tap(){
  if(!fx)return
- try {
+ try{
   audio ||= new AudioContext()
   if(audio.state==='suspended')audio.resume().catch(()=>{})
   const at=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain()
@@ -228,75 +358,201 @@ function tap(){
   osc.connect(gain).connect(audio.destination);osc.start();osc.stop(at+.08)
  }catch{}
 }
-document.addEventListener('input',e=>{
- if(e.target.id==='query'){query=e.target.value;$('results').innerHTML=results()}
+// Keep search text off URLs. Back/forward and game return links recover the
+// current list, filters and position without touching any game's save keys.
+function fromHash(){
+ switch(location.hash){
+  case '#games':case '#library':return initial('library')
+  case '#letters':return {...initial('library'),genre:'novel'}
+  case '#saved':case '#me':return initial('me')
+  case '#recent':return {...initial('me'),tab:'recent'}
+  case '#together':case '#fun':case '#local':return initial('together')
+  case '#online':return {...initial('together'),mode:ONLINE}
+  case '#garden':return {...initial('library'),genre:'sim'}
+  case '#dusk':return {...initial('library'),genre:'souls'}
+  default:return initial('home')
+ }
+}
+function cleanRoute(s){
+ const v=initial(s.page)
+ if(v.page==='library'){
+  if([0,SOLO,LOCAL,ONLINE].includes(s.mode))v.mode=s.mode
+  if(Object.hasOwn(genres,s.genre))v.genre=s.genre
+  if(['new','name'].includes(s.sort))v.sort=s.sort
+  v.query=String(s.query||'').slice(0,64)
+ }
+ if(v.page==='together'){
+  v.mode=s.mode===ONLINE?ONLINE:LOCAL
+  if(['coop','versus','party'].includes(s.style)&&!(v.mode===ONLINE&&s.style==='party'))v.style=s.style
+  if(Number.isInteger(s.players)&&s.players>=2&&s.players<=(v.mode===LOCAL?12:6))v.players=s.players
+ }
+ if(v.page==='me'&&['saved','recent','awards'].includes(s.tab))v.tab=s.tab
+ if(Number.isInteger(s.mix)&&s.mix>=0&&s.mix<10000)v.mix=s.mix
+ if(Number.isInteger(s.feature)&&s.feature>=0&&s.feature<features.length)v.feature=s.feature
+ return v
+}
+function snapshot(){return {...state,scroll:window.scrollY}}
+function routeURL(){
+ let hash={home:'',library:'#games',together:state.mode===LOCAL?'#together':'#online',me:'#me'}[state.page]
+ if(state.page==='library'&&state.genre==='novel')hash='#letters'
+ if(state.page==='me')hash=state.tab==='saved'?'#saved':state.tab==='recent'?'#recent':'#me'
+ return location.pathname+location.search+hash
+}
+function mark(push=false){
+ try{history[push?'pushState':'replaceState']({lobby:snapshot()},'',routeURL())}catch{}
+}
+function go(page,patch={},replace=false){
+ if(!Object.hasOwn(views,page))return
+ if(dialog)dismiss()
+ if(!replace)mark()
+ const last=state.page
+ state={...initial(page),...patch}
+ render()
+ window.scrollTo(0,0)
+ mark(!replace&&last!==page)
+}
+function restore(s){
+ if(dialog)dismiss()
+ if(['#board','#ranking'].includes(location.hash)){location.replace('/emberblade/'+location.search+location.hash);return}
+ state=s&&Object.hasOwn(views,s.page)?cleanRoute(s):fromHash()
+ render()
+ window.scrollTo(0,s&&state.page!=='home'?Math.max(0,Number(s.scroll)||0):0)
+ mark()
+}
+function rememberLaunch(id){
+ recent=[id,...recent.filter(x=>x!==id)].slice(0,22)
+ write(recentKey,recent)
+ write(routeKey,snapshot(),true);mark()
+}
+function wipeRoute(){try{sessionStorage.removeItem(routeKey)}catch{}}
+window.ggbBack=()=>{
+ if(dialog){dismiss();return true}
+ if(state.page!=='home'){go('home',{},true);return true}
+ return false
+}
+function swapSection(selector,html,focus){
+ const active=document.activeElement
+ const keepFocus=active?.matches(':focus-visible')
+ root.querySelector(selector).outerHTML=html
+ if(keepFocus&&focus)root.querySelector(focus)?.focus({preventScroll:true})
+}
+function showFeature(n){
+ state.feature=(n+features.length)%features.length
+ swapSection('.hero',hero(),'[data-feature="'+state.feature+'"]')
+ swapSection('.editor',editor())
+ mark()
+}
+let down=null
+root.addEventListener('touchstart',e=>{
+ down=e.touches.length===1&&e.target.closest('.hero')?e.touches[0]:null
+},{passive:true})
+root.addEventListener('touchend',e=>{
+ if(!down)return
+ const dx=e.changedTouches[0].clientX-down.clientX,dy=e.changedTouches[0].clientY-down.clientY
+ down=null
+ if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.7){
+  if(e.cancelable)e.preventDefault()
+  showFeature(featureIndex()+(dx<0?1:-1))
+ }
+},{passive:false})
+root.addEventListener('touchcancel',()=>{down=null},{passive:true})
+function updateResults(){ $('results').innerHTML=results();mark() }
+root.addEventListener('input',e=>{
+ if(e.target.id!=='query')return
+ state.query=e.target.value
+ updateResults()
+})
+root.addEventListener('change',e=>{
+ const key=e.target.dataset.select
+ if(!key)return
+ state[key]=key==='players'?Number(e.target.value):e.target.value
+ updateResults()
+})
+sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()})
+sheet.addEventListener('click',e=>{
+ if(e.target!==sheet)return
+ const r=sheet.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
+})
+sheet.addEventListener('submit',e=>{
+ e.preventDefault()
+ if(dialog!=='rename')return
+ nickname=$('playername').value.trim().slice(0,20)
+ write('ggb.lobby.nickname',nickname);dismiss();render()
 })
 document.addEventListener('click',e=>{
- const target=e.target.closest('button,[data-launch],[data-act]')
- if(!target||animating){if(animating)e.preventDefault();return}
+ const target=e.target.closest('button,a')
+ if(!target||(!root.contains(target)&&!sheet.contains(target)))return
  const d=target.dataset
+ if(target.tagName==='A'&&(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey))return
  if(d.launch){
-  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
-  if(!navigator.onLine&&(onlineOnly(d.launch))){e.preventDefault();feedback(tr('请先连接网络','Internet required'));return}
-  launch(d.launch); target.innerHTML=icon('play',19)+tr('正在打开…','Opening…');return
+  if(!navigator.onLine&&onlineOnly(d.launch)){
+   e.preventDefault()
+   if(dialog)sheet.querySelector('.offline').textContent=tr('请先连接网络','Internet required')
+   else feedback(tr('请先连接网络','Internet required'))
+   return
+  }
+  rememberLaunch(d.launch)
+  window.ggbLobbyLaunch?.(d.launch,d.source)
+  return
  }
  if(d.act!=='fx')tap()
- if(d.game){detail(d.game);return}
- if(d.go==='fun'){location.assign('./fun/?ggbLang='+tr('zh','en'));return}
- if(d.go){go(d.go);return}
+ if(d.go){e.preventDefault();go(d.go);return}
+ if(d.game){detail(d.game,d.source);return}
  if(d.star){setStar(d.star);return}
- if(d.filter!==undefined){
-  filter=Number(d.filter)
-  document.querySelectorAll('[data-filter]').forEach(e=>e.setAttribute('aria-pressed',String(e===target)))
-  $('results').innerHTML=results();return
+ if(d.friends){go('together',{mode:Number(d.friends)});return}
+ if(d.genre){go('library',{genre:d.genre});return}
+ if(d.feature!==undefined){showFeature(Number(d.feature));return}
+ if(d.field){
+  const v=d.field==='mode'?Number(d.choice):d.choice
+  if(state[d.field]===v)return
+  state[d.field]=v
+  if(state.page==='together'){state.players=0;state.style=''}
+  const focus=target.matches(':focus-visible')
+  render();mark()
+  if(focus)root.querySelector('[data-field="'+d.field+'"][aria-pressed="true"]')?.focus({preventScroll:true})
+  return
  }
  switch(d.act){
- case 'back':window.ggbBack();break
- case 'options':options();break
- case 'dismiss':dismiss();break
- case 'privacy':dismiss(true);analytics()?.querySelector('.prefs').click();break
- case 'lang':en=!en;rememberLanguage()
-  warmPool.clear();render();if(dialog==='options')options();break
- case 'calm':calm=!calm;write('ggb.app.calm',calm);document.documentElement.classList.toggle('calm',calm);target.setAttribute('aria-checked',calm+'');break
- case 'fx':fx=!fx;write('ggb.app.sound',fx);target.setAttribute('aria-checked',fx+'');tap();break
- case 'reset':recent=[];write(recentKey,[]);if(page==='library'&&filter===3)$('results').innerHTML=results()
-  feedback(tr('已清除最近记录','History cleared'));break
+  case 'discover':go('home');break
+  case 'search':go('library');$('query').focus({preventScroll:true});break
+  case 'shuffle':state.mix=(state.mix+1)%9999;swapSection('.editor',editor(),'[data-act="shuffle"]');mark();break
+  case 'recent':go('me',{tab:'recent'});break
+  case 'newest':go('library',{sort:'new'});break
+  case 'clear':go(state.page,{mode:state.page==='together'?state.mode:0},true);break
+  case 'close':e.preventDefault();dismiss();break
+  case 'options':options();break
+  case 'rename':rename();break
+  case 'privacy':dismiss();analytics()?.querySelector('.prefs')?.click();break
+  case 'lang':en=!en;rememberLanguage();render();if(dialog==='options')options();break
+  case 'calm':calm=!calm;write('ggb.app.calm',calm);document.documentElement.classList.toggle('calm',calm);target.setAttribute('aria-checked',String(calm));break
+  case 'fx':fx=!fx;write('ggb.app.sound',fx);target.setAttribute('aria-checked',String(fx));tap();break
+  case 'reset':confirmClear();break
+  case 'erase':recent=[];write(recentKey,[]);dismiss();render();feedback(tr('已清除记录','History cleared'));break
  }
 })
 addEventListener('keydown',e=>{
- if(e.key==='Escape')window.ggbBack()
- if(e.key==='Tab'&&dialog){
-  const all=[...$('overlay').querySelectorAll('button,a')]
-  const first=all[0],last=all[all.length-1]
-  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
-  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
- }
+ if(e.key==='Escape'&&!dialog&&e.target.id!=='query')window.ggbBack()
+})
+addEventListener('storage',e=>{
+ if(e.key===pref){en=preferredLanguage();if(!dialog)render();return}
+ if(![null,recentKey,savedKey,'ggb.lobby.nickname'].includes(e.key))return
+ syncStorage()
+ if(dialog)syncStarButtons()
+ else if(state.page==='me'||state.page==='home')render()
+ else syncStarButtons()
 })
 addEventListener('pageshow',e=>{
  if(!e.persisted)return
- if(dialog)dismiss(true)
- syncBookmarks()
- recent=entries(recentKey)
- try{sessionStorage.removeItem(routeKey)}catch{}
+ wipeRoute();syncStorage();en=preferredLanguage()
+ const s=snapshot();if(s.page==='home')s.feature=-1
+ restore(s)
 })
-function requestedView(){
- if(location.hash==='#letters'&&rooms.letters)return 'letters'
- if(location.hash==='#saved')return 'saved'
- if(location.hash==='#games')return 'library'
- return ''
-}
-addEventListener('hashchange',()=>{
- if(['#board','#ranking'].includes(location.hash)){location.replace('/emberblade/'+location.search+location.hash);return}
- if(dialog)dismiss(true)
- go(requestedView()||'home')
-})
+addEventListener('popstate',e=>{syncStorage();restore(e.state?.lobby)})
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 const resume=read(routeKey,null,true)
-if(resume&&!location.search.includes('start=1')&&[...Object.keys(rooms),'library','home','saved'].includes(resume.page)){
- page=resume.page;filter=[0,1,2,3].includes(resume.filter)?resume.filter:0;query=String(resume.query||'').slice(0,42)
-}
-if(!resume&&requestedView())page=requestedView()
-try{sessionStorage.removeItem(routeKey)}catch{}
+wipeRoute()
 rememberLanguage()
-render()
-if(page!=='home'&&resume){const y=+resume.scroll||0;window.scrollTo(0,y);if(window.scrollY<y)requestAnimationFrame(()=>window.scrollTo(0,y))}
+const fresh=currentURL.searchParams.get('start')==='1'
+restore(fresh?null:history.state?.lobby||(!location.hash&&resume))
+
