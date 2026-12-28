@@ -200,20 +200,21 @@ for(const g of Object.values(games)){
  if(g.tags.includes('souls'))labels.push('魂游')
  g.index=normalize(labels.concat(g.hook,g.pitch).join('|'))
 }
-// Editorial order is intentionally separate from release date, device history
-// and group demand. No traffic estimates or synthetic popularity ranks.
+// Permanent home lineup, in display order. One hero and the other three covers.
+// Adding a release or changing the library order must not replace a featured game.
 const features=[
  ['eclipsefall','/eclipsefall/dusk.webp','3D 魂系动作 · 单人','3D action RPG · Solo'],
  ['emberblade','/emberblade/cover.webp','横版动作 · 单人','Action roguelite · Solo'],
  ['eclipsefall2','/eclipsefall2/blood.webp','魂系探索 · 单人 / 双人','Action RPG · Solo / Co-op'],
- ['zero-hour','/zero-hour/cover.webp','双人解谜 · 合作','Puzzles · Two-player co-op']
+ ['volt24','/volt24/gaze.svg','算式卡牌 · 单人 / 联机','Math & cards · Solo / Online']
 ]
-const editorIDs=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
+const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
+const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
 const arrivals=ids('undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
 const sharedPicks=ids('fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
 const networkPicks=ids('volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
-const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...editorIDs,...allIDs])
+const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){
  const terms=query.toLowerCase().trim().split(/\s+/).map(normalize).filter(Boolean)
  const filtered=list.filter(id=>{

@@ -7,7 +7,6 @@ const paths={
  cup:'<path d="M7 3h10v6a5 5 0 1 1-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5M12 14v5m-4 2h8"/>',
  arrow:'<path d="m9 5 7 7-7 7"/>',
  down:'<path d="m6 9 6 6 6-6"/>',
- swap:'<path d="M4 9a8.5 8.5 0 0 1 14-3l2 2m0-5v5h-5m5 7a8.5 8.5 0 0 1-14 3l-2-2m0 5v-5h5"/>',
  edit:'<path d="m14 5 5 5M4 15 16.5 2.5 21.5 7 9 20l-6 1z"/>',
  check:'<path d="m4 13 5 5L20 6"/>',
  code:'<path d="M10 3 6 21m12-18-4 18M4 9h17M2 15h17"/>',
@@ -63,7 +62,7 @@ let recent=entries(recentKey),calm=!!read('ggb.app.calm',false),fx=!!read('ggb.a
 let nickname=read('ggb.lobby.nickname','')
 if(typeof nickname!=='string')nickname=''
 const navItems=[['home','home','发现','Discover'],['together','pair','一起玩','Together'],['library','library','游戏库','Library'],['me','me','我的','Me']]
-const initial=page=>({page,mode:page==='together'?LOCAL:0,genre:'',style:'',players:0,query:'',sort:'default',tab:'saved',mix:0,feature:-1})
+const initial=page=>({page,mode:page==='together'?LOCAL:0,genre:'',style:'',players:0,query:'',sort:'default',tab:'saved',feature:0})
 let state=initial('home'),noticeTimer,opener,dialog=''
 const root=$('app'),sheet=$('overlay')
 const analytics=()=>document.getElementById('ggb-stats-choice')?.shadowRoot
@@ -97,7 +96,7 @@ function image(g,priority=false){
 }
 const shortLabels={
  undertow:['海洋生存','Ocean survival'],emberblade:['横版动作','Action'],eclipsefall:['魂系动作','Action RPG'],eclipsefall2:['地牢探索','Dungeons'],
- 'moon-brew':['种植经营','Garden sim'],'iron-vow':['格斗对决','Duels'],'echo-twelve':['时间解谜','Time puzzles'],'canal-guilds':['商路桌游','Trading'],
+ volt24:['算式卡牌','Math & cards'],'moon-brew':['种植经营','Garden sim'],'iron-vow':['格斗对决','Duels'],'echo-twelve':['时间解谜','Time puzzles'],'canal-guilds':['商路桌游','Trading'],
  'zero-hour':['双人解谜','Co-op puzzles'],godslayer:['动作肉鸽','Roguelite'],saltbound:['卡组构筑','Deckbuilder'],frostfire:['生存建造','Survival'],
  'ashen-couriers':['双人合作','Co-op'],lastlight:['手绘塔防','Defense'],tideport:['出海钓鱼','Fishing']
 }
@@ -129,29 +128,20 @@ function gameRow(id,origin){
   <span class="caption"><strong>${label}</strong><small>${desc}</small></span></button>${origin==='new'?'':star(g)}${play(g,origin)}</article>`
 }
 const gameRows=(ids,origin)=>`<div class="rows">${ids.map(id=>gameRow(id,origin)).join('')}</div>`
-const defaultFeature=()=>((Math.floor((Date.now()-Date.UTC(2026,11,28))/604800000)%features.length)+features.length)%features.length
-function featureIndex(){
- if(state.feature>=0)return state.feature
- const preferred=defaultFeature()
- if(!recent.slice(0,3).includes(features[preferred][0]))return preferred
- return features.findIndex(([id])=>!recent.slice(0,3).includes(id))
-}
 function hero(){
- const i=featureIndex(),[id,path,zh,us]=features[i],g=games[id]
- return `<section class="hero scene-${id}" aria-label="${tr('本周主打','Weekly spotlight')}">
+ const i=state.feature,[id,path,zh,us]=features[i],g=games[id]
+ return `<section class="hero scene-${id}" aria-label="${tr('主打游戏','Spotlight')}">
    <img src="${path}" class="scene" fetchpriority="high" alt="" draggable="false">
    <button class="feature-info" data-game="${id}" data-source="hero" aria-label="${esc(fullName(g))} · ${tr('详情','Details')}">
-   <span class="kicker">${tr('本周主打','SPOTLIGHT')}</span>
+   <span class="kicker">${tr('主打游戏','SPOTLIGHT')}</span>
    <span class="wordmark">${loc(g.name)}</span><span class="feature-meta">${tr(zh,us)}</span></button>
    <a class="primary" ${launchAttrs(g,'hero')}>${icon('play',16)}${tr('立即玩','Play now')}</a>
    <div class="steps">${features.map(([k],n)=>`<button aria-label="${esc(loc(games[k].name))}" data-feature="${n}" aria-pressed="${i===n}"><i></i></button>`).join('')}</div>
   </section>`
 }
 function editor(){
- const skip=new Set([features[featureIndex()][0],...recent.slice(0,3)])
- const pool=editorIDs.filter(id=>!skip.has(id)),start=(state.mix*3)%pool.length
- const picks=pool.concat(pool).slice(start,start+3)
- return `<section class="editor">${heading(tr('编辑精选',"Editor's picks"),`<button class="more" data-act="shuffle">${icon('swap',15)}${tr('换一组','Shuffle')}</button>`)}<div class="posters">${picks.map(id=>poster(id,'editor')).join('')}</div></section>`
+ const picks=featuredCovers(state.feature)
+ return `<section class="editor">${heading(tr('GGB 精选','GGB picks'))}<div class="posters">${picks.map(id=>poster(id,'editor')).join('')}</div></section>`
 }
 function continueRow(){
  if(!recent.length)return ''
@@ -387,8 +377,6 @@ function cleanRoute(s){
   if(Number.isInteger(s.players)&&s.players>=2&&s.players<=(v.mode===LOCAL?12:6))v.players=s.players
  }
  if(v.page==='me'&&['saved','recent','awards'].includes(s.tab))v.tab=s.tab
- if(Number.isInteger(s.mix)&&s.mix>=0&&s.mix<10000)v.mix=s.mix
- if(Number.isInteger(s.feature)&&s.feature>=0&&s.feature<features.length)v.feature=s.feature
  return v
 }
 function snapshot(){return {...state,scroll:window.scrollY}}
@@ -452,7 +440,7 @@ root.addEventListener('touchend',e=>{
  down=null
  if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.7){
   if(e.cancelable)e.preventDefault()
-  showFeature(featureIndex()+(dx<0?1:-1))
+  showFeature(state.feature+(dx<0?1:-1))
  }
 },{passive:false})
 root.addEventListener('touchcancel',()=>{down=null},{passive:true})
@@ -516,7 +504,6 @@ document.addEventListener('click',e=>{
  switch(d.act){
   case 'discover':go('home');break
   case 'search':go('library');$('query').focus({preventScroll:true});break
-  case 'shuffle':state.mix=(state.mix+1)%9999;swapSection('.editor',editor(),'[data-act="shuffle"]');mark();break
   case 'recent':go('me',{tab:'recent'});break
   case 'newest':go('library',{sort:'new'});break
   case 'clear':go(state.page,{mode:state.page==='together'?state.mode:0},true);break
@@ -545,8 +532,7 @@ addEventListener('storage',e=>{
 addEventListener('pageshow',e=>{
  if(!e.persisted)return
  wipeRoute();syncStorage();en=preferredLanguage()
- const s=snapshot();if(s.page==='home')s.feature=-1
- restore(s)
+ restore(snapshot())
 })
 addEventListener('popstate',e=>{syncStorage();restore(e.state?.lobby)})
 if('scrollRestoration' in history)history.scrollRestoration='manual'
