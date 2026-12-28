@@ -1,13 +1,44 @@
 'use strict';
 const screenEl=$('screen');
 let heldBoost=null,lastHud=-1,chartAfter='home',prev=0;
+// Only reduce the render target on sustained misses. Keep input, simulation,
+// sprite textures, CSS and exact camera coordinates independent of resolution.
+let maxD=1,frameSum=0,frameN=0,recover=0;
+function buffer(d){
+ D=d;
+ c.canvas.width=Math.round(W*D);c.canvas.height=Math.round(H*D);
+ c.setTransform(D,0,0,D,0,0)
+}
+function budget(dt){
+ if(!db.quality||maxD<=1||run.t<.9||dt<=0)return;
+ frameSum+=dt;frameN++;
+ if(frameSum<1.4)return;
+ const ms=frameSum*1000/frameN;
+ if(ms>25&&D>1){buffer(Math.max(1,D*(ms>39?.74:.88)));recover=0}
+ else if(ms<18.7&&D<maxD){if(++recover>=4){buffer(Math.min(maxD,D*1.12));recover=0}}
+ else recover=0;
+ frameSum=frameN=0
+}
+function warmShark(){
+ const id=db.selected;
+ const prepare=()=>{
+  if(scene!=='home'||!window.Fauna||id!==db.selected)return;
+  const img=document.createElement('canvas');img.width=224;img.height=128;
+  const k=img.getContext('2d');if(!k)return;
+  k.translate(112,64);Fauna.shark(k,Sharks[id][3]*(1+.015*(level(id)-1)),0,id,0,0,db.skins[id]);
+  Fauna.fish(k,54,0,1);Fauna.fish(k,46,0,0);
+  img.width=img.height=1
+ };
+ if(typeof requestIdleCallback==='function')requestIdleCallback(prepare,{timeout:800});
+ else setTimeout(prepare,140)
+}
 function resize(){
- W=innerWidth;H=innerHeight;D=db.quality?Math.max(1,Math.min(devicePixelRatio||1,2.2,Math.sqrt(2800000/(W*H)))):1;
- c.canvas.width=W*D;c.canvas.height=H*D;c.setTransform(D,0,0,D,0,0);if(run)updateCamera(0,true)
+ W=innerWidth;H=innerHeight;maxD=db.quality?Math.max(1,Math.min(devicePixelRatio||1,2.2,Math.sqrt(2800000/(W*H)))):1;
+ frameN=frameSum=recover=0;buffer(maxD);if(run)updateCamera(0,true)
 }
 function change(dest){
- const from=scene;if(dest==='map')chartAfter=from==='play'?'play':from==='pause'?'pause':from==='book'?'book':'home';
- if(dest==='home'){run=null;SFX.update(0,0,false)}
+ const from=scene;if(dest!==from)$('toast').classList.remove('show');if(dest==='map')chartAfter=from==='play'?'play':from==='pause'?'pause':from==='book'?'book':'home';
+ if(dest==='home'){run=null;SFX.update(0,0,false);warmShark()}
  if(dest==='shark')sharkView=db.selected;
  if(dest==='settings')returnScene=run?'pause':'home';
  if(dest==='book'&&from!=='map')tabIndex=0;
@@ -38,53 +69,61 @@ function tank(){
  Fauna.shark(k,Math.min(w*.78,h*1.7),clock*.75,sharkView,clamp(sin(clock*1.6)-.6),0,db.skins[sharkView]);
 }
 function drawChart(){
- const a=$('chart'),k=a.getContext('2d');k.save();k.scale(.1,.1);k.fillStyle='#0c3650';k.fillRect(0,0,14400,5200);
+ const a=$('chart'),k=a.getContext('2d');k.save();k.scale(a.width/Reef.W,a.height/Reef.H);k.fillStyle='#0c3650';k.fillRect(0,0,Reef.W,Reef.H);
  for(let j=0;j<8;j++){
-  const x=j<6?j%3*4800:(j-6)*7200,y=j<3?0:j<6?1500:3300;
-  k.fillStyle=seaColors[j]+'a8';k.fillRect(x,y,j<6?4800:7200,j<3?1500:j<6?1800:1900)
+  const x=j<6?j%3*12000:(j-6)*18000,y=j<3?0:j<6?2200:4900;
+  k.fillStyle=seaColors[j]+'a8';k.fillRect(x,y,j<6?12000:18000,j<3?2200:j<6?2700:2900)
  }
  Reef.mini(k);
- if(waypoint>=0){const path=guide.route(run?run.p:Reef.sites[spawn],waypoint);k.save();k.beginPath();for(const pt of path)k.lineTo(pt.x,pt.y);k.lineWidth=36;k.strokeStyle='#aaffda';k.setLineDash([75,47]);k.stroke();k.restore()}
+ for(const [a,b] of Reef.beaches){
+  k.fillStyle='#ffe9ad';k.fillRect(a,0,b-a,91)
+ }
+ if(waypoint>=0){const path=guide.route(run?run.p:Reef.sites[spawn],waypoint);k.save();k.beginPath();for(const pt of path)k.lineTo(pt.x,pt.y);k.lineWidth=74;k.strokeStyle='#aaffda';k.setLineDash([152,87]);k.stroke();k.restore()}
  Reef.sites.forEach((s,i)=>{
-  const b=dens.includes(i),color=b?'#ff9964':db.sites.includes(i)?'#67ffda':'#f1f7ff';circle(k,s.x,s.y,188,'#051727');circle(k,s.x,s.y,178,color,26);
-  if(waypoint===i)circle(k,s.x,s.y,272,'#ffc35f',29);k.font='bold 213px sans-serif';k.textAlign='center';k.fillStyle=color;k.fillText(i+1,s.x,s.y+74)
+  const b=dens.includes(i),color=b?'#ff9964':db.sites.includes(i)?'#67ffda':'#f1f7ff';circle(k,s.x,s.y,385,'#051727');circle(k,s.x,s.y,363,color,49);
+  if(waypoint===i)circle(k,s.x,s.y,530,'#ffc35f',62);k.font='bold 413px sans-serif';k.textAlign='center';k.fillStyle=color;k.fillText(i+1,s.x,s.y+145)
  });
- const p=run?run.p:Reef.sites[spawn];k.translate(p.x,p.y);k.fillStyle='#ffdf75';k.beginPath();k.moveTo(0,-175);k.lineTo(-140,-390);k.lineTo(140,-390);k.closePath();k.fill();k.restore()
+ const p=run?run.p:Reef.sites[spawn];k.translate(p.x,p.y);k.fillStyle='#ffdf75';k.beginPath();k.moveTo(0,340);k.lineTo(-280,765);k.lineTo(280,765);k.closePath();k.fill();k.restore()
 }
 function hud(){
  const g=run;lastHud=g.t;
  const write=(id,t)=>{const o=$(id);if(o.textContent!==''+t)o.textContent=t};
  const bar=(name,n)=>document.querySelector(name+' .bar b').style.transform='scaleX('+clamp(n)+')';
- write('tier',T('捕食 ','BITE ')+power());bar('.hp',g.hp/g.max);bar('.stamina',g.energy/100);
+ write('tier',T('捕食 ','BITE ')+power());bar('.hp',g.hp/g.max);document.querySelector('.hp').classList.toggle('hungry',g.starving>.05);bar('.stamina',g.energy/100);
  $('rage').style.transform='scaleX('+(g.fury?g.fury/7:g.rage/100)+')';
  write('score',num(g.score));
  write('area',tx(zones[g.zone])+'  ·  '+Math.max(0,Math.floor(g.p.y*.1))+'m');
- write('combo',g.fury?T('狂猎 ','FRENZY ')+Math.ceil(g.fury)+'s':g.combo>1?g.combo+' '+T('连击','COMBO')+'  ×'+Math.min(6,1+Math.floor(g.combo/5)):mode===1?Math.ceil(150-g.t)+'s':'');
+ write('combo',g.fury?T('狂猎 ','FRENZY ')+Math.ceil(g.fury)+'s':g.combo>1?g.combo+' '+T('连击','COMBO')+'  ×'+Math.min(6,1+Math.floor(g.combo/5)):'');
  $('bossbar').style.display=g.near>=0?'block':'none';
  if(g.near>=0){const b=g.bosses[g.near];document.querySelector('#bossbar strong').textContent=tx(lords[g.near])+'  '+Math.ceil(b.hp)+' / '+b.max;bar('#bossbar',b.hp/b.max)}
- write('pingCd',g.sonar?Math.ceil(g.sonar):'');write('skillCd',g.cd?Math.ceil(g.cd):'');
- document.querySelector('.act.boost').classList.toggle('active',g.boost);
- const hint=(isTouch?T('左侧拖动游动，按住闪电冲刺','Drag left to swim • Hold ⚡ to boost'):T('鼠标 / WASD 游动　空格冲刺　E 技能　Q 声呐','Mouse / WASD swim   •   Space boost   •   E skill   •   Q sonar'));
- write('touchHelp',g.hp/g.max<.21?T('生命垂危，快捕食！','Low health! Eat now!'):g.t<6?hint:g.t<11?T('靠近自动捕食，橙标冲刺吃，红标先避开','Auto bite • Boost for amber • Avoid red'):g.t<16?T('按海图选择目标，跟随箭头探索','Choose a destination on the chart'):mode===1?Math.ceil(150-g.t)+' s':'')
+ const rush=document.querySelector('.act.boost');
+ rush.classList.toggle('active',g.boost);rush.classList.toggle('empty',g.spent);
+ rush.style.setProperty('--charge',Math.floor(g.energy*3.6)+'deg');
+ const hint=isTouch?T('拖动游动 · 第二根手指按住冲刺','Drag to steer · Hold a second finger to boost'):T('鼠标或 WASD 游动 · 按住左键或空格冲刺','Mouse or WASD to swim · Hold click or Space to boost');
+ const tutorial=db.run<=2&&g.t<8;
+ const tip=g.hp/g.max<.21?T('快捕食！','Feed now!'):g.starving>.7&&g.t%6<2?T('饥饿 · 进食恢复生命','Hungry · Eat to heal'):tutorial?(g.t<4?hint:g.p.y<530&&g.zone===0?T('向上冲刺跃出海面 · 沿岸有泳客','Boost up to breach · Swimmers along the coast'):T('对准猎物 · 橙标冲刺吃 · 红标避开','Aim at prey · Boost for amber · Avoid red')):g.t-g.growthAt<1.15?T('体型成长','Growth'):g.t-g.goldAt<1.5?T('鎏金鱼群','Golden shoal'):'';
+ write('touchHelp',tip);
+ write('haul',num(g.coins));
+ write('timer',mode===1?Math.max(0,Math.ceil(150-g.t))+' s':'');
 }
 function back(){
  if(scene==='play')change('pause');
  else if(scene==='pause')change('play');
  else if(scene==='map')change(chartAfter);
  else if(scene==='settings')change(returnScene);
- else if(scene!=='mutation'&&scene!=='home')change('home')
+ else if(scene!=='home')change('home')
 }
 function act(a){
  const [cmd,arg]=a.split('-'),i=Number(arg);
- if(!['boost','skill','ping','audio'].includes(cmd))sound('click');
+ if(!['boost','ping','audio'].includes(cmd))sound('click');
  switch(cmd){
   case 'start':if(checkpoint&&scene==='home')change('restore');else start();break;
   case 'newrun':checkpoint=null;start();break;
   case 'continue':{
    if(!checkpoint){change('home');break}
-   run=checkpoint.state;mode=checkpoint.mode;waypoint=checkpoint.waypoint;spawn=checkpoint.spawn;
+   run=restoreDive(checkpoint.state);mode=checkpoint.mode;waypoint=checkpoint.waypoint;spawn=checkpoint.spawn;
    db.selected=run.id;updateCamera(0,true);drawWorld();
-   change(checkpoint.choice?'mutation':'play');break
+   change('play');break
   }
   case 'resume':change('play');break;
   case 'leave':run.hit='';finish(false);break;
@@ -112,31 +151,49 @@ function act(a){
    else{waypoint=waypoint===i?-1:i;notice(waypoint<0?T('已取消导航','Waypoint removed'):T('导航 · ','Track · ')+n)}
    if(cmd==='site')paintUI(true);else change('map');break
   }
-  case 'mutate':if(scene==='mutation'&&run.choices.includes(i)){run.mods.push(i);if(i===2){run.max+=45;run.hp=run.max}change('play');sound('level')}break;
-  case 'skill':activate();return;
-  case 'ping':sonar();return;
+  case 'ping':if(scene==='map'&&run)change('play');sonar();return;
   case 'boost':return;
   default:change(a)
  }save()
 }
 function point(e){return {x:e.clientX,y:e.clientY}}
 function down(e){
- SFX.unlock();const button=e.target.closest('button');
- if(scene!=='play')return;
- if(button){
-  if(button.dataset.do==='boost'){heldBoost=e.pointerId;thrust=true;button.setPointerCapture(e.pointerId)}
-  return
+ SFX.unlock();if(scene!=='play')return;
+ const b=e.target.closest('button');
+ if(b&&b.dataset.do!=='boost')return;
+ const mouse=e.pointerType==='mouse';
+ if(b||(!mouse&&stick&&stick.id!==e.pointerId)){
+  if(heldBoost!==null)return;
+  thrust=true;heldBoost=e.pointerId;
+  (b||screenEl).setPointerCapture?.(e.pointerId);
+ }else if(mouse){mouseBoost=true;aim=point(e)}
+ else{
+  stick={...point(e),id:e.pointerId,dx:0,dy:0};aim=null;
+  screenEl.setPointerCapture?.(e.pointerId)
  }
- if(e.pointerType==='mouse'){mouseBoost=true;aim=point(e)}
- else if(!stick){stick={...point(e),id:e.pointerId,dx:0,dy:0};aim=null;screenEl.setPointerCapture(e.pointerId)}
 }
 function move(e){
  if(scene!=='play')return;
- if(e.pointerType==='mouse'){if(!e.target.closest('button'))aim=point(e);return}
- if(stick&&e.pointerId===stick.id){
-  const x=e.clientX-stick.x,y=e.clientY-stick.y,f=Math.max(1,Math.hypot(x,y)/45);
-  stick.dx=x/f;stick.dy=y/f;if(f>1){stick.x=e.clientX-stick.dx;stick.y=e.clientY-stick.dy}
+ if(e.pointerType==='mouse'){
+  if(!e.target.closest('button')&&heldBoost===null)aim=point(e);return
  }
+ if(!stick||stick.id!==e.pointerId)return;
+ const x=e.clientX-stick.x,y=e.clientY-stick.y;
+ // Accumulate real movement (not event count) before shifting the stick centre.
+ const lx=e.clientX-(stick.px??stick.x),ly=e.clientY-(stick.py??stick.y);
+ stick.px=e.clientX;stick.py=e.clientY;
+ const prev=Math.hypot(stick.dx,stick.dy),r=Math.hypot(lx,ly);
+ let dx=x,dy=y;
+ if(prev>11&&r>.1&&lx*stick.dx+ly*stick.dy<-.78*r*prev){
+  stick.rx=(stick.rx||0)+lx;stick.ry=(stick.ry||0)+ly;
+  const travel=Math.hypot(stick.rx,stick.ry);
+  if(travel>=9){
+   const k=Math.min(31,travel+6)/travel;dx=stick.rx*k;dy=stick.ry*k;
+   stick.rx=stick.ry=0
+  }
+ }else if(r>.1)stick.rx=stick.ry=0;
+ const f=Math.max(1,Math.hypot(dx,dy)/31);
+ stick.dx=dx/f;stick.dy=dy/f;stick.x=e.clientX-stick.dx;stick.y=e.clientY-stick.dy
 }
 function up(e){
  if(heldBoost===e.pointerId){thrust=false;heldBoost=null}
@@ -149,33 +206,33 @@ function key(e){
  if(e.code==='Escape')back();
  else if(e.code==='KeyM'&&(scene==='play'||scene==='map'))scene==='play'?change('map'):back();
  else if(scene==='play'){
-  if(e.code==='KeyE')activate();if(e.code==='KeyQ')sonar();if(e.code==='KeyP')back();
+  if(e.code==='KeyQ')sonar();if(e.code==='KeyP')back();
   if(e.code.startsWith('Arrow')||['KeyW','KeyS','KeyA','KeyD'].includes(e.code))aim=null
  }
 }
 function loop(now){
- const dt=clamp((now-prev)/1000,0,.06);prev=now;clock+=dt;
+ const dt=clamp((now-prev)/1000,0,.10);prev=now;clock+=dt;
  if(scene==='play'){
-  let left=dt;while(left>.00001&&scene==='play'){const h=Math.min(left,1/45);step(h);left-=h}
-  updateCamera(dt);drawWorld();
-  if(scene==='play'&&(lastHud<0||run.t-lastHud>.047)){hud();SFX.update(clamp(run.p.y/4600),+run.boost,run.near>=0)}
+  let left=dt;while(left>.00001&&scene==='play'){const h=Math.min(left,1/60);step(h);left-=h}
+  budget(dt);updateCamera(dt);drawWorld();
+  if(scene==='play'&&(lastHud<0||run.t-lastHud>.047)){hud();SFX.update(clamp(run.p.y/6900),+run.boost,run.near>=0)}
  }else if(!run){
   if(now-renderTick>33){renderTick=now;c.clearRect(0,0,W,H);motes(clock,true);if(scene==='shark')tank()}
  }
  requestAnimationFrame(loop)
 }
 window.addEventListener('resize',resize);
-window.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+window.addEventListener('pointerdown',down);window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);window.addEventListener('lostpointercapture',up);
 window.addEventListener('keydown',key);window.addEventListener('keyup',e=>{keys[e.code]=false});
 screenEl.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(b&&!b.disabled)act(b.dataset.do);
  if(e.target.id==='chart'){
-  const r=e.target.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*14400,y:(e.clientY-r.top)/r.height*5200};
-  const j=Reef.sites.map((s,i)=>[i,dist(p,s)]).sort((a,b)=>a[1]-b[1])[0];if(j[1]<545)act('site-'+j[0])
+  const r=e.target.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*Reef.W,y:(e.clientY-r.top)/r.height*Reef.H};
+  const j=Reef.sites.map((s,i)=>[i,dist(p,s)]).sort((a,b)=>a[1]-b[1])[0];if(j[1]<1090)act('site-'+j[0])
  }
 });
 window.addEventListener('contextmenu',e=>e.preventDefault());
 function interrupted(){if(scene==='play')change('pause');halt();save()}
 window.addEventListener('blur',interrupted);document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupted()});
 window.addEventListener('pagehide',save);
-resize();SFX.set(db.on);paintUI();requestAnimationFrame(loop)
+resize();SFX.set(db.on);paintUI();warmShark();requestAnimationFrame(loop)

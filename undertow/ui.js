@@ -15,7 +15,6 @@ const graphics={
  back:'<path d="M15 4l-8 8 8 8"/>',next:'<path d="M9 4l8 8-8 8"/>',
  cup:'<path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H2q0 7 6 7m9-7h5q0 7-6 7M12 14v6m-5 1h10"/>',
  boost:'<path d="M13 2L4 14h7l-1 8L21 9h-8z" fill="currentColor"/>',
- skill:'<path d="M3 9c1-7 15-7 15 3a6 6 0 0 1-12 0 4 4 0 0 1 8 0 2 2 0 0 1-4 0M2 13c0 9 16 13 20 0m-2-8l1 3"/>',
  ping:'<circle cx="12" cy="12" r="2"/><path d="M7 7q-5 5 0 10m10-10q5 5 0 10M4 4q-8 8 0 16M20 4q8 8 0 16"/>',
  pause:'<path d="M8 5v14m8-14v14" stroke-width="4"/>',lock:'<path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
  heart:'<path fill="currentColor" d="M12 21C-8 7 7-2 12 7 17-2 32 7 12 21z"/>',
@@ -38,7 +37,7 @@ function home(){
  '<footer><nav>'+navs.map((n,i)=>btn(n,ic(n,30)+'<span>'+tx(names[i])+'</span>'+(i===4&&q?'<em>'+q+'</em>':''))).join('')+'</nav><section class="highscore">'+ic('cup',22)+'<span>'+T('最高分','BEST')+'</span><strong>'+num(db.best)+'</strong></section></footer>'
 }
 function nameOfScene(){
- return ({settings:T('设置','Settings'),mode:T('狩猎模式','Game mode'),pause:T('已暂停','Paused'),result:T('狩猎报告','Dive report'),mutation:T('选择本局变异','Choose a mutation')})[scene]||tx(names[navs.indexOf(scene)]||'')
+ return ({settings:T('设置','Settings'),mode:T('狩猎模式','Game mode'),pause:T('已暂停','Paused'),result:T('狩猎报告','Dive report')})[scene]||tx(names[navs.indexOf(scene)]||'')
 }
 function shell(content,hint='',cl=''){
  return '<div class="panel '+cl+'"><header>'+ico('back','back',T('返回','Back'))+'<h2>'+nameOfScene()+'</h2>'+wallet()+'</header><div class="scroll">'+(hint?'<div class="hint">'+hint+'</div>':'')+content+'</div></div>'
@@ -49,7 +48,7 @@ function sharkPage(){
  const action=owned?(i===db.selected?T('已出战','Equipped'):T('选择出战','Equip')):!ready?ic('lock',17)+T(' 尚未达成',' Locked'):s[7]?T('解锁  ','Unlock ')+currency(s[7]):T('免费领取','Claim shark');
  return shell('<div class="sharkMain"><div class="tank"><span class="eyebrow">N° '+String(i+1).padStart(2,'0')+' / 10  &nbsp; · &nbsp; LV. '+lv+'</span><canvas id="sharkCanvas"></canvas><div class="tcontrols">'+ico('prev','back',T('上一条','Previous'))+ico('next','next',T('下一条','Next'))+'</div>'+
  '<div class="swatches">'+['#548197','#e2ddd4','#152232'].map((col,j)=>btn('skin-'+j,'<i style="background:'+col+'"></i>'+(db.skins[i]===j?'✓':j?'Lv.'+(j===1?3:6):''),'swatch',!owned||j>0&&lv<(j===1?3:6))).join('')+'</div></div>'+
- '<div class="sharkStats"><h3>'+tx(s[0])+'</h3><h4>'+ic('skill',19)+tx(s[1])+'</h4><p>'+tx(s[2])+'</p>'+
+ '<div class="sharkStats"><h3>'+tx(s[0])+'</h3><h4>'+ic('shark',21)+tx(s[1])+'</h4><p>'+tx(s[2])+'</p>'+
  stats.map(([n,k,m])=>'<div class="stat">'+n+meter(k/m)+'<b>'+k+'</b></div>').join('')+
  '<div class="objective">'+(owned?('XP  '+db.xp[i]+(lv===10?'  MAX':' / '+(lv*lv*24))):tx(s[9])+'   '+Math.min(s[8](),s[10])+' / '+s[10])+'</div>'+btn('buy',action,'primary',!allow||i===db.selected)+'</div></div>'+
  '<div class="sharkRail">'+Sharks.map((q,j)=>btn('select-'+j,'<canvas width="190" height="110" data-shark="'+j+'"></canvas>'+(db.owned.includes(j)?'':ic('lock',14)),j===i?'chosen':'')).join('')+'</div>')
@@ -73,14 +72,14 @@ function bookPage(){
 }
 function mapPage(){
  const playing=!!run;
- return shell('<div class="chart"><canvas id="chart" width="1440" height="520"></canvas></div><div class="legend"><span>● '+T('已发现','Explored')+' '+db.sites.length+'/17</span><span>◆ '+T('首领','Boss')+'</span><span>▲ '+T('当前位置','Position')+'</span></div>'+
+ return shell((playing?btn('ping',ic('ping',20)+T('声呐扫描','Sonar scan')+(run.sonar?' · '+Math.ceil(run.sonar)+'s':''),'secondary scan',run.sonar>0):'')+'<div class="chart"><canvas id="chart" width="1800" height="466"></canvas></div><div class="legend"><span>● '+T('已发现','Explored')+' '+db.sites.length+'/17</span><span>◆ '+T('首领','Boss')+'</span><span>▲ '+T('当前位置','Position')+'</span><span style="color:#ffe9ad">━ '+T('泳滩','Beaches')+'</span></div>'+
  '<div class="siteGrid">'+Reef.sites.map((o,i)=>{
   const boss=dens.indexOf(i),seen=db.sites.includes(i);
   return btn('site-'+i,'<b>'+String(i+1).padStart(2,'0')+'</b><span>'+(db.en?o.en:o.zh)+'</span>'+(boss>=0?'<strong>◆</strong>':seen?'✓':''),(i===(playing?waypoint:spawn)?'chosen':'')+(seen?' seen':''))
  }).join('')+'</div>',playing?T('点地标切换导航。返回后跟随蓝绿色箭头。','Select a marker to toggle guidance. Follow the teal arrow.'):T('已发现的地标可以作为出发点，未发现的可设为目标。','Start at a known site or set a course for a new one.'))
 }
 function instructions(){
- return '<div class="instructions"><p>'+T('靠近猎物自动撕咬。橙标要冲刺才能吃，红标先避开。持续进食维持生命，连吃触发无敌狂猎。','Swim into prey to bite. Boost to eat amber targets and avoid red ones. Chain bites to trigger frenzy.')+'</p><p>'+T('冲刺撞击首领，躲开红色攻击范围。趁首领力竭再次撕咬。巡逻艇和潜航器可用冲刺撞毁。','Ram bosses with boost. Dodge red attacks and bite exhausted bosses. Ram patrols to destroy them.')+'</p><p>'+(isTouch?T('拖动左侧游动，按住闪电冲刺。旋涡键施放技能，声呐显示宝箱方向。','Drag left to swim. Hold lightning to boost. Use the swirl for skills and sonar to locate chests.'):T('鼠标或 WASD 游动，左键或空格冲刺。E 技能，Q 声呐，M 海图，Esc 暂停。','Mouse / WASD to swim, click or Space to boost. E skill, Q sonar, M chart, Esc pause.'))+'</p></div>'
+ return '<div class="instructions"><p>'+T('靠近猎物自动撕咬。橙标要冲刺才能吃，红标先避开。四秒没吃就会掉血，进食能恢复生命，连吃触发无敌狂猎。','Swim into prey to bite. Boost to eat amber targets and avoid red ones. Eat within four seconds to prevent hunger. Chain bites for frenzy.')+'</p><p>'+T('冲刺撞击首领，躲开红色攻击范围。趁首领力竭再次撕咬。巡逻艇和潜航器可用冲刺撞毁。','Ram bosses with boost. Dodge red attacks and bite exhausted bosses. Ram patrols to destroy them.')+'</p><p>'+(isTouch?T('任意位置拖动游动，第二根手指按住屏幕或闪电键冲刺。海图里可用声呐找宝箱。','Drag anywhere to steer. Hold a second finger or the lightning button to boost. Scan for chests on the chart.'):T('鼠标或 WASD 游动，左键或空格冲刺。Q 声呐，M 海图，Esc 暂停。','Mouse / WASD to swim, click or Space to boost. Q sonar, M chart, Esc pause.'))+'</p></div>'
 }
 function settings(){
  return shell('<div class="list compact">'+[[T('音效与音乐','Audio'),'audio',db.on],[T('屏幕震动','Camera shake'),'shake',db.shake],[T('高画质','High quality'),'quality',db.quality],['语言 / Language','lang',db.en?'EN':'中文']].map(([n,a,v])=>'<article class="row">'+n+btn(a,typeof v==='string'?v:v?T('开','On'):T('关','Off'),'secondary')+'</article>').join('')+instructions()+'<p>'+ (noSave?T('浏览器禁止存档','Storage disabled'):T('进度自动保存在当前浏览器。','Progress saves in this browser.'))+'</p></div>')
@@ -94,12 +93,11 @@ function overlay(){
   const old=checkpoint.state;
   return dialog(T('上次的狩猎','Unfinished dive'),'<h4 class="lastRun">'+tx(Sharks[old.id][0])+' · '+tx(zones[old.zone])+'</h4><p>'+num(old.score)+' '+T('分','pts')+' · '+Math.max(0,Math.floor(old.p.y/10))+'m</p>'+btn('continue',T('继续上次狩猎','Continue dive'),'primary')+btn('newrun',T('放弃本局，重新出发','Discard dive and start new'),'textbtn')+btn('back',T('返回','Back'),'textbtn'))
  }
- if(scene==='mode')return shell('<div class="list compact">'+modes.map((s,i)=>btn('choose-'+i,'<h3>'+tx(s)+(i===mode?'  ✓':'')+'</h3><p>'+[T('持续捕食维持生命，单局击败四大首领。','Keep feeding. Defeat all four bosses in one dive.'),T('150 秒倒计时，争夺最高分。纪录 ','Race the 150s clock. Best ')+num(db.sprint),T('免疫伤害和饥饿，不累计战利品与进度。','No damage or hunger. No loot or progress.')][i]+'</p>',mode===i?'modeChoice chosen':'modeChoice')).join('')+'</div>');
- if(scene==='mutation')return dialog(nameOfScene(),'<div class="choices">'+g.choices.map(i=>btn('mutate-'+i,ic(['shark','go','heart','skill','ping','task','settings','coin','boost'][i],30)+'<div><strong>'+tx(mutations[i][0])+'</strong><small>'+tx(mutations[i][1])+'</small></div>'+ic('next',18),'mutation')).join('')+'</div>');
+ if(scene==='mode')return shell('<div class="list compact">'+modes.map((s,i)=>btn('choose-'+i,'<h3>'+tx(s)+(i===mode?'  ✓':'')+'</h3><p>'+[T('持续捕食维持生命，打完四大首领后仍可继续生存。','Feed to survive. Keep hunting after all four bosses fall.'),T('150 秒倒计时，争夺最高分。纪录 ','Race the 150s clock. Best ')+num(db.sprint),T('免疫伤害和饥饿，不累计战利品与进度。','No damage or hunger. No loot or progress.')][i]+'</p>',mode===i?'modeChoice chosen':'modeChoice')).join('')+'</div>');
  if(scene==='pause')return dialog(nameOfScene(),btn('resume',T('继续狩猎','Resume'),'primary')+'<div class="pair">'+btn('map',T('海图','Chart'),'secondary')+btn('settings',T('设置','Settings'),'secondary')+'</div>'+btn('leave',T('结算并返回','End dive'),'textbtn')+instructions());
  if(scene==='result'){
-  const title=g.win?(g.bosses.every(b=>!b.hp)?T('征服深渊','Ocean conquered'):T('挑战完成','Time up')):g.hit?T('狩猎结束','Dive over'):T('返回海港','Back in port');
-  return dialog(title,'<div class="scoreBig">'+num(g.score)+'</div><p>'+(g.record?T('新纪录 · ','New best · '):'')+(g.hit?T('死因 · ','Lost to ')+g.hit:tx(modes[mode]))+'</p>'+
+  const title=g.dead?T('狩猎结束','Dive over'):g.banked?T('征服深渊','Ocean conquered'):g.win?T('挑战完成','Time up'):T('返回海港','Back in port');
+  return dialog(title,'<div class="scoreBig">'+num(g.score)+'</div><p>'+(g.record?T('新纪录 · ','New best · '):'')+(g.dead&&g.hit?T('死因 · ','Lost to ')+g.hit:tx(modes[mode]))+'</p>'+
    '<div class="report">'+[[T('捕食','Prey'),g.eaten],[T('最高连击','Chain'),g.best],[T('下潜','Depth'),g.depth+'m']].map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div>'+
    '<div class="gains">'+(record()?currency(g.coins)+currency(g.pearls,'gem'):T('自由探索不计入进度','Free dive • no rewards'))+'</div>'+btn('start',T('再次狩猎','Dive again'),'primary')+btn('home',T('返回海港','Return to port'),'textbtn'))
  }
@@ -107,6 +105,6 @@ function overlay(){
 function gameHud(){
  return '<div class="hud"><div class="vitals"><div class="profile">'+ic('shark',24)+'<b>'+tx(Sharks[run.id][0])+'</b><span id="tier"></span></div><div class="hp">'+ic('heart',14)+meter(1)+'</div><div class="stamina">'+ic('boost',14)+meter(1)+'</div><div id="rage"></div></div>'+
  '<div class="hudScore"><strong id="score">0</strong><span id="area"></span><div id="combo"></div></div>'+
- '<div class="hudBtns">'+ico('map','map',T('海图','Chart'))+ico('pause','pause',T('暂停','Pause'))+'</div><div id="bossbar"><strong></strong>'+meter(1)+'</div>'+
- '<div id="touchHelp"></div><div class="actions">'+[['ping','Q'],['skill','E'],['boost','SPACE']].map(([n,k])=>btn(n,ic(n,n==='boost'?35:26)+'<span id="'+n+'Cd"></span><small>'+(isTouch?{ping:T('声呐','Scan'),skill:T('技能','Skill'),boost:T('冲刺','Boost')}[n]:k)+'</small>','act '+n)).join('')+'</div></div>'
+ '<div class="hudBtns"><div class="tally">'+ic('coin',17)+'<span id="haul"></span><span id="timer"></span></div>'+ico('map','map',T('海图','Chart'))+ico('pause','pause',T('暂停','Pause'))+'</div><div id="bossbar"><strong></strong>'+meter(1)+'</div>'+
+ '<div id="touchHelp"></div><div class="actions">'+btn('boost',ic('boost',34)+'<small>'+(isTouch?T('冲刺','Boost'):'SPACE')+'</small>','act boost')+'</div></div>'
 }
