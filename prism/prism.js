@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 if(window.__prism) return; window.__prism=true;
-/* 棱彩 • Pure, serializable match state. Send a player only Prism.view(match, seat). */
+/* GGB • Pure, serializable match state. Send a player only Prism.view(match, seat). */
 const Prism = (() => {
   'use strict';
   const colors = ['r', 'b', 'g', 'y'];
@@ -360,8 +360,8 @@ function card(k){
  return '<svg class="card" aria-hidden="true" viewBox="0 0 132 188" fill="none"><rect width="132" height="188" rx="13" fill="'+cream+'"/>'+interior+'</svg>';
 }
 function wordmark(){
- const shapes='<path fill-rule="evenodd" d="M0 0H46Q78 0 78 30Q78 62 45 62H27V86H0ZM27 22V41H40Q51 41 51 31Q51 22 40 22Z M84 0H132Q162 0 162 28Q162 46 146 54L166 86H135L119 59H111V86H84ZM111 22V39H126Q135 39 135 30T126 22Z M171 0H198V86H171Z M205 60Q240 70 252 64Q255 60 246 57L227 52Q201 47 205 24Q208-2 247-2Q266-2 281 4L275 26Q252 18 236 22Q226 27 240 30L262 36Q286 42 281 65Q275 90 242 88Q215 88 199 80Z M288 0H318L338 32 359 0H388V86H362V39L338 74 314 39V86H288Z"/>';
- return '<svg class="word" viewBox="-6 -13 430 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(24 2) skewX(-11)" stroke-linejoin="round"><g transform="translate(-4 10)" stroke="#042323" stroke-width="15" fill="#042323">'+shapes+'</g><g fill="#042323" stroke="#042323" stroke-width="15">'+shapes+'</g><g fill="#e6ac47" transform="translate(-1 5)">'+shapes+'</g><g fill="#fff9dd">'+shapes+'</g></g></svg>';
+ const shapes='<path fill-rule="evenodd" d="M0 0H34V58Q34 74 51 74Q68 74 68 58V0H102V59Q102 103 51 103Q0 103 0 59Z M112 0H144L182 52V0H215V100H184L145 47V100H112Z M278-3C312-3 333 17 333 50C333 83 312 103 278 103C244 103 223 83 223 50C223 17 244-3 278-3Z M278 26C264 26 257 35 257 50C257 65 264 74 278 74C292 74 299 65 299 50C299 35 292 26 278 26Z"/>';
+ return '<svg class="word" viewBox="-6 -13 430 128" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g transform="translate(53 -5) skewX(-11)" stroke-linejoin="round"><g transform="translate(-4 10)" stroke="#042323" stroke-width="15" fill="#042323">'+shapes+'</g><g fill="#042323" stroke="#042323" stroke-width="15">'+shapes+'</g><g fill="#e6ac47" transform="translate(-1 5)">'+shapes+'</g><g fill="#fff9dd">'+shapes+'</g></g></svg>';
 }
 function splash(){
  const deck=[['r','7'],['y','reverse'],['g','3'],['b','two']];
@@ -409,7 +409,7 @@ function home(){
  clearTimeout(interval); stopNetwork(); close(); mode='home';room=game=view=null; lock=armed=false;hiddenHand=false;people=[]; $('#net').textContent='';
  const last=read('room');
  page.innerHTML=head()+'<div class="home"><div class="rail"></div>'+splash()+
- '<h1 class="subtitle" aria-label="棱彩 PRISM · 四色接牌"><b>棱彩</b><i></i>四色接牌</h1><div class="actions">'+cta('create','创建房间','plus')+cta('join','加入房间','join','white')+'</div>'+
+ '<h1 class="subtitle" aria-label="UNO · 四色接牌">四色接牌</h1><div class="actions">'+cta('create','创建房间','plus')+cta('join','加入房间','join','white')+'</div>'+
  '<div class="aux">'+quiet('local','同机轮流','local')+'<i class="sep"></i>'+quiet('practice','人机练习','bot')+'</div>'+
  (/^\d{6}$/.test(last)?quiet('resume','回到房间 '+last,'back','resume'):'')+
  '<div class="facts">'+icon('group')+'2–10 人</div></div>';

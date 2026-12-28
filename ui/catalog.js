@@ -41,7 +41,7 @@ game('burger-corner','burger',1,'汉堡街角','Burger Corner','餐厅经营','R
 game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
  '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
  'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
-game('prism','prism',SOLO|ONLINE|LOCAL,'棱彩','Prism','四色接牌','Color matching',
+game('prism','prism',SOLO|ONLINE|LOCAL,'UNO','UNO','四色接牌','Color matching',
  '下家只剩一张，换哪种颜色？','每人 7 张，接同色、同数字或同符号的牌。选明牌还是盲抽？用反转和换色打乱对手，剩一张时记得报牌。2–10 人可用六位码联机，也能同机轮流或和电脑对战。',
  'One card left across the table. Which color will you call?','Match colors, numbers or symbols and race to empty your hand. Take a visible card or draw blind. Call your last card before someone catches you. Play online with a six-digit code, pass one device among 2–10 players or practice with bots. Chinese interface.')
 game('bay-tycoon','bay-tycoon',SOLO|ONLINE|LOCAL,'海湾大富翁','Bay Tycoon','地产桌游','Property trading',
