@@ -1,39 +1,42 @@
+---
+layout: null
+---
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://goodgameboy.com/</loc></url>
-  <url><loc>https://goodgameboy.com/emberblade/</loc></url>
-  <url><loc>https://goodgameboy.com/eclipsefall/</loc></url>
-  <url><loc>https://goodgameboy.com/eclipsefall2/</loc></url>
-  <url><loc>https://goodgameboy.com/ashen-couriers/</loc></url>
-  <url><loc>https://goodgameboy.com/iron-vow/</loc></url>
-  <url><loc>https://goodgameboy.com/orbit-feast/</loc></url>
-  <url><loc>https://goodgameboy.com/skyrail/</loc></url>
-  <url><loc>https://goodgameboy.com/rushline/</loc></url>
-  <url><loc>https://goodgameboy.com/frostfire/</loc></url>
-  <url><loc>https://goodgameboy.com/panic-flush/</loc></url>
-  <url><loc>https://goodgameboy.com/gas-blast/</loc></url>
-  <url><loc>https://goodgameboy.com/saltbound/</loc></url>
-  <url><loc>https://goodgameboy.com/lastlight/</loc></url>
-  <url><loc>https://goodgameboy.com/canal-guilds/</loc></url>
-  <url><loc>https://goodgameboy.com/volt24/</loc></url>
-  <url><loc>https://goodgameboy.com/drowned-bells/</loc></url>
-  <url><loc>https://goodgameboy.com/burger-corner/</loc></url>
-  <url><loc>https://goodgameboy.com/tideport/</loc></url>
-  <url><loc>https://goodgameboy.com/moon-brew/</loc></url>
-  <url><loc>https://goodgameboy.com/twin-comets/</loc></url>
-  <url><loc>https://goodgameboy.com/zero-hour/</loc></url>
-  <url><loc>https://goodgameboy.com/ravenhold/</loc></url>
-  <url><loc>https://goodgameboy.com/deadshift/</loc></url>
-  <url><loc>https://goodgameboy.com/ironrush/</loc></url>
-  <url><loc>https://goodgameboy.com/godslayer/</loc></url>
-  <url><loc>https://goodgameboy.com/tidewake/</loc></url>
+  <url><loc>https://goodgameboy.com/zh/</loc></url>
+  <url><loc>https://goodgameboy.com/en/</loc></url>
   <url><loc>https://goodgameboy.com/fun/</loc></url>
-  <url><loc>https://goodgameboy.com/fracture/</loc></url>
-  <url><loc>https://goodgameboy.com/echo-twelve/</loc></url>
-  <url><loc>https://goodgameboy.com/undertow/</loc></url>
-  <url><loc>https://goodgameboy.com/breakwater/</loc></url>
-  <url><loc>https://goodgameboy.com/frostbell/</loc></url>
-  <url><loc>https://goodgameboy.com/blacktide/</loc></url>
-  <url><loc>https://goodgameboy.com/redline/</loc></url>
   <url><loc>https://goodgameboy.com/trilogy/</loc></url>
+{%- assign groups = 'guides,2-player-games,online-multiplayer,same-screen-games,soulslike-games,no-ads-games,math-games' | split: ',' -%}
+{%- for group in groups %}
+  <url><loc>https://goodgameboy.com/{{ group }}/</loc></url>
+  <url><loc>https://goodgameboy.com/en/{{ group }}/</loc></url>
+{%- endfor -%}
+{%- comment -%}Only consider games listed in the public catalog, never unrelated directories, room URLs or test pages.{%- endcomment -%}
+{%- capture catalog -%}{% include_relative ui/catalog.js %}{%- endcapture -%}
+{%- capture mini -%}{% include_relative fun/list.js %}{%- endcapture -%}
+{%- assign entries = site.static_files -%}
+{%- for file in entries -%}
+  {%- unless file.path contains '/index.html' -%}{%- continue -%}{%- endunless -%}
+  {%- assign url = file.path | remove_first: 'index.html' -%}
+  {%- assign parts = file.path | remove_first: '/index.html' | split: '/' -%}
+  {%- assign id = parts | last -%}
+  {%- capture signature -%}game('{{ id }}',{%- endcapture -%}
+  {%- capture play -%}/{{ id }}/{%- endcapture -%}
+  {%- capture guide -%}/guides/{{ id }}/{%- endcapture -%}
+  {%- capture english -%}/en/guides/{{ id }}/{%- endcapture -%}
+  {%- assign show = false -%}
+  {%- if url == play or url == guide or url == english -%}
+    {%- if catalog contains signature -%}{%- assign show = true -%}{%- endif -%}
+    {%- assign prefix = id | slice: 0, 4 -%}
+    {%- if prefix == 'fun-' and url != play -%}
+      {%- capture row -%}['{{ id | remove_first: 'fun-' }}',{%- endcapture -%}
+      {%- if mini contains row -%}{%- assign show = true -%}{%- endif -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- if show %}
+  <url><loc>https://goodgameboy.com{{ url | xml_escape }}</loc></url>
+  {%- endif -%}
+{%- endfor %}
 </urlset>

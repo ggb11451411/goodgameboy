@@ -32,7 +32,9 @@ function write(key,v,session=false){
 }
 const pref='ggb.language.v1'
 const currentURL=new URL(location.href)
+const fixedLanguage=()=>location.pathname.match(/^\/(en|zh)\//)?.[1]
 function preferredLanguage(){
+ if(fixedLanguage())return fixedLanguage()
  const override=currentURL.searchParams.get('ggbLang')
  if(['zh','en'].includes(override))return override
  for(const storage of ['localStorage','sessionStorage']){
@@ -69,11 +71,11 @@ const analytics=()=>document.getElementById('ggb-stats-choice')?.shadowRoot
 const count=n=>tr(n+' 款游戏',n+(n===1?' game':' games'))
 const nav=()=>`<nav class="tabs" aria-label="${tr('主导航','Main')}">${navItems.map(([p,i,cn,us])=>`<button data-go="${p}" aria-current="${state.page===p?'page':'false'}">${icon(i,23)}<span>${tr(cn,us)}</span></button>`).join('')}</nav>`
 const action=(k,i,label,c='round')=>`<button class="${c}" data-act="${k}" aria-label="${esc(label)}">${icon(i,21)}</button>`
-const brand=()=>`<a href="/" class="brand" data-go="home" aria-label="Good Game Boy"><img src="/ggb.svg" width="80" height="26" alt="GGB"></a>`
+const brand=()=>`<a href="/${lang()}/" class="brand" data-go="home" aria-label="Good Game Boy"><img src="/ggb.svg" width="80" height="26" alt="GGB"></a>`
 const searchField=()=>`<label class="search">${icon('find',19)}<input type="search" id="query" aria-label="${tr('搜游戏名或玩法','Search games and genres')}" placeholder="${tr('搜游戏名或玩法','Games or genres')}" autocomplete="off" enterkeyhint="search" maxlength="64" value="${esc(state.query)}"></label>`
 function header(){
  const search=state.page==='library'?searchField():`<button data-act="search" class="search quick">${icon('find',18)}${tr('搜游戏或玩法','Search games')}</button>`
- const lang=`<button class="lang" data-act="lang" aria-label="${tr('Switch to English','切换至中文')}">${icon('globe',17)}${tr('EN','中文')}</button>`
+ const lang=`<a href="/${tr('en','zh')}/" class="lang" data-act="lang" aria-label="${tr('Switch to English','切换至中文')}">${icon('globe',17)}${tr('EN','中文')}</a>`
  return `<header class="topbar">${brand()}${nav()}<div class="tools">${search}${lang}${state.page==='me'?action('options','gear',tr('设置','Settings')):''}</div></header>`
 }
 const lang=()=>tr('zh','en')
@@ -157,7 +159,7 @@ function friends(){
 }
 function home(){
  const returning=recent.length>0
- return `<section class="discover ${returning?'returning':''}"><h1 class="sr">${tr('发现游戏','Discover games')}</h1>
+ return `<section class="discover ${returning?'returning':''}"><h1 class="sr">${tr('Good Game Boy 免费网页游戏','Good Game Boy – Free browser games')}</h1>
   ${continueRow()}<div class="front">${hero()}${editor()}</div>${friends()}
   <section class="new">${heading(tr('最近上新','New releases'),more('newest',tr('查看全部','See all')))}${gameRows(arrivals.slice(0,6),'new')}</section>
   <button class="browse" data-go="library">${icon('library',18)}${tr('浏览全部 '+allIDs.length+' 款游戏','Explore all '+allIDs.length+' games')}${icon('next',18)}</button></section>`
@@ -246,7 +248,21 @@ addEventListener('ggb-cloud',()=>{if(state.page==='me'&&!dialog)render()})
 function render(){
  document.documentElement.lang=tr('zh-Hans','en')
  document.documentElement.classList.toggle('calm',calm)
- document.title=tr('Good Game Boy · 游戏大厅','Good Game Boy · Arcade')
+ document.title=tr('Good Game Boy 游戏大厅｜免费网页游戏、双人同屏与好友联机','Good Game Boy – Free Browser Games, Online Co-op & Local Duels')
+ const links=document.querySelector('nav.explore')
+ if(links){
+  links.hidden=state.page==='me'
+  links.setAttribute('aria-label',tr('游戏专题','Game collections'))
+  const labels=[['玩法指南','Game guides'],['双人游戏','2 players'],['远程联机','Online multiplayer'],['同屏与聚会','One screen'],['魂系挑战','Soulslikes'],['无广告游戏','No ads'],['24 点与益智','Math & logic']]
+  for(const [i,a] of [...links.querySelectorAll('a:not([lang])')].entries()){
+   if(labels[i])a.textContent=loc(labels[i])
+   a.href=(en?'/en':'')+a.pathname.replace(/^\/en\//,'/')
+  }
+  const other=links.querySelector('a[lang]')
+  other.href=tr('/en/','/zh/')
+  other.lang=tr('en','zh-Hans')
+  other.textContent=tr('English','中文')
+ }
  root.innerHTML=header()+views[state.page]()
  window.ggbRefreshConsent?.()
 }
@@ -289,6 +305,7 @@ function detail(id,origin){
  </div>
  <div class="capabilities">${icon(g.mode===SOLO?'home':'pair',17)}<span>${modes.join(' · ')}</span></div>
  <div class="blurb">${copy}<p>${loc(g.pitch)}</p></div>
+ <div><a class="leader" href="${en?'/en':''}/guides/${id}/">${icon('info',18)}${tr('玩法与技巧','How to play')}${icon('arrow',15)}</a></div>
  ${id==='emberblade'?`<a class="leader" href="/emberblade/?ggbLang=${lang()}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',15)}</a>`:''}
  </div><footer><a class="primary wide" ${launchAttrs(g,origin)}>${icon('play',18)}${tr('开始游戏','Play')}</a><small class="offline" role="status">${onlineOnly(id)&&!navigator.onLine?tr('请先连接网络','Internet required'):''}</small></footer>`)
 }
@@ -517,7 +534,19 @@ document.addEventListener('click',e=>{
   case 'options':options();break
   case 'rename':rename();break
   case 'privacy':dismiss();analytics()?.querySelector('.prefs')?.click();break
-  case 'lang':en=!en;rememberLanguage();render();if(dialog==='options')options();break
+  case 'lang':{
+   e.preventDefault()
+   en=!en
+   rememberLanguage()
+   // Reload only when the user chooses a new language. Keep the current
+   // list, scroll position and search term in session history, off the URL.
+   const next=new URL(location.href)
+   next.pathname='/'+lang()+'/'
+   next.searchParams.delete('ggbLang')
+   history.replaceState({lobby:snapshot()},'',next)
+   location.reload()
+   break
+  }
   case 'calm':calm=!calm;write('ggb.app.calm',calm);document.documentElement.classList.toggle('calm',calm);target.setAttribute('aria-checked',String(calm));break
   case 'fx':fx=!fx;write('ggb.app.sound',fx);target.setAttribute('aria-checked',String(fx));tap();break
   case 'reset':confirmClear();break

@@ -322,3 +322,7 @@ dialog footer{padding:11px 20px calc(15px + env(safe-area-inset-bottom));border-
 .vault-list [data-cloud=delete]{background:none;color:#f8a498}
 @media(min-width:800px){.vault{padding:23px 26px;margin-bottom:25px}.vault>.vault-actions button{max-width:162px}}
 @media(max-width:360px){.vault{padding:14px}.vault button{padding:7px 12px}.vault>.vault-actions{gap:6px}}
+
+.explore:not([hidden]){display:flex;gap:0 20px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+.explore a{min-height:42px;color:var(--dim);font-weight:500;font-size:14px}
+.explore a:first-child,.explore a:hover{color:var(--green)}

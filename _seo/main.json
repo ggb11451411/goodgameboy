@@ -1,0 +1,492 @@
+{
+  "breakwater": {
+    "title": [
+      "裂岸突击 · 单人闯关与双人同屏射击",
+      "Breakwater – Two-Player Run and Gun"
+    ],
+    "start": [
+      "横屏选「双人同屏」，手机会自动开火。用键盘时，1P 用 WASD 移动、J 开火、K 跳跃，2P 用方向键和数字键 1、2。",
+      "Turn your phone sideways and choose 2P for auto-fire. On a keyboard, use WASD, J and K for movement, fire and jump. Player two uses the arrows, 1 and 2."
+    ],
+    "tip": [
+      "按住跳跃可以连续起跳。想躲到钢架下，按住向下再跳。",
+      "Hold jump to keep hopping. Hold down and jump to drop through a gantry when a shot is coming your way."
+    ]
+  },
+  "frostbell": {
+    "title": [
+      "霜钟行者 · 横版魂系弹反冒险",
+      "Frostbell – A Side-Scrolling Soulslike"
+    ],
+    "start": [
+      "在废墟里先挑一个落单的敌人练弹反。观察刀尖开始加速的那一刻，挡住再出手。",
+      "Find a lone enemy in the ruins. Watch for the blade to accelerate, then parry and take your opening."
+    ],
+    "tip": [
+      "沿途留意守夜灯，点亮两盏就能拿到「守夜人」。想解锁「护符匠」，记得在同一周目收齐三枚不同护符。",
+      "Light two watch lamps for the 守夜人 achievement. Collect three different charms in a single run to earn 护符匠."
+    ]
+  },
+  "blacktide": {
+    "title": [
+      "潮汐黑帆 · 航海贸易与海战冒险",
+      "Blacktide – Trading and Naval Combat"
+    ],
+    "start": [
+      "第一次出航先在附近找三个据点，记下沿途能靠岸做买卖的位置，顺便解锁「白帆初展」。",
+      "Chart three nearby settlements on your first voyage to earn 白帆初展 and plot a short trading route."
+    ],
+    "tip": [
+      "追上敌舰时先向侧面拉开，等目标进入舷炮射界再开火。想拿「登船队长」，还要赢一次接舷战。",
+      "Pull alongside an enemy ship to bring your broadside to bear. Win a boarding action to earn 登船队长."
+    ]
+  },
+  "redline": {
+    "title": [
+      "赤线疾驰 · 拉力赛车生涯与漂移挑战",
+      "Redline – Rally Racing and Drift Challenges"
+    ],
+    "start": [
+      "第一场先记住弯道顺序。进弯前减速，贴着弯心通过，出弯时给下一次转向留足路面。",
+      "Use the first race to learn the bends. Slow down on entry, clip the apex and leave room for the next turn."
+    ],
+    "tip": [
+      "连续弯道里可以把氮气留到最后一个出口。想解锁「机械师」，把奖金分给四种不同的改装部件。",
+      "Save the boost for the exit of the last bend in a series. Upgrade four different parts for the 机械师 achievement."
+    ]
+  },
+  "undertow": {
+    "title": [
+      "渊猎 · 鲨鱼吞噬与深海生存游戏",
+      "Undertow – Shark Hunting and Ocean Survival"
+    ],
+    "start": [
+      "拖动屏幕或用 WASD 游向小鱼，靠近就会自动咬。用第二根手指按住屏幕，或按空格冲刺。",
+      "Drag or use WASD to swim into small fish and bite automatically. Hold a second finger on the screen or press Space to boost."
+    ],
+    "tip": [
+      "四秒没吃东西就会掉血。追橙标猎物要留一次冲刺，遇到红标先绕路，沿途吃小鱼续命。",
+      "Hunger kicks in after four seconds. Keep a boost for amber prey, steer clear of red markers and snack on smaller fish between hunts."
+    ]
+  },
+  "echo-twelve": {
+    "title": [
+      "十二秒同谋 · 时间循环与分身解谜",
+      "Echo Twelve – A 12-Second Time Loop Puzzle"
+    ],
+    "start": [
+      "第一轮踩住 1 号开关，点「留影」。下一轮直接去绿色出口，让分身替你踩住开关。",
+      "Step on switch 1 and seal your echo. Head for the green exit on the next loop while your echo holds the switch."
+    ],
+    "tip": [
+      "看虚线判断分身几秒后能到位。遇到两道连锁门，先录开外门的路线，下一轮再录穿门的路线。",
+      "Follow the dotted path to time the replay. For linked doors, record the outer switch first, then send your next echo through the opening."
+    ]
+  },
+  "deadshift": {
+    "title": [
+      "尸潮突围 · 僵尸射击与数字门跑酷",
+      "Deadshift – Zombie Squad Runner"
+    ],
+    "start": [
+      "左右拖动队伍，瞄准队长脚下的位置穿过蓝门补人。主枪自动开火，横移就能换目标。",
+      "Drag left or right to line up the leader’s feet with a blue gate and recruit survivors. Your gun fires straight ahead as you move."
+    ],
+    "tip": [
+      "把轮胎上的数字打到零就能换枪，重复拿同款还会升级。尸群挤在油桶边时，优先打爆油桶。",
+      "Shoot a tire down to zero to equip its gun. Pick up duplicates to upgrade it, and target fuel drums when zombies crowd around them."
+    ]
+  },
+  "ironrush": {
+    "title": [
+      "钢铁洪流 · 坦克射击与火力升级",
+      "Iron Rush – Tank Shooter and Power Gates"
+    ],
+    "start": [
+      "左右拖动坦克，它会向前自动开炮。先从左侧穿门，再切到右边集中打碎直升机所在的墙。",
+      "Drag the tank sideways to aim its automatic cannon. Take the gates on the left, then slide right to break through the gunship wall."
+    ],
+    "tip": [
+      "装甲吃紧时走蓝门修复两点。火力快到 10 或 35 时选橙门，争取提早换上双管或四联主炮。",
+      "Blue gates repair two armor points. Near 10 or 35 power, take an orange gate to reach twin or quad guns sooner."
+    ]
+  },
+  "tidewake": {
+    "title": [
+      "潮痕港 · 港口重建与沉船打捞",
+      "Tidewake – Harbor Building and Wreck Diving"
+    ],
+    "start": [
+      "收集六块浮木，先把栈桥建起来。木匠会自动收木材，这时可以腾出手安排下一座设施。",
+      "Gather six pieces of driftwood and build the pier. The carpenter takes over wood collection while you plan the next building."
+    ],
+    "tip": [
+      "下潜时先规划经过黑匣子再去出口的路线。普通格耗一点氧，暗流一格耗四点，绕两步往往更省。",
+      "Plan a route through the black box to the exit. Currents cost four air against one for a normal tile, so a two-step detour can save oxygen."
+    ]
+  },
+  "moon-brew": {
+    "title": [
+      "月光药铺 · 药草种植与炼金经营",
+      "Moonbrew – Herb Garden and Potion Shop"
+    ],
+    "start": [
+      "打开「药田」改种药草，点外围的田块收获同列成熟作物。配药时可以放两份相同的药草。",
+      "Open Fields to replant. Tap an outer bed to harvest the ripe plants in its column. You can use the same herb twice in a potion."
+    ],
+    "tip": [
+      "把几列成熟的药草留在一起，间隔不超过 3.5 秒连续收割，能让月华更快恢复。",
+      "Let several columns ripen together. Harvest them within 3.5 seconds of one another to recharge Moonlight faster."
+    ]
+  },
+  "burger-corner": {
+    "title": [
+      "汉堡街角 · 汉堡店经营与出餐挑战",
+      "Burger Corner – Run a Burger Restaurant"
+    ],
+    "start": [
+      "点任务让角色带路，或用拖动和 WASD 自己走。凑齐顾客气泡里的餐品，靠近对应窗口就会自动出餐。",
+      "Tap a task to walk there, drag to steer or use WASD. Collect every item in a guest’s bubble and approach their till to serve."
+    ],
+    "tip": [
+      "前三位客人会一直等。趁这会儿把几份订单备好，试着每隔 16 秒以内交一单，连单加成最高可到 50%。",
+      "Your first three guests wait indefinitely. Use that time to prep several orders, then serve within 16 seconds of each delivery for up to a 50% bonus."
+    ]
+  },
+  "tideport": {
+    "title": [
+      "潮汐渔港 · 海钓与渔获交易模拟",
+      "Tideport – Fishing and Trading at Sea"
+    ],
+    "start": [
+      "点鱼群出航，停船后自动撒网。等指针进入绿色区域再起竿，也可以让船停在原地等收网。",
+      "Tap a shoal to sail there. Stop to cast your net, then reel when the indicator reaches green or wait for the net to come in."
+    ],
+    "tip": [
+      "总是错过起竿时机，就先升级平衡钓竿。它能扩大绿区，满级还能多钓一尾。",
+      "If you keep missing the timing, upgrade the Balanced Rod. It widens the green zone and adds an extra fish at maximum level."
+    ]
+  },
+  "canal-guilds": {
+    "title": [
+      "江南行商 · 2至3人商路策略桌游",
+      "Canal Guilds – Trading Board Game for 2–3 Players"
+    ],
+    "start": [
+      "点开一张船单核对缺货，再点地图派伙计去备货。船单亮起时还要留一名伙计负责交货。",
+      "Open an order to check what’s missing, then tap the map to dispatch workers. Keep one worker free to deliver once the order lights up."
+    ],
+    "tip": [
+      "两家都差同一种货时，可以先去市场。每季首位入市的人多拿一钱，还有下一季的话也能抢到先手。",
+      "If a rival needs the same goods, consider visiting the market first. The first visitor earns an extra coin and leads the next season."
+    ]
+  },
+  "frostfire": {
+    "title": [
+      "极寒余火 · 雪地生存与营地建造",
+      "Frostfire – Winter Survival and Camp Building"
+    ],
+    "start": [
+      "点地面行走或用 WASD 靠近松树、红果和矿石。角色会自动采集，背满后把物资送回火炉。",
+      "Tap the ground or use WASD to approach pines, berries and ore. Gather automatically and return to the furnace to unload a full pack."
+    ],
+    "tip": [
+      "救远处的人需要分炉和口粮。出发前安排猎人补充食物，沿路点亮分炉还能提高产量。",
+      "Distant rescues require food and outlying furnaces. Assign hunters before setting out and light furnaces along the route to raise production."
+    ]
+  },
+  "lastlight": {
+    "title": [
+      "守灯人 · 手绘光墙塔防",
+      "Lastlight – Tower Defense with Drawn Light Walls"
+    ],
+    "start": [
+      "点塔座选塔，电脑上还可以按数字键 1 到 4 建造、空格开波。幽灵靠近后选光墙，沿路面拖动。",
+      "Tap a pad to pick a tower. On desktop, build with 1–4 and send the wave with Space. Select Light Wall and drag along the path under the ghosts."
+    ],
+    "tip": [
+      "把火力集中在拐角，让一座塔能打到转弯前后的敌人。留一面光墙补漏，保住全部十点生命就能拿三星。",
+      "Cover both sides of a bend with the same tower. Save a wall for stragglers to keep all ten lives and earn three stars."
+    ]
+  },
+  "eclipsefall": {
+    "title": [
+      "葬日 · 3D 魂系动作角色扮演游戏",
+      "Eclipsefall – 3D Soulslike Action RPG"
+    ],
+    "start": [
+      "默认用 WASD 移动、Q 锁定、J 斩击、F 弹反。轻点空格翻滚，按住空格疾跑。先找一个敌人练习切换这两种动作。",
+      "With default controls, move with WASD, lock on with Q, strike with J and parry with F. Practice tapping Space to roll and holding it to sprint against a lone foe."
+    ],
+    "tip": [
+      "沉船里遇到打不开的门，记下它和篝火的相对位置。绕到门后先开捷径，再去试探下一位守誓者。",
+      "When you find a barred door in the wreck, note its position relative to the fire. Circle behind it and open the shortcut before challenging the next oathkeeper."
+    ]
+  },
+  "emberblade": {
+    "title": [
+      "烬刃 · 五境篇 横版弹反动作肉鸽",
+      "Emberblade – Parry Action Roguelite"
+    ],
+    "start": [
+      "看到金光就点盾牌或按 L 弹反，遇到红色「危」用 K 闪过落刀点。远处射来的箭也能弹回。",
+      "Tap the shield or press L on the gold flash to parry, even against arrows. Use K to dodge clear of red warning strikes."
+    ],
+    "tip": [
+      "药瓶要站定喝，挨打会被打断。等敌人挥空拉开距离，再按 H 喝药。",
+      "Taking a hit interrupts healing. Bait a swing, move out of reach, then stand still and press H to use a flask."
+    ]
+  },
+  "godslayer": {
+    "title": [
+      "弑神录 · 俯视角动作肉鸽与神火技能",
+      "Godslayer – Top-Down Action Roguelite"
+    ],
+    "start": [
+      "横屏拖动摇杆，按住大剑连续攻击。电脑上按住鼠标左键连击、右键放战技。先进场找带金色标记的敌人。",
+      "In landscape, steer with the stick and hold the sword to attack. On desktop, hold left click for strikes and right-click for a weapon art. Look for gold marks first."
+    ],
+    "tip": [
+      "把闪避路线对准发光符石，躲开攻击的同时借用神力。两枚血晶都出现后，集中打碎它们就能过关。",
+      "Dash through a glowing rune to borrow its power while evading an attack. When both blood crystals appear, break them to clear the room."
+    ]
+  },
+  "eclipsefall2": {
+    "title": [
+      "葬日 II · 十八狱 双人联机魂系冒险",
+      "Eclipsefall II – Online Co-op Soulslike RPG"
+    ],
+    "start": [
+      "刀客可以绕背斩击，法师用「换术」切换法术。联机进度由房主保存，打算分几次通关就让同一个人建房。",
+      "Use a Blade for backstabs or a Mage to cycle spells. The host keeps co-op progress, so let the same friend host each session of a campaign."
+    ],
+    "tip": [
+      "法力不会自动恢复，施法还消耗精力。法师在余火处分配几瓶蓝瓶，连发之前留够翻滚的精力。",
+      "Spells cost both MP and stamina. MP never regenerates on its own, so allocate azure flasks at the fire and save enough stamina to roll."
+    ]
+  },
+  "iron-vow": {
+    "title": [
+      "刃契 · 3D 冷兵器单挑与好友对战",
+      "Iron Vow – 3D Melee Duels with Friends"
+    ],
+    "start": [
+      "先选入门难度练单人决斗。WASD 移动，划动鼠标换方向，左键出刀，空格闪避。",
+      "Start a beginner duel against the computer. Move with WASD, sweep the mouse to change direction, left-click to strike and press Space to dodge."
+    ],
+    "tip": [
+      "对手用长兵器守距离时，等他挥空再按住 W 连按两次空格冲撞。贴近后先看一眼精力条再追击。",
+      "Against a long weapon, wait for a missed swing. Hold W and tap Space twice to charge, then check your stamina before following up."
+    ]
+  },
+  "ashen-couriers": {
+    "title": [
+      "灰烬信使 · 共命篇 双人联机跳跃闯关",
+      "Ashen Couriers – Two-Player Co-op Platformer"
+    ],
+    "start": [
+      "一人创建房间，另一人输入联机码。起跳前用「示意」约定落点，先在短平台练习一起跳和冲刺。",
+      "Create a room and share the code. Use Ping to agree on a landing spot, then practice jumping and dashing together on short platforms."
+    ],
+    "tip": [
+      "前面的人落地后先收住脚，等搭档站稳再加速。连跳时如果距离越拉越长，下一次起跳就改由后面的人领跳。",
+      "Pause on landing until your partner has a foothold. If the gap keeps growing over successive jumps, let the trailing player call the next leap."
+    ]
+  },
+  "ravenhold": {
+    "title": [
+      "鸦堡 · 双人合作回合制战棋",
+      "Ravenhold – Two-Player Tactical Co-op"
+    ],
+    "start": [
+      "骑士点蓝格，弩手点金格。弩手先看目标是否在三格射程内，再决定骑士该站在哪一侧。",
+      "Move the knight on blue tiles and the archer on gold. Check the archer’s three-tile range before deciding which side the knight should hold."
+    ],
+    "tip": [
+      "弩手先射出标记，骑士对标记目标用横斩可多打三点。敌人即将出手时，用撞盾或缚足打断。",
+      "Mark an enemy with a bolt, then use Cleave for three extra damage. Interrupt an incoming strike with a shield bash or snare."
+    ]
+  },
+  "drowned-bells": {
+    "title": [
+      "溺钟 · 回合制小队战斗与实时弹反",
+      "Drowned Bells – Turn-Based RPG with Timed Parries"
+    ],
+    "start": [
+      "点头像调整出招顺序，每个队员每轮能行动一次。先让明珠用「点潮」挂印，再让陆沉用「断流」引爆。",
+      "Tap portraits to choose the order. Each ally acts once per round. Open with Mingzhu’s Tidemark, then trigger the seal with Lu Chen’s Riptide."
+    ],
+    "tip": [
+      "每一击只有一次防御机会。白针进蓝区可以闪避，想削弱敌人架势就等金区弹反。",
+      "You get one defensive input per strike. Dodge when the white needle reaches blue, or wait for gold to parry and damage the enemy’s stance."
+    ]
+  },
+  "saltbound": {
+    "title": [
+      "雾海牌局 · 航海牌组构筑与海战",
+      "Saltbound – A Seafaring Deckbuilder"
+    ],
+    "start": [
+      "从亮起的航点出海，打赢第一场海战后再选分支。初航可以选额外十二点生命、战后回血的难度。",
+      "Sail to the lit stop and win your first battle to open the route choices. For a gentler start, choose the difficulty with 12 extra HP and healing after combat."
+    ],
+    "tip": [
+      "第五张牌的计数能跨回合保留。第四张打完可以收手，下回合让强牌翻倍。记住，扣血效果也会触发两次。",
+      "The card count carries across turns. Stop at four and lead with a powerful card next turn to double it. Any HP cost on that card also triggers twice."
+    ]
+  },
+  "twin-comets": {
+    "title": [
+      "双星突围 · 双人合作弹幕飞行射击",
+      "Twin Comets – Online Co-op Space Shooter"
+    ],
+    "start": [
+      "拖动战机或用方向键飞行，机枪会自动开火。穿过弹幕时看准机身上的发光核心，只有那里会受击。",
+      "Drag to steer or use the arrow keys. The guns fire automatically. Guide the glowing core through gaps in the barrage, since only the core takes hits."
+    ],
+    "tip": [
+      "按空格放绝技。蓝翼先开盾护住附近队友，护盾快结束时赤翼再清场，避免两人同时交掉技能。",
+      "Press Space to use a special. Let Blue Wing shield nearby allies first, then have Red Wing clear bullets as the shield fades to stretch your cover."
+    ]
+  },
+  "zero-hour": {
+    "title": [
+      "零点密电 · 双人合作电台解谜",
+      "Zero Hour – Two-Player Radio Puzzles"
+    ],
+    "start": [
+      "北站负责金色控件，南站负责蓝色控件。共用一台设备时点「交换电台」轮流查看线索。",
+      "The north station controls gold and the south station controls blue. On one device, use Swap Station to take turns reading clues."
+    ],
+    "tip": [
+      "独立题先把线索发给对方。联动题调到信号变绿后，两边都要按「核对」，别急着再调旋钮。",
+      "Transmit clues on separate boards. On a shared instrument, stop adjusting when the signal goes green and have both players confirm."
+    ]
+  },
+  "rushline": {
+    "title": [
+      "疾影 · 天台跑酷与双人联机竞速",
+      "Rushline – Rooftop Parkour Races for Two"
+    ],
+    "start": [
+      "先在「落日天台」单人试跑。空格起跳，空中再按一次跳得更远。按 S 滑铲，Shift 冲刺。",
+      "Try a solo run on the sunset rooftops. Press Space to jump and press it again in midair for a double jump. Use S to slide and Shift to dash."
+    ],
+    "tip": [
+      "宽缺口前尽量靠近楼沿起跳，第一跳到顶再补第二跳。落点有低障碍时先准备滑铲。",
+      "For a wide gap, jump near the edge and delay the second jump until the top of your arc. Get ready to slide if the landing leads under a low obstacle."
+    ]
+  },
+  "fracture": {
+    "title": [
+      "崩界 · 3D 建筑爆破物理沙盒",
+      "Fracture – 3D Building Demolition Sandbox"
+    ],
+    "start": [
+      "在自由拆除里按 1、2、3 切换冲击炮、穿孔钻和遥控炸药。左键使用工具，按 E 引爆已放置的炸药。",
+      "In free demolition, press 1, 2 or 3 for the cannon, drill or remote charges. Left-click to use a tool and press E to detonate placed charges."
+    ],
+    "tip": [
+      "三炮挑战先瞄楼体同一侧的底层支撑。回放里看看是哪根柱子最后撑住楼板，下一轮提前打掉它。",
+      "In the three-shot challenge, target ground-floor supports on one side. Watch the replay for the last column holding the slab, then hit it earlier next time."
+    ]
+  },
+  "skyrail": {
+    "title": [
+      "云轨疾驰 · 列车躲避与滑板跑酷",
+      "Skyrail – Endless Train Runner and Hoverboards"
+    ],
+    "start": [
+      "左右滑动换道，上滑跳，下滑可以滑铲或在半空提前落地。用键盘时按方向键操作，B 键踩上滑板。",
+      "Swipe sideways to switch lanes, up to jump and down to slide or dive back to the track. On a keyboard, use the arrows and press B for the board."
+    ],
+    "tip": [
+      "滑板能抵挡一次碰撞，持续十五秒。捡到喷气背包会暂停滑板计时，落地后还能接着用。",
+      "The board blocks one collision and lasts 15 seconds. A jetpack pauses its timer, leaving the remaining protection for your landing."
+    ]
+  },
+  "orbit-feast": {
+    "title": [
+      "黑洞大作战 · 城市吞噬竞技游戏",
+      "Orbit Feast – Black Hole City Arena"
+    ],
+    "start": [
+      "拖动摇杆或用方向键移动。开局洞口只有三米，先沿人行道扫过路锥和行人，升级后再去车道。",
+      "Use the stick or arrow keys to move. Your hole starts three meters wide. Sweep the sidewalks for cones and pedestrians before moving into traffic."
+    ],
+    "tip": [
+      "楼只晃不倒时，把洞移到楼底正中央。洞口得装下整片地基，尺寸还不够就先去找小楼。",
+      "If a tower only wobbles, move directly under its center. The entire foundation needs to fit inside the opening, so try a smaller building if it still stands."
+    ]
+  },
+  "volt24": {
+    "title": [
+      "超载24点 · 2–6 人在线抢答与单人计时挑战",
+      "Volt 24 – Play 24 Online with Friends or a Timer"
+    ],
+    "start": [
+      "2–6 人开房抢答，每手限时 60 秒。四张牌各用一次，A 算 1，J、Q、K 算 11、12、13。单人选「52 张测速」连做 13 手。",
+      "Race 2–6 players with 60 seconds per hand. Use every card once. A is 1 and J, Q, K are 11, 12, 13. Choose Deck Sprint for a timed solo run of 13 hands."
+    ],
+    "tip": [
+      "报无解前试试分数。比如拿到 3、3、8、8，可以算 8 ÷ (3 − 8 ÷ 3) = 24。误报无解，测速加五秒，联机则锁定五秒。",
+      "Try fractions before calling No Solution. With 3, 3, 8, 8, use 8 ÷ (3 − 8 ÷ 3) = 24. A false call adds five seconds in Deck Sprint or locks you out for five seconds in multiplayer."
+    ]
+  },
+  "panic-flush": {
+    "title": [
+      "憋不住了！· 物理抛射闯关游戏",
+      "Panic Flush – Physics Aim Challenge"
+    ],
+    "start": [
+      "按住屏幕出水，松手就停。左右滑调力度，上下滑调角度，让马桶上方的进度达到 100%。",
+      "Hold to spray and release to stop. Slide horizontally for power and vertically for angle. Fill the meter above the bowl to 100%."
+    ],
+    "tip": [
+      "先短按试落点。弧线能过水管却差一点够不到时，保持角度，只往右挪一点增加力度。",
+      "Try a short burst to check the landing. If the arc clears the pipe but falls short, keep the angle and slide a little to the right for more power."
+    ]
+  },
+  "gas-blast": {
+    "title": [
+      "屁力升空 · 单指飞行闯关游戏",
+      "Gas Blast – One-Touch Flying Game"
+    ],
+    "start": [
+      "按住升空，松手下落。第一关先飞过红色皮搋子，再抬高一点越过水桶。到达厕所就能过关。",
+      "Hold to climb and release to drop. In the first level, clear the red plunger, then climb again over the bucket. Reach the toilet to finish."
+    ],
+    "tip": [
+      "平地上可以跑，等快到障碍时再升空。每关的三卷厕纸都属于额外挑战，先记住路线再回来收齐。",
+      "Run along clear stretches and lift off near obstacles. The three rolls in each level are optional, so learn the route before trying to collect them all."
+    ]
+  },
+  "summer": {
+    "title": [
+      "盛夏未寄出的信 · 校园恋爱视觉小说",
+      "Letters Unsent – Campus Romance Visual Novel"
+    ],
+    "start": [
+      "在「开始故事」里给主角起名，点对话框往下读。广播室第一次要你做选择时，可以先用「回看」理清录音的来龙去脉。",
+      "Select 开始故事 to name your character, then tap through the Chinese dialogue. Use 回看 to review what happened in the studio before your first decision."
+    ],
+    "tip": [
+      "想看另一种处理直播事故的方式，在菜单里选「回到上次选择」。要保留喜欢的路线，先做一个手动存档。",
+      "Save your favorite route manually, then choose 回到上次选择 in the menu to revisit the last decision and try a different response to the broadcast."
+    ]
+  },
+  "nocturne": {
+    "title": [
+      "永夜来信 · 哥特悬疑恋爱视觉小说",
+      "Letters After Midnight – Gothic Mystery Visual Novel"
+    ],
+    "start": [
+      "从死亡通知上的名字查起。每次遇到新的证人，用「对话回看」对照前一个人的说法，留意他们提到的时间。",
+      "Begin with the name on the death notice. Use 对话回看 to compare Chinese witness accounts and look for differences in the times they mention."
+    ],
+    "tip": [
+      "重走另一条人物线时，在系统设置里勾选「快进时跳过已读，遇到新内容停止」，就不会错过改动过的证词。",
+      "When you follow a different character, enable the read-only skip option in 系统设置. Fast-forward will stop as soon as you reach unfamiliar testimony."
+    ]
+  }
+}

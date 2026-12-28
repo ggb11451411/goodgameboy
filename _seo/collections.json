@@ -1,0 +1,74 @@
+{
+  "2-player-games": {
+    "title": ["双人小游戏：同屏合作与在线对战", "2 Player Browser Games for Co-op and Duels"],
+    "intro": [
+      "两个人想玩什么？坐在一起就共用一块屏幕破译密电，隔着两台设备也能相约决斗，或绑在一条锁链上闯关。",
+      "Share a screen to crack a radio puzzle, or play from separate devices and challenge a friend to a duel or a daring escape."
+    ],
+    "picks": [
+      ["zero-hour", "同屏解谜时，先说好谁掌方向、谁管升降，再对照两座电台的雷达亮点。", "Decide who steers and who controls the lift, then compare the blips on both radars."],
+      ["iron-vow", "约好友打五局三胜，先退半步引对手挥空，再趁他收刀时贴身反击。", "In a best-of-five duel, bait a swing just out of reach, then step in while your friend recovers."],
+      ["ashen-couriers", "联机过断桥前先喊好起跳口令，一人失足，两人都得回到上个落脚点。", "Count down together before each jump. One missed landing sends both of you back to the last checkpoint."]
+    ]
+  },
+  "online-multiplayer": {
+    "title": ["多人联机小游戏：用房间码和好友一起玩", "Online Multiplayer Games With Room Codes"],
+    "intro": [
+      "和朋友各用一台设备，选好同一款游戏，由一人建房并分享房间码。两人能组队出击，凑齐六人还能同桌抢答。",
+      "Open the same game on separate devices. Have one friend create a room and share the code, then fly as a pair or race up to five friends."
+    ],
+    "picks": [
+      ["twin-comets", "两人分别驾驶红蓝战机，轮流引开炮火，给队友留出接近运输舰的航线。", "Fly as a pair and take turns drawing fire so your wingmate has a clear path to the convoy."],
+      ["canal-guilds", "两三人争船单，派伙计前先看谁也缺绸，别等到最后才去抢织坊。", "At a table of two or three, check who else needs silk before you risk leaving the loom open."],
+      ["volt24", "叫上朋友凑成 2 至 6 人的牌桌，同看四张牌，谁先算出 24 就拿走这手牌。", "Race to make 24 with two to six players. Everyone sees the same four cards, and the first correct answer wins the hand."]
+    ]
+  },
+  "same-screen-games": {
+    "title": ["同屏小游戏：双人合作、对战和聚会", "Same-Screen Games for Two Players and Parties"],
+    "intro": [
+      "只有一台设备也能一起玩。把手机横过来并肩闯关，隔着桌子来场冰球赛，或把手机传给下一位画手。",
+      "You only need one device. Turn your phone sideways for a co-op mission, face off across the table or take turns drawing for the group."
+    ],
+    "picks": [
+      ["breakwater", "横屏双打时，一人扫地面，一人打高处，遇到首领再轮流命中打出额外伤害。", "Cover the ground while your partner aims high, then alternate hits on the boss for extra damage. The interface is in Chinese."],
+      ["fun-ice", "两人各拖一只球拍，先打进五球就赢，想速战速决就选这局。", "For a quick duel, take a paddle each and race to five goals."],
+      ["fun-draw", "画手先悄悄看题，再把屏幕转向大家，看看谁能在 30 秒内猜出来。", "Peek at the prompt in private, then turn the screen toward the group and give them 30 seconds to guess your drawing."]
+    ]
+  },
+  "soulslike-games": {
+    "title": ["魂系网页游戏：弹反、探索与双人挑战", "Soulslike Browser Games With Parrying and Co-op"],
+    "intro": [
+      "想独自摸清沉船里的捷径，还是约人一起下地牢？偏爱近身拼刀的话，去红枫坂试试能接住几次来刀。",
+      "Hunt for shortcuts through a shipwreck, brave a dungeon with a friend or test your parry timing in a close-quarters fight under the red maples."
+    ],
+    "picks": [
+      ["eclipsefall", "在沉船里先找能从背面打开的门，下次从篝火出发就能少跑一段路。", "Look for a door you can unbar from inside the wreck to shorten the next run from the fire."],
+      ["emberblade", "等弹反打出失衡再追击，过关后试试把强化都押在雷伤上。", "Wait for a parry to stagger your foe before starting a combo, then try stacking lightning upgrades between stages."],
+      ["eclipsefall2", "和朋友联机探古寺，碰到走不通的岔路，先往上看一眼再决定要不要折返。", "Explore the temple with a friend. When a corridor seems to end, look for a route above you before turning back."]
+    ]
+  },
+  "no-ads-games": {
+    "title": ["无广告网页小游戏：休闲、竞技与塔防", "Browser Games With No Ads"],
+    "intro": [
+      "想一口气玩完，中途不被广告打断？有三分钟就去吞掉一座城，想慢慢玩就出海钓鱼，或布置灯塔防线。",
+      "Play without ad breaks. Swallow a city in a three-minute match, settle in for a fishing trip or plan your defenses around a lighthouse."
+    ],
+    "picks": [
+      ["orbit-feast", "开局沿街吃路牌和街灯，等洞口够大再去抢整栋楼。", "Follow a row of signs and streetlights until your black hole is wide enough to swallow buildings."],
+      ["tideport", "浮漂下沉就起竿，靠岸前先比一比两座港口给同一船鱼开的价。", "Set the hook when the float dips and compare prices at both ports before selling your catch."],
+      ["lastlight", "发现幽灵漏过防御塔，马上在它和灯塔之间划一道光，封住缺口。", "If a ghost slips past your towers, draw a wall of light between it and the lighthouse."]
+    ]
+  },
+  "math-games": {
+    "title": ["在线玩 24 点与逻辑益智游戏", "Play the 24 Game Online and Solve Logic Puzzles"],
+    "intro": [
+      "用 2、5、8、9 各一次，能算出 24 吗？先试试把四张牌分成两组。算完再挑战时间循环和点格棋。",
+      "Can you make 24 using 2, 5, 8 and 9 exactly once each? Try two pairs, then take on a time loop or a game of Dots and Boxes."
+    ],
+    "picks": [
+      ["volt24", "这手牌可以算成 (9 − 5) × (8 − 2) = 24，掌握了就试试一副 52 张牌的测速挑战。", "One solution is (9 − 5) × (8 − 2) = 24. Try the timed 52-card challenge next."],
+      ["echo-twelve", "先用一轮的时间站住开关，下一轮让过去的自己守门，你就能腾出手去搬能源。", "Spend one loop holding a switch. On the next pass, let your echo hold the door while you carry the core."],
+      ["fun-isle", "画第三条边之前想想对手能连拿几格，因为每封住一个方格就能再走一步。", "Before drawing a third side, count how many boxes your opponent could take. Each completed box earns another move."]
+    ]
+  }
+}

@@ -6,7 +6,10 @@
   if (!/^G-[A-Z0-9]{6,20}$/.test(id) || location.origin !== 'https://goodgameboy.com') return;
   const {page, label} = document.currentScript.dataset;
   const lobby = page === 'lobby';
-  const path = lobby ? '/' : '/' + page + '/';
+  // Use only a fixed, page-authored canonical path. Never include a URL query or hash.
+  const route = document.currentScript.dataset.route || '/';
+  if (lobby && !/^\/(?:[a-z0-9-]+\/){0,3}$/.test(route)) return;
+  const path = lobby ? route : '/' + page + '/';
   if (location.pathname.replace(/index\.html$/, '') !== path || window.ggbStatsLoaded) return;
   window.ggbStatsLoaded = true;
   const key = 'ggb.analytics.v1';
@@ -61,7 +64,7 @@
   // Only static identifiers from the catalog, never room details, search terms or player data.
   if (lobby) window.ggbLobbyLaunch = (game_id, placement) => {
     if (!enabled || !/^[a-z][a-z0-9-]{1,39}$/.test(game_id)) return;
-    if (['hero','editor','recent','new','together','library','awards','saved'].includes(placement))
+    if (['hero','editor','recent','new','together','library','awards','saved','guide'].includes(placement))
       tag('event','lobby_launch',{game_id,placement});
   };
   if (page === 'fun') window.ggbRoundStat = (event, play_mode) => {

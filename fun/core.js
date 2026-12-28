@@ -36,7 +36,7 @@ function toast(msg){$('note').textContent=msg;clearTimeout(notice);notice=setTim
 function modal(html){sheet.innerHTML=stack(html);if(!sheet.open)sheet.showModal()}
 function closeSheet(){if(sheet.open)sheet.close();sheet.innerHTML=''}
 const guide=()=>cup&&['ice','pong'].includes(id)?t('拖动球拍，先得 3 分。','Drag to play. Three points to win.'):(G.rules?.()||rules(id))
-function pageLang(){document.documentElement.lang=t('zh-Hans','en');document.title=(id?title(id):t('趣味小游戏','Playroom'))+' · GGB'}
+function pageLang(){document.documentElement.lang=t('zh-Hans','en');document.title=(id?title(id):t('趣味小游戏 · 同屏对战、好友房与聚会游戏','Playroom – Local and online party games'))+' · GGB'}
 function route(key){
  if(location.protocol==='file:')return
  const u=new URL(location.href);u.search='';u.hash='';if(key)u.searchParams.set('game',key)
@@ -65,7 +65,7 @@ function setup(key,reset=true){
  const opt=G.options?.map((names,i)=>action(t(...names),'variant',i,variant===i?'active':'')).join('')
  root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
  (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
- stack(choices+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="/">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
+ stack(choices+'<a class="action center" href="'+t('','/en')+'/guides/fun-'+id+'/">'+t('玩法与技巧','How to play')+'</a>'+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="/">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
 }
 function match(m){
  mode=m;privateSeat=-1;closeSheet();paused=false;window.scrollTo(0,0);rev++;cancelAnimationFrame(raf);clearTimeout(waitAI)

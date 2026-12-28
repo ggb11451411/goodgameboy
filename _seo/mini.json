@@ -1,0 +1,142 @@
+{
+  "fun-ice": {
+    "title": ["极光冰球｜双人空气冰球对战", "Ice Clash – Two-Player Air Hockey"],
+    "start": ["在自己的半场拖动圆拍，迎着冰球向前推。只有两端正中的开口算球门，打到门柱外会弹回来。常规对局先打进 5 球的一方获胜。", "Drag the round paddle on your half and push into the puck to shoot. Only the gap in the middle of each end counts as a goal. In a regular match, the first player to score five wins."],
+    "tip": ["对手死守中路时，瞄准侧墙打反弹球。出手后把球拍拉回门前，防止对方直接回击。", "Bank a shot off the side wall if your opponent camps in the middle. Bring your paddle back in front of goal before the rebound reaches you."]
+  },
+  "fun-pool": {
+    "title": ["彩球入袋｜双人台球清台赛与红彩轮换", "Pocket Rush – Two-Player Pool and Reds & Colours"],
+    "start": ["按住白球向后拉，沿虚线瞄准，松手出杆。清台赛里每颗目标球值 1 分，进球就能继续打。最后一颗球落袋后，双方比较得分。", "Pull back on the cue ball, line up the dotted guide and release. In Race, each object ball earns one point and a successful shot keeps you at the table. The higher score wins when the table clears."],
+    "tip": ["近袋球轻拉即可。白球跟着落袋会让本杆得分作废，还要换人。玩红彩轮换时先看顶部提示，犯规会给对手加 4 分。", "Use a short pull near a pocket. Scratching costs you the points from that shot and ends your turn. In Reds & Colours, check the target above the table since a foul also gives your opponent four points."]
+  },
+  "fun-guard": {
+    "title": ["双塔夜防｜双人合作塔防小游戏", "Twin Keep – Two-Player Co-op Tower Defense"],
+    "start": ["单人兼顾两路，双人各管一路。点圆形塔位花 35 建塔，再点可升级。两路共用 12 点生命，撑过第 8 波就能过关。", "Cover both lanes alone or take one each in co-op. Tap a round pad to build a tower for 35, then tap it again to upgrade. Protect your shared pool of 12 lives through eight waves."],
+    "tip": ["每路开局有 80，够在两个弯道各建一座塔。第 4 波和第 8 波末尾会出现首领，漏掉一只就损失 3 点生命。", "Each lane starts with 80, enough to cover two bends right away. Save upgrades for the bosses at the end of waves four and eight. Each one that slips through costs three lives."]
+  },
+  "fun-fuse": {
+    "title": ["烫手火花｜双人传球反应速度游戏", "Hot Spark – Two-Player Reaction Game"],
+    "start": ["火花落到你手上时，等圆环亮起并显示“点我！”，再点自己的半场传给对手。倒计时归零时，没拿火花的人得 1 分，先到 3 分获胜。", "When the spark lands on your side, wait for the ring to light up and show TAP! Touch your half to pass it back. The player without the spark at zero scores a point. First to three wins."],
+    "tip": ["过早点按会延长等待时间。看圆环决定什么时候能传，看球上的数字决定要不要压到最后一刻。", "An early tap makes the wait longer. Watch the ring to see when a pass is legal, then check the timer on the spark before risking a last-second return."]
+  },
+  "fun-coil": {
+    "title": ["双色贪吃蛇｜双人同屏贪吃蛇对战", "Twin Trails – Two-Player Snake Duel"],
+    "start": ["在自己一侧滑动来转弯，两条蛇可以越过中线抢果实。撞到边界或任意一条蛇的身体就输掉本局。两蛇同时撞毁算平局，先赢 3 局获胜。", "Swipe on your side to steer. Both snakes can cross the middle to chase fruit. Hit a wall or either snake’s body and you lose the round. A double crash is a draw. Win three rounds to take the match."],
+    "tip": ["两条蛇越长，移动就越快。看见角落里的果实时先找出口，蛇不能直接掉头，至少得给自己留出转两次弯的空间。", "The pace rises as the snakes grow. Before chasing fruit into a corner, plan two turns to get back out. You can’t reverse directly."]
+  },
+  "fun-pong": {
+    "title": ["弧线球拍｜双人挡板弹球对战", "Spin Rally – Two-Player Paddle Ball"],
+    "start": ["左右拖动横拍，接住来球并把它送过对面的底线。每次回击球速都会加快，常规赛先拿到 7 分获胜。", "Slide your paddle left and right to return the ball. Get it past the far baseline for a point. The ball speeds up with each return, and a regular game goes to seven."],
+    "tip": ["拍面中心接球会把球直送回去。等对手偏向一侧，用另一侧拍沿击球，逼对方横跨球场。", "A center hit sends the ball straight back. When your opponent drifts to one side, catch the ball on the opposite edge of your paddle to send it across the court."]
+  },
+  "fun-mole": {
+    "title": ["抢打地鼠｜20 秒双人打地鼠挑战", "Pop Patrol – 20-Second Whack-a-Mole Duel"],
+    "start": ["盯住自己半场的九个洞，地鼠出现就点一下。普通地鼠得 1 分，金色地鼠得 3 分。20 秒结束时比分高的一方获胜。", "Watch the nine holes on your side and tap each mole as it appears. A regular mole is worth one point and a gold one is worth three. Lead when the 20 seconds run out to win."],
+    "tip": ["打中后地鼠马上换洞，不会立刻在原处再出现。别在同一个洞连点，点空一次会扣掉 1 分。", "A hit immediately moves the next mole to a different hole. Lift your finger after each hit because a second tap in the empty hole costs a point."]
+  },
+  "fun-drift": {
+    "title": ["重力迷城｜双人合作滚珠迷宫", "Tilt Lab – Co-op Marble Mazes"],
+    "start": ["从右下角出发，按住屏幕拖动来改变重力方向，松手让球减速。把球送进左上角的金色星环，完成三座迷宫即可通关。", "Start in the lower right. Drag to change the direction of gravity and release to slow the marble. Reach the gold star in the upper left of each of the three mazes."],
+    "tip": ["双人模式下，球过中线就换人控制。交接前先松手减速，让队友有时间转向。掉进红圈会回到本关起点。", "In co-op, control switches as the marble crosses the middle. Release just before the handoff so your partner has time to steer. A red pit sends you back to the start of that maze."]
+  },
+  "fun-tiles": {
+    "title": ["碎片风景｜单人拼图与双人换块赛", "Sky Puzzle – Solo and Two-Player Tile Swap"],
+    "start": ["选 3×3、4×4 或 5×5，点两块或把一块拖到另一块上即可交换位置。单人挑战最少步数，双人按归位的拼块数计分，拼完后高分获胜。", "Choose a 3×3, 4×4 or 5×5 puzzle. Tap two tiles or drag one onto the other to swap them. Try to finish in fewer moves alone, or compete to place the most tiles in a duel."],
+    "tip": ["打开“查看原图”找一对刚好互换位置的拼块，一步就能得 2 分并继续行动。亮起绿色边框的拼块已经锁定。", "Open Reference and look for two tiles sitting in each other’s places. Swapping them scores twice and keeps your turn. A green outline means a tile is locked in place."]
+  },
+  "fun-chain": {
+    "title": ["连锁爆格｜双人连锁反应策略棋", "Chain Grid – Two-Player Chain Reaction Game"],
+    "start": ["在 5×5 棋盘上点空格或己方格放入一颗棋子。格子爆开时会把棋子送往上下左右，并把碰到的敌格变为己方颜色。清掉对手全部棋子就赢。", "Add one piece to an empty square or one of your own on the 5×5 board. Bursts spread up, down, left and right, turning rival squares your color. Clear every opposing piece to win."],
+    "tip": ["角落放到 2 颗就爆，边上要 3 颗，中间要 4 颗。让相邻的几格都差一颗引爆，就能一次打出连锁。", "Corners burst at two pieces, edges at three and interior squares at four. Leave neighboring squares one piece short of bursting to set up a cascade."]
+  },
+  "fun-hint": {
+    "title": ["暗号小队｜多人聚会分组猜词游戏", "Signal Crew – Team Word Guessing Game"],
+    "start": ["分两队，各选一名队长。队长独自查看 20 个词的颜色，给出一个提示词并选数量，队员再点词。先翻完本队颜色就赢，点中黑格直接输。", "Split into two teams and pick a captain for each. The captain privately checks the colors of the 20 words, gives one clue and selects a number. Teammates tap guesses. Reveal all your words first to win. The black tile ends the game in a loss."],
+    "tip": ["报“2”最多可以猜 3 次。多出来的一次可以补猜上轮的词，但若只剩模棱两可的选项，点“结束本轮”就能收手。", "A clue for two allows up to three guesses. Use the extra guess to revisit an old clue, or tap End turn if the remaining choices feel risky."]
+  },
+  "fun-spy": {
+    "title": ["谁在装懂｜3 至 12 人谁是卧底聚会游戏", "Odd One In – Impostor Game for 3–12 Players"],
+    "start": ["在空白身份和相近词中选一种，轮流查看身份、隐藏后传手机。从屏幕指定的人开始，每人描述一次，不能说出原词。最后轮流秘密投票。", "Choose Blank or Similar words. Check your role in private, hide it and pass the phone. Starting with the player shown, give one clue each without saying the word. Pass the phone again for a secret vote."],
+    "tip": ["只有卧底独占最高票，平民才赢。玩相近词时，讨论大家在哪儿、什么时候会用到它，往往比重复描述外形更容易发现分歧。", "The group wins only if the impostor alone gets the most votes. In Similar words, compare where or when you’d use the object. Two similar shapes can have very different uses."]
+  },
+  "fun-draw": {
+    "title": ["限时速画｜你画我猜、动作猜词与口头提示", "Quick Ink – Draw, Act or Describe in 30 Seconds"],
+    "start": ["选画画、比动作或说提示。出题人单独看词后点“开始倒计时”，其他人喊出答案。每题 30 秒，猜中点“猜对了”，六题结束后看总分。", "Choose Draw, Act or Describe. The clue giver checks the word privately and starts the timer. Everyone else guesses aloud. Tap Solved for each correct answer within 30 seconds and check your total after six rounds."],
+    "tip": ["先画最容易认出的轮廓，再根据大家喊出的答案补细节。画鲸鱼时，先画尾巴，再添一道喷水，让大家尽早看出它和鱼的区别。", "Start with a distinctive outline, then add details in response to guesses. For a whale, try a broad tail and a spout before spending time on the rest of the body."]
+  },
+  "fun-eight": {
+    "title": ["变色八｜双人疯狂八点纸牌游戏", "Wild Eights – Two-Player Crazy Eights"],
+    "start": ["每人从 7 张牌开始，点一张与桌面同点数或符合当前花色的牌。没有可出的牌时摸一张，摸到能出的牌还能立刻打出。先清空手牌获胜。", "Start with seven cards each. Tap a card matching the current suit or the rank on the table. If you’re stuck, draw one and play it immediately if it fits. Empty your hand first to win."],
+    "tip": ["8 可以随时出并指定花色。手里只剩一张 8 和一张黑桃时，先打 8 选黑桃，给最后一张牌留条路。", "An eight can change the suit at any time. With only an eight and a spade left, play the eight and call spades to set up your last card."]
+  },
+  "fun-fort": {
+    "title": ["攻守王牌｜36 张牌双人攻防游戏", "Trump Siege – 36-Card Attack and Defense Game"],
+    "start": ["双方各拿 6 张牌。防守时出同花色更大的牌，或用王牌压住普通牌。进攻方能追加桌上已有的点数。牌堆耗尽后，先清空手牌的一方获胜。", "Each player starts with six cards. Defend with a higher card of the same suit or beat a non-trump with a trump. The attacker can add a rank already on the table. Once the stock runs out, empty your hand first to win."],
+    "tip": ["防守用的牌也会给对方提供可追加的点数。如果能用桌上已有的点数挡住，就能少给对方一次追加的机会。", "Your defense cards also open up ranks for the attacker. If a card of a rank already on the table can cover the attack, use it to keep their options narrow."]
+  },
+  "fun-color": {
+    "title": ["色彩接力｜双人颜色配对纸牌游戏", "Hue Relay – Two-Player Color Matching Cards"],
+    "start": ["从 7 张手牌里选同色、同数字或相同功能符号的牌。星牌能指定下一种颜色。没有合适的牌时摸一张，先把手牌出完就赢。", "From seven cards, play a matching color, number or action symbol. A star lets you choose the next color. Draw one if nothing fits. The first player out of cards wins."],
+    "tip": ["环形箭头和闪电都让你再出一次，闪电还会让对方摸两张。出功能牌之前，先确认手里有没有能接上的牌。", "Both a loop and a lightning bolt give you another play. Lightning also makes your rival draw two. Check that you have a matching follow-up before spending either card."]
+  },
+  "fun-poker": {
+    "title": ["河牌对决｜无下注双人七选五牌型练习", "River Showdown – Two-Player Poker Hands Without Betting"],
+    "start": ["各看两张底牌后点“看好了”，依次翻开三张翻牌、一张转牌和一张河牌。摊牌时系统从七张牌中选出最强五张，平局双方都不加分，先拿下三局的人赢。", "Check your two private cards and tap Ready. Reveal the three-card flop, the turn and the river. At showdown, the game compares each player’s best five cards out of seven. Ties score nothing. First to three wins."],
+    "tip": ["河牌翻开后，先只看桌上的五张公共牌，再检查底牌能不能改善牌型或提高踢脚。双方都只能用公共牌时，这局就会打平。", "After the river, read the five shared cards first. Check whether either private card improves your hand or kicker. If the board is the best hand for both players, the round is a tie."]
+  },
+  "fun-check": {
+    "title": ["高低翻牌｜双人猜大小纸牌游戏", "High Low – Higher or Lower Card Game"],
+    "start": ["看当前明牌，点“更大”或“更小”预测下一张。2 最小，A 最大，花色不参与比较。猜对加 1 分，同点数由原玩家重猜，先到 7 分获胜。", "Look at the face-up card and choose Higher or Lower for the next one. Twos are low, aces are high and suits don’t matter. Score one for a correct call. A tie lets you guess again. First to seven wins."],
+    "tip": ["开局翻出 8 时，比它大和比它小的点数各有六种。记住已经翻过哪些大牌和小牌，下次遇到 8 就有了判断依据。", "With a fresh deck, an eight has six ranks above and six below. Keep track of the high and low cards already revealed to break the tie the next time you see an eight."]
+  },
+  "fun-fish": {
+    "title": ["集齐四张｜双人钓鱼纸牌 Go Fish", "Go Fish – Two-Player Card Matching Game"],
+    "start": ["点手里的一张牌索要相同点数，对方有几张就要全部交出，拿到牌可以继续问。凑齐同点数四张自动得 1 分，结算时整组数量多的人赢。", "Tap a card to ask for its rank. Your opponent hands over every match, and a successful request lets you ask again. Four cards of a rank automatically score one book. The player with more books wins."],
+    "tip": ["没要到牌就从牌堆摸一张，刚好摸到所求点数也能继续。记住对方问过的点数，等自己摸到同点数时再反问。", "If the request misses, drawing the rank you asked for keeps your turn alive. Remember what your rival asked for so you can ask for it back once you hold that rank."]
+  },
+  "fun-chess": {
+    "title": ["王城棋局｜在线国际象棋与双人同屏对弈", "Chess – Play Online or Share a Board"],
+    "start": ["白方先走。点棋子查看可走的格子，再点目标格，也可以直接拖动。将军后让对方无路可解即为将死。如果对方无棋可走却没有被将军，则为和棋。", "White moves first. Select a piece to see legal squares, then tap its destination or drag it there. Win by putting the enemy king in check with no legal escape. If the opponent has no move but isn’t in check, it’s a stalemate."],
+    "tip": ["想短易位，就先把王翼的马和象移开。王和车都没动过，且王所在、经过和到达的格子都安全时，把王向车移动两格即可。", "To castle kingside, clear the knight and bishop first. If the king and rook haven’t moved and the king’s starting, crossing and landing squares are safe, move the king two squares toward the rook."]
+  },
+  "fun-jump": {
+    "title": ["西洋跳棋｜双人在线跳棋与强制连跳", "Checkers – Two-Player Draughts with Forced Jumps"],
+    "start": ["点选或拖动棋子沿深色斜格前进。能跳吃时必须吃，同一颗棋还能跳就得继续。把对手吃光，或让对方无棋可走，即可获胜。", "Tap or drag a piece diagonally forward on the dark squares. Captures are mandatory, and you must keep jumping with the same piece while another capture is available. Win by taking or blocking every opposing piece."],
+    "tip": ["普通棋到达对面底线会升王，这一步也随即结束。升王后可以往回走，下一回合再找反向跳吃的机会。", "Reaching the far row crowns your piece and ends that move, even during a jump. Look for a backward capture with your new king on the next turn."]
+  },
+  "fun-go": {
+    "title": ["九路围棋｜9×9 在线围棋对弈", "Go · 9×9 – Play Go Online on a Small Board"],
+    "start": ["黑先白后，点空位落子。横竖相连的一组棋失去最后一口气就会被提走。双方连续停一手后，按盘上棋子和围住的空点计分，白方另加 5.5 目。", "Black plays first. Tap an empty point to place a stone. A connected group is captured when it loses its last liberty. Two consecutive passes trigger area scoring, counting stones and enclosed empty points. White gets 5.5 extra points."],
+    "tip": ["结算时留在盘上的棋都会计分。若对手的死棋还在你的地盘里，先收紧它的气并提掉，再停手。", "Every stone still on the board counts at scoring. If a trapped group remains inside your territory, fill its last liberties and remove it before passing."]
+  },
+  "fun-five": {
+    "title": ["五子连星｜13 路自由五子棋在线对战", "Gomoku – Freestyle Five in a Row on a 13×13 Board"],
+    "start": ["黑白双方轮流在 13×13 棋盘的空位落子，先让同色棋子横向、纵向或斜向连成至少五颗就赢。棋盘下满还没有人连成五颗则平局。", "Take turns placing black and white stones on a 13×13 board. Connect at least five in a horizontal, vertical or diagonal line to win. A full board without a winning line is a draw."],
+    "tip": ["先检查对方有没有一步能赢的点。局面安全时，争取把两端都留空的三连延伸为活四，让对手只能堵住一头。", "Check for an immediate enemy win first. If you’re safe, extend three stones into a four that still has an empty point at each end. Your rival can block only one end in a turn."]
+  },
+  "fun-fleet": {
+    "title": ["迷雾舰队｜双人猜舰海战游戏", "Fog Fleet – Two-Player Naval Guessing Game"],
+    "start": ["在 7×7 海域里点“重新布阵”更换布局，满意后确认。双方轮流点敌方海域的一格开火，先命中全部 9 个船格获胜。", "Shuffle your fleet on a 7×7 sea and tap Ready when you like the layout. Take turns firing at one square in enemy waters. Hit all nine ship segments before your rival does."],
+    "tip": ["三艘船分别占 4、3、2 格，都沿横线或竖线排列。第一炮命中后，先查上下左右，连续命中两格再沿那条线追击。", "Ships span four, three and two squares in straight rows or columns. After a hit, try its immediate neighbors. Once two hits line up, fire along that axis."]
+  },
+  "fun-isle": {
+    "title": ["点格争夺｜双人点格棋连线占方格", "Dots & Boxes – Two-Player Strategy Game"],
+    "start": ["点相邻两点之间的横边或竖边。画出第四条边就能占下方格，再多走一步。16 个方格全部填满后，占格多的一方获胜。", "Tap a horizontal or vertical edge between neighboring dots. Draw the fourth side of a box to claim it and play again. The player with more boxes wins when all 16 are claimed."],
+    "tip": ["画线前把两侧的方格都数一遍。给一个格子添上第三条边，可能会让对手借着额外回合一口气收走整排。", "Count the edges of both boxes that touch a line before drawing it. Giving one box its third side can let your rival collect an entire row through extra turns."]
+  },
+  "fun-xo": {
+    "title": ["圈叉三连｜经典井字棋与终极九宫井字棋", "Three in Line – Classic and Ultimate Tic-Tac-Toe"],
+    "start": ["经典模式在九宫格里轮流点空位，横竖斜三连就赢。“五格连四”用 5×5 棋盘，目标为四连。“终极九宫”要在大棋盘上把赢下的三个小棋盘连成线。", "In Classic, tap empty squares and line up three marks. The 5×5 variant takes four in a row. In Ultimate, win three small boards in a line on the larger grid."],
+    "tip": ["终极模式里，点小棋盘右上角会把对手送到右上方的棋盘。如果目标棋盘已结束，对手可以任选一盘，落子前先看看会不会送出这个机会。", "In Ultimate, a top-right move sends your opponent to the top-right board. If that board is closed, they can choose any open one. Check the destination before giving them that freedom."]
+  },
+  "fun-pin": {
+    "title": ["轨道弹球｜单人街机弹珠台冲分挑战", "Orbit Pinball – Three-Ball Arcade Challenge"],
+    "start": ["弹珠自动发射，按下屏幕左侧或右侧抬起对应挡板，松手让挡板落回。每次有效撞击星核得 100 分，三颗球的分数累加。", "Each ball launches automatically. Press the left or right side to lift that flipper and release to lower it. Every scoring bumper hit adds 100 points to your total across three balls."],
+    "tip": ["挡板向上挥动时才能把球大力打回去。看准弹珠将要落上挡板的瞬间再按，随后松开，为下一次回球做准备。", "The flipper delivers its strongest kick while it’s rising. Press just as the ball reaches the flipper, then release to reset it for the next shot."]
+  },
+  "fun-city": {
+    "title": ["环岛置业｜双人掷骰买地经营桌游", "Island Lots – Two-Player Property Board Game"],
+    "start": ["每人带 250 现金起步，掷骰落到空地可购买，回到自己的店铺可花 40 升级。经过起点收 80，停在对方店铺要付租金。满 12 轮或有人现金为负时，按现金与地产总值分胜负。", "Start with 250 each. Roll to buy vacant lots or spend 40 to upgrade a shop you own. Collect 80 for passing the start and pay rent on rival shops. After 12 rounds, or if anyone’s cash goes negative, the higher total of cash and property wins."],
+    "tip": ["每升一级，租金就增加 27，三级店铺一次能收 81。买地前看下一段路上对手的店铺等级，留够一次落脚的租金。", "Each upgrade adds 27 to the rent, so a level-three shop charges 81. Before buying, look at the rival shops within a die roll and keep enough cash to cover a landing."]
+  }
+}
