@@ -503,6 +503,20 @@
       "Declining the listed price starts an auction you can still enter. Tap a space to review its rents. Complete a color group and build evenly. Play to the last solvent player or compare net worth after 20 or 40 rounds."
     ]
   },
+  "eighty": {
+    "title": [
+      "80分 · 四人升级、拖拉机玩法与好友联机",
+      "Tractor 80 – How to Play Sheng Ji with Friends or Bots"
+    ],
+    "start": [
+      "四人分两队，对面是队友。每人 25 张，首局打 2，亮级牌定主。庄家拿走 8 张底牌，重新扣下 8 张，再领出第一手。跟牌张数要和首家相同，优先跟同一花色，主牌单算一门。首家出对子或连对，有对应牌型就要跟。比如在 8 和 9 都是副牌时，♠8、♠8、♠9、♠9 就是一组拖拉机。每轮最大的一家收分，再领下一手。",
+      "Sit opposite your partner. Each player gets 25 cards. Twos are the level cards in the first hand. Reveal a level card to call trumps. The dealer takes the eight spare cards, buries eight and leads. Play the same number of cards and follow suit if you can. All trumps count as one suit. Match pairs and consecutive pairs when possible. For example, two 8s and two 9s of spades form a tractor if all four are non-trumps. Whoever wins the trick takes its points and leads next."
+    ],
+    "tip": [
+      "5 算 5 分，10 和 K 各算 10 分。假如你是闲家，已经拿了 70 分，队友这轮稳拿，而且你最后一个出牌，就跟一张符合规则的 10 或 K，正好够 80 分。末轮尤其要紧，闲家赢下最后一手，还能把底牌里的分按倍数计入总分。",
+      "Each 5 is worth five points. Each 10 or king is worth ten. If your team is challenging with 70 points and you play last, check whether your partner is winning. A legal 10 or king can get you to 80. Save some strength for the final trick. If the challengers win it, they also score the buried points with a multiplier."
+    ]
+  },
   "doudizhu": {
     "title": [
       "斗地主 · 三人经典玩法、好友联机与单机练习",
