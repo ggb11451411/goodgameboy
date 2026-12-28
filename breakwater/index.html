@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<title>裂岸突击 · BREAKWATER | GGB Arcade</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#090d23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="双人同屏跑射，穿越十二片海域，摧毁潮核。支持键盘、触控与手柄。">
+<link rel="preload" as="image" href="cover.webp">
+<link rel="stylesheet" href="style.css">
+<link rel="canonical" href="https://goodgameboy.com/breakwater/">
+<link rel="icon" href="/ggb.svg">
+<meta property="og:title" content="裂岸突击 · Breakwater | GGB">
+<meta property="og:description" content="单人或双人同屏跑射，穿过 12 个战区，挑战 24 场机械首领战。">
+<meta property="og:image" content="https://goodgameboy.com/breakwater/cover.webp">
+<script defer src="/ggb-stats.js" data-page="breakwater" data-label="Breakwater"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="helm" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M6 2h11v2h3v3h2v10h-3v3h-3v2H8v-2H5v-3H2V7h2V4h2zM5 9v5h3v2h3v-3h3v3h2v-2h3V9zM7 10h5v1H7z"/></symbol>
+ <symbol id="volume" viewBox="0 0 24 24"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><path stroke="currentColor" stroke-width="2" fill="none" d="M15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+ <symbol id="mute" viewBox="0 0 24 24"><path fill="currentColor" d="M2 9h4l6-5v16l-6-5H2z"/><path stroke="currentColor" stroke-width="2" fill="none" d="m15 9 6 6m-6 0 6-6"/></symbol>
+ <symbol id="screen" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="2.5" fill="none" d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+ <symbol id="map" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linejoin="round" stroke-width="2" fill="none" d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></symbol>
+ <symbol id="pad" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6 6h12q2 0 3 4l1 7q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-7q1-4 3-4ZM5 11h6m-3-3v6m6-2h2m1-2h2"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path stroke="currentColor" stroke-width="5" d="M8 5v14m8-14v14"/></symbol>
+ <symbol id="badge" viewBox="0 0 32 26"><path fill="currentColor" d="M0 20h7v-4h5v-6h4V6h4V3h9v4h-6v4h-4v5h-3v4h-4v3H0zm19 3v-4h4v-4h3v-4h6v5h-3v4h3v3zM0 14V7h4V4h8v3h-2v5H6v2z"/></symbol>
+</svg>
+<main id="cabinet">
+ <canvas id="world" width="480" height="270" aria-label="裂岸突击游戏画面"></canvas>
+ <div id="title">
+  <div class="art"></div><div class="shade"></div><div id="sparks"></div>
+  <a href="/" aria-label="返回 GGB 大厅" title="返回游戏大厅" class="mark"><svg><use href="#badge"/></svg>GGB <b>ARCADE</b></a>
+  <header><h1 aria-label="裂岸突击" data-title="裂岸突击">裂岸突击</h1><div class="sub"><i></i>BREAKWATER<i></i></div></header>
+  <nav id="start">
+   <button class="mainOpt selected" id="duo"><span class="helms"><svg><use href="#helm"/></svg><svg><use href="#helm"/></svg></span><strong>双人同屏</strong><b>2P</b></button>
+   <button class="mainOpt" id="solo"><span class="helms"><svg><use href="#helm"/></svg></span><strong>单人突击</strong><b>1P</b></button>
+   <div class="minor"><button id="zones"><svg><use href="#map"/></svg>选择战区</button><button id="help"><svg><use href="#pad"/></svg>操作说明</button></div>
+  </nav>
+  <div class="record">HI-SCORE <b id="record">000000</b></div>
+  <div id="stageLabel"></div>
+ </div>
+ <div id="utilities">
+  <button id="sound" aria-label="切换声音"><svg><use href="#volume"/></svg></button>
+  <button id="full" aria-label="全屏"><svg><use href="#screen"/></svg></button>
+  <button id="pauseGame" aria-label="暂停" hidden><svg><use href="#pause"/></svg></button>
+ </div>
+ <div id="touch" hidden></div>
+ <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section></div>
+ <div id="rotate" hidden><svg><use href="#pad"/></svg><strong>横过手机，准备突击</strong><span>横屏能给两位玩家留出足够的操作空间</span><button id="goBack">返回标题</button></div>
+</main>
+<script src="scenery.js"></script><script src="sprites.js"></script><script src="encounters.js"></script>
+<script src="fx.js"></script><script src="audio.js"></script><script src="levels.js"></script><script src="core.js"></script><script src="draw.js"></script><script src="play.js"></script>
+</body></html>

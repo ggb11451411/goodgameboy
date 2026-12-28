@@ -5,6 +5,9 @@ const games = {}
 function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
  games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
 }
+game('breakwater','breakwater',SOLO|LOCAL,'裂岸突击','Breakwater','横版跑射','Run & gun',
+ '你扫低处，我打天上。','单人出击，或两人同屏闯过 12 个战区。翻身跳上钢架，朝八个方向开火。交替命中首领会增加伤害，队友倒地时靠近就能救援。',
+ 'You take the ground. I’ll cover the sky.','Go solo or share a screen across 12 sectors. Jump between gantries, fire in eight directions and tag team the bosses for extra damage. Stand by a fallen partner to revive them. Chinese interface.')
 game('undertow','undertow',1,'渊猎','Undertow','海洋吞噬 · 生存','Ocean survival',
  '从珊瑚湾一路猎到深渊。','追逐鱼群，冲破海面，撞毁巡逻艇。沿着海岸潜入海沟，解锁十种鲨鱼，挑战四位深海首领。',
  'Hunt from sunlit reefs to the abyss.','Chase shoals, breach the surface and ram patrols. Follow the coast into the trench, unlock ten sharks and face four deep-sea guardians.')
@@ -121,6 +124,7 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
+ 'breakwater':'shooter arcade action',
  'eclipsefall':'action souls','eclipsefall2':'action souls','emberblade':'action souls',
  'godslayer':'action','iron-vow':'action','ashen-couriers':'action puzzle',
  'undertow':'survival action','echo-twelve':'puzzle','deadshift':'shooter run','ironrush':'shooter run',
@@ -141,6 +145,7 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
+ 'breakwater':'街机 横版射击 跑射 闯关 合作 双打 像素 八向射击 platform shooter pixel run and gun',
  'eclipsefall':'葬日1 葬日一 魂游 硬核 黑日 3D souls soulslike',
  'eclipsefall2':'葬日2 葬日二 十八狱 魂游 法师 3D souls soulslike',
  'emberblade':'五境篇 尽刃 魂游 横版 肉鸽 roguelike',
@@ -158,7 +163,7 @@ const aliases={
 }
 const partySizes={'fun-hint':[4,Infinity],'fun-draw':[2,Infinity],'fun-spy':[3,12]}
 const partyPlay=new Set(Object.keys(partySizes))
-const coop=new Set(['zero-hour','twin-comets','ashen-couriers','ravenhold','eclipsefall2','fun-guard','fun-drift'])
+const coop=new Set(['breakwater','zero-hour','twin-comets','ashen-couriers','ravenhold','eclipsefall2','fun-guard','fun-drift'])
 const ids=s=>s.split(' ').filter(id=>Object.hasOwn(games,id))
 const allIDs=Object.keys(games)
 const onlineOnly=id=>games[id].mode===ONLINE
@@ -210,8 +215,8 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
-const sharedPicks=ids('fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
+const arrivals=ids('breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const sharedPicks=ids('breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
 const networkPicks=ids('volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
 const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
