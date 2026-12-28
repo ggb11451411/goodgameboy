@@ -8,6 +8,15 @@ function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub
 game('breakwater','breakwater',SOLO|LOCAL,'裂岸突击','Breakwater','横版跑射','Run & gun',
  '你扫低处，我打天上。','单人出击，或两人同屏闯过 12 个战区。翻身跳上钢架，朝八个方向开火。交替命中首领会增加伤害，队友倒地时靠近就能救援。',
  'You take the ground. I’ll cover the sky.','Go solo or share a screen across 12 sectors. Jump between gantries, fire in eight directions and tag team the bosses for extra damage. Stand by a fallen partner to revive them. Chinese interface.')
+game('frostbell','frostbell',SOLO,'霜钟行者','Frostbell','横版动作 · 魂系','Side-scrolling action · Chinese',
+ '雪夜里，死去的人又走向了钟楼。','接住来刀再反击，沿断桥杀入旧王座。六境十八关、六座试炼塔、五把武器，最后一声钟响由你决定。',
+ 'The dead are walking to the bell tower.','Parry the killing blow. Cross six realms, test five weapons in six trial towers and face six guardians. Choose between two endings. In Chinese.')
+game('blacktide','blacktide',SOLO,'潮汐黑帆','Blacktide','航海贸易 · 舰队战','Sailing & trade · Chinese',
+ '失踪七年的船回港了，甲板上只剩十六双湿靴。','靠岸做生意、招募船员，转过船身用舷炮轰开封锁。穿越六片海域，调查十二处遗迹，追查父亲最后的航程。',
+ 'Your ship has returned. Where is the crew?','Trade in twelve ports, hire sailors and turn broadside to blast through blockades. Search twelve ruins across six seas for traces of your father. In Chinese.')
+game('redline','redline',SOLO,'赤线疾驰','Redline','拉力竞速 · 改装','Rally racing · Chinese',
+ '入弯前松油，等车头回正再开氮气。','从日落湖畔跑到雨夜高架，攒奖金改装五辆赛车。拼圈速、攒漂移分、闯末位淘汰门，赢下三十三场生涯赛。',
+ 'Brake before the bend. Boost on the way out.','Chase rivals across six regions from Alpine sunsets to rain-slick bridges. Tune five cars and take on 33 career races, including drift and elimination events. In Chinese.')
 game('undertow','undertow',1,'渊猎','Undertow','海洋吞噬 · 生存','Ocean survival',
  '从珊瑚湾一路猎到深渊。','追逐鱼群，冲破海面，撞毁巡逻艇。沿着海岸潜入海沟，解锁十种鲨鱼，挑战四位深海首领。',
  'Hunt from sunlit reefs to the abyss.','Chase shoals, breach the surface and ram patrols. Follow the coast into the trench, unlock ten sharks and face four deep-sea guardians.')
@@ -124,6 +133,7 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
+ 'frostbell':'action souls','blacktide':'action sim survival','redline':'run arcade',
  'breakwater':'shooter arcade action',
  'eclipsefall':'action souls','eclipsefall2':'action souls','emberblade':'action souls',
  'godslayer':'action','iron-vow':'action','ashen-couriers':'action puzzle',
@@ -145,6 +155,7 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
+ 'frostbell':'魂游 霜钟 弹反 横版 骑士 soulslike parry','blacktide':'海盗 海战 大航海 帆船 港口 贸易 舰炮 pirates ship naval','redline':'赛车 飙车 漂移 拉力赛 氮气 改装 racing drift cars rally',
  'breakwater':'街机 横版射击 跑射 闯关 合作 双打 像素 八向射击 platform shooter pixel run and gun',
  'eclipsefall':'葬日1 葬日一 魂游 硬核 黑日 3D souls soulslike',
  'eclipsefall2':'葬日2 葬日二 十八狱 魂游 法师 3D souls soulslike',
@@ -215,11 +226,11 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const arrivals=ids('frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
 const sharedPicks=ids('breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
 const networkPicks=ids('volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
-const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
+const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){
  const terms=query.toLowerCase().trim().split(/\s+/).map(normalize).filter(Boolean)
  const filtered=list.filter(id=>{

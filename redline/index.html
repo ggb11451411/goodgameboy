@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0d0f"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="canonical" href="https://goodgameboy.com/redline/">
+<meta property="og:image" content="https://goodgameboy.com/covers/zh/redline.webp">
+<meta property="og:title" content="赤线疾驰 · Redline | Good Game Boy">
+<title>赤线疾驰 · Redline | Good Game Boy</title>
+<link rel="icon" href="/trilogy/ggb.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--gold:#e8cb92;--cream:#faf5e8;--serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;--ui:-apple-system,BlinkMacSystemFont,Arial,"PingFang SC","Microsoft Yahei","Noto Sans CJK SC",sans-serif;--bar:clamp(62px,8.2vh,85px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;font:16px var(--ui);background:#0c0d0f;color:var(--cream);user-select:none;-webkit-user-select:none}
+button{background:none;font:inherit;border:0;color:inherit;padding:0;cursor:pointer}svg{display:block;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;width:22px;height:22px;flex:none}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{opacity:.4} [hidden]{display:none!important}
+#lobby{height:100vh;height:100dvh;display:flex;flex-flow:column;min-height:305px;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;min-height:calc(var(--bar) + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(3.2vw,env(safe-area-inset-right)) 0 max(3.2vw,env(safe-area-inset-left));background:#0b0d10;border-bottom:1px solid #d6d6d622}
+.identity,nav,nav button,.misc,.line,.launch{display:flex;align-items:center}
+.identity{gap:1.35rem}.identity .wordmark{width:89px;height:30px;stroke:none;fill:var(--cream)}h1{margin:0;border-left:1px solid #ffffff40;padding-left:1.35rem;letter-spacing:.19em;font-size:16px;font-weight:500;color:#e5e5e3}
+nav{gap:9px}nav button{height:44px;min-width:44px;gap:.55em;justify-content:center;font-size:14px;color:#e3e2de}nav button:hover,.misc button:hover{color:white;background:#ffffff11;border-radius:4px}nav #trophies{padding:0 10px;gap:.62em;letter-spacing:.06em}#trophies svg,.active{color:var(--gold)}#trophies span{font-size:13px;color:#d2cfc8;letter-spacing:.025em;font-variant-numeric:tabular-nums}nav i{height:18px;width:1px;background:#ffffff33;margin:0 4px}
+main{display:flex;flex:1;min-height:0;width:100%;isolation:isolate}
+.game{position:relative;overflow:hidden;isolation:isolate;flex:1;min-height:0;min-width:0;border-right:1px solid #f0efdf36;display:flex;align-items:flex-end;justify-content:center}
+.game:focus-visible{outline-offset:-4px;z-index:1}
+.game:first-child{--tint:#c2dff8;background:#10181f}.game:nth-child(2){--tint:#9bdece;background:#071c20}.game:nth-child(3){--tint:#ffb282;background:#26140e;border:0}
+.game img,.game::before,.game::after{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-1;pointer-events:none}
+.game img{z-index:-3;object-position:50% 43%;transition:transform 1.35s cubic-bezier(.17,.72,.23,1),filter .45s;filter:saturate(.89)}
+.game:nth-child(3) img{object-position:50% 59%}
+.game::before{content:"";background:linear-gradient(to top,#05080aec 0%,#07090cc9 12%,#080b0d93 23%,#0002 37%,transparent 52%),linear-gradient(to bottom,#0002,transparent 18%);z-index:-2}
+.game::after{content:"";box-shadow:inset 0 0 0 1px #ffffff00;transition:box-shadow .25s}
+.copy{display:flex;align-items:center;flex-direction:column;width:100%;padding:0 8px calc(clamp(30px,6.8vh,95px) + env(safe-area-inset-bottom));text-shadow:0 2px 13px #000d}
+.kicker{display:flex;align-items:center;gap:1em;font:600 clamp(12px,1.02vw,19px) Georgia,serif;letter-spacing:.34em;color:var(--tint);line-height:1.25}
+.kicker:before,.kicker:after{content:"";width:clamp(18px,2.7vw,62px);height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+.kicker:after{transform:rotate(180deg);margin-left:-.34em}
+.name{font:700 clamp(33px,min(3.55vw,7vh),89px)/1.45 var(--serif);letter-spacing:.09em;text-indent:.09em;margin:4px 0}
+.genre{font:400 clamp(14px,1.08vw,20px) var(--ui);color:#eeeae2;letter-spacing:.18em;text-indent:.18em}
+.launch{justify-content:center;border:1px solid #f8f4df94;min-width:clamp(158px,12.8vw,240px);height:clamp(45px,5.5vh,62px);gap:14px;background:#090d1059;backdrop-filter:blur(9px);font-size:clamp(15px,1.1vw,19px);font-weight:600;letter-spacing:.15em;margin-top:clamp(22px,3.6vh,54px);transition:background .28s,color .28s,border-color .28s}
+.launch svg{height:15px;width:15px;stroke:none;fill:currentColor}
+@media (hover:hover){.game:hover img,.game:focus-visible img{transform:scale(1.055);filter:saturate(1.1) brightness(1.08)}
+.game:is(:hover,:focus-visible) .launch{color:#141419;background:var(--cream);border-color:var(--cream);text-shadow:none}
+.game:is(:hover,:focus-visible)::after{box-shadow:inset 0 -4px var(--tint)}}
+.game:active .launch{color:#171716;background:var(--tint);text-shadow:none}
+#stage{position:fixed;inset:0;background:#07090d;display:grid;place-items:center;z-index:5;}
+iframe{display:block;border:0;width:100%;height:100%;position:absolute;inset:0;background:#07090d}
+#loading{position:absolute;z-index:2;inset:0;background:#0a0d11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;pointer-events:none;transition:opacity .24s}
+#loading strong{font:700 28px var(--serif);letter-spacing:.15em}
+#loading i{display:block;background:linear-gradient(90deg,transparent,var(--gold),transparent);height:1px;width:180px;animation:breathe 1.2s infinite alternate}
+@keyframes breathe{from{transform:scaleX(.15);opacity:.35}}
+dialog{color:var(--cream);background:#15181c;border:1px solid #ffffff30;max-width:94vw;width:800px;padding:0;max-height:90vh;max-height:90dvh;overflow:auto;box-shadow:0 15px 80px #000a;overscroll-behavior:contain}
+dialog::backdrop{background:#030406ce;backdrop-filter:blur(10px)}
+.misc{padding:22px 28px 14px;justify-content:space-between;gap:6px}
+.misc button{padding:10px}.misc h2{display:flex;align-items:center;gap:13px;font:700 26px var(--serif);margin:0}.misc h2 svg{color:var(--gold);width:28px;height:28px}
+#tabs{display:flex;gap:4px;padding:0 28px;border-bottom:1px solid #ffffff21}#tabs button{flex:1;font-weight:500;font-size:16px;letter-spacing:.1em;padding:13px 0;border-bottom:2px solid transparent;color:#a8adb4}#tabs .selected{border-bottom-color:var(--gold);color:var(--gold)}
+#progress{padding:16px 28px 0;display:flex;align-items:center;justify-content:space-between;gap:18px}#status{font-size:15px;color:#e4dbc8;letter-spacing:.03em}
+#medals{display:grid;grid-template-columns:1fr 1fr;padding:16px 28px;gap:10px}
+.badge{background:#ffffff05;border:1px solid #ffffff12;display:flex;align-items:center;gap:17px;min-height:105px;padding:15px}
+.badge svg{color:#7e858b;width:33px;height:33px;stroke-width:1.3}
+.badge strong{font-size:17px;letter-spacing:.08em;color:#e4e3de}.badge p{font-size:14px;margin:5px 0;color:#a7adaf;line-height:1.6}
+.badge.won{background:linear-gradient(100deg,#a3793621,transparent);border-color:#d9b4644d}.won svg,.won strong{color:var(--gold)}
+#note{margin:0 28px 25px;color:#a7adaf;font-size:13px;line-height:1.6}
+#notice{pointer-events:none;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:92vw;z-index:6;background:#131921ed;border:1px solid #eee3b862;font:15px var(--ui);padding:12px 20px}
+@media(max-height:650px) and (orientation:landscape){:root{--bar:50px}.copy{padding-bottom:max(6vh,env(safe-area-inset-bottom))}.name{font-size:clamp(23px,6.4vh,38px);margin:2px 0}.genre{font-size:13px}.launch{min-width:136px;height:38px;margin-top:3.3vh;font-size:14px}.game:before{background:linear-gradient(0deg,#050608fa,#0009 28%,transparent 64%)}.identity .wordmark{width:73px}.kicker{font-size:12px}}
+@media(orientation:portrait),(max-width:625px) and (min-height:440px){
+ :root{--bar:62px}header{padding-inline:5vw}.identity{gap:12px}h1{font-size:14px;letter-spacing:.08em;padding-left:12px}.identity .wordmark{width:70px}nav{gap:2px}nav i{display:none}nav button{min-width:36px}nav #trophies{padding:0 6px;gap:6px}#trophies span{display:none}
+ main{flex-direction:column}.game{align-items:center;justify-content:flex-start;width:100%;border-right:0;border-bottom:1px solid #dbcaa850}
+ .game img{left:auto;width:74%;object-position:50% 31%}.game:nth-child(2) img{object-position:50% 45%}.game:nth-child(3) img{object-position:50% 61%}
+ .game:before{background:linear-gradient(90deg,#0e151e 3%,#0e151e 26%,#0e151ecc 37%,transparent 74%),linear-gradient(0deg,#0507095e,transparent 30%)}
+ .game:nth-child(2):before{background:linear-gradient(90deg,#071b1f 3%,#071b1f 26%,#071b1fcf 37%,transparent 76%)}
+ .game:nth-child(3):before{background:linear-gradient(90deg,#20120c 3%,#20120c 26%,#20120ccc 37%,transparent 69%)}
+ .copy{align-items:flex-start;padding:0 0 0 6.4vw}.game:last-child .copy{padding-bottom:env(safe-area-inset-bottom)}
+ .name{font-size:clamp(25px,min(7.8vw,4.1vh),58px);letter-spacing:.055em;text-indent:0;margin:2px 0 4px}
+ .kicker{font-size:clamp(12px,1.8vw,20px);letter-spacing:.23em}.kicker:before,.kicker:after{display:none}
+ .genre{font-size:clamp(13px,2.1vw,17px);letter-spacing:.065em;text-indent:0}.launch{min-width:clamp(122px,28vw,185px);height:clamp(37px,5vh,55px);margin-top:clamp(13px,2.35vh,30px);font-size:14px;gap:10px;letter-spacing:.08em}.launch svg{width:12px;height:12px}
+}
+@media(max-width:600px){#medals{grid-template-columns:1fr;padding:12px 15px;gap:7px}.badge{padding:10px 15px;min-height:70px}.badge strong{font-size:16px}.badge p{margin:2px 0}#tabs button{font-size:14px}#tabs,#progress,.misc{padding-inline:15px}#note{margin:0 15px 18px}.misc h2{font-size:22px}#status{font-size:14px}}
+@media(max-width:360px){h1{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script defer src="/ggb-stats.js?v=lobby-261228a" data-page="redline" data-label="赤线疾驰"></script></head>
+<body data-entry="redline"><svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M6 3h12v5c0 5-2.7 7-6 7s-6-2-6-7zM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 15v4m-5 2h10m-8-1h6"/></symbol>
+<symbol id="play" viewBox="0 0 20 20"><path d="M4 2q0-1.4 1.4-.6l13 7.9q1.2.7 0 1.4l-13 7.9Q4 19.4 4 18Z"/></symbol>
+<symbol id="locked" viewBox="0 0 24 24"><path d="M4 10h16v11H4zM7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></symbol>
+<symbol id="won" viewBox="0 0 24 24"><circle cx="12" cy="9" r="7"/><path d="m8 15-2 7 6-3 6 3-2-7M9.1 9l2 2 4-4"/></symbol>
+</defs></svg>
+<section id="lobby" hidden><header>
+<div class="identity"><a href="/" aria-label="Good Game Boy"><svg class="wordmark" viewBox="0 0 116 36" aria-label="GGB"><use href="#logo"/></svg></a><h1><a href="/" style="color:inherit;text-decoration:none" aria-label="返回游戏大厅">游戏大厅</a></h1></div>
+<nav aria-label="游戏合集设置"><button id="trophies"><svg><use href="#cup"/></svg>成就<span>0 / 18</span></button><i></i>
+<button id="music" title="游戏配乐" aria-label="游戏配乐" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/><path id="slash" d="M2 2L22 22" stroke-width="2.8"/></svg></button>
+<button id="full" title="全屏" aria-label="全屏" hidden><svg viewBox="0 0 24 24"><path id="fullpath" d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button></nav></header>
+<main id="games" aria-label="选择游戏"></main></section>
+<div id="stage" hidden><div id="loading"><strong></strong><i></i></div></div>
+<dialog id="awards" aria-labelledby="awtitle"><div class="misc"><h2 id="awtitle"><svg><use href="#cup"/></svg>游戏成就</h2><button id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div><div id="tabs"></div><div id="progress"><span id="status"></span><span id="unlocked"></span></div><div id="medals"></div><p id="note">进度和成就保存在当前浏览器。清除网站数据会同时删除存档。</p></dialog>
+<div id="notice" role="status" hidden></div>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs><g id="logo" fill-rule="evenodd">
+<path id="gmark" d="M13 2H40L37 10H16L11 26H25L26.5 22H19L21.3 15H39L33 34H6Q-1 34 1.4 27L7 8Q8.8 2 13 2Z"/><use href="#gmark" x="38"/><path d="M83 2H109Q116 2 114 9L112 15L107 18Q111 20 109.6 24L108 29Q106 34 100 34H73ZM90 10L88.5 15H102L103.5 10ZM86 21L84 27H99L100.5 21Z"/></g></defs></svg>
+<script src="/trilogy/trilogy.js?v=trilogy-261228a"></script>
+</body></html>
