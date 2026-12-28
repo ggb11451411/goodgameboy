@@ -11,13 +11,16 @@ const rooms = {
   ['回合与谋略','Tactics & cards','drowned-bells saltbound']]},
  arena: {name:['联机竞技','Multiplayer'],sub:'MULTIPLAYER',groups:[
   ['好友对战与合作','Play together','iron-vow rushline volt24 twin-comets canal-guilds zero-hour ashen-couriers ravenhold eclipsefall2'],
-  ['单机挑战','Solo challenges','echo-twelve skyrail orbit-feast']]}
+  ['单机挑战','Solo challenges','undertow echo-twelve skyrail orbit-feast']]}
 }
 // 1 = solo, 2 = online, 3 = both. Never mark AI races as multiplayer.
 const games = {}
 function game(id,art,mode,zh,en,genre,englishGenre,hook,pitch,hookEn,pitchEn,sub='',subEn=''){
  games[id]={id,art,mode,name:[zh,en],genre:[genre,englishGenre],hook:[hook,hookEn],pitch:[pitch,pitchEn],sub:[sub,subEn]}
 }
+game('undertow','undertow',1,'渊猎','Undertow','海洋吞噬 · 生存','Ocean survival',
+ '从珊瑚湾一路猎到深渊。','追逐鱼群，冲破海面，撞毁巡逻艇。在八片海域中解锁十种鲨鱼，挑战四位深海首领。',
+ 'Hunt from sunlit reefs to the abyss.','Chase shoals, breach the surface and ram patrols. Unlock ten sharks across eight regions and take on four deep-sea guardians.')
 game('echo-twelve','echo-twelve',1,'十二秒同谋','Echo Twelve','时间循环 · 机关解谜','Time-loop puzzle',
  '十二秒后，谁来替你守住这扇门？','踩住开关，留下分身。让过去的你运送能源、给现在的你开路。三条时间线，二十间实验室，还有每日挑战。',
  'Who holds the door when time resets?','Seal an echo to hold a switch, carry a core and open a path for your future self. Escape 20 chambers across three timelines and try a daily puzzle.')
