@@ -83,7 +83,7 @@ const fullName=g=>loc(g.name)+(loc(g.sub)?' · '+loc(g.sub):'')
 function urlFor(g){
  const hint=state.mode===SOLO?'solo':state.mode===ONLINE?'online':''
  const entry=g.mini?'/fun/?game='+g.art+'&'+(hint?'mode='+hint+'&':''):'/'+g.id+'/?'
- if(g.id==='doudizhu')return entry+'ggbLang='+lang()+(hint?'&mode='+hint:'')
+ if(g.id==='doudizhu'||g.id==='mahjong')return entry+'ggbLang='+lang()+(hint?'&mode='+hint:'')
  if(g.id==='bay-tycoon'||g.id==='prism'){
   const kind=hint||(state.mode===LOCAL?'local':'')
   return entry+'ggbLang='+lang()+(kind?'&mode='+kind:'')+(kind==='local'&&state.players>=2&&state.players<=(g.id==='prism'?10:6)?'&players='+state.players:'')
