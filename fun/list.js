@@ -1,5 +1,14 @@
 const categories=[['街机对战','Arcade'],['聚会游戏','Party'],['纸牌桌','Cards'],['棋盘对弈','Board']]
 const lineup=[
+['turbo',0,'手速狂飙','Tap Turbo','10 秒内狂点自己的半场，点击次数多者胜。支持双指交替连点。','Tap your half as fast as you can for 10 seconds. Alternate two fingers. Most taps wins.','ϟ'],
+['tug',0,'手速拔河','Tug Clash','连点自己的半场攒满 8 格，等指针进入金区再点一次猛拉。把红绳结拉过己方虚线，或在 20 秒结束时领先。','Tap your half to fill all 8 bars. Time the next tap in gold for a burst. Pull the red knot past your line or lead after 20 seconds.','⇳'],
+['signal',0,'绿灯抢跑','Green Light','绿灯亮起时点自己的半场，黄灯是假信号。抢跑无效，5 轮里反应更快的一方得分。','Tap your half on green. Ignore amber decoys. Early taps forfeit the sprint. Faster reaction scores in each of five rounds.','●'],
+['vault',0,'指针破锁','Dial Break','指针进入彩色区时点自己的半场。命中得 1 分，正中金心 3 分。每次解锁都会反转，20 秒决胜。','Tap when the needle enters the lit arc. Score 1 or hit gold for 3. Each unlock reverses the dial. Most points in 20 seconds wins.','◴'],
+['echo',0,'记忆回响','Echo Keys','看清闪烁顺序，再按相同顺序点三块键。按错重来，先完成得 2 分，后完成得 1 分，共 4 轮。','Watch the flashes, then repeat them on the three pads. A mistake resets your sequence. Finish first for 2 points, second for 1. Four rounds.','◈'],
+['weave',0,'星际换轨','Star Slalom','点三条航道切换位置，躲过陨石得 1 分，吃到金星再加 2 分。撞上扣 2 分，穿越 20 波。','Tap a lane to dodge meteors for 1 point. Catch a star for 2 more. A crash costs 2. Fly through 20 waves.','✦'],
+['salvo',0,'机甲对轰','Mech Duel','倒计时内选装弹、开火或反盾，最后一次选择生效。命中或反弹得 1 分，对射抵消，不能连续举盾。先得 3 分或 9 轮后领先者胜。','Pick load, fire or reflect before time runs out. Last pick counts. A hit or reflection scores 1. Shots cancel each other. No consecutive shields. First to 3 or ahead after 9 wins.','⌖'],
+['stacker',0,'天际叠塔','Sky Stack','点自己的半场落下楼层，只有重合的部分能留下。完美对齐可加宽，20 秒内比谁盖得高。','Tap to drop each floor. Only the overlap survives. Perfect alignment widens your tower. Build the tallest in 20 seconds.','▤'],
+
 ['ice',0,'极光冰球','Ice Clash','拖动球拍，把冰球撞进对方球门。先得 5 分。','Drag your paddle. Score five goals to win.','◉'],
 ['pool',0,'彩球入袋','Pocket Rush','从白球向后拉，松开击球。进球连打，白球落袋换手，清台比分。','Pull back from the cue ball. Sink a ball to keep shooting. A scratch ends your turn. Most pockets wins.','❽'],
 ['guard',0,'双塔夜防','Twin Keep','两人各守一路。点空位建塔，再点升级。合力守住 8 波，共用生命。','Each player guards one lane. Tap pads to build or upgrade. Survive eight waves with shared lives.','♜'],

@@ -42,20 +42,20 @@ game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
  '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
  'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
 game('eighty','eighty',SOLO|ONLINE,'80分','Tractor 80','四人升级','Trick-taking',
- '闲家已拿 70 分，这张 K 给谁？','和对面的队友打两副牌。亮主、扣底、出拖拉机，闲家抓满 80 分就能上庄。一个人可与电脑练习，2–4 人用六位房间码联机，空位由电脑补齐。',
- 'The challengers have 70 points. Who gets your king?','Team up with the player opposite you in this two-deck card game. Call trumps and lead consecutive pairs. The challengers need 80 points to take over the deal. Practice solo or invite friends with a six-digit code. Bots fill the open seats. Chinese interface.')
+ '闲家已拿 70 分，这张 K 给谁？','和对面的队友打两副牌。亮主、扣底、出拖拉机，闲家抓满 80 分就能上庄。一个人可与电脑练习，2–4 人用五位房间码联机，空位由电脑补齐。',
+ 'The challengers have 70 points. Who gets your king?','Team up with the player opposite you in this two-deck card game. Call trumps and lead consecutive pairs. The challengers need 80 points to take over the deal. Practice solo or invite friends with a five-digit code. Bots fill the open seats. Chinese interface.')
 game('mahjong','mahjong',SOLO|ONLINE,'四川麻将','Sichuan Mahjong','血战到底','Tile strategy',
- '手里有三条、四条，二条和五条还剩几张？','四人血战到底。开局换三张、定缺，胡牌后其余玩家继续，直到三家胡牌或牌墙摸完。单人可跟电脑练习，2–4 人用六位房间码联机，空位由电脑补齐。只记积分，不涉及现金。',
- 'You hold the 3 and 4 of bamboo. How many 2s and 5s are still out?','Swap three tiles and choose a suit to clear. After each win, the others keep playing until three players win or the wall runs out. Play solo or use a six-digit room code for 2–4 players. Bots fill empty seats. Points only. Chinese interface.')
+ '手里有三条、四条，二条和五条还剩几张？','四人血战到底。开局换三张、定缺，胡牌后其余玩家继续，直到三家胡牌或牌墙摸完。单人可跟电脑练习，2–4 人用五位房间码联机，空位由电脑补齐。只记积分，不涉及现金。',
+ 'You hold the 3 and 4 of bamboo. How many 2s and 5s are still out?','Swap three tiles and choose a suit to clear. After each win, the others keep playing until three players win or the wall runs out. Play solo or use a five-digit room code for 2–4 players. Bots fill empty seats. Points only. Chinese interface.')
 game('doudizhu','doudizhu',SOLO|ONLINE,'斗地主','Dou Dizhu','三人扑克','Card strategy',
- '队友只剩一张牌，你出对子还是单张？','一人当地主，两名农民联手，谁先出完牌，哪方就赢。单人可和电脑练习，2–3 人用六位房间码联机，缺一人由电脑补位。每人免费领 10,000 枚虚拟筹码，滑动选牌，也能点「提示」查看能出的牌。',
- 'Your teammate has one card left. Lead a pair or a single?','One landlord faces two farmers. Empty your hand to win for your side. Practice against bots or share a six-digit room code with one or two friends. A bot fills any open seat. Start with 10,000 free virtual chips per player. Drag to select cards or tap 提示 for a hint. Chinese interface.')
+ '队友只剩一张牌，你出对子还是单张？','一人当地主，两名农民联手，谁先出完牌，哪方就赢。单人可和电脑练习，2–3 人用五位房间码联机，缺一人由电脑补位。每人免费领 10,000 枚虚拟筹码，滑动选牌，也能点「提示」查看能出的牌。',
+ 'Your teammate has one card left. Lead a pair or a single?','One landlord faces two farmers. Empty your hand to win for your side. Practice against bots or share a five-digit room code with one or two friends. A bot fills any open seat. Start with 10,000 free virtual chips per player. Drag to select cards or tap 提示 for a hint. Chinese interface.')
 game('prism','prism',SOLO|ONLINE|LOCAL,'UNO','UNO','四色接牌','Color matching',
- '下家只剩一张，换哪种颜色？','每人 7 张，接同色、同数字或同符号的牌。选明牌还是盲抽？用反转和换色打乱对手，剩一张时记得报牌。2–10 人可用六位码联机，也能同机轮流或和电脑对战。',
- 'One card left across the table. Which color will you call?','Match colors, numbers or symbols and race to empty your hand. Take a visible card or draw blind. Call your last card before someone catches you. Play online with a six-digit code, pass one device among 2–10 players or practice with bots. Chinese interface.')
+ '下家只剩一张，换哪种颜色？','每人 7 张，接同色、同数字或同符号的牌。选明牌还是盲抽？用反转和换色打乱对手，剩一张时记得报牌。2–10 人可用五位码联机，也能同机轮流或和电脑对战。',
+ 'One card left across the table. Which color will you call?','Match colors, numbers or symbols and race to empty your hand. Take a visible card or draw blind. Call your last card before someone catches you. Play online with a five-digit code, pass one device among 2–10 players or practice with bots. Chinese interface.')
 game('bay-tycoon','bay-tycoon',SOLO|ONLINE|LOCAL,'海湾大富翁','Bay Tycoon','地产桌游','Property trading',
- '买下整条街，还是让朋友抬价？','2–6 人同屏轮流玩，或用六位房间码远程联机。掷骰买地、竞拍车站、谈判换地，凑齐同色街区就能盖房收租。缺人时可以让电脑补位。',
- 'Buy the street or call for bids?','Trade deeds, bid on stations and build hotels on a 40-space board. Play with bots, share one screen or invite 2–6 players with a six-digit room code. Chinese interface.')
+ '买下整条街，还是让朋友抬价？','2–6 人同屏轮流玩，或用五位房间码远程联机。掷骰买地、竞拍车站、谈判换地，凑齐同色街区就能盖房收租。缺人时可以让电脑补位。',
+ 'Buy the street or call for bids?','Trade deeds, bid on stations and build hotels on a 40-space board. Play with bots, share one screen or invite 2–6 players with a five-digit room code. Chinese interface.')
 game('canal-guilds','canal',SOLO|ONLINE|LOCAL,'江南行商','Canal Guilds','商路桌游','Trade & strategy',
  '只差一匹绸，织坊却被抢了。','派伙计采茶、烧瓷、织绸，赶在商船离岸前交货。约上两三人抢船单、争三城商印，也能先和电脑过几招。',
  'One bolt of silk short. Your rival took the loom.','Send workers for tea, silk and porcelain. Fill shipping orders before your rivals and claim the seals of three towns. Play against the computer or at a table of two or three.')
@@ -148,6 +148,8 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
+ 'fun-tug':'arcade party','fun-turbo':'arcade party run','fun-signal':'party arcade','fun-vault':'arcade puzzle',
+ 'fun-echo':'party puzzle','fun-weave':'arcade run','fun-salvo':'strategy arcade','fun-stacker':'arcade puzzle',
  'eighty':'tabletop strategy',
  'mahjong':'tabletop strategy',
  'doudizhu':'tabletop strategy',
@@ -175,6 +177,8 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
+ 'fun-tug':'拔河 手速 较劲 tug of war','fun-turbo':'手速游戏 点击 连点 赛车 tap speed','fun-signal':'手速 反应 红绿灯 reaction',
+ 'fun-vault':'手速 解锁','fun-stacker':'叠塔 堆叠','fun-echo':'记忆力 memory',
  'eighty':'八十分 80分 升级 拖拉机 打升级 双升 扑克 纸牌 四人 联机 亮主 反主 扣底 甩牌 级牌 2v2 升級 拖拉機 tractor shengji sheng ji eighty points trick taking cards',
  'mahjong':'麻将 四川麻將 麻雀 川麻 成都麻将 四人麻将 四人麻將 三人麻将 双人麻将 麻将牌 血战到底 血戰到底 换三张 換三張 定缺 碰杠 胡牌 听牌 清一色 自摸 七对 棋牌 麻将联机 联机麻将 四人联机 mah jongg mah-jong majiang mj sichuan sichuanese chinese tiles blood battle 3 players 4 players',
  'doudizhu':'斗地主 鬥地主 斗地主三人 三人斗地主 农民 地主 叫分 扑克 纸牌 棋牌 炸弹 王炸 春天 筹码 飞机 三带一 ddz fight the landlord chinese cards poker',
@@ -254,9 +258,9 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
-const sharedPicks=ids('prism bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
-const networkPicks=ids('eighty mahjong doudizhu prism bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
+const arrivals=ids('fun-turbo fun-tug fun-signal fun-vault fun-salvo fun-echo fun-weave fun-stacker eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const sharedPicks=ids('fun-turbo fun-tug fun-signal fun-pong fun-weave prism bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
+const networkPicks=ids('fun-turbo fun-tug fun-vault fun-salvo eighty mahjong doudizhu prism bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
 const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){

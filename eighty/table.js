@@ -1,5 +1,5 @@
 import {create,apply,rank,suit,group,sortHand,points,describe,hint,bids,leading} from './engine.js'
-import {read,save,connect} from './network.js'
+import {read,save,connect} from './network.js?v=pair5a'
 
 const $=x=>document.querySelector(x)
 const root=$('#eighty')
@@ -111,7 +111,7 @@ function form(kind,code=''){
   popup(kind,createRoom?'创建房间':'加入房间',
     '<form id="enter"><label>昵称<input name="nick" placeholder="随便起个名字" autocomplete="off" maxlength="12" value="'+esc(read('nick')||'')+'"></label>'+
     (createRoom?'<p>把房间码发给朋友。第二位进房的朋友默认坐你对面，开局前可以换座。</p>':
-    '<label>六位房间码<input required name="code" inputmode="numeric" placeholder="000000" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" value="'+esc(code)+'"></label>')+
+    '<label>五位房间码<input required name="code" inputmode="numeric" placeholder="00000" pattern="[0-9]{5}" maxlength="5" autocomplete="one-time-code" value="'+esc(code)+'"></label>')+
     '<button class="gold wide" type="submit">'+(createRoom?'创建好友房':'入座')+'</button></form>')
 }
 root.addEventListener('submit',e=>{
@@ -451,7 +451,9 @@ window.addEventListener('resize',()=>{
   clearTimeout(resize);resize=setTimeout(()=>{if(game)draw()},100)
 })
 home()
-if(/^[0-9]{6}$/.test(params.get('room')||''))form('join',params.get('room'))
+const incoming=window.GGBRoom?.take('eighty')
+if(incoming){form('join',incoming);$('#enter').requestSubmit()}
+else if(/^[0-9]{5}$/.test(params.get('room')||''))form('join',params.get('room'))
 else if(params.get('mode')==='solo')solo()
 else if(params.get('mode')==='online'&&net.resume())net.send('sync',{code:net.resume()})
 

@@ -14,8 +14,8 @@
   "online-multiplayer": {
     "title": ["多人联机小游戏：用房间码和好友一起玩", "Online Multiplayer Games With Room Codes"],
     "intro": [
-      "和朋友各用一台设备，选好同一款游戏，由一人建房并分享房间码。两人能组队出击，凑齐六人还能同桌抢答。",
-      "Open the same game on separate devices. Have one friend create a room and share the code, then fly as a pair or race up to five friends."
+      "房主选好游戏，建房后把五位数字发给朋友。其他人在首页点「加入房间」，输入房间码，核对游戏名后就能加入。",
+      "One friend picks a game and shares the five-digit room code. Everyone else can choose Join room on the homepage, enter the code and confirm the game."
     ],
     "picks": [
       ["twin-comets", "两人分别驾驶红蓝战机，轮流引开炮火，给队友留出接近运输舰的航线。", "Fly as a pair and take turns drawing fire so your wingmate has a clear path to the convoy."],

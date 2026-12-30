@@ -5,7 +5,7 @@ function storage(kind) { try { return globalThis[kind] } catch {} }
 function read(store) {
   try {
     const item = JSON.parse(store?.getItem(KEY))
-    if(/^[1-9]\d{5}$/.test(item?.code) && /^[a-f0-9]{48}$/.test(item.token)) return item
+    if(/^[1-9]\d{4}$/.test(item?.code) && /^[a-f0-9]{48}$/.test(item.token)) return item
   } catch {}
 }
 function fresh() {

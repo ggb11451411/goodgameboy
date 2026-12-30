@@ -584,12 +584,12 @@ document.fonts?.ready.then(alignLesson)
 // Online play uses a separate, resumable session. No seat keys in invites.
 const roomConfig={seats:2,rounds:4}
 let connecting=false
-const validCode=v=>typeof v==='string'&&/^\d{6}$/.test(v)
+const validCode=v=>typeof v==='string'&&/^\d{5}$/.test(v)
 const msgFor=reason=>({
   gone:t('房间已关闭或过期，请让房主重新开房。','Room closed or expired. Ask the host for a new code.'),
   full:t('房间已满。如果你刚刚掉线，请用原来的设备重连。','Room full. Reconnect on the original device if you lost connection.'),
   version:t('房间版本不同，请刷新再试。','Room version changed. Refresh and try again.'),
-  code:t('请输入六位数字房间码。','Enter a six-digit room code.'),
+  code:t('请输入五位数字房间码。','Enter a five-digit room code.'),
   key:t('无法恢复这个席位，请重新开房。','Seat expired. Create a new table.'),
   busy:t('建房繁忙，请重试。','Please try again in a moment.')
 })[reason]||t('暂时连不上房间，请检查网络后重试。','Could not reach the room. Check your connection and try again.')
@@ -617,7 +617,7 @@ function onlinePanel(code='',error=''){
   show('online',icon('friends')+t('好友联机','Play online'),
    `<div class="netForm">${prev&&!code?btn('rejoin',t('重连房间 ','Rejoin ')+prev.code,'light wide rejoin'):''}
     <label for="invite">${t('有房间码？','Have a code?')}</label>
-    <div class="joinRow"><input type="text" autocomplete="off" inputmode="numeric" enterkeyhint="go" id="invite" placeholder="${t('六位房间码','6-digit code')}" value="${validCode(code)?code:''}">
+    <div class="joinRow"><input type="text" autocomplete="off" inputmode="numeric" enterkeyhint="go" id="invite" placeholder="${t('五位房间码','5-digit code')}" value="${validCode(code)?code:''}">
     ${btn('join',t('加入房间','Join'),'primary')}</div>
     <p role="status" class="red" id="joinError">${error}</p>
     <h3>${t('或自己开房','Or host a game')}</h3>
@@ -625,10 +625,12 @@ function onlinePanel(code='',error=''){
     ${group('rounds',t('对局长度','Game length'),[4,8,12])}
     ${btn('host',icon('friends')+t('创建房间','Create room'),'light netBtn wide')}
     <p class="sub">${t('人数到齐自动开局。第一次玩？','Starts when everyone joins. First game?')} ${btn('roomLesson',t('先学一季','Try the tutorial'))}</p></div>`,'mini')
-  $('invite').oninput=e=>{const f=e.target;f.value=f.value.normalize('NFKC').replace(/\D/g,'').slice(0,6)}
+  $('invite').oninput=e=>{const f=e.target;f.value=f.value.normalize('NFKC').replace(/\D/g,'').slice(0,5)}
   $('invite').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();choose('join')}}
 }
 function initRoom(){
+  const incoming=window.GGBRoom?.take('canal-guilds')
+  if(incoming){onlinePanel(incoming);openRoom(recovery()?.code===incoming?'rejoin':'join');return}
   const url=new URL(location.href),code=url.searchParams.get('room')
   if(code!==null){
     url.searchParams.delete('room')
@@ -895,5 +897,5 @@ async function syncTable(r){
 
 GGB.start({
  '江南行商 · Canal Guilds | Good Game Boy':'Canal Guilds | Good Game Boy',
- '江南行商，一款水乡题材的德式桌游。派伙计采茶、织绸、烧瓷，开分号、抢船单、争三城商印。跟着新手教学上手，单机、同屏或凭六位房间码与好友联机。':'Play Canal Guilds, a worker placement game in Jiangnan. Trade tea, silk and porcelain, build branches and compete for city seals in the tutorial, solo, on one device or online with a room code.'
+ '江南行商，一款水乡题材的德式桌游。派伙计采茶、织绸、烧瓷，开分号、抢船单、争三城商印。跟着新手教学上手，单机、同屏或凭五位房间码与好友联机。':'Play Canal Guilds, a worker placement game in Jiangnan. Trade tea, silk and porcelain, build branches and compete for city seals in the tutorial, solo, on one device or online with a room code.'
 },init)

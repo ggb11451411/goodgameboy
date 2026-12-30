@@ -105,7 +105,7 @@ function recordNames(){
  settings.names=[clean($('aname').value,Cast[0]),clean($('bname').value,Cast[1])];save('settings',settings)
 }
 function help(){
- openPanel('help','怎么玩','<p>两个人各用一台设备打开同一网址。房主选择角色建房，另一人输入六位码，核对会面词后开场。</p><p>对话时先听对方说完，再选一句话回应。遇到「同时选择」，两边提交后才会一起揭晓。你们可以按自己的速度读，选择时彼此等一等。</p><p>也可以同屏两人操作，或者单人扮演一个角色。同屏时同看一块屏幕。昵称、相册和阅读进度只保存在本机。</p><p class="note">轻触画面继续。空格推进，数字键选台词，Esc 打开菜单。自动阅读会在选项前停下。</p>'+btn('dismiss','知道了','','big'))
+ openPanel('help','怎么玩','<p>两个人各用一台设备打开同一网址。房主选择角色建房，另一人输入五位码，核对会面词后开场。</p><p>对话时先听对方说完，再选一句话回应。遇到「同时选择」，两边提交后才会一起揭晓。你们可以按自己的速度读，选择时彼此等一等。</p><p>也可以同屏两人操作，或者单人扮演一个角色。同屏时同看一块屏幕。昵称、相册和阅读进度只保存在本机。</p><p class="note">轻触画面继续。空格推进，数字键选台词，Esc 打开菜单。自动阅读会在选项前停下。</p>'+btn('dismiss','知道了','','big'))
 }
 function roles(mode){
  const desc=mode==='net'?'另一人进房后自动扮演另一位角色。':'从你选的角色出发，对方会接你的话。'
@@ -304,7 +304,7 @@ function netRead(){
  if(r&&r.expires<Date.now()){keepRoom(null);r=null}
  return r
 }
-const apiErrors={missing:'没找到房间，请核对六位码或重新建房。',full:'房间已有人了。请让房主核对席位。',seat:'席位已失效，请重新输入联机码。',rate:'进房太频繁，稍后再试。',wait:'先等对方说完。',phase:'请先等房主开场。',code:'请输入六位数字。',server:'房间服务暂时不可用，请稍后再试。',busy:'房间正在同步，请再试一次。'}
+const apiErrors={missing:'没找到房间，请核对五位码或重新建房。',full:'房间已有人了。请让房主核对席位。',seat:'席位已失效，请重新输入联机码。',rate:'进房太频繁，稍后再试。',wait:'先等对方说完。',phase:'请先等房主开场。',code:'请输入五位数字。',server:'房间服务暂时不可用，请稍后再试。',busy:'房间正在同步，请再试一次。'}
 async function send(r,op,data={}){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),8500)
  try{
@@ -318,8 +318,8 @@ async function send(r,op,data={}){
 const msg=e=>apiErrors[e.message]||'没有连上房间，请检查网络再试。'
 function newKey(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}
 function joinUI(code=''){
- openPanel('join','输入联机码','<p>请另一位玩家在「创建房间」里选好角色，把六位联机码发给你。</p><input inputmode="numeric" autocomplete="off" pattern="[0-9]*" aria-label="六位联机码" class="codebox" id="pin" maxlength="6" placeholder="000000" value="'+code+'">'+btn('enter','加入房间','pair','big')+'<p class="note center">无需账号，只把房间码发给约好的人。</p>')
- $('pin').focus();$('pin').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)
+ openPanel('join','输入联机码','<p>请另一位玩家在「创建房间」里选好角色，把五位联机码发给你。</p><input inputmode="numeric" autocomplete="off" pattern="[0-9]*" aria-label="五位联机码" class="codebox" id="pin" maxlength="5" placeholder="00000" value="'+code+'">'+btn('enter','加入房间','pair','big')+'<p class="note center">无需账号，只把房间码发给约好的人。</p>')
+ $('pin').focus();$('pin').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)
 }
 function forgetRoom(){const r=netRead();if(r)save('seat.'+r.code+'.'+r.side,null);keepRoom(null)}
 async function beginRoom(op,side,code){
@@ -467,7 +467,7 @@ document.addEventListener('click',async e=>{
   auto=!auto;b.innerHTML=ico(auto?'pause':'play')+(auto?'停止':'自动');b.classList.toggle('active',auto);planAuto();return
  case 'pick':return choose(v)
  case 'join':return joinUI()
- case 'enter':{const pin=$('pin').value;if(!/^\d{6}$/.test(pin)){toast('请输入六位数字');$('pin').focus();return}return beginRoom('join',null,pin)}
+ case 'enter':{const pin=$('pin').value;if(!/^\d{5}$/.test(pin)){toast('请输入五位数字');$('pin').focus();return}return beginRoom('join',null,pin)}
  case 'switch':{let [op,side,code]=v.split('|');return beginRoom(op,{force:true,side:+side},code||undefined)}
  case 'reenter':return beginRoom('read')
  case 'invite':return copyInvite()
@@ -492,3 +492,5 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{music();if(!document.hidden&&room)pollSoon(40)})
 window.addEventListener('online',()=>pollSoon(30))
 goHome();requestAnimationFrame(tick)
+const incoming=window.GGBRoom?.take('bay')
+if(incoming)beginRoom('join',null,incoming)

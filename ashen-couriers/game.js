@@ -80,7 +80,7 @@ $('close').onclick=closeCard;$('curtain').onclick=e=>{if(e.target===$('curtain')
 function guide(){
  enableSound();note(567);
  card('guide',ggbT('双人操作指南'),
- ggbT('<p>一人创建房间，把六位联机码发给朋友。另一人加入后，两位信使自动出发。</p>')+
+ ggbT('<p>一人创建房间，把五位联机码发给朋友。另一人加入后，两位信使自动出发。</p>')+
  ggbT('<p class="callout"><b>烬卫 · 房主</b>　跳起后按 E 冲刺跨过宽沟，负责金色日印。</p>')+
  ggbT('<p class="callout blue"><b>霜卫 · 队友</b>　空中再跳一次，或按 E 高跳，负责蓝色月印。</p>')+
  ggbT('<p>WASD 或方向键移动，空格跳跃，F 呼叫，R 回到落脚点。手机横屏用摇杆和右侧按键。</p>')+
@@ -128,11 +128,11 @@ function restoreButton(){
  show('restore',!!s);if(s)txt('restore',ggbT('回到房间  ')+s.code);
 }
 function joinForm(code=''){
- card('join',ggbT('加入房间'),ggbT('<form id="entry"><p>输入朋友发来的六位联机码</p><input type="text" id="entrycode" placeholder="ABC234" aria-label="六位联机码" required autoCapitalize="characters" autocomplete="off" spellcheck="false" maxlength="12"><p id="reason" role="alert" class="danger" hidden></p><button id="connect" type="submit" class="big yellow">进入房间</button></form>'));
- const box=$('entrycode');box.value=code;box.oninput=()=>{box.value=box.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);show('reason',false)};
+ card('join',ggbT('加入房间'),ggbT('<form id="entry"><p>输入朋友发来的五位联机码</p><input type="text" id="entrycode" placeholder="12345" aria-label="五位联机码" required inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="5"><p id="reason" role="alert" class="danger" hidden></p><button id="connect" type="submit" class="big yellow">进入房间</button></form>'));
+ const box=$('entrycode');box.value=code;box.oninput=()=>{box.value=box.value.normalize('NFKC').replace(/\D/g,'').slice(0,5);show('reason',false)};
  $('entry').onsubmit=e=>{
   e.preventDefault();const c=box.value;
-  if(!/^[A-Z2-9]{6}$/.test(c)){txt('reason',ggbT('联机码由六位字母或数字组成'));show('reason');return}
+  if(!/^[0-9]{5}$/.test(c)){txt('reason',ggbT('联机码由五位数字组成'));show('reason');return}
   const prev=read('flight');
   if(prev&&prev.code===c)connect('resume',prev);else connect('join',{code:c})
  };
@@ -392,7 +392,9 @@ function init(){
   $('glints').append(e)
  }
  const q=new URLSearchParams(location.search).get('room')?.toUpperCase();
- restoreButton();if(q&&/^[A-Z2-9]{6}$/.test(q))joinForm(q);
+ restoreButton();const incoming=window.GGBRoom?.take('classic');
+ if(incoming){joinForm(incoming);$('entry').requestSubmit()}
+ else if(q&&/^[0-9]{5}$/.test(q))joinForm(q);
  else if(new URLSearchParams(location.search).get('mode')==='join')joinForm();
  else if(new URLSearchParams(location.search).get('practice')==='1')trial();
 }

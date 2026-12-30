@@ -186,7 +186,7 @@ for(const g of mains){
  const title=text+' | '+g.name[1]+' – GGB'
  gameHead(g.id,title,g.pitch[0],image(g,0),[gameSchema(g,0,'/'+g.id+'/')])
 }
-gameHead('fun','趣味小游戏 · 同屏对战、好友房与聚会游戏 | GGB Playroom','在浏览器里玩空气冰球、双人台球、猜词、五子棋和国际象棋。共用一部手机，或发房间码邀请朋友联机。','/ui/arena.webp',[])
+gameHead('fun','双人小游戏 · 同屏对战、好友房与聚会游戏 | GGB Playroom','玩手速拔河、绿灯抢跑、空气冰球和双人台球。两人共用一部手机对战，或在首页输入五位房间码和好友联机。','/ui/arena.webp',[])
 gameHead('trilogy','霜钟行者、潮汐黑帆与赤线疾驰 · 游戏三部曲 | GGB','在雪夜钟楼练弹反，在海上招募船员出海贸易，或在雨夜高架挑战漂移和圈速。三款游戏各自保存进度。','/covers/zh/frostbell.webp',[])
 
 const template=read('index.html')
@@ -195,7 +195,7 @@ function lobby(i,root=false) {
  const schema={'@type':'WebSite',name:'Good Game Boy',alternateName:['GoodGameBoy','GGB'],url:origin+'/'}
  const head=heading('',i,homeTitle[i],homeDesc[i],'/eclipsefall/dusk.webp',url,[schema])
  const data=ids.filter(id=>!games[id].mini).map(id=>'<article data-id="'+id+'"><a href="/'+id+'/">'+e(full(games[id],i))+'</a></article>')
- data.push('<article data-id="fun"><a href="/fun/">'+(i?'Playroom':'趣味小游戏')+'</a></article>')
+ data.push('<article data-id="fun"><a href="/fun/">'+(i?'Two-player games':'双人小游戏')+'</a></article>')
  data.push('<a href="/trilogy/">'+(i?'GGB Trilogy':'游戏三部曲')+'</a>')
  data.push('<a href="/emberblade/#board">'+(i?'Emberblade leaderboard':'烬刃排行榜')+'</a>')
  const nav='<nav class="explore" aria-label="'+(i?'Game collections':'游戏专题')+'">'+['guides',...Object.keys(topics)].map(k=>'<a href="'+page(k,i)+'">'+shortName(k,i)+'</a>').join('')+'<a href="'+page('',1-i)+'" lang="'+locales[1-i]+'">'+(i?'中文':'English')+'</a></nav>'

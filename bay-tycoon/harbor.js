@@ -764,7 +764,7 @@ function botAction(s) {
       if(fallback!==undefined) return fallback;
       try {
         const data = JSON.parse(root.sessionStorage.getItem(key) || root.localStorage.getItem(key));
-        if(data && /^[1-9]\d{5}$/.test(data.code) && /^[0-9a-f]{48}$/.test(data.token)) return data;
+        if(data && /^[1-9]\d{4}$/.test(data.code) && /^[0-9a-f]{48}$/.test(data.token)) return data;
       } catch {}
       return null;
     }
@@ -955,7 +955,7 @@ const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 const storage={get(k,def){try{return JSON.parse(localStorage.getItem('bay1.'+k))??def}catch{return def}},set(k,v){try{localStorage.setItem('bay1.'+k,JSON.stringify(v));return true}catch{return false}}};
 let guard=0,game=null, room=null, cpuTimer, busy=false, moving=false, sound=storage.get('sound',true), rapid=storage.get('rapid',false), context, saved=storage.get('save',null), rounds=0, count=4, bots=0, noticeTimer, generation=0, nextRoom, logMode='', modalId='', openLot=-1;
 const slots=Array.from({length:6},(_,i)=>({name:'玩家'+(i+1),bot:i>1}));
-let nick=storage.get('nick',''), code=location.hash.slice(1).match(/^\d{6}$/)?.[0]||'', mode=code?'net':'local';
+let nick=storage.get('nick',''), code=location.hash.slice(1).match(/^\d{5}$/)?.[0]||'', mode=code?'net':'local';
 const params=new URLSearchParams(location.search);
 const entry=params.get('mode');
 const lobby=params.get('ggbLang')==='en'?'/en/':'/';
@@ -1060,7 +1060,7 @@ function setup(){
   const n=room.seats.length;
   bots=Math.min(bots,6-n);
   panel.innerHTML=`<h2 class="title orn">好友房间</h2>
-  <div class="field centered"><small>${room.online?'六位房间码':'正在重连…'}</small>
+  <div class="field centered"><small>${room.online?'五位房间码':'正在重连…'}</small>
   ${action('copy',room.code+icon('copy',20),'code',false,'复制房间码 '+room.code)}
   <div class="label">${room.limit?room.limit+' 轮结算':'经典无限'} · ${n}/6 人已加入</div></div>
   ${action('invite',icon('copy',17)+'复制邀请链接','soft')}
@@ -1077,7 +1077,7 @@ function setup(){
  ${net.saved()?action('rejoin',icon('time')+'重连房间 '+esc(net.saved()),'soft'):''}
  ${limits()}
  ${action('create',icon('plus')+'创建房间','primary')}
- <div class="field section"><label class="bar" for="code">加入好友房</label><div class="action-row"><input id="code" type="text" inputmode="numeric" maxlength="6" class="join-code" placeholder="六位房间码" value="${esc(code)}"><button class="soft" data-do="join">加入房间</button></div></div><small class="centered">${location.protocol==='file:'?'请用联机版网址开房，离线文件可同屏游玩。':'2–6 人 · 无需注册 · 支持断线重连'}</small>`;
+ <div class="field section"><label class="bar" for="code">加入好友房</label><div class="action-row"><input id="code" type="text" inputmode="numeric" maxlength="5" class="join-code" placeholder="五位房间码" value="${esc(code)}"><button class="soft" data-do="join">加入房间</button></div></div><small class="centered">${location.protocol==='file:'?'请用联机版网址开房，离线文件可同屏游玩。':'2–6 人 · 无需注册 · 支持断线重连'}</small>`;
  }
 }
 function begin(){
@@ -1268,7 +1268,7 @@ function rules(){
  ['车站与公用设施','拥有 1 至 4 座车站时，每次分别收 $25、$50、$100、$200。电厂和水厂按本次点数的 4 倍收租，同时持有则按 10 倍。'],
  ['交易与欠款','用「交易」交换现金和地契，双方确认才成交。有建筑的整组不能交易或抵押。房屋按造价的一半售回，抵押可得地价的一半，赎回另加 10% 并向上取整。现金筹足后自动还款，变卖后仍不足可宣告破产。'],
  ['监狱和事件','监狱格普通停留只算探访。入狱后可支付 $50、使用出狱卡，或尝试掷出对子。第三次失败需付 $50 并前进。服刑时仍可收租。停在自由港无奖惩，机会与基金格自动抽卡。'],
- ['同屏与房间','同屏时，按高亮的玩家依次操作，点击真人或电脑即可在开局前切换。进度自动保存在本浏览器。联机开局前把六位码给好友，开局后掉线 90 秒由电脑代玩，原浏览器可重连。房间自最后一次操作起保留 24 小时。']
+ ['同屏与房间','同屏时，按高亮的玩家依次操作，点击真人或电脑即可在开局前切换。进度自动保存在本浏览器。联机开局前把五位码给好友，开局后掉线 90 秒由电脑代玩，原浏览器可重连。房间自最后一次操作起保留 24 小时。']
  ];
  dialog('rules','玩法说明',`<div class="guide stack">${entries.map(([h,p])=>`<section><h3>${h}</h3><p>${p}</p></section>`).join('')}${action('close','知道了','primary')}</div>`)
 }
@@ -1351,7 +1351,7 @@ root.addEventListener('input',e=>{
  const el=e.target;
  if(el.dataset.player!==undefined)slots[+el.dataset.player].name=el.value;
  if(el.id==='nick')nick=el.value;
- if(el.id==='code')el.value=code=el.value.replace(/\D/g,'').slice(0,6);
+ if(el.id==='code')el.value=code=el.value.replace(/\D/g,'').slice(0,5);
 });
 root.addEventListener('change',e=>{if(e.target.id==='target')trade(+e.target.value)});
 root.addEventListener('click',e=>{
@@ -1401,7 +1401,7 @@ root.addEventListener('click',e=>{
   case 'leave':if(game&&game.phase!=='over')confirmChoice('确定退出房间？','位置将永久交给电脑，本局无法再次加入。','确认退出','quit');else onlineRequest(()=>net.leave());break;
   case 'quit':onlineRequest(()=>net.leave());break;
   case 'create':case 'join':
-    if(k==='join'&&!/^[1-9]\d{5}$/.test(code))return notify('请输入有效的六位房间码');
+    if(k==='join'&&!/^[1-9]\d{4}$/.test(code))return notify('请输入有效的五位房间码');
     storage.set('nick',nick);
     if(k==='join'&&code===net.saved()){
       dialog('choose','选择座位',`<div class="stack"><p class="notes">这个浏览器已有该房间的座位。加入新座位会更新本机的重连记录。</p>${action('rejoin','重连原座位','primary')}${action('extra','以新身份加入','ghost')}</div>`);break;
@@ -1427,6 +1427,8 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Enter'&&e.target.id==='offer')$('[data-do="bid"]')?.click();
  if(e.key===' '&&!e.repeat&&!modalId&&mine()&&game.phase==='roll'&&e.target===document.body){e.preventDefault();audioUnlock();execute({type:'roll'})}
 });
+const incoming=window.GGBRoom?.take('bay-tycoon')
+if(incoming){code=incoming;mode='net'}
 setup();
-
+if(incoming)onlineRequest(()=>net.saved()===incoming?net.resume():net.join(incoming,nick))
 })();

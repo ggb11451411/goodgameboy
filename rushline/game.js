@@ -76,7 +76,7 @@ function pick(){
 }
 function help(){
  show('help','HOW TO PLAY',ggbT('抢先冲线'),
- ggbT('<p>角色自动向前跑。建房后把 6 位码发给好友，好友加入就会倒数起跑。</p><div class="lesson">')+
+ ggbT('<p>角色自动向前跑。建房后把 5 位码发给好友，好友加入就会倒数起跑。</p><div class="lesson">')+
  [[ggbT('空格'),ggbT('跳跃'),ggbT('空中再按一次可二段跳，跨越红色路障与屋顶缺口。')],['S',ggbT('滑铲'),ggbT('滑过红色横梁，躲开对手冲撞。在空中按可快速落地。')],['Shift',ggbT('冲刺'),ggbT('撞碎路障，近身撞击能让对手减速。收集金晶可缩短冷却。')],[ggbT('赛道'),ggbT('抄近路'),ggbT('上层有青色加速带。紫色弹板会带你飞过长坑。')]].map(([k,v,h])=>'<section><kbd>'+k+'</kbd><div><strong>'+v+'</strong>'+h+'</div></section>').join('')+'</div>'+action('ok',ggbT('明白了')));
  $('ok').onclick=dismiss
 }
@@ -172,11 +172,11 @@ function waiting(n){
  $('exit').onclick=home
 }
 function join(code='',err=''){
- show('join','JOIN ROOM',ggbT('输入联机码'),ggbT('<form id="entry"><input id="code" class="formbox" aria-label="6 位联机码" placeholder="000000" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><div id="hint"></div>')+action('enter',ggbT('加入房间'))+'</form>');
- $('hint').textContent=err||ggbT('请填写房主提供的 6 位数字');$('hint').style.color=err?'':'#c9c7df';
+ show('join','JOIN ROOM',ggbT('输入联机码'),ggbT('<form id="entry"><input id="code" class="formbox" aria-label="5 位联机码" placeholder="00000" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="one-time-code" required><div id="hint"></div>')+action('enter',ggbT('加入房间'))+'</form>');
+ $('hint').textContent=err||ggbT('请填写房主提供的 5 位数字');$('hint').style.color=err?'':'#c9c7df';
  const field=$('code');field.value=code;
- field.oninput=()=>{field.value=field.value.replace(/\D/g,'').slice(0,6)};
- $('entry').onsubmit=e=>{e.preventDefault();if(field.value.length===6)connect('join',field.value)};if(!code)field.focus();
+ field.oninput=()=>{field.value=field.value.replace(/\D/g,'').slice(0,5)};
+ $('entry').onsubmit=e=>{e.preventDefault();if(field.value.length===5)connect('join',field.value)};if(!code)field.focus();
 }
 async function connect(op,code='',prior=null){
  const token=++seq;
@@ -356,7 +356,9 @@ document.addEventListener('visibilitychange',()=>{
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 let prior;
 try{prior=JSON.parse(sessionStorage.getItem('rush.match'))}catch{}
-if(/^\d{6}$/.test(params.get('room')||''))join(params.get('room'));
+const incoming=window.GGBRoom?.take('rushline')
+if(incoming)connect('join',incoming,prior?.code===incoming?prior:null)
+else if(/^\d{5}$/.test(params.get('room')||''))join(params.get('room'));
 else if(params.get('mode')==='join')join();
 else if(params.get('mode')==='solo')solo();
 else if(prior?.key&&prior.code){

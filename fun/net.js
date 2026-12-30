@@ -8,8 +8,8 @@ const tableAPI=onMain?new URL('/api/table',server).href:'/api/table'
 const directOption=()=>typeof RTCPeerConnection==='function'?'<label class="prefer"><input type="checkbox" data-direct '+(read('direct',true)?'checked':'')+'><span>'+t('优先低延迟直连','Prefer low-latency direct play')+'<small>'+t('仅与信任的好友使用。直连可能让对方看到你的公网 IP。关闭可仅用中转。','For trusted friends. Direct play may reveal your public IP to your friend. Turn off to use relay only.')+'</small></span></label>':''
 document.addEventListener('change',e=>{if(e.target.matches('[data-direct]'))save('direct',e.target.checked)})
 function joinSheet(code=''){
- modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(t('输入朋友的六位房号。','Enter your friend’s six digits.'))+
- '<input id="code" inputmode="numeric" maxlength="6" placeholder="000000" value="'+(/^[0-9]{6}$/.test(code)?code:'')+'">'+directOption()+action(t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
+ modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(t('输入朋友的五位房号。','Enter your friend’s five digits.'))+
+ '<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" value="'+(/^[0-9]{5}$/.test(code)?code:'')+'">'+directOption()+action(t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
 }
 const inviteURL=()=>location.origin+location.pathname+'?join='+room.code+'&ggbLang='+t('zh','en')
 function roomError(msg){
@@ -26,7 +26,7 @@ async function requestTable(r,op,extras={}){
  return resp.json()
 }
 async function launchRoom(code,split=false){
- if(code!==undefined&&!/^\d{6}$/.test(code)){const box=$('code');if(box){box.focus();box.setCustomValidity(t('请输入六位数字','Enter six digits'));box.reportValidity();box.oninput=()=>box.setCustomValidity('')}return}
+ if(code!==undefined&&!/^\d{5}$/.test(code)){const box=$('code');if(box){box.focus();box.setCustomValidity(t('请输入五位数字','Enter five digits'));box.reportValidity();box.oninput=()=>box.setCustomValidity('')}return}
  if(!code&&!G?.net)return
  if(!code&&stitched.includes(id)&&arguments.length===0){
   modal('<h2>'+t('选择球场','Table layout')+'</h2>'+p(t('远程对战选完整画面。拼屏时 P2 在上，P1 在下，两台设备竖放。','Use full boards remotely. For split play place P2 above P1 in portrait.'))+action(t('各看完整画面','Full boards'),'full','','prime')+action(t('上下拼屏','Split across screens'),'split')+action(t('取消','Cancel'),'close'));return
@@ -44,7 +44,7 @@ async function launchRoom(code,split=false){
   const info=await requestTable(r,code?'join':'create',{game:id,direct})
   if(r!==room){if(info.code||code)requestTable({...r,code:info.code||code},'close').catch(()=>{});return}
   if(r.host){
-   r.code=info.code;modal('<div class="eyebrow">'+title(id)+'</div><h2>'+t('等待朋友','Waiting for a friend')+'</h2><b class="room">'+r.code+'</b>'+p(t('只把房号发给信任的朋友。','Only share with a trusted friend.'))+action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close'))
+   r.code=info.code;modal('<div class="eyebrow">'+title(id)+'</div><h2>'+t('等待朋友','Waiting for a friend')+'</h2><b class="room">'+r.code+'</b>'+p(t('好友在 GGB 首页点「加入房间」，输入这五位数字。','Friends can enter these digits on the GGB homepage.'))+action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close'))
   }else{
    if(!Object.hasOwn(games,info.game)||!games[info.game].net)throw Error()
    id=info.game;G=games[id];pageLang();route(id)
@@ -256,7 +256,7 @@ function safeState(){
  if(S.hand){
   state={...S,deck:fill(S.deck.length),hand:[S.ranks?S.hand[0]:fill(S.hand[0].length,-1),S.hand[1]]}
  }else if(S.deck)state={...S,deck:fill(S.deck.length)}
- if(S.maps)state={...S,maps:[S.maps[0].map((v,i)=>S.shots[1][i]?v:0),S.maps[1]]}
+ if(S.maps)state={...S,selected:S.turn===1?S.selected:0,maps:[S.maps[0].map((v,i)=>S.shots[1][i]?Number(!!v):0),S.maps[1]]}
  return state
 }
 function syncNow(frame=false){
@@ -278,6 +278,7 @@ function netFrame(now){
 function sendMove(obj){
  const r=room
  if(obj.k){
+  if(G.quick&&obj.k!=='down')return
   if(['fuse','guard','mole'].includes(id)&&obj.k!=='down'||id==='coil'&&obj.k!=='delta'||
      id==='drift'&&obj.k==='down'||S.pads&&!['move','down'].includes(obj.k))return
   const a=r.queue
@@ -285,7 +286,7 @@ function sendMove(obj){
   const moving=['move','delta'].includes(obj.k)
   if(moving&&previous?.k===obj.k)a.pop()
   const v={a:1,k:obj.k,x:Math.round(clamp(obj.x,-1400,1400)*10)/10,y:Math.round(clamp(obj.y,-1400,1400)*10)/10,i:++r.issued,q:S.round}
-  if(S.pads&&r.render)v.t=Math.round(r.render.tick)
+  if((S.pads||G.quick)&&r.render)v.t=Math.round(r.render.tick)
   if(id==='mole')v.j=S.m[1]?.serial
   if(id==='pool')v.j=S.shot
   if(!r.modern){delete v.q;delete v.i;delete v.j;delete v.t}
@@ -335,7 +336,8 @@ function takeInputs(r,m){
    }
    if(id==='pool'&&v.j!==S.shot){changed=true;continue}
   }
-  control(1,v.k,v.x,v.y)
+  if(G.quick)G.input(1,v.k,v.x,v.y,v.t)
+  else control(1,v.k,v.x,v.y)
   if(S.pads&&Number.isFinite(v.t)&&(v.k==='move'||v.k==='down'))steer=v
   changed=changed||id==='coil'||v.k!=='move'&&v.k!=='delta'
  }
@@ -553,7 +555,7 @@ function queueTurn(r,x){
   let ok
   try{S=copy;predicting=true;ok=G.act(x)!==false}finally{predicting=false;S=authority}
   if(!ok)return
-  if(copy.sel===+x||id==='tiles'&&origin===+x){
+  if((copy.sel===+x&&!(id==='jump'&&copy.score[1]!==authority.score[1]))||id==='tiles'&&origin===+x){
    r.selection=S.sel=copy.sel;G.view();return
   }
   if(origin>=0)x=origin+':'+x
@@ -573,7 +575,7 @@ function queueTurn(r,x){
  const retry=()=>{
   if(room!==r||!r.pending||!S||S.end)return
   if(!paused){
-   $('score').innerHTML='<div class="bar">'+t('正在同步…','Syncing…')+'</div>'
+   $('score')._shown='';$('score').innerHTML='<div class="bar">'+t('正在同步…','Syncing…')+'</div>'
    sendMove({})
   }
   r.retry=setTimeout(retry,1200)

@@ -427,7 +427,7 @@ function home(){
  page.innerHTML=head()+'<div class="home"><div class="rail"></div>'+splash()+
  '<h1 class="subtitle" aria-label="UNO · 四色接牌">四色接牌</h1><div class="actions">'+cta('create','创建房间','plus')+cta('join','加入房间','join','white')+'</div>'+
  '<div class="aux">'+quiet('local','同机轮流','local')+'<i class="sep"></i>'+quiet('practice','人机练习','bot')+'</div>'+
- (/^\d{6}$/.test(last)?quiet('resume','回到房间 '+last,'back','resume'):'')+
+ (/^\d{5}$/.test(last)?quiet('resume','回到房间 '+last,'back','resume'):'')+
  '<div class="facts">'+icon('group')+'2–10 人</div></div>';
 }
 function close(){if(sheet.open)sheet.close();dialog='';sheet.innerHTML='';pick=null}
@@ -439,7 +439,7 @@ function modal(id,title,body,extra=''){
 }
 function listing(type){
  const joining=type==='join';
- modal(type,joining?'加入房间':'创建房间','<form id="roomForm">'+(joining?'<label>六位房间码<input type="text" inputmode="numeric" maxlength="6" id="code" pattern="[0-9]{6}" autocomplete="off" placeholder="000000" required value="'+esc(joinCode)+'"></label>':'')+
+ modal(type,joining?'加入房间':'创建房间','<form id="roomForm">'+(joining?'<label>五位房间码<input type="text" inputmode="numeric" maxlength="5" id="code" pattern="[0-9]{5}" autocomplete="off" placeholder="00000" required value="'+esc(joinCode)+'"></label>':'')+
  '<label>你的昵称<input id="nick" maxlength="12" autocomplete="nickname" placeholder="留空自动取名" value="'+esc(read("name"))+'"></label>'+
  (joining?'':'<p class="muted">开房后，把房间码或邀请链接分享给朋友。两人就能开始，最多十人。</p>')+
  '<p id="error" role="alert"></p>'+cta('submit',joining?'加入房间':'创建房间',joining?'join':'plus','full')+'</form>');
@@ -734,7 +734,7 @@ function dismiss(){
  if(mode==='practice'&&view&&view.phase!=='over'&&view.turn!==0){clearTimeout(interval);interval=setTimeout(agentTurn,650)}
 }
 root.addEventListener('input',e=>{
- if(e.target.id==='code'){e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6);joinCode=e.target.value}
+ if(e.target.id==='code'){e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,5);joinCode=e.target.value}
  if('name' in e.target.dataset)names[Number(e.target.dataset.name)]=e.target.value
 });
 sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
@@ -742,7 +742,7 @@ root.addEventListener('submit',e=>{
  e.preventDefault();
  if(dialog==='create'||dialog==='join'){
    const name=$('#nick').value.trim(),code=$('#code')?.value;
-   if(dialog==='join'&&!/^\d{6}$/.test(code)){$('#error').textContent='请输入六位房间码';return}
+   if(dialog==='join'&&!/^\d{5}$/.test(code)){$('#error').textContent='请输入五位房间码';return}
    send(dialog,{name,code})
  }
 });
@@ -795,12 +795,14 @@ root.addEventListener('click',e=>{
  if(['draw','take','pass','accept','challenge','call','catch'].includes(a))return move({type:a});
 });
 function invite(){
- const hash=location.hash.match(/^#room=(\d{6})$/);
+ const hash=location.hash.match(/^#room=(\d{5})$/);
  if(hash&&mode==='home'){joinCode=hash[1];listing('join')}
 }
 window.addEventListener('hashchange',invite);
-home();invite();
-if(!location.hash){
+home();const incoming=window.GGBRoom?.take('prism')
+if(incoming){joinCode=incoming;listing('join');$('#roomForm').requestSubmit()}
+else invite();
+if(!incoming&&!location.hash){
  const q=new URLSearchParams(location.search), entry=q.get('mode'), total=Number(q.get('players'));
  if(entry==='local'||entry==='solo'){
    if(Number.isInteger(total)&&total>=2&&total<=10)count=total;

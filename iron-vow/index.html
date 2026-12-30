@@ -39,6 +39,7 @@ body[data-mode=home] #tools{left:auto;right:var(--pad)}
 #panel .ggb-home{width:min(100%,var(--b));color:#f4d697;border-color:#dfbe8066;touch-action:manipulation}
 @media(max-height:500px){#toHall{top:max(9px,env(safe-area-inset-top))}#panel .ggb-home{min-height:34px}}
 </style>
+<script src="/ggb-room.js?v=5a"></script>
 </head>
 <body data-mode="home">
 <svg id="lib" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -134,7 +135,7 @@ body[data-mode=home] #tools{left:auto;right:var(--pad)}
 <h2>好友约战</h2><div class="rule caption">灰石要塞　/　五局三胜</div>
 <button class="primary" id="create"><svg><use href="#pair"/></svg>创建房间</button>
 <form id="joinRoom">
-<input type="text" inputmode="numeric" autocomplete="off" aria-label="房间号" placeholder="六位房间号" id="roomCode" maxlength="6" pattern="[0-9]{6}" required>
+<input type="text" inputmode="numeric" autocomplete="off" aria-label="房间号" placeholder="五位房间号" id="roomCode" maxlength="5" pattern="[0-9]{5}" required>
 <button class="dark" type="submit" id="join">加入房间</button></form>
 <div id="roomMsg" role="status"></div>
 <p class="notice">把邀请链接或房间号发给一位好友。直连时双方可能看到彼此的网络地址，请只邀请信任的人。</p>
@@ -159,7 +160,7 @@ body[data-mode=home] #tools{left:auto;right:var(--pad)}
 </div></div>
 <div id="toast" hidden></div>
 </main>
-<script type="importmap">{"imports":{"./duel.js":"./duel.js?v=lang1","./link.js":"./link.js?v=lang1","./versus.js":"./versus.js?v=ad851ffbf2","./practice.js":"./practice.js?v=lang1","./roster.js":"./roster.js?v=lang1"}}</script>
+<script type="importmap">{"imports":{"./duel.js":"./duel.js?v=lang1","./link.js":"./link.js?v=pair5a","./versus.js":"./versus.js?v=ad851ffbf2","./practice.js":"./practice.js?v=lang1","./roster.js":"./roster.js?v=lang1"}}</script>
 <style>
 html:lang(en) .cname{display:none}
 html:lang(en) .startActions button,html:lang(en) .tabs button,html:lang(en) .primary,html:lang(en) .dark,html:lang(en) .sub,html:lang(en) #heroes button{letter-spacing:.01em;gap:.45em}
@@ -229,7 +230,7 @@ GGB.start({
  "放过": "Spare",
  "关闭": "Close",
  "创建房间": "Create room",
- "六位房间号": "6-digit code",
+ "五位房间号": "5-digit code",
  "加入房间": "Join room",
  "把邀请链接或房间号发给一位好友。直连时双方可能看到彼此的网络地址，请只邀请信任的人。": "Share the link or code with one friend. Direct connections can reveal both IP addresses. Only invite people you trust.",
  "继续对决": "Resume",
@@ -265,7 +266,7 @@ GGB.start({
  "房间已满，只能两人对决": "Room full. Two players only.",
  "房间已关闭或过期，请重新建房": "Room closed or expired. Create another.",
  "版本不同，请刷新页面": "Version mismatch. Refresh the page.",
- "请输入六位房间号": "Enter a six-digit code.",
+ "请输入五位房间号": "Enter a five-digit code.",
  "建房繁忙，请稍后重试": "Server busy. Try again soon.",
  "暂时连不上房间，请重试": "Cannot join. Try again.",
  "房间服务暂时不可用": "Room service unavailable",
@@ -412,6 +413,6 @@ GGB.start({
  "火山铁城": "Iron Citadel",
  "破岩重锤": "Maul",
  "重击摧防": "Guard break"
-}, () => import('./main.js?v=lang1&perf=1&stats=1'));
+}, () => import('./main.js?v=pair5a'));
 </script>
 </body></html>

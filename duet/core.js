@@ -72,17 +72,17 @@ export function boot(G){
   const n=unlocked(),last=remembered()
   $('lobby').innerHTML=`<div id="welcome"><div class="label">${t(m.type)}　/　${total} ${t('关','STAGES')}</div><h1>${t(m.name)}</h1><div class="subtitle">${m.name[en?0:1]}</div><p class="tag">${t(m.tag)}</p>
    ${n?'<select id="way" aria-label="'+t('选择关卡','Choose stage')+'">'+m.levels.slice(0,n+1).map((l,i)=>'<option value="'+i+'" '+(i===n?'selected':'')+'>'+info(i)+'　'+label(i)+'</option>').join('')+'</select>':''}
-   <div id="start">${btn('create',t('创建房间','Create room'),'main')}${btn('join',t('输入联机码','Join by code'))}${last&&/^\d{6}$/.test(last.code)?btn('resume',t('返回房间','Rejoin')+'<span>'+last.code+'</span>','resume'):''}</div>
+   <div id="start">${btn('create',t('创建房间','Create room'),'main')}${btn('join',t('输入联机码','Join by code'))}${last&&/^\d{5}$/.test(last.code)?btn('resume',t('返回房间','Rejoin')+'<span>'+last.code+'</span>','resume'):''}</div>
    ${btn('guide',t('操作指南','How to play'),'minor')}${btn('practice',shoot?t('僚机陪练','AI wingman'):t('同机轮流','Pass & play'),'minor')}</div>`
   const level=()=>Number($('way')?.value||0)
   bind('guide',rules);bind('practice',()=>{local=true;state=fresh(level());enter()})
   bind('create',()=>connect('create',level()));bind('resume',()=>connect('recover',0,last))
   bind('join',()=>{
-   dialog('join',head(t(m.name),t('加入好友的房间','Join a friend'))+`<input id="pin" inputmode="numeric" placeholder="000000" maxlength="6" autocomplete="off" aria-label="${t('六位码','Room code')}">`+`<div class="row">${btn('close',t('取消','Cancel'))}${btn('go',t('加入','Join'),'main')}</div>`)
+   dialog('join',head(t(m.name),t('加入好友的房间','Join a friend'))+`<input id="pin" inputmode="numeric" placeholder="00000" maxlength="5" autocomplete="off" aria-label="${t('五位码','Room code')}">`+`<div class="row">${btn('close',t('取消','Cancel'))}${btn('go',t('加入','Join'),'main')}</div>`)
    bind('close',close);$('pin').focus()
    $('pin').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'')
    $('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()}
-   bind('go',()=>{const code=$('pin').value;if(/^\d{6}$/.test(code))connect('join',0,{code});else toast(t('输入六位数字','Enter six digits'))})
+   bind('go',()=>{const code=$('pin').value;if(/^\d{5}$/.test(code))connect('join',0,{code});else toast(t('输入五位数字','Enter five digits'))})
   })
  }
  function fail(error){
@@ -173,7 +173,7 @@ export function boot(G){
  function wait(){
   if(modal==='wait')return
   const paired=pair.paired
-  dialog('wait',head(t(m.name),paired?t('等待搭档回到游戏','Waiting for partner'):t('把房间码发给搭档','Share this room code'))+`<div class="pin">${seat.code}</div>`+desc(paired?t('进度已暂停。两人都回到游戏后继续。','Paused until you are both back.'):t('让好友打开同一款游戏，选择「输入联机码」。','Ask your friend to open this game and choose Join by code.'))+`<div class="row">${btn('exit',t('返回','Back'))}${btn('copy',t('复制房间码','Copy code'),'main')}</div>`)
+  dialog('wait',head(t(m.name),paired?t('等待搭档回到游戏','Waiting for partner'):t('把房间码发给搭档','Share this room code'))+`<div class="pin">${seat.code}</div>`+desc(paired?t('进度已暂停。两人都回到游戏后继续。','Paused until you are both back.'):t('好友在 GGB 首页点「加入房间」，输入这五位数字。','Your friend can use Join room on the GGB homepage.'))+`<div class="row">${btn('exit',t('返回','Back'))}${btn('copy',t('复制房间码','Copy code'),'main')}</div>`)
   bind('exit',leave);bind('copy',async()=>{try{await navigator.clipboard.writeText(seat.code);toast(t('已复制','Copied'))}catch{toast(t('长按数字复制','Hold the digits to copy'))}})
  }
  function summary(s){
@@ -253,5 +253,12 @@ export function boot(G){
  window.ggbIsPlaying=()=>state?.phase==='live'&&!modal&&!document.hidden
  addEventListener('keydown',e=>{if(e.key==='Escape'){if(modal==='paused')send('pause',0);else if(modal==='rules'||modal==='join')close();else if(state&&!modal)menu()}})
  addEventListener('visibilitychange',()=>{if(!pair&&!document.hidden&&state?.phase==='live')send('pause',1);pair?.flush()})
- top();lobby();let last=performance.now();requestAnimationFrame(loop)
+ top();lobby();
+ const incoming=window.GGBRoom?.take(id)
+ if(incoming){
+  const seat=remembered()
+  if(seat?.code===incoming)connect('recover',0,seat)
+  else connect('join',0,{code:incoming})
+ }
+ let last=performance.now();requestAnimationFrame(loop)
 }

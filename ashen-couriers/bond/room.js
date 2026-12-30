@@ -1,7 +1,7 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 // Direct packets are unordered. While ICE negotiates or fails the mailbox
 // relays the same timestamped trails and shared state.
-const messages={classic:'classic',full:ggbT('房间已满，最多两人'),gone:ggbT('房间已关闭或过期，请重新建房'),version:ggbT('版本不同，请刷新页面'),code:ggbT('请输入六位联机码'),busy:ggbT('建房繁忙，请稍后重试')}
+const messages={classic:'classic',full:ggbT('房间已满，最多两人'),gone:ggbT('房间已关闭或过期，请重新建房'),version:ggbT('版本不同，请刷新页面'),code:ggbT('请输入五位联机码'),busy:ggbT('建房繁忙，请稍后重试')}
 const now=()=>performance.now()
 const portal=['goodgameboy.com','www.goodgameboy.com'].includes(location.hostname)
 const endpoint=(portal?'https://cloud-couriers-duo.glitteringlatch32.chatgpt.site':'')+'/api/bond'

@@ -289,6 +289,70 @@ function funArt(id) {
       }),-6)+house(151,143,O)+die(251,152,17,.92)+glint(296,91,16,Y)+glint(94,196,10,M)
       break
     }
+    case 'turbo': {
+      const tire=x=>put(x,35,dot(0,0,31,D)+ring(0,0,22,M,4)+many(6,i=>put(0,0,line('M0 -17V0',W,4,.75),i*60))+dot(0,0,7,T))
+      art=bg(220,92,T)+halo(80,210,170,O)+many(16,i=>line('M'+(37*i%220-50)+' '+(i*47%280)+'l110 -14',i%3?T:W,1+i%4,.45))+
+        put(213,150,oval(0,57,168,16,D,.65)+path('M-122 10L-211 7L-182 21L-234 32L-123 34Z',O)+path('M-124 12L-193 22L-123 28Z',Y)+
+        path('M-146 27L-143 -8L-93 -23L-61 -61Q-9 -70 26 -60L83 -24L143 -8L152 20L138 37H-135Z',fade(M,'#088b93'))+
+        path('M-75 -23L-55 -54L-19 -56V-23ZM-10 -56L22 -54L65 -23H-10Z',D)+path('M27 -52L65 -23H40Z',T,.65)+
+        path('M-62 -12L55 -13L27 19H-41Z',W,.3)+path('M-146 -11L-164 -36H-102L-90 -20Z',M)+path('M95 -10L143 -5L145 5H111Z',C)+
+        line('M-146 30H145',N,9)+tire(-92)+tire(94)+glint(133,-4,23),-9)+glint(110,85,15)
+      break
+    }
+    case 'tug': {
+      const mitt=(x,y,f)=>put(x,y,halo(0,0,76,f,.46)+rect(-29,-30,62,73,15,D)+rect(-30,-36,60,72,15,fade(f,steel(f)))+
+        rect(-22,-46,46,29,12,f)+rect(-27,0,54,8,4,D,.29)+line('M-19 -22h23',C,4,.56))
+      art=bg(166,132,M)+many(12,i=>rect(i*36-14,0,30,300,0,M,.053))+
+        put(200,150,line('M-250 6H250',D,43)+line('M-250 0H250','#c98152',36)+many(34,i=>line('M'+(i*15-250)+' 13l13 -27',Y,8))+
+        path('M-11 -11L-42 -89L-4 -72L21 -98L9 -14ZM-10 9L-29 94L7 66L41 81L13 9Z',O)+rect(-20,-27,42,55,10,fade('#ff8d71','#b72040'))+
+        line('M-10 -17h18',C,5)+mitt(-94,0,M)+mitt(106,0,O)+glint(-2,-25,20),-18)+glint(317,185,16,Y)
+      break
+    }
+    case 'signal': {
+      const lamp=(x,f,on)=>put(x,0,dot(0,6,42,D)+dot(0,0,40,B)+dot(0,-2,37,D)+(on?halo(0,0,123,f,.9):'')+
+        dot(0,0,32,f,on?1:.3)+ring(0,0,32,f,2)+oval(-7,-15,19,8,W,on?.6:.14)+many(5,i=>line('M-20 '+(i*8-13)+'h40',D,2,.14)))
+      art=bg(282,142,M)+grid(34)+put(200,150,rect(-161,-56,322,131,28,D)+rect(-161,-65,322,130,28,fade('#52688d',N))+
+        rect(-151,-54,302,108,20,D)+lamp(-98,O,0)+lamp(0,Y,0)+lamp(98,M,1)+glint(122,-26,20),-10)+
+        many(14,i=>rect(i*32-18,262+(i%2)*17,32,17,1,i%2?C:T,.24))
+      break
+    }
+    case 'vault':
+      art=bg(140,140,V)+grid(31)+put(200,151,dot(0,13,122,D)+dot(0,0,121,fade('#717caf',B))+dot(0,0,113,D)+ring(0,0,100,B,5)+
+        many(40,i=>put(0,0,line('M0 -92V-'+(i%5?84:74),i%5?B:C,i%5?3:6),i*9))+
+        line('M-49 -87A100 100 0 0 1 49 -87',M,17)+line('M-9 -99A100 100 0 0 1 9 -99',Y,19)+
+        dot(0,0,55,B)+ring(0,0,47,N,8)+path('M-12 28L0 -107L12 28Z',Y)+ball(0,0,18,C)+glint(0,-100,26),31)+glint(73,201,14)
+      break
+    case 'echo': {
+      const key=(x,y,f,s)=>put(x,y,halo(0,4,90,f)+rect(-48,-43,96,103,22,D)+rect(-48,-47,96,100,22,steel(f))+
+        rect(-47,-50,94,91,21,fade(f,steel(f)))+line('M-34 -38h68',W,4,.42)+s)
+      art=bg(180,175,V)+grid(29)+put(200,154,key(-111,40,M,ring(0,-3,21,C,10))+
+        key(0,-35,Y,path('M0 -32L29 17H-29Z',C))+key(111,12,O,rect(-21,-25,42,42,7,C)), -9)+
+        glint(229,61,22)+glint(284,233,15)+glint(98,112,10)
+      break
+    }
+    case 'weave': {
+      const ship=path('M-67 48L-43 -10L-26 4L0 -96L26 4L43 -10L67 48L25 35L0 48L-25 35Z',M)+path('M0 -96L21 21L0 43Z',T)+
+        path('M0 -48L13 8L0 21L-13 8Z',N)+path('M-19 40L0 129L19 40Z',O)+path('M-10 41L0 92L10 41Z',Y)
+      art=bg(101,190,T)+many(18,i=>line('M'+(i*113%420)+' '+(i*71%279)+'l-29 62',V,i%4+1,.33))+
+        put(178,154,ship,25,1.09)+ball(88,75,33,O)+ball(298,212,49,O)+halo(310,72,88,Y)+glint(310,72,34,Y)+glint(37,182,12)
+      break
+    }
+    case 'salvo': {
+      const mech=f=>rect(-74,-54,148,117,25,D)+rect(-70,-59,140,108,24,fade(f,steel(f)))+
+        rect(-56,-34,112,46,12,N)+rect(4,-22,38,13,5,C)+rect(-43,-22,32,13,5,f)+
+        rect(-68,25,105,39,8,B)+rect(4,19,86,28,6,D)+rect(72,14,24,37,6,C)
+      art=bg(120,150,O)+grid(31)+put(94,124,mech(M),8,.98)+grp('translate(310 183) scale(-1 1)',put(0,0,mech(O),8,.98))+
+        halo(199,160,86,Y)+burst(199,160,56,Y)+glint(199,160,36)+glint(101,61,13)
+      break
+    }
+    case 'stacker': {
+      const slab=(x,y,f)=>put(x,y,path('M-102 -12L-43 -42H103L43 -12Z',C)+path('M-102 -12H43V19H-102Z',f)+
+        path('M43 -12L103 -42V-11L43 19Z',steel(f))+many(7,i=>rect(-93+19*i,-6,12,17,2,N,.6)))
+      art=bg(311,143,Y)+halo(320,56,150,O)+dot(320,56,34,Y)+many(10,i=>rect(i*45,152+i*29%97,43,160,5,B,.62))+
+        many(5,i=>slab(170+6*i,304-32*i,[T,M,V,O,M][i]))+slab(226,96,Y)+glint(123,81,20)+glint(271,143,13)
+      break
+    }
+
     default: art=bg(190,140,M)+die(200,150,7,1.75)
   }
   const base=rect(0,0,width,300,0,fade('#222d56',N))

@@ -162,11 +162,96 @@ function friends(){
  const entry=(mode,i,title,sub)=>`<button data-friends="${mode}">${icon(i,25)}<span><b>${title}</b><small>${sub}</small></span>${icon('arrow',15)}</button>`
  return `<section class="social">${heading(tr('和朋友玩','Play together'),cup())}<div class="choices">${entry(LOCAL,'couch',tr('同屏玩','One screen'),tr('共用一台设备','Share a device'))}${entry(ONLINE,'wifi',tr('远程联机','Online'),tr('各用一台设备','Separate devices'))}</div></section>`
 }
+const roomRanges=[[32000, "ggb-playroom"], [41000, "ggb-duet"], [49000, "ggb-volt24"], [56000, "ggb-prism"], [62000, "ggb-harbor-estates"], [68000, "ggb-mahjong"], [74000, "ggb-doudizhu"], [80000, "ggb-eighty"], [85000, "ggb-canal-rooms"], [90000, "iron-vow-rainfall"], [93000, "rushline-ggb"], [95000, "tonight-by-the-bay"], [100000, "cloud-couriers-duo"]]
+function playroomFeature(){
+ const pairs=lineup.filter(([k,c])=>c!==1&&k!=='pin').length
+ return `<div class="play-invite">
+ <a class="play-pack" href="${esc(roomPath())}" aria-label="${tr('双人小游戏合集','Two-player collection')}">
+   <img src="${funArt('banner')}" alt=""><div><strong>${tr('双人小游戏','Two-player games')}</strong>
+   <span>${tr(pairs+' 款 · 同屏 / 联机',pairs+' · Local & online')}</span></div>
+ </a>
+ <button class="room-key" data-act="room">${icon('code',26)}<span>${tr('加入房间','Join room')}<small>${tr('5 位数字','5 digits')}</small></span></button>
+ </div>`
+}
+function roomDialog(){
+ const head=tr('加入房间','Join room')
+ modal('room',head,`<section class="inside check-room">${dialogHeading(head)}
+ <label for="room-input">${tr('输入好友发来的 5 位房间码','Enter your friend’s 5-digit room code')}</label>
+ <input id="room-input" autocomplete="off" inputmode="numeric" type="text" pattern="[0-9]{5}" maxlength="5" placeholder="• • • • •" enterkeyhint="go" autofocus>
+ <div class="room-result" id="match-room" role="status" aria-live="polite"></div></section>`)
+ const field=$('room-input'),result=$('match-room')
+ let controller,serial=0
+ const alive=token=>token===serial&&dialog==='room'&&field.isConnected
+ function report(text,retry=false){
+   result.textContent=text
+   if(retry){
+    const button=document.createElement('button')
+    button.className='secondary';button.textContent=tr('重试','Retry');button.onclick=check
+    result.append(button)
+   }
+ }
+ async function check(){
+  const token=++serial
+  controller?.abort()
+  const code=field.value=field.value.normalize('NFKC').replace(/\D/g,'').slice(0,5)
+  result.replaceChildren()
+  if(code.length<5)return
+  const missing=tr('没找到房间，请检查房间码或让好友重新开房。','Room not found. Check the code or ask your friend to host again.')
+  if(code[0]==='0'){report(missing);return}
+  const [,service]=roomRanges.find(([limit])=>Number(code)<limit)
+  const ctrl=controller=new AbortController()
+  const timer=setTimeout(()=>ctrl.abort(),8500)
+  report(tr('正在查找房间…','Looking up room…'))
+  try{
+   const res=await fetch('https://'+service+'.glitteringlatch32.chatgpt.site/api/lookup',{
+    method:'POST',headers:{'Content-Type':'text/plain'},body:code,credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,cache:'no-store'
+   })
+   if(!alive(token))return
+   if(res.status===429)return report(tr('查找太频繁，请稍后再试。','Too many attempts. Try again in a minute.'),true)
+   if(res.status===404)return report(missing,true)
+   if(!res.ok)throw Error()
+   const data=await res.json()
+   if(!alive(token))return
+   const key=data.game,classic=key==='classic',bay=key==='bay'&&service==='tonight-by-the-bay'&&/^\/harbor-[a-z0-9]+\/$/.test(data.path)
+   const game=classic?'ashen-couriers':key,g=valid(game)?games[game]:null
+   if(!bay&&(!g||!(g.mode&ONLINE)))return report(missing)
+   const name=bay?tr('下一关，还是你','Tonight by the Bay'):classic?tr('灰烬信使 · 经典版','Ashen Couriers · Classic'):fullName(g)
+   const path=bay?data.path:classic?'/ashen-couriers/classic.html':g.mini?'/fun/':'/'+game+'/'
+   const url=path+'?ggbLang='+lang()+(g?.mini?'&game='+g.art:'')
+   const direct=g?.mini||['ashen-couriers','eclipsefall2','iron-vow','ravenhold','twin-comets','zero-hour'].includes(game)
+   const note=data.closed?tr('房间已满或已开局。原玩家请在游戏里重连。','Room full or already started. Returning players can reconnect in the game.'):tr('确认加入这个房间吗？','Join this room?')
+   field.blur()
+   result.innerHTML=`<div class="room-found">${bay?icon('pair',34):image(g,true)}<div><strong>${esc(name)}</strong><span>${note}</span></div></div>
+    ${!data.closed&&direct?'<small>'+tr('直连可能让对方看到你的公网 IP，请只和信任的好友游玩。','Direct play can share your IP with your friend. Play with people you trust.')+'</small>':''}
+    <div class="room-actions"><button class="secondary" id="room-cancel">${tr('取消','Cancel')}</button>
+    ${data.closed?'':`<button class="primary" id="room-go">${tr('确认加入','Join room')}</button>`}</div>`
+   $('room-cancel').onclick=dismiss
+   const button=$('room-go')
+   if(button)button.onclick=()=>{
+    if(!alive(token)||field.value!==code)return
+    if(window.GGBCloud?.busy&&['eclipsefall2','volt24'].includes(game)){report(tr('正在读取云存档，请稍后重试。','Loading cloud saves. Try again shortly.'),true);return}
+    button.disabled=true
+    if(!GGBRoom.enter(key,code,url))report(tr('请允许此标签页暂存入房信息后重试。','Enable session storage to join.'),true)
+   }
+  }catch{
+   if(alive(token))report(tr('暂时连不上房间服务，请稍后重试。','Room service unavailable. Try again shortly.'),true)
+  }finally{clearTimeout(timer)}
+ }
+ field.addEventListener('input',check)
+ field.addEventListener('paste',e=>{
+  const digits=e.clipboardData?.getData('text').normalize('NFKC').replace(/\D/g,'')
+  if(digits?.length>5){e.preventDefault();field.value='';check();report(tr('房间码应为 5 位数字。旧房间请让好友重新创建。','Use a 5-digit code. Ask your friend to recreate older rooms.'));return}
+  if(digits?.length===5){e.preventDefault();field.value=digits;check()}
+ })
+ sheet.addEventListener('close',()=>{serial++;controller?.abort()},{once:true})
+ field.focus({preventScroll:true})
+}
+
 function home(){
  const returning=recent.length>0
  return `<section class="discover ${returning?'returning':''}"><h1 class="sr">${tr('Good Game Boy 免费网页游戏','Good Game Boy – Free browser games')}</h1>
-  ${continueRow()}<div class="front">${hero()}${editor()}</div>${friends()}
-  <section class="new">${heading(tr('最近上新','New releases'),more('newest',tr('查看全部','See all')))}${gameRows(arrivals.slice(0,6),'new')}</section>
+  ${playroomFeature()}${continueRow()}<div class="front">${hero()}${editor()}</div>${friends()}
+  <section class="new">${heading(tr('最近上新','New releases'),more('newest',tr('查看全部','See all')))}${gameRows(arrivals.filter(id=>!games[id].mini).slice(0,6),'new')}</section>
   <button class="browse" data-go="library">${icon('library',18)}${tr('浏览全部 '+allIDs.length+' 款游戏','Explore all '+allIDs.length+' games')}${icon('next',18)}</button></section>`
 }
 
@@ -210,11 +295,11 @@ function together(){
  if(shared)types.push(['party',tr('传手机聚会','Pass & play')])
  const promo=shared?
   ['cup','cup',tr('好友淘汰赛','Knockout cup'),tr('2–12 人 · 随机配对，轮流对决','2–12 players · Take turns in pairs')]:
-  ['join','code',tr('加入小游戏好友房','Join a Playroom game'),tr('输入六位房号 · 其他游戏请在游戏内加入','Playroom codes only. For other games, join in-game.')]
+  ['join','code',tr('加入房间','Join room'),tr('输入 5 位房间码，自动查找游戏','Enter 5 digits to find the game')]
  return `<section class="catalog friends">
- <div class="page-title"><h1>${tr('一起玩','Play together')}</h1><a class="more" href="${esc(roomPath())}">${tr('趣味小游戏','Playroom')}${icon('arrow',15)}</a></div>
+ <div class="page-title"><h1>${tr('一起玩','Play together')}</h1><a class="more" href="${esc(roomPath())}">${tr('双人小游戏','Two-player games')}${icon('arrow',15)}</a></div>
  ${segments('mode',[[LOCAL,tr('同屏玩','One screen'),'couch'],[ONLINE,tr('远程联机','Online'),'wifi']])}
- <a class="event" href="${esc(roomPath(promo[0]))}">${icon(promo[1],26)}<span><b>${promo[2]}</b><small>${promo[3]}</small></span>${icon('arrow',18)}</a>
+ <a class="event" ${shared?'href="'+esc(roomPath('cup'))+'"':'data-act="room" href="#join"'}>${icon(promo[1],26)}<span><b>${promo[2]}</b><small>${promo[3]}</small></span>${icon('arrow',18)}</a>
  <div class="filter-pair">${select('players',tr('玩家人数','Players'),sizes)}${select('style',tr('合作或对战','Play style'),types)}</div>
  <div id="results">${results()}</div></section>`
 }
@@ -530,6 +615,7 @@ document.addEventListener('click',e=>{
   return
  }
  switch(d.act){
+  case 'room':roomDialog();break
   case 'discover':go('home');break
   case 'search':go('library');$('query').focus({preventScroll:true});break
   case 'recent':go('me',{tab:'recent'});break
@@ -581,3 +667,5 @@ wipeRoute()
 rememberLanguage()
 const fresh=currentURL.searchParams.get('start')==='1'
 restore(fresh?null:history.state?.lobby||(!location.hash&&resume))
+
+if(currentURL.hash==='#join'){history.replaceState(history.state,'',location.pathname+location.search);roomDialog()}

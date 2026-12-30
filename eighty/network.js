@@ -33,7 +33,7 @@ export function connect(receive,notify) {
     clearTimeout(timer)
     const code=fields.code||active?.code
     const token=op==='create'?keygen():active?.token||read('seat.'+code)||keygen()
-    if(op==='join'&&!active&&typeof code==='string'&&/^[0-9]{6}$/.test(code))save('seat.'+code,token)
+    if(op==='join'&&!active&&typeof code==='string'&&/^[0-9]{5}$/.test(code))save('seat.'+code,token)
     const task={op,ctrl:new AbortController()}
     request=task
     if(op!=='sync') document.getElementById('eighty').classList.add('busy')

@@ -2,7 +2,7 @@
 // transports send full snapshots so a newer packet always supersedes an old one.
 const api='https://ggb-duet.glitteringlatch32.chatgpt.site/api/pair'
 const game='eclipsefall2', tag='ggb.eclipsefall2.pair.1', protocol='ef2-4'
-const now=()=>performance.now(), valid=c=>typeof c==='string'&&/^\d{6}$/.test(c)
+const now=()=>performance.now(), valid=c=>typeof c==='string'&&/^\d{5}$/.test(c)
 const limit=side=>side?8192:62000
 const validSeat=s=>valid(s?.code)&&[0,1].includes(s.side)&&typeof s.key==='string'&&s.key.length===36
 function store(s){

@@ -66,11 +66,13 @@ window.VoltArena=({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx
  }
  function clearHash(){if(location.hash)history.replaceState(history.state,'',location.pathname+location.search)}
  function home(){
+  const incoming=initial&&window.GGBRoom?.take('volt24')
   const route=initial?location.hash.slice(1):''
   initial=false;clearHash();active=null;local=null
+  if(incoming){setup('solo',incoming);enter('join');return}
   if(route==='solo'||route==='sprint')return setup(route)
   if(route==='board')return ranks()
-  if(/^room=\d{6}$/.test(route))return setup('solo',route.slice(5))
+  if(/^room=\d{5}$/.test(route))return setup('solo',route.slice(5))
   const p=progress(),resume=read('active',null)
   const cont=p.phase==='end'?t('十二章通关 · 进入无尽','Campaign clear · Endless'):p.hand>48?t('无尽','Endless')+' '+(p.hand-48):p.title+'  '+digits(p.hand)+' / 48'
   display('home','<section class="vMenu"><div class="hero vArt"><div><span>VOLT 24</span><strong>'+t('超载 24 点','MAKE 24')+'</strong></div></div>'+
@@ -90,9 +92,9 @@ window.VoltArena=({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx
    info('每手限时 60 秒，最先答对或正确报无解拿走 4 张。误报锁定 5 秒，超时弃牌。13 手后比张数，相同则并列。','60 s per hand. First correct solution or valid no-solution call takes four. A false call locks you out for 5 s. Timeouts discard the hand. Most cards wins. Ties stand.'))+
    '<label class="vField">'+t('昵称','Nickname')+'<input id="alias" maxlength="12" autocomplete="off" placeholder="'+t('留空随机生成','Random if blank')+'" value="'+esc(name)+'"></label>'+
    (speed?btn('speed',t('开始测速','Start sprint'))+pair(btn('practice',t('离线练习','Practice'),'quiet'),btn('board',t('排行榜','Leaderboard'),'quiet')):
-   '<div class="vJoin"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="'+t('六位房间码','6-digit code')+'" aria-label="'+t('房间码','Room code')+'" value="'+code+'">'+btn('join',t('加入','Join'))+'</div>'+btn('host',t('创建房间','Create room'),'quiet'))+pad()+
+   '<div class="vJoin"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="'+t('五位房间码','5-digit code')+'" aria-label="'+t('房间码','Room code')+'" value="'+code+'">'+btn('join',t('加入','Join'))+'</div>'+btn('host',t('创建房间','Create room'),'quiet'))+pad()+
    '<details><summary>'+t('扑克牌规则','Card rules')+'</summary>'+rules()+'</details>')
-  if(find('#code'))find('#code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)}
+  if(find('#code'))find('#code').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)}
  }
  async function ranks(action='board'){
   const session=active
@@ -123,7 +125,7 @@ window.VoltArena=({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx
   if(pending)return
   const last=read('active',null)
   let code=action==='resume'?last?.code:find('#code')?.value||''
-  if(action==='join'&&!/^\d{6}$/.test(code)){status(t('请输入六位房间码','Enter a 6-digit room code'));return}
+  if(action==='join'&&!/^\d{5}$/.test(code)){status(t('请输入五位房间码','Enter a 5-digit room code'));return}
   const name=find('#alias')?.value.trim()||''
   if(action!=='resume')write('alias',name)
   initMatch()

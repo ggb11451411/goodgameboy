@@ -176,7 +176,7 @@ function friends(){
  <label>昵称<input id="nick" maxlength="10" value="${esc(name)}" autocomplete="off"></label>
  ${existing?btn('resume','重连房间 '+existing,'jade stretch'):btn('create','创建房间','gold stretch')}
  <div class="divider">或加入好友的房间</div>
- <div class="rowbtn"><input type="text" inputmode="numeric" placeholder="六位房间码" id="code" value="${savedInvite}" maxlength="6" autocomplete="off">${btn('join','加入','jade')}</div>
+ <div class="rowbtn"><input type="text" inputmode="numeric" placeholder="五位房间码" id="code" value="${savedInvite}" maxlength="5" autocomplete="off">${btn('join','加入','jade')}</div>
  <p class="centertext">2–3 人游玩，缺一人由电脑补位。<br>单人与联机筹码分别保存。</p>`)
 }
 function help(){
@@ -300,7 +300,7 @@ function command(id){
  if(id==='create'){readName();request(()=>net.create(name))}
  if(id==='join'){
   const c=$('#code').value.trim();readName()
-  if(!/^[1-9]\d{5}$/.test(c))return toast('请输入六位房间码')
+  if(!/^[1-9]\d{4}$/.test(c))return toast('请输入五位房间码')
   if(net.saved()===c){
    savedInvite=c;dialog('same','已在这个房间',`<p>重连原来的座位，或在当前标签页使用独立的访客座位。</p>${btn('resume','重连原座位','gold stretch')+btn('guest','以访客加入','stretch')}`)
   }else request(()=>net.join(c,name))
@@ -359,8 +359,10 @@ root.addEventListener('pointermove',e=>{
 })
 for(const type of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,()=>{drag=null})
 const mode=new URLSearchParams(location.search).get('mode')
-savedInvite=location.hash.match(/^#(\d{6})$/)?.[1]||''
+savedInvite=location.hash.match(/^#(\d{5})$/)?.[1]||''
 render()
-if(savedInvite||mode==='online')friends()
+const incoming=window.GGBRoom?.take('doudizhu')
+if(incoming){savedInvite=incoming;friends();command(net.saved()===incoming?'resume':'join')}
+else if(savedInvite||mode==='online')friends()
 else if(mode==='solo')solo()
 

@@ -1,6 +1,6 @@
 import {create,step,view,pending,botAction,hint,waits} from './rules.js'
 import {face} from './tiles.js'
-import {createNet} from './net.js'
+import {createNet} from './net.js?v=pair5a'
 
 const q=s=>document.querySelector(s), root=q('#mj'), params=new URLSearchParams(location.search)
 const read=(k,d=null)=>{try{return JSON.parse(localStorage.getItem('ggb.shu.v1.'+k))??d}catch{return d}}
@@ -99,7 +99,7 @@ function menu(){
 function lobby(){
  const n=room.seats.filter(s=>s&&!s.bot&&s.online).length
  return `${header()}<section class="room panel"><h2>好友房</h2>
- <p>把六位房间码发给朋友</p>
+ <p>把五位房间码发给朋友</p>
  <button class="code" data-op="copy">${room.code}${icon('copy')}</button>
  <div class="chairs">${room.seats.map((s,i)=>`<div class="chair ${s?'':'empty'}"><strong>${winds[i]}</strong><span>${s?format(i):'空位'}</span><small>${s?(!s.online?'离线':(me===i?'我 · ':'')+(room.host===i?'房主':'已入座')):'电脑补位'}</small></div>`).join('')}</div>
  ${room.host===me?button('start',n<2?'等待好友入座':'开始游戏 · '+n+' 人','primary entry',n<2):'<p>等待房主开局</p>'}
@@ -365,12 +365,12 @@ function popup(k){
   <h3>计分</h3>
   <p>平胡 1 分，每番翻倍，4 番封顶。七对、清一色各加 2 番。碰碰胡、金钩钓、每根、自摸、杠上花、杠上炮、抢杠胡和海底各加 1 番。点炮由出牌者付分，自摸由未胡的其余各家付分。</p>
   <p>直杠收点杠者 2 分。暗杠和补杠向未胡的每家分别收 2 分和 1 分。流局时未听及花猪退杠分，花猪向每个非花猪赔 16 分，未听者按听牌者可胡的最高基础分赔付。</p>
-  <h3>好友房</h3><p>用六位码邀请朋友，2 到 4 人开局，空位补电脑。超时由电脑代打。断线后可用原浏览器返回房间。单人局自动保存在本机。</p></div>`
+  <h3>好友房</h3><p>用五位码邀请朋友，2 到 4 人开局，空位补电脑。超时由电脑代打。断线后可用原浏览器返回房间。单人局自动保存在本机。</p></div>`
  }else if(k==='create'||k==='join'){
   const j=k==='join'
   title=j?'加入房间':'创建房间'
   body=`<form><label>牌桌昵称<input id="nick" autocomplete="nickname" maxlength="10" value="${safe(nick)}" required></label>
-  ${j?`<label>六位房间码<input id="code" type="text" autocomplete="off" inputmode="numeric" placeholder="输入房间码" maxlength="6" pattern="[0-9]{6}" value="${safe(invite.slice(0,6))}" required></label>`:'<p>邀请 1–3 位朋友，空位由电脑补齐。</p>'}
+  ${j?`<label>五位房间码<input id="code" type="text" autocomplete="off" inputmode="numeric" placeholder="输入房间码" maxlength="5" pattern="[0-9]{5}" value="${safe(invite.slice(0,5))}" required></label>`:'<p>邀请 1–3 位朋友，空位由电脑补齐。</p>'}
   ${net.saved()?'<p>进入新房间会替换本机的重连记录。</p>':''}
   ${button('connect',j?'加入房间':'创建房间','primary entry')}</form>`
  }else if(k==='restart'||k==='leave'){
@@ -466,7 +466,9 @@ document.addEventListener('keydown',e=>{
 })
 paint()
 setInterval(tick,300)
-if(/^[1-9]\d{5}$/.test(invite)){
+const incoming=window.GGBRoom?.take('mahjong')
+if(incoming)invite=incoming
+if(/^[1-9]\d{4}$/.test(invite)){
  if(net.saved()===invite)send(()=>net.resume())
- else popup('join')
+ else {popup('join');if(incoming)connect()}
 }else if(params.get('mode')==='solo')single(!!stored)

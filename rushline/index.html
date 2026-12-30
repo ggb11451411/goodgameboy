@@ -27,7 +27,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"疾影","alternateName":"Rushline","url":"https://goodgameboy.com/rushline/","image":"https://goodgameboy.com/covers/zh/rushline.webp","description":"二段跳飞过楼间缺口，落地滑铲过障碍。把最后一次冲刺留给直道，还是用它撞开朋友？先单人试跑，再上天台约战。","genre":"天台竞速","gamePlatform":"Web browser","playMode":["https://schema.org/SinglePlayer","https://schema.org/MultiPlayer"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Good Game Boy","url":"https://goodgameboy.com/"}}</script>
 <!-- /GGB:meta -->
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./game.css">
+<link rel="stylesheet" href="./game.css?v=pair5a">
 <link rel="preload" href="./duo.webp" as="image">
 <style>
 .ggb-home{box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:40px;padding:0 13px;pointer-events:auto;touch-action:manipulation;white-space:nowrap;font:700 14px/1.2 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;text-decoration:none;background:#11131edb;border:1px solid #ffffff66;box-shadow:0 2px 8px #0002;cursor:pointer;letter-spacing:.02em}
@@ -42,6 +42,7 @@ a.brand .mark{width:3.5em;height:1.2em}
 @media(max-width:370px){a.brand.ggb-home{gap:5px;font-size:13px;padding-inline:8px}}
 @media(orientation:landscape) and (max-height:490px){a.brand.ggb-home{min-height:34px}#panel #ggbExit{margin-top:.25em;min-height:33px}}
 </style>
+<script src="/ggb-room.js?v=5a"></script>
 </head>
 <body>
 <div id="app">
@@ -104,7 +105,7 @@ GGB.start({
  "已选": "Selected",
  "<\/div><p style=\"margin:1em 0 0\">联机时使用房主选择的赛道。<\/p>": "<\/div><p style=\"margin:1em 0 0\">The host selects the track for both players.<\/p>",
  "抢先冲线": "Race to the finish",
- "<p>角色自动向前跑。建房后把 6 位码发给好友，好友加入就会倒数起跑。<\/p><div class=\"lesson\">": "<p>You run automatically. Create a room and share its six-digit code. The countdown starts when your friend joins.<\/p><div class=\"lesson\">",
+ "<p>角色自动向前跑。建房后把 5 位码发给好友，好友加入就会倒数起跑。<\/p><div class=\"lesson\">": "<p>You run automatically. Create a room and share its five-digit code. The countdown starts when your friend joins.<\/p><div class=\"lesson\">",
  "空格": "Space",
  "跳跃": "Jump",
  "空中再按一次可二段跳，跨越红色路障与屋顶缺口。": "Jump again in midair to clear red barriers and rooftop gaps.",
@@ -161,9 +162,9 @@ GGB.start({
  "联机码已复制": "Room code copied",
  "邀请链接已复制": "Invite copied",
  "输入联机码": "Join by code",
- "<form id=\"entry\"><input id=\"code\" class=\"formbox\" aria-label=\"6 位联机码\" placeholder=\"000000\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\" autocomplete=\"one-time-code\" required><div id=\"hint\"><\/div>": "<form id=\"entry\"><input id=\"code\" class=\"formbox\" aria-label=\"Six-digit room code\" placeholder=\"000000\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\" autocomplete=\"one-time-code\" required><div id=\"hint\"><\/div>",
+ "<form id=\"entry\"><input id=\"code\" class=\"formbox\" aria-label=\"5 位联机码\" placeholder=\"00000\" inputmode=\"numeric\" pattern=\"[0-9]{5}\" maxlength=\"5\" autocomplete=\"one-time-code\" required><div id=\"hint\"><\/div>": "<form id=\"entry\"><input id=\"code\" class=\"formbox\" aria-label=\"Five-digit room code\" placeholder=\"00000\" inputmode=\"numeric\" pattern=\"[0-9]{5}\" maxlength=\"5\" autocomplete=\"one-time-code\" required><div id=\"hint\"><\/div>",
  "加入房间": "Join room",
- "请填写房主提供的 6 位数字": "Enter the six digits from the host",
+ "请填写房主提供的 5 位数字": "Enter the five digits from the host",
  "正在创建房间": "Creating room",
  "正在连接房间": "Joining room",
  "<p>连接联机服务器…<\/p>": "<p>Connecting to server…<\/p>",
@@ -213,6 +214,6 @@ GGB.start({
  "上层加速": "High boost",
  "你": "You",
  "对手": "Rival "
-}, () => import('./game.js?v=lang1-touch1&stats=1'));
+}, () => import('./game.js?v=pair5a'));
 </script>
 </body></html>

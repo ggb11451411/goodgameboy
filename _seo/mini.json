@@ -1,4 +1,44 @@
 {
+  "fun-turbo": {
+    "title": ["手速狂飙｜双人连点手速挑战", "Tap Turbo – Two-Player Tapping Race"],
+    "start": ["选 5 秒冲刺、10 秒标准赛或 20 秒耐力赛。倒计时结束后，连续点自己的半场，每次有效点按得 1 分。时间到时，点得更多的一方获胜。", "Pick a 5-second sprint, a 10-second race or a 20-second endurance run. Start tapping your half when the countdown ends. Each tap scores one point. The most taps at the finish line wins."],
+    "tip": ["试试两根手指交替点。右上角显示最近一秒的点击次数，耐力赛里如果这个数字持续下降，就放松手腕，减小手指抬起的幅度。", "Alternate two fingers and watch the taps per second in the top corner of your half. If that number falls during a long race, relax your wrist and keep your fingertips closer to the screen."]
+  },
+  "fun-tug": {
+    "title": ["手速拔河｜双人连点与蓄力拔河赛", "Tug Clash – Two-Player Tug of War"],
+    "start": ["连点自己的半场拉绳，每点一次蓄一格力。攒满 8 格后，等白色指针移进金色区域再点，就能猛拉一把。先把红绳结拉过己方虚线，或在 20 秒结束时领先即可获胜。", "Tap your half to pull and fill one bar at a time. Once all eight bars are full, tap as the white marker crosses the gold zone for a powerful tug. Pull the red knot over your dashed line or lead after 20 seconds to win."],
+    "tip": ["满格后的下一次点按会用掉所有蓄力。落后时金色区域会变宽，先稳住节奏看准指针，抓住这次机会比一味快点更容易追回来。", "Your next tap spends a full charge even if you miss the gold zone. The zone widens when you fall behind. Pause for the marker and use that extra room to land a comeback pull."]
+  },
+  "fun-signal": {
+    "title": ["绿灯抢跑｜双人反应速度测试", "Green Light – Two-Player Reaction Test"],
+    "start": ["盯住自己这边的信号灯。绿灯亮起就点一下，抢跑或超过 1.7 秒没点都算无效。每轮反应更快的一方得 1 分，5 轮后比总分。", "Tap your half as soon as the green light comes on. An early start or a delay of more than 1.7 seconds invalidates your attempt. The faster valid tap earns one point. Play five rounds and compare scores."],
+    "tip": ["黄灯有时会闪一下，有时完全不出现。把视线放在带三角形的绿灯上，手指停在自己半场任意位置的上方，亮了再落下。", "Amber may flash or never appear. Keep your eyes on the lamp with the triangle and hover a finger anywhere over your half. You can tap without moving to the light itself."]
+  },
+  "fun-vault": {
+    "title": ["指针破锁｜双人转盘节奏挑战", "Dial Break – Two-Player Timing Challenge"],
+    "start": ["指针扫进彩色弧线时点自己的半场，命中得 1 分，点中金色中心得 3 分。每次开锁后，指针都会反转，彩色区也会换位置。20 秒后比分。", "Tap your half as the needle sweeps into the coloured arc. A hit earns one point and the gold centre earns three. Each hit reverses the needle and moves the target. The higher score after 20 seconds wins."],
+    "tip": ["开锁越多，彩色区越窄，指针也会加速。把视线移到下一段金色弧线上，等指针扫过来。点空后会短暂锁住，连点容易错过下一圈。", "As you open more locks, the target shrinks and the needle speeds up. Find the next gold arc and let the needle come to you. A miss briefly locks the dial, so repeated taps can cost you another pass."]
+  },
+  "fun-echo": {
+    "title": ["记忆回响｜双人顺序与倒序记忆挑战", "Echo Keys – Two-Player Memory Challenge"],
+    "start": ["记住圆、三角、方块三枚按键的闪烁顺序，等提示出现后再按。倒序模式从最后亮的键开始。共 4 轮，每轮先完成得 2 分，后完成得 1 分。", "Watch the circle, triangle and square flash, then wait for the prompt to repeat the pattern. In Reverse, start with the last flash. Over four rounds, the first to finish each pattern earns two points and the second earns one."],
+    "tip": ["按错一次就要从头输入。最后一轮有 6 次闪烁，可以把它拆成两组，每组记 3 个图形。倒序时先倒着按第二组，再倒着按第一组。", "One mistake resets your entry. Split the last round’s six flashes into two groups of three. In Reverse, play the second group backwards, then do the same with the first."]
+  },
+  "fun-weave": {
+    "title": ["星际换轨｜双人三航道躲避赛", "Star Slalom – Two-Player Space Race"],
+    "start": ["点自己半场的左、中、右航道，飞船会直接换到那一条。每波躲过陨石得 1 分，接住金星再得 2 分，撞上陨石扣 2 分。飞过 20 波后比分。", "Tap the left, middle or right lane on your half to steer there. Dodge a meteor for one point and catch a star for two more. A crash costs two points. The race lasts 20 waves."],
+    "tip": ["以飞船所在的横线判断哪一波先到。后半程两波经常同时在屏幕上，等眼前的陨石越过横线，再切到下一颗星所在的航道。", "Use the line through your ship to judge which wave arrives first. Two waves often share the screen near the end. Let the closest meteor cross the line before moving for the next star."]
+  },
+  "fun-salvo": {
+    "title": ["机甲对轰｜双人装弹、开火与反弹对决", "Mech Duel – Two-Player Blaster Strategy"],
+    "start": ["双方各带 1 发弹药，在 2.5 秒内选装弹、开火或反盾，以最后一次有效选择为准。命中或反弹得 1 分，同时开火会抵消。先得 3 分，或 9 轮后领先就赢。", "Both players start with one shot. Choose Load, Fire or Reflect within 2.5 seconds. Your last valid choice counts. A hit or reflection scores a point and two shots cancel out. Reach three first or lead after nine rounds to win."],
+    "tip": ["看对手机甲下面亮着的弹药格。对方没弹药时可以放心装弹。反盾不能连用，如果对方上一轮举盾且弹药已空，这轮开火就能拿分。", "Watch the ammo bars under the other mech. Reload safely when the opponent is empty. Shields cannot be used twice in a row, so fire if they just raised a shield and have no ammo left."]
+  },
+  "fun-stacker": {
+    "title": ["天际叠塔｜双人限时叠楼挑战", "Sky Stack – Two-Player Tower Challenge"],
+    "start": ["点自己的半场，让移动的楼层落下。重叠部分会留下，伸出去的部分会掉落。每盖好一层得 1 分，20 秒内盖得更高的一方获胜。", "Tap your half to drop the moving floor. The overlapping part stays and the overhang falls away. Score one point per floor and build the taller tower in 20 seconds."],
+    "tip": ["看移动楼层下方的两条竖线，等它们对齐楼顶边缘再点。完美落位能把下一层加宽，窄塔模式里开局多对准几次，后面就好盖了。", "Use the two vertical guides below the moving floor to line up its edges with the roof. Perfect placement widens the next floor. A few precise drops at the start make Needle Tower much more forgiving."]
+  },
   "fun-ice": {
     "title": ["极光冰球｜双人空气冰球对战", "Ice Clash – Two-Player Air Hockey"],
     "start": ["在自己的半场拖动圆拍，迎着冰球向前推。只有两端正中的开口算球门，打到门柱外会弹回来。常规对局先打进 5 球的一方获胜。", "Drag the round paddle on your half and push into the puck to shoot. Only the gap in the middle of each end counts as a goal. In a regular match, the first player to score five wins."],

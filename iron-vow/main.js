@@ -1,6 +1,6 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 import {heroes} from './roster.js'
-import {enter} from './link.js'
+import {enter} from './link.js?v=pair5a'
 import {Challenger,Referee,mirror} from './versus.js'
 let room=null,remote=null,hostGame=null,visitor=null,series=0,locked=false,joining=0,bot=-1
 import {build,render,resolution,clang,adjust} from './stage.js?perf=1'
@@ -497,7 +497,7 @@ function onlinePanel(code=''){
  $('create').disabled=$('join').disabled=false
 }
 $('friends').onclick=()=>onlinePanel()
-$('roomCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6)}
+$('roomCode').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)}
 $('joinRoom').onsubmit=e=>{e.preventDefault();connect($('roomCode').value)}
 $('create').onclick=()=>connect('')
 function restoreLobby(){
@@ -629,12 +629,14 @@ function finish(execute){
  else duel.decide(execute)
 }
 function checkInvitation(){
- const join=location.hash.match(/^#join=(\d{6})$/)
+ const join=location.hash.match(/^#join=(\d{5})$/)
  if(!join||room||mode!=='home')return
  onlinePanel(join[1])
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
 window.addEventListener('hashchange',checkInvitation)
 window.addEventListener('pagehide',()=>{if(room)home()})
-if(new URLSearchParams(location.search).get('mode')==='friends'&&!location.hash)onlinePanel()
+const lobbyInvite=window.GGBRoom?.take('iron-vow')
+if(lobbyInvite){onlinePanel(lobbyInvite);connect(lobbyInvite)}
+else if(new URLSearchParams(location.search).get('mode')==='friends'&&!location.hash)onlinePanel()
 checkInvitation()

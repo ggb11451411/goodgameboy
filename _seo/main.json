@@ -495,8 +495,8 @@
       "Bay Tycoon – Property Trading for 2–6 Players"
     ],
     "start": [
-      "同屏时点玩家旁的「真人」或「电脑」切换席位。远程玩就选「好友联机」，房主创建房间，其他人在本游戏内输入六位码。等大家到齐再开局。",
-      "Choose 同屏游玩 for pass-and-play. For online play, open 好友联机, then 创建房间 to host. Friends enter your six-digit code in this game and tap 加入房间. Wait for everyone before starting."
+      "同屏时点玩家旁的「真人」或「电脑」切换席位。远程玩就选「好友联机」，房主创建房间，其他人在首页点「加入房间」，输入五位数字并确认游戏。等大家到齐再开局。",
+      "Choose 同屏游玩 for pass-and-play. For online play, open 好友联机, then 创建房间 to host. Friends select Join room on the homepage, enter your five-digit code and confirm the game. Wait for everyone before starting."
     ],
     "tip": [
       "拒绝原价买地后，你仍可以参加拍卖。换地前先点地块查看租金，凑齐同色街区后要均匀建房。经典局玩到只剩一人，20 轮和 40 轮局则比净资产。",
@@ -537,8 +537,8 @@
       "UNO – A Card Game for 2–10 Players"
     ],
     "start": [
-      "点「创建房间」把六位码发给朋友，其他人在《UNO》里点「加入房间」。共用一部手机就选「同机轮流」。轮到你时点亮起的牌，先出完手牌的人获胜。",
-      "Tap 创建房间 to host, then send the six-digit code to friends. They can join through 加入房间. Choose 同机轮流 to pass one device around. Tap a highlighted card on your turn. The first player to run out of cards wins."
+      "点「创建房间」把五位数字发给朋友，其他人在首页点「加入房间」，输入房间码后确认加入。共用一部手机就选「同机轮流」。轮到你时点亮起的牌，先出完手牌的人获胜。",
+      "Tap 创建房间 to host, then send the five-digit code to friends. They can select Join room on the homepage, enter the code and confirm. Choose 同机轮流 to pass one device around. Tap a highlighted card on your turn. The first player to run out of cards wins."
     ],
     "tip": [
       "收到 +2 时，先摸两张，再正常出牌，新摸的牌也能打。拿明牌会结束回合，盲抽到能接的牌可以马上打出。还剩两张时，先按「报牌」再出一张。若下家对你的 +4 质疑成功，你要罚抽四张。",

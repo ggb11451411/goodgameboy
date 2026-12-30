@@ -19,12 +19,13 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"鸦堡","alternateName":"Ravenhold","url":"https://goodgameboy.com/ravenhold/","image":"https://goodgameboy.com/covers/zh/ravenhold.webp","description":"骑士顶上窄口，弩手绕到侧翼做好标记。把下一步商量好，两人同时行动，在三十场战斗里拆掉六位首领的防线。","genre":"双人战棋","gamePlatform":"Web browser","playMode":["https://schema.org/MultiPlayer"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Good Game Boy","url":"https://goodgameboy.com/"}}</script>
 <!-- /GGB:meta -->
 <link rel="preload" href="cover.webp" as="image">
-<link rel="stylesheet" href="/duet/game.css">
+<link rel="stylesheet" href="/duet/game.css?v=pair5a">
 <script>if(location.hostname==='goodgameboy.com'){const s=document.createElement('script');s.src='/ggb-stats.js';s.dataset.page='ravenhold';s.dataset.label='鸦堡';document.head.append(s)}</script>
+<script src="/ggb-room.js?v=5a"></script>
 </head><body class="ravenhold" style="--accent:#e8c489;--art:url('/ravenhold/cover.webp')">
 <div id="poster"></div>
 <header><a id="home" href="https://goodgameboy.com/#games"><b>GGB</b><span></span></a><div id="link"></div><nav><button id="lang"></button><button id="sound"></button><button id="menu" hidden></button></nav></header>
 <main id="lobby"></main><main id="play" hidden><div id="stage"></div><div id="board"></div><aside id="side"></aside></main>
 <div id="layer" hidden><section id="modal"></section></div><div id="toast" role="status"></div>
-<script type="module">import {boot} from '/duet/core.js';import * as game from './game.js';GGB.start({},()=>boot(game))</script>
+<script type="module">import {boot} from '/duet/core.js?v=pair5a';import * as game from './game.js?v=pair5a';GGB.start({},()=>boot(game))</script>
 </body></html>

@@ -19,12 +19,13 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"零点密电","alternateName":"Zero Hour","url":"https://goodgameboy.com/zero-hour/","image":"https://goodgameboy.com/covers/zh/zero-hour.webp","description":"两座电台，共用一套机关。比对雷达亮点，拼回失踪的录音，再让两条波形重合。三十份卷宗，共一百组谜题。","genre":"双人解谜","gamePlatform":"Web browser","playMode":["https://schema.org/MultiPlayer"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Good Game Boy","url":"https://goodgameboy.com/"}}</script>
 <!-- /GGB:meta -->
 <link rel="preload" href="cover.webp" as="image">
-<link rel="stylesheet" href="/duet/game.css">
+<link rel="stylesheet" href="/duet/game.css?v=pair5a">
 <script>if(location.hostname==='goodgameboy.com'){const s=document.createElement('script');s.src='/ggb-stats.js';s.dataset.page='zero-hour';s.dataset.label='零点密电';document.head.append(s)}</script>
-<link rel="stylesheet" href="./wire.css?v=relay2"></head><body class="zero-hour" style="--accent:#ffb457;--art:url('/zero-hour/cover.webp')">
+<link rel="stylesheet" href="./wire.css?v=relay2"><script src="/ggb-room.js?v=5a"></script>
+</head><body class="zero-hour" style="--accent:#ffb457;--art:url('/zero-hour/cover.webp')">
 <div id="poster"></div>
 <header><a id="home" href="https://goodgameboy.com/#games"><b>GGB</b><span></span></a><div id="link"></div><nav><button id="lang"></button><button id="sound"></button><button id="menu" hidden></button></nav></header>
 <main id="lobby"></main><main id="play" hidden><div id="stage"></div><div id="board"></div><aside id="side"></aside></main>
 <div id="layer" hidden><section id="modal"></section></div><div id="toast" role="status"></div>
-<script type="module">import {boot} from '/duet/core.js?v=relay2';import * as game from './game.js?v=relay2';GGB.start({},()=>boot(game))</script>
+<script type="module">import {boot} from '/duet/core.js?v=pair5a';import * as game from './game.js?v=pair5a';GGB.start({},()=>boot(game))</script>
 </body></html>

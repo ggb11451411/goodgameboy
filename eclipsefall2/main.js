@@ -8,7 +8,7 @@ import {controls} from './controls.js?v=temple4'
 import {viewport} from './view.js?v=temple4&perf=1'
 import {sound} from './sound.js?v=temple4'
 import {interface2D,mapDraw} from './hud.js?v=temple4&perf=1'
-import {remembered,connect} from './net.js?v=temple4'
+import {remembered,connect} from './net.js?v=pair5a'
 import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
 const T=(cn,eng)=>en?eng:cn,tr=a=>Array.isArray(a)?a[+en]:a||'',pad=i=>String(i).padStart(2,'0')
@@ -92,7 +92,7 @@ for(let i=0;i<54;i++){
 function title(){
  const save=read('solo')
  splash.hidden=false
- home.innerHTML=btn('solo',save?T('继续独行','Continue'):T('独自入狱','Play solo'),save?kit.roles[save.roles?.[0]||0]+' · '+worldName(save):T('单机','Solo'))+btn('coop',T('双人联机','Online co-op'),T('六位房间码','Room code'))+btn('guide',guideLabel,'?')+(save?btn('restart',T('新的旅程','New journey')):'')
+ home.innerHTML=btn('solo',save?T('继续独行','Continue'):T('独自入狱','Play solo'),save?kit.roles[save.roles?.[0]||0]+' · '+worldName(save):T('单机','Solo'))+btn('coop',T('双人联机','Online co-op'),T('五位房间码','Room code'))+btn('guide',guideLabel,'?')+(save?btn('restart',T('新的旅程','New journey')):'')
 }
 // Arriving from the final choice in Eclipsefall I. Only read its result.
 function epilogue(){
@@ -109,7 +109,7 @@ function epilogue(){
  dialog('epilogue',T('葬日 I  /  ','ECLIPSEFALL I  /  ')+outcome,T('葬日 II · 十八狱','Eclipsefall II'),p(story)+
   line([Math.floor((run.seconds||0)/60)+T(' 分钟',' min'),T('击杀 ','Kills ')+(run.kills||0),T('弹反 ','Parries ')+(run.parries||0),T('死亡 ','Deaths ')+(run.deaths||0),T('遗物 ','Relics ')+(run.found?.length||0)+'/12'])+
   rows(btn('solo',soloSave?T('继续二代单机','Continue solo'):T('单机 · 独自入狱','Play solo'),worldName(soloSave)||T('血幡古寺','Blood Banners'),'hot'),
-       btn('coop',T('双人联机','Online co-op'),T('建房 / 输入六位码','Host / Join')),
+       btn('coop',T('双人联机','Online co-op'),T('建房 / 输入五位码','Host / Join')),
        btn('firstEnding',T('一代结局与新周目','Eclipsefall I · New Game+'),'‹'),
        btn('continue',T('二代标题画面','Eclipsefall II title'),'→')))
 }
@@ -227,12 +227,12 @@ function options(){
 }
 function cooperate(){
  const save=read('duo'),code=remembered()
- dialog('coop','TWO PILGRIMS',T('双人同行','Play together'),p(T('双方自选职业，可以同职。房主保存共同进度和两人的配装，单人独立。将六位码发给同伴即可一起推图。联机期间打开菜单不会暂停。','Pick classes independently, even two Mages. The host saves the journey and both loadouts separately from solo. Share the six-digit code with one partner. Menus do not pause co-op.'))+rows(
+ dialog('coop','TWO PILGRIMS',T('双人同行','Play together'),p(T('双方自选职业，可以同职。房主保存共同进度和两人的配装，单人独立。将五位码发给同伴即可一起推图。联机期间打开菜单不会暂停。','Pick classes independently, even two Mages. The host saves the journey and both loadouts separately from solo. Share the five-digit code with one partner. Menus do not pause co-op.'))+rows(
  btn('host',save?T('继续开房','Host saved run'):T('创建房间','Create room'),worldName(save),'hot'),
  btn('join',T('输入房间码','Join by code'),'→'),code?btn('resume',T('重连上次房间','Reconnect'),code):'',goBack()))
 }
 function join(){
- dialog('join','CO-OP',T('加入同伴','Join partner'),'<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="000000" aria-label="Room code">'+rows(btn('pair',T('加入','Join'),'→','hot'),goBack()))
+ dialog('join','CO-OP',T('加入同伴','Join partner'),'<input id="code" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" placeholder="00000" aria-label="Room code">'+rows(btn('pair',T('加入','Join'),'→','hot'),goBack()))
  $('#code').oninput=e=>e.target.value=e.target.value.replace(/[^0-9]/g,'')
  $('#code').onkeydown=e=>{if(e.key==='Enter')actions.pair()}
  $('#code').focus()
@@ -312,7 +312,7 @@ function leave(){
  q=[];pending={};page='';ignoreFirst=false;accepted=0;joinRole=null;wasBlocked=false;g=s=M=null;document.body.classList.remove('play');dismiss();title()
 }
 function fault(err){
- const errors={full:T('该房间已有两人','This room is full.'),gone:T('房间不存在或已过期','Room not found or expired.'),code:T('检查六位房间码','Check the six-digit code.'),update:T('房间版本有变化，请刷新','Refresh to update the room protocol.'),size:T('同步数据过大','Sync packet too large.'),busy:T('服务繁忙，请重试','Service busy. Try again.')}
+ const errors={full:T('该房间已有两人','This room is full.'),gone:T('房间不存在或已过期','Room not found or expired.'),code:T('检查五位房间码','Check the five-digit code.'),update:T('房间版本有变化，请刷新','Refresh to update the room protocol.'),size:T('同步数据过大','Sync packet too large.'),busy:T('服务繁忙，请重试','Service busy. Try again.')}
  leave();dialog('error','CO-OP',T('连接中断','Connection interrupted'),p(errors[err]||T('暂时无法连接。请检查网络后重试。','Could not reach your partner. Check the connection and retry.'))+rows(goBack()))
 }
 function ready(){
@@ -428,7 +428,7 @@ const actions={
  firstEnding:()=>location.replace('/eclipsefall/?ggbLang='+(en?'en':'zh')+'#ending'),
  solo:()=>solo(),restart:()=>dialog('restart','NEW JOURNEY',T('重新开始独行？','Start over?'),p(T('新旅程会覆盖此浏览器的单人进度。双人存档不受影响。','Replace this browser’s solo save? Co-op progress is separate.'))+rows(btn('fresh',T('覆盖并开始','Replace and begin'),'','hot'),goBack())),
  fresh:()=>origins('solo'),guide,options,coop:cooperate,host:()=>origins('host',read('duo')?.roles?.[0]),resume:()=>online('',true),join,
- pair:()=>{let c=$('#code').value;if(!/^\d{6}$/.test(c)){notice(T('请输入六位数字','Enter six digits.'));return}roomCode=c;origins('guest',1)},
+ pair:()=>{let c=$('#code').value;if(!/^\d{5}$/.test(c)){notice(T('请输入五位数字','Enter five digits.'));return}roomCode=c;origins('guest',1)},
  bag:()=>bag(),change:()=>{if(mode==='camp')bagFrom='change';origins('change',s.players[id].role)},
  pick0:()=>choose(0),pick1:()=>choose(1),commitRole,
  addRed:()=>allot(-1),addBlue:()=>allot(1),
@@ -577,4 +577,8 @@ function frame(t){
  try{tick(t)}catch(e){visualError(e)}
  requestAnimationFrame(frame)
 }
-title();epilogue();requestAnimationFrame(frame)
+title()
+roomCode=window.GGBRoom?.take('eclipsefall2')||''
+if(roomCode)origins('guest',1)
+else epilogue()
+requestAnimationFrame(frame)

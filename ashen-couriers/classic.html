@@ -11,13 +11,14 @@
 
 <meta name="courier-server" content="https://cloud-couriers-duo.glitteringlatch32.chatgpt.site">
 <meta name="theme-color" content="#101215">
-<meta name="description" content="两名重甲信使，穿过灰雾中的古城。与好友用六位联机码共同启程。">
+<meta name="description" content="两名重甲信使，穿过灰雾中的古城。与好友用五位联机码共同启程。">
 <title>灰烬信使 · Ashen Couriers | Good Game Boy</title>
 <link rel="icon" href="./favicon.svg">
-<link rel="stylesheet" href="./game.css">
+<link rel="stylesheet" href="./game.css?v=pair5a">
 <link rel="preconnect" href="https://cloud-couriers-duo.glitteringlatch32.chatgpt.site" crossorigin>
 <link rel="preload" href="./shroud.webp" as="image">
-<link rel="modulepreload" href="./game.js?v=dd663e40-touch1&stats=1">
+<link rel="modulepreload" href="./game.js?v=pair5a">
+<script src="/ggb-room.js?v=5a"></script>
 </head>
 <body>
 <main id="root" data-mode="home"><div id="cover"><div class="paint"></div>
@@ -55,7 +56,7 @@
 <script>
 GGB.start({
  "灰烬信使 · Ashen Couriers | Good Game Boy": "Ashen Couriers | Good Game Boy",
- "两名重甲信使，穿过灰雾中的古城。与好友用六位联机码共同启程。": "Explore six chapters together as two armored couriers. Start with a six-character room code.",
+ "两名重甲信使，穿过灰雾中的古城。与好友用五位联机码共同启程。": "Explore six chapters together as two armored couriers. Start with a five-digit room code.",
  "灰烬信使 Ashen Couriers": "Ashen Couriers",
  "返回 GGB 首页": "Back to Good Game Boy",
  "返回大厅": "Arcade",
@@ -83,7 +84,7 @@ GGB.start({
  "当前浏览器不支持全屏，请横屏游玩": "Full screen is unavailable. Try landscape mode.",
  "已回到落脚点": "Checkpoint restored",
  "双人操作指南": "Playing together",
- "一人创建房间，把六位联机码发给朋友。另一人加入后，两位信使自动出发。": "Create a room and send the six-character code to a friend. The journey begins when they join.",
+ "一人创建房间，把五位联机码发给朋友。另一人加入后，两位信使自动出发。": "Create a room and send the five-digit code to a friend. The journey begins when they join.",
  "烬卫 · 房主": "Ember · Host",
  "跳起后按 E 冲刺跨过宽沟，负责金色日印。": "Jump and press E to dash over wide gaps. Stand on the gold sun seal.",
  "霜卫 · 队友": "Frost · Guest",
@@ -118,10 +119,10 @@ GGB.start({
  "等队友重新加入后再出发": "Wait for your partner to rejoin.",
  "回到房间": "Resume room",
  "加入房间": "Join room",
- "输入朋友发来的六位联机码": "Enter the six-character code from your friend.",
- "六位联机码": "Six-character room code",
+ "输入朋友发来的五位联机码": "Enter the five-digit code from your friend.",
+ "五位联机码": "Five-digit room code",
  "进入房间": "Join room",
- "联机码由六位字母或数字组成": "Enter six letters or digits from 2 to 9.",
+ "联机码由五位数字组成": "Enter five digits.",
  "复制给朋友": "Invite a friend",
  "长按或选中下方内容复制": "Press and hold or select the text to copy.",
  "邀请内容": "Invitation",
@@ -193,7 +194,7 @@ GGB.start({
  "服务暂时不可用": "Server unavailable. Try again shortly.",
  "请重新打开游戏": "Please reopen the game.",
  "请重新创建房间": "Please create a new room.",
- "请输入六位联机码": "Enter a six-character code.",
+ "请输入五位联机码": "Enter a five-digit code.",
  "找不到房间，请核对联机码": "Room not found. Check the code.",
  "座位已失效，请重新加入": "Your seat has expired. Join again.",
  "房间已满，最多两人": "Both seats are taken.",
@@ -201,7 +202,7 @@ GGB.start({
  "状态无效": "Invalid state.",
  "坐标无效": "Invalid position.",
  "联机暂时中断": "Connection interrupted.",
- "\u003cp>一人创建房间，把六位联机码发给朋友。另一人加入后，两位信使自动出发。\u003c/p>": "\u003cp>Create a room and send the six-character code to a friend. The journey begins when they join.\u003c/p>",
+ "\u003cp>一人创建房间，把五位联机码发给朋友。另一人加入后，两位信使自动出发。\u003c/p>": "\u003cp>Create a room and send the five-digit code to a friend. The journey begins when they join.\u003c/p>",
  "\u003cp class=\"callout\">\u003cb>烬卫 · 房主\u003c/b>　跳起后按 E 冲刺跨过宽沟，负责金色日印。\u003c/p>": "\u003cp class=\"callout\">\u003cb>Ember · Host\u003c/b>　Jump and press E to dash over wide gaps. Stand on the gold sun seal.\u003c/p>",
  "\u003cp class=\"callout blue\">\u003cb>霜卫 · 队友\u003c/b>　空中再跳一次，或按 E 高跳，负责蓝色月印。\u003c/p>": "\u003cp class=\"callout blue\">\u003cb>Frost · Guest\u003c/b>　Jump twice or press E for a high jump. Stand on the blue moon seal.\u003c/p>",
  "\u003cp>WASD 或方向键移动，空格跳跃，F 呼叫，R 回到落脚点。手机横屏用摇杆和右侧按键。\u003c/p>": "\u003cp>Move with WASD or the arrow keys. Press Space to jump, F to ping and R to respawn. On mobile, rotate to landscape and use the stick and buttons.\u003c/p>",
@@ -221,7 +222,7 @@ GGB.start({
  "\u003cbutton class=\"big yellow\" id=\"again\">再度启程\u003c/button>": "\u003cbutton class=\"big yellow\" id=\"again\">Play again\u003c/button>",
  "\u003cbutton class=\"link\" id=\"done\">返回主菜单\u003c/button>": "\u003cbutton class=\"link\" id=\"done\">Main menu\u003c/button>",
  "回到房间  ": "Resume room  ",
- "\u003cform id=\"entry\">\u003cp>输入朋友发来的六位联机码\u003c/p>\u003cinput type=\"text\" id=\"entrycode\" placeholder=\"ABC234\" aria-label=\"六位联机码\" required autoCapitalize=\"characters\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"12\">\u003cp id=\"reason\" role=\"alert\" class=\"danger\" hidden>\u003c/p>\u003cbutton id=\"connect\" type=\"submit\" class=\"big yellow\">进入房间\u003c/button>\u003c/form>": "\u003cform id=\"entry\">\u003cp>Enter the six-character code from your friend.\u003c/p>\u003cinput type=\"text\" id=\"entrycode\" placeholder=\"ABC234\" aria-label=\"Six-character room code\" required autoCapitalize=\"characters\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"12\">\u003cp id=\"reason\" role=\"alert\" class=\"danger\" hidden>\u003c/p>\u003cbutton id=\"connect\" type=\"submit\" class=\"big yellow\">Join room\u003c/button>\u003c/form>",
+ "\u003cform id=\"entry\">\u003cp>输入朋友发来的五位联机码\u003c/p>\u003cinput type=\"text\" id=\"entrycode\" placeholder=\"12345\" aria-label=\"五位联机码\" required inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"5\">\u003cp id=\"reason\" role=\"alert\" class=\"danger\" hidden>\u003c/p>\u003cbutton id=\"connect\" type=\"submit\" class=\"big yellow\">进入房间\u003c/button>\u003c/form>": "\u003cform id=\"entry\">\u003cp>Enter the five-digit code from your friend.\u003c/p>\u003cinput type=\"text\" id=\"entrycode\" placeholder=\"12345\" aria-label=\"Five-digit room code\" required inputmode=\"numeric\" autocomplete=\"off\" spellcheck=\"false\" maxlength=\"5\">\u003cp id=\"reason\" role=\"alert\" class=\"danger\" hidden>\u003c/p>\u003cbutton id=\"connect\" type=\"submit\" class=\"big yellow\">Join room\u003c/button>\u003c/form>",
  "\u003cp>长按或选中下方内容复制\u003c/p>\u003cinput aria-label=\"邀请内容\" id=\"manualcopy\" readonly>\u003cbutton class=\"big yellow\" id=\"copied\">完成\u003c/button>": "\u003cp>Press and hold or select the text to copy.\u003c/p>\u003cinput aria-label=\"Invitation\" id=\"manualcopy\" readonly>\u003cbutton class=\"big yellow\" id=\"copied\">Done\u003c/button>",
  "\u003ckbd>Q\u003c/kbd>切换到": "\u003ckbd>Q\u003c/kbd>Switch to ",
  "\u003ckbd>WASD\u003c/kbd>移动 \u003ckbd>空格\u003c/kbd>跳跃 \u003ckbd>E\u003c/kbd>": "\u003ckbd>WASD\u003c/kbd>Move \u003ckbd>Space\u003c/kbd>Jump \u003ckbd>E\u003c/kbd>",
@@ -237,6 +238,6 @@ GGB.start({
  " / 3 枚残印。邀请朋友，联机继续六关旅程。\u003c/p>\u003cbutton class=\"big yellow\" id=\"home\">返回主菜单\u003c/button>": " / 3 sigils. Invite a friend to play all six chapters.\u003c/p>\u003cbutton class=\"big yellow\" id=\"home\">Main menu\u003c/button>",
  "，对准虚线圆穿过金环　": " · Aim for the ring 　",
  "我 · ": "Me · "
-},()=>import("./game.js?v=dd663e40-touch1&stats=1").catch(()=>{document.getElementById("error").hidden=false}));
+},()=>import("./game.js?v=pair5a").catch(()=>{document.getElementById("error").hidden=false}));
 </script>
 </body></html>

@@ -3,7 +3,7 @@ import {spawn,start,advance,current,limit,gap,die,fixed} from './oath.js?v=bond3
 import {clamp,lang as L,region,title,letter,enemy,rival,book} from './campaign.js?v=bond3'
 import {Pair} from './linkplay.js?v=bond3'
 import {Scene} from './scene.js?v=bond3'
-import {enter} from './room.js'
+import {enter} from './room.js?v=pair5a'
 import {objective,how,roleName} from './guide.js?v=bond3'
 const $=k=>document.getElementById(k)
 const text=(k,v)=>{const e=$(k);if(e.textContent!==v)e.textContent=v}
@@ -249,7 +249,7 @@ let lastSave=''
 function readSeat(key='cc3-seat'){
  try{
     const p=JSON.parse(sessionStorage.getItem(key))
-    if(p&&/^[A-Z2-9]{6}$/.test(p.code)&&p.key)return p
+    if(p&&/^[0-9]{5}$/.test(p.code)&&p.key)return p
  }catch{}
  return null
 }
@@ -323,10 +323,10 @@ function complete(){
  if($('retry'))$('retry').onclick=()=>launch(n,mode)
 }
 function connectBox(code=''){
- card('join',L('加入共命房间','Join Soulbind'),'<form id="joinform"><input id="code" aria-label="'+L('六位房间号','Room code')+'" required placeholder="ABC234" maxlength="12" pattern="[A-Z2-9]{6}" autocapitalize="characters" spellcheck="false" autocomplete="off">'+
- note(L('请输入六位联机码。直连会向对方显示网络地址，请只与信任的好友联机。','Enter a six-character code. A direct connection can share IP addresses. Play with trusted friends.'))+
+ card('join',L('加入共命房间','Join Soulbind'),'<form id="joinform"><input id="code" aria-label="'+L('五位房间号','Room code')+'" required placeholder="12345" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" spellcheck="false" autocomplete="off">'+
+ note(L('请输入五位联机码。直连会向对方显示网络地址，请只与信任的好友联机。','Enter a five-digit code. A direct connection can share IP addresses. Play with trusted friends.'))+
  '<button class="action primary" id="submit" type="submit">'+L('加入房间','Join room')+'</button></form>')
- $('code').value=code;$('code').oninput=()=>{$('code').value=$('code').value.normalize('NFKC').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,6)}
+ $('code').value=code;$('code').oninput=()=>{$('code').value=$('code').value.normalize('NFKC').replace(/\D/g,'').slice(0,5)}
  $('joinform').onsubmit=e=>{e.preventDefault();connect($('code').value)}
  if(!code)$('code').focus()
 }
@@ -334,7 +334,7 @@ $('join').onclick=()=>connectBox()
 $('host').onclick=()=>{
  unlock()
  card('create',L('与好友共命','Play together'),'<p>'+two(selected)+' · '+title(selected)+'</p>'+
- note(L('把六位房间号发给好友。直连可能显示彼此的网络地址，只邀请信任的人。','Share the six-character room code. Direct connections may expose IP addresses. Only invite trusted friends.'))+
+ note(L('把五位房间号发给好友。直连可能显示彼此的网络地址，只邀请信任的人。','Share the five-digit room code. Direct connections may expose IP addresses. Only invite trusted friends.'))+
  action('submit',L('创建房间','Create room'),true))
  $('submit').onclick=()=>connect()
 }
@@ -350,7 +350,7 @@ async function connect(code){
    let matched=null
    if(!previous)remember()
    card('waiting',link.host?L('等待好友加入','Waiting for friend'):L('正在加入','Joining'),
-     '<b id="inviteCode">'+link.code+'</b>'+note(L('灰烬信使 · 六位联机码','Ashen Couriers · Room code'))+
+     '<b id="inviteCode">'+link.code+'</b>'+note(L('灰烬信使 · 五位联机码','Ashen Couriers · Room code'))+
      (link.host?action('copy',L('复制邀请链接','Copy invite link'),true):'')+action('cancel',L('取消','Cancel')),false)
    if($('copy'))$('copy').onclick=async()=>{
      const url=location.origin+location.pathname+'?room='+link.code
@@ -427,7 +427,9 @@ function loop(now){
 addEventListener('pagehide',()=>{if(room)home(false)})
 summary();restore()
 const params=new URLSearchParams(location.search),invite=params.get('room')?.toUpperCase()
-if(invite&&/^[A-Z2-9]{6}$/.test(invite)){
+const incoming=window.GGBRoom?.take('ashen-couriers')
+if(incoming){connectBox(incoming);connect(incoming)}
+else if(invite&&/^[0-9]{5}$/.test(invite)){
  connectBox(invite);history.replaceState(null,'',location.pathname)
 }else if(params.get('mode')==='join')connectBox()
 else if(params.get('practice')==='1')launch(1,'solo')

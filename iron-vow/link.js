@@ -1,7 +1,7 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 // One reliable, ordered channel. While ICE is negotiating (or blocked) a
 // two-seat HTTP mailbox can carry the same snapshots and acknowledged inputs.
-const messages={full:ggbT('房间已满，只能两人对决'),gone:ggbT('房间已关闭或过期，请重新建房'),version:ggbT('版本不同，请刷新页面'),code:ggbT('请输入六位房间号'),busy:ggbT('建房繁忙，请稍后重试')}
+const messages={full:ggbT('房间已满，只能两人对决'),gone:ggbT('房间已关闭或过期，请重新建房'),version:ggbT('版本不同，请刷新页面'),code:ggbT('请输入五位房间号'),busy:ggbT('建房繁忙，请稍后重试')}
 const now=()=>performance.now()
 const portal=['goodgameboy.com','www.goodgameboy.com'].includes(location.hostname)
 const endpoint=(portal?'https://iron-vow-rainfall.glitteringlatch32.chatgpt.site':'')+'/api/room'
