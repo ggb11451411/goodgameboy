@@ -43,7 +43,7 @@ function joinSheet(code=''){
  modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(returning?t('返回后，双方到齐就开新一局。','Start a fresh round when both players are back.'):t('输入朋友的五位房号。','Enter your friend’s five digits.'))+
  '<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" value="'+(/^[0-9]{5}$/.test(code)?code:'')+'">'+directOption()+action(returning?t('返回房间','Return to room'):t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
 }
-const inviteURL=()=>location.origin+location.pathname+'?join='+room.code+'&ggbLang='+t('zh','en')
+const inviteURL=()=>location.origin+location.pathname+'?join='+room.code+'&ggbLang='+playCode
 function roomActions(r){
  if(!r?.epoch)return action(t('退出房间','Leave room'),'back')
  return '<div class="room-tools"><div class="duo">'+action(t('分享邀请','Share invite'),'invite')+action(t('复制链接','Copy link'),'copyRoom')+'</div>'+
@@ -106,7 +106,7 @@ async function launchRoom(code,split=false){
   modal('<h2>'+t('选择球场','Table layout')+'</h2>'+p(t('远程对战选完整画面。拼屏时 P2 在上，P1 在下，两台设备竖放。','Use full boards remotely. For split play place P2 above P1 in portrait.'))+action(t('各看完整画面','Full boards'),'full','','prime')+action(t('上下拼屏','Split across screens'),'split')+action(t('取消','Cancel'),'close'));return
  }
  if(!here()){
-  location.href=server+'?ggbLang='+t('zh','en')+(code?'&join='+code+'&enter=1':'&game='+id+'&host=1&v='+variant+'&split='+(split?1:0))
+  location.href=server+'?ggbLang='+playCode+(code?'&join='+code+'&enter=1':'&game='+id+'&host=1&v='+variant+'&split='+(split?1:0))
   return
  }
  if(room)return

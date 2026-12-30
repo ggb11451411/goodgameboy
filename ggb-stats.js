@@ -113,8 +113,21 @@
   }
   // Explicit opt-in. No Google library, measurement pings or analytics cookies
   // until a visitor chooses Allow. The lobby provides a persistent way back.
-  const en = () => document.documentElement.lang.startsWith('en');
-  const tr = (zh,eng) => en() ? eng : zh;
+  // Consent is also shown outside the lobby, without its scripts.
+  const translated = {
+  "Allow gameplay analytics?": ["¿Permitir estadísticas de juego?", "Permitir estatísticas de jogo?", "Autoriser les statistiques de jeu ?", "Spielstatistiken erlauben?", "プレイ状況の分析を許可しますか？", "게임 이용 분석을 허용할까요?"],
+  "Google Analytics uses cookies to measure visits, referrals, play time, launches and replays. No ads. Declining won’t affect play. Change this in the lobby.": ["Google Analytics usa cookies para medir visitas, procedencia, tiempo de juego, partidas y repeticiones. Sin anuncios. Puedes jugar aunque rechaces y cambiar tu elección en el menú principal.", "O Google Analytics usa cookies para medir visitas, origens, tempo de jogo, partidas e repetições. Sem anúncios. Você pode jogar mesmo se recusar e mudar de ideia no lobby.", "Google Analytics utilise des cookies pour mesurer les visites, leur provenance, le temps de jeu, les parties lancées et rejouées. Sans publicité. Tu peux refuser et jouer quand même. Modifie ton choix dans le menu principal.", "Google Analytics erfasst mit Cookies Besuche, Zugriffsquellen, Spielzeit, Spielstarts und Wiederholungen. Keine Werbung. Du kannst auch bei Ablehnung spielen und deine Wahl in der Lobby ändern.", "Google Analytics は Cookie を使って訪問数、流入元、プレイ時間、開始回数、再プレイ回数を集計します。広告はありません。拒否しても遊べます。ロビーで変更できます。", "Google Analytics가 쿠키를 사용해 방문 수, 유입 경로, 플레이 시간, 게임 시작 및 재시작 횟수를 집계합니다. 광고는 없습니다. 거부해도 플레이할 수 있으며 로비에서 설정을 변경할 수 있습니다."],
+  "Privacy": ["Privacidad", "Privacidade", "Confidentialité", "Datenschutz", "プライバシー", "개인정보 보호"],
+  "Decline": ["Rechazar", "Recusar", "Refuser", "Ablehnen", "拒否する", "거부"],
+  "Allow": ["Permitir", "Permitir", "Autoriser", "Erlauben", "許可する", "허용"],
+  "Analytics settings": ["Ajustes de estadísticas", "Configurações de análise", "Réglages des statistiques", "Statistikeinstellungen", "アクセス解析の設定", "분석 설정"]
+};
+  const tr = (zh,eng) => {
+    const requested = !lobby && page !== 'fun' && new URLSearchParams(location.search).get('ggbLocale');
+    const lang = requested || document.documentElement.lang.split('-')[0];
+    const i = ['es','pt','fr','de','ja','ko'].indexOf(lang);
+    return lang === 'zh' ? zh : translated[eng]?.[i] ?? eng;
+  };
   const host = document.createElement('div');
   host.id = 'ggb-stats-choice';
   const root = host.attachShadow({mode:'open'});
@@ -126,13 +139,13 @@
     aside{box-sizing:border-box;position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom));
     z-index:2147483645;margin:auto;max-width:480px;padding:16px;border:1px solid #53575c;
     background:#11151bf7;border-radius:14px;box-shadow:0 8px 40px #0008;max-height:85dvh;overflow:auto}
-    strong{font-size:15px}p{margin:5px 0 10px;color:#d2d7dd}nav{display:flex;gap:10px}
+    strong{font-size:15px}p{margin:5px 0 10px;color:#d2d7dd}nav{display:flex;gap:10px;flex-wrap:wrap}
     @media(max-width:520px){aside{font-size:13px;padding:12px}nav button{min-height:42px}}
     :host([inline]){display:block;margin:20px 0 0}
     :host([inline]) aside{position:static;box-shadow:none;background:#191b20;border-color:#373a40;max-width:none;max-height:none}
     :host([inline]) .prefs{display:none}
     @media(min-width:820px){
-      :host([inline]) aside:not([hidden]){display:grid;grid-template-columns:1fr 220px;align-items:center;column-gap:20px}
+      :host([inline]) aside:not([hidden]){display:grid;grid-template-columns:1fr 250px;align-items:center;column-gap:20px}
       :host([inline]) p{margin-bottom:0}
       :host([inline]) nav{grid-column:2;grid-row:1/3}
     }
@@ -182,7 +195,7 @@
     const value = read();
     if (value === 'yes') enable();
     else if (value !== 'no') { place(true); show(); }
-    if (lobby) window.ggbRefreshConsent = () => {
+    if (lobby || page === 'fun') window.ggbRefreshConsent = () => {
       prefs.textContent = tr('游玩统计设置','Analytics settings');
       if (!panel.hidden) { place(host.hasAttribute('inline')); show(); }
     };

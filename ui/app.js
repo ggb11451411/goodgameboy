@@ -30,31 +30,44 @@ function read(key,fallback,session=false){
 function write(key,v,session=false){
  try{(session?sessionStorage:localStorage).setItem(key,JSON.stringify(v))}catch{}
 }
-const pref='ggb.language.v1'
+const locale=window.GGBLocale
 const currentURL=new URL(location.href)
-const fixedLanguage=()=>location.pathname.match(/^\/(en|zh)\//)?.[1]
-function preferredLanguage(){
- if(fixedLanguage())return fixedLanguage()
- const override=currentURL.searchParams.get('ggbLang')
- if(['zh','en'].includes(override))return override
- for(const storage of ['localStorage','sessionStorage']){
-  try{const lang=window[storage].getItem(pref);if(['zh','en'].includes(lang))return lang}catch{}
- }
- return !navigator.language.toLowerCase().startsWith('zh')?'en':'zh'
-}
-let en=preferredLanguage()==='en'
-function rememberLanguage(){
- for(const storage of ['localStorage','sessionStorage']){
-  try{window[storage].setItem(pref,en?'en':'zh');return}catch{}
- }
-}
-if(currentURL.searchParams.has('ggbLang')){
+let code=locale.get(), en=code!=='zh'
+const remembered=locale.set(code)
+if(remembered&&(currentURL.searchParams.has('ggbLang')||currentURL.searchParams.has('ggbLocale'))){
  currentURL.searchParams.delete('ggbLang')
+ currentURL.searchParams.delete('ggbLocale')
  history.replaceState(history.state,'',currentURL)
 }
-const tr=(a,b)=>en?b:a
-const loc=pair=>pair[en?1:0]
-
+const tr=(zh,english,params)=>en?GGBCopy(code,english,params):zh
+const translations=new WeakMap()
+const loc=pair=>translations.get(pair)?.[code]??tr(pair[0],pair[1])
+// Preserve the source strings, so old names still work in search and in
+// saved lists. The catalog and guide pages share stable IDs in every locale.
+for(const [language,entries] of Object.entries(window.GGBLibrary||{})){
+ for(const [id,entry] of Object.entries(entries)){
+  const g=games[id]
+  if(!g)continue
+  for(const field of ['name','sub','genre','hook','pitch']){
+   if(entry[field]==null)continue
+   const pair=g[field]
+   if(!translations.has(pair))translations.set(pair,{})
+   translations.get(pair)[language]=entry[field]
+  }
+  const keys=[entry.name,entry.sub,entry.genre,...g.tags.map(k=>GGBCopy(language,genres[k][1]))]
+  for(const [mode,key] of [[SOLO,'Solo'],[LOCAL,'Shared'],[LOCAL,'One screen'],[ONLINE,'Online']]){
+   if(g.mode&mode)keys.push(GGBCopy(language,key))
+  }
+  if(g.style)keys.push(GGBCopy(language,{coop:'Co-op',versus:'Versus',party:'Party'}[g.style]))
+  if(fits(g,LOCAL,2)||fits(g,ONLINE,2))keys.push(GGBCopy(language,'2 players'))
+  g.shortIndex+='|'+normalize(keys.join('|'))
+  g.index+='|'+normalize([...keys,entry.hook,entry.pitch].join('|'))
+ }
+}
+const guideHref=(id='',topic='')=>{
+ if(code==='zh'||code==='en')return (code==='zh'?'/':'/en/')+(topic?topic+'/':'guides/'+(id?id+'/':''))
+ return '/'+code+'/guides/'+(id?'?game='+id:topic?'?topic='+topic:'')
+}
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const routeKey='ggb.app.back.v1', savedKey='ggb.bookmarks.v1', recentKey='ggb.app.recent.v1'
 const valid=id=>Object.hasOwn(games,id)
@@ -68,33 +81,33 @@ const initial=page=>({page,mode:page==='together'?LOCAL:0,genre:'',style:'',play
 let state=initial('home'),noticeTimer,opener,dialog=''
 const root=$('app'),sheet=$('overlay')
 const analytics=()=>document.getElementById('ggb-stats-choice')?.shadowRoot
-const count=n=>tr(n+' 款游戏',n+(n===1?' game':' games'))
+const count=n=>tr(n+' 款游戏',n===1?'{n} game':'{n} games',{n})
 const nav=()=>`<nav class="tabs" aria-label="${tr('主导航','Main')}">${navItems.map(([p,i,cn,us])=>`<button data-go="${p}" aria-current="${state.page===p?'page':'false'}">${icon(i,23)}<span>${tr(cn,us)}</span></button>`).join('')}</nav>`
 const action=(k,i,label,c='round')=>`<button class="${c}" data-act="${k}" aria-label="${esc(label)}">${icon(i,21)}</button>`
-const brand=()=>`<a href="/${lang()}/" class="brand" data-go="home" aria-label="Good Game Boy"><img src="/ggb.svg" width="80" height="26" alt="GGB"></a>`
+const brand=()=>`<a href="/${code}/" class="brand" data-go="home" aria-label="Good Game Boy"><img src="/ggb.svg" width="80" height="26" alt="GGB"></a>`
 const searchField=()=>`<label class="search">${icon('find',19)}<input type="search" id="query" aria-label="${tr('搜游戏名或玩法','Search games and genres')}" placeholder="${tr('搜游戏名或玩法','Games or genres')}" autocomplete="off" enterkeyhint="search" maxlength="64" value="${esc(state.query)}"></label>`
 function header(){
  const search=state.page==='library'?searchField():`<button data-act="search" class="search quick">${icon('find',18)}${tr('搜游戏或玩法','Search games')}</button>`
- const lang=`<a href="/${tr('en','zh')}/" class="lang" data-act="lang" aria-label="${tr('Switch to English','切换至中文')}">${icon('globe',17)}${tr('EN','中文')}</a>`
- return `<header class="topbar">${brand()}${nav()}<div class="tools">${search}${lang}${state.page==='me'?action('options','gear',tr('设置','Settings')):''}</div></header>`
+ const language=`<button class="lang" data-act="lang" aria-haspopup="dialog" aria-label="${tr('界面语言','Language')} · ${locale.names[code]}">${icon('globe',17)}${({zh:'中文',ja:'日本語',ko:'한국어'})[code]||code.toUpperCase()}</button>`
+ return `<header class="topbar">${brand()}${nav()}<div class="tools">${search}${language}${state.page==='me'?action('options','gear',tr('设置','Settings')):''}</div></header>`
 }
-const lang=()=>tr('zh','en')
+
 const fullName=g=>loc(g.name)+(loc(g.sub)?' · '+loc(g.sub):'')
 function urlFor(g){
  const hint=state.mode===SOLO?'solo':state.mode===ONLINE?'online':''
  const entry=g.mini?'/fun/?game='+g.art+'&'+(hint?'mode='+hint+'&':''):'/'+g.id+'/?'
- if(g.id==='doudizhu'||g.id==='mahjong'||g.id==='eighty')return entry+'ggbLang='+lang()+(hint?'&mode='+hint:'')
+ if(g.id==='doudizhu'||g.id==='mahjong'||g.id==='eighty')return entry+locale.gameQuery(g.id,code)+(hint?'&mode='+hint:'')
  if(g.id==='bay-tycoon'||g.id==='prism'){
   const kind=hint||(state.mode===LOCAL?'local':'')
-  return entry+'ggbLang='+lang()+(kind?'&mode='+kind:'')+(kind==='local'&&state.players>=2&&state.players<=(g.id==='prism'?10:6)?'&players='+state.players:'')
+  return entry+locale.gameQuery(g.id,code)+(kind?'&mode='+kind:'')+(kind==='local'&&state.players>=2&&state.players<=(g.id==='prism'?10:6)?'&players='+state.players:'')
  }
- return entry+'ggbLang='+lang()
+ return entry+locale.gameQuery(g.id,code)
 }
-const roomPath=panel=>'/fun/?ggbLang='+lang()+(panel?'&panel='+panel:'')
+const roomPath=panel=>'/fun/?ggbLang='+code+(panel?'&panel='+panel:'')
 const miniImages=new Map()
 function art(g){
  if(g.novel)return '/letters/art/'+g.art+'.webp'
- if(!g.mini)return '/covers/'+lang()+'/'+g.id+'.webp'+(g.id==='prism'?'?v=3':'')
+ if(!g.mini)return '/covers/'+locale.legacyCode(code)+'/'+g.id+'.webp'+(g.id==='prism'?'?v=3':'')
  if(!miniImages.has(g.art))miniImages.set(g.art,funArt(g.art))
  return miniImages.get(g.art)
 }
@@ -168,12 +181,13 @@ function playroomFeature(){
  return `<div class="play-invite">
  <a class="play-pack" href="${esc(roomPath())}" aria-label="${tr('双人小游戏合集','Two-player collection')}">
    <img src="${funArt('banner')}" alt=""><div><strong>${tr('双人小游戏','Two-player games')}</strong>
-   <span>${tr(pairs+' 款 · 同屏 / 联机',pairs+' · Local & online')}</span></div>
+   <span>${tr(pairs+' 款 · 同屏 / 联机','{n} · Local & online',{n:pairs})}</span></div>
  </a>
  <button class="room-key" data-act="room">${icon('code',26)}<span>${tr('加入房间','Join room')}<small>${tr('5 位数字','5 digits')}</small></span></button>
  </div>`
 }
 function roomDialog(){
+ const siteLanguage=code
  const head=tr('加入房间','Join room')
  const prompt=tr('输入好友的 5 位房间码','Enter a 5-digit room code')
  modal('room',head,`<section class="inside check-room">${dialogHeading(head)}
@@ -266,7 +280,7 @@ function roomDialog(){
    const closed=data.closed&&!returning
    const name=bay?tr('下一关，还是你','Tonight by the Bay'):classic?tr('灰烬信使 · 经典版','Ashen Couriers · Classic'):fullName(g)
    const path=bay?data.path:classic?'/ashen-couriers/classic.html':g.mini?'/fun/':'/'+game+'/'
-   const url=path+'?ggbLang='+lang()+(g?.mini?'&game='+g.art:'')
+   const url=path+'?'+locale.gameQuery(game,siteLanguage)+(g?.mini?'&game='+g.art:'')
    const direct=g?.mini||['ashen-couriers','eclipsefall2','iron-vow','ravenhold','twin-comets','zero-hour'].includes(game)
    field.blur()
    field.hidden=true
@@ -309,7 +323,7 @@ function home(){
  return `<section class="discover ${returning?'returning':''}"><h1 class="sr">${tr('Good Game Boy 免费网页游戏','Good Game Boy – Free browser games')}</h1>
   ${playroomFeature()}${continueRow()}<div class="front">${hero()}${editor()}</div>${friends()}
   <section class="new">${heading(tr('最近上新','New releases'),more('newest',tr('查看全部','See all')))}${gameRows(arrivals.filter(id=>!games[id].mini).slice(0,6),'new')}</section>
-  <button class="browse" data-go="library">${icon('library',18)}${tr('浏览全部 '+allIDs.length+' 款游戏','Explore all '+allIDs.length+' games')}${icon('next',18)}</button></section>`
+  <button class="browse" data-go="library">${icon('library',18)}${tr('浏览全部 '+allIDs.length+' 款游戏','Explore all {n} games',{n:allIDs.length})}${icon('next',18)}</button></section>`
 }
 
 function segments(field,items){
@@ -335,7 +349,7 @@ function results(){
  const together=page==='together'
  const lead=together?(mode===LOCAL?sharedPicks:networkPicks):sort==='new'?arrivals:[]
  const list=findGames(unique([...lead,...libraryOrder]),mode,genre,query,style,players)
- if(sort==='name')list.sort((a,b)=>loc(games[a].name).localeCompare(loc(games[b].name),tr('zh-Hans','en')))
+ if(sort==='name')list.sort((a,b)=>loc(games[a].name).localeCompare(loc(games[b].name),locale.tag(code)))
  return resultsTitle(list.length,genre||players||style||query||(!together&&(mode||sort!=='default')))+(list.length?gameRows(list,page):empty())
 }
 function library(){
@@ -387,13 +401,13 @@ function me(){
  <div class="profile-card"><span class="avatar">${icon('me',38)}</span><span><h1>${esc(nickname||tr('本机玩家','Local player'))}</h1><small>${tr('大厅昵称、收藏和最近玩过仅保存在本机','Lobby name, favorites and history stay on this device')}</small></span>${action('rename','edit',tr('修改大厅昵称','Edit lobby name'))}</div>
  ${segments('tab',[['saved',tr('收藏','Favorites')],['recent',tr('最近玩过','Recent')],['awards',tr('成就','Milestones')]])}
  <div id="results">${results()}</div>
- <div class="personal-links"><a href="/emberblade/?ggbLang=${lang()}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',16)}</a>
+ <div class="personal-links"><a href="/emberblade/?${esc(locale.gameQuery('emberblade',code))}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',16)}</a>
  <button data-act="options">${icon('gear',18)}${tr('大厅设置','Settings')}${icon('arrow',16)}</button></div></section>`
 }
 const views={home,together,library,me}
 addEventListener('ggb-cloud',()=>{if(state.page==='me'&&!dialog)render()})
 function render(){
- document.documentElement.lang=tr('zh-Hans','en')
+ document.documentElement.lang=locale.tag(code)
  document.documentElement.classList.toggle('calm',calm)
  document.title=tr('Good Game Boy 游戏大厅｜免费网页游戏、双人同屏与好友联机','Good Game Boy – Free Browser Games, Online Co-op & Local Duels')
  const links=document.querySelector('nav.explore')
@@ -401,14 +415,19 @@ function render(){
   links.hidden=state.page==='me'
   links.setAttribute('aria-label',tr('游戏专题','Game collections'))
   const labels=[['玩法指南','Game guides'],['双人游戏','2 players'],['远程联机','Online multiplayer'],['同屏与聚会','One screen'],['魂系挑战','Soulslikes'],['无广告游戏','No ads'],['24 点与益智','Math & logic']]
+  const slugs=['','2-player-games','online-multiplayer','same-screen-games','soulslike-games','no-ads-games','math-games']
   for(const [i,a] of [...links.querySelectorAll('a:not([lang])')].entries()){
-   if(labels[i])a.textContent=loc(labels[i])
-   a.href=(en?'/en':'')+a.pathname.replace(/^\/en\//,'/')
+   if(!labels[i])continue
+   a.textContent=loc(labels[i])
+   a.href=guideHref('',slugs[i])
   }
-  const other=links.querySelector('a[lang]')
-  other.href=tr('/en/','/zh/')
-  other.lang=tr('en','zh-Hans')
-  other.textContent=tr('English','中文')
+  const other=links.querySelector('a[lang],button')
+  const language=document.createElement('button')
+  language.type='button'
+  language.setAttribute('aria-haspopup','dialog')
+  language.innerHTML=icon('globe',16)+tr('界面语言','Language')
+  language.onclick=languages
+  other.replaceWith(language)
  }
  root.innerHTML=header()+views[state.page]()
  window.ggbRefreshConsent?.()
@@ -444,6 +463,8 @@ function detail(id,origin){
   const label=m===LOCAL&&['zero-hour','ravenhold'].includes(id)?tr('同机轮流','Pass & play'):titleForMode(m)
   return label+' '+seats(g,m)
  })
+ const languageNote=!g.mini&&code!=='zh'&&code!=='en'&&!/Chinese/.test(g.pitch[1])?
+  `<small class="game-language">${icon('globe',15)}${tr('游戏界面为英语或中文','Game interface: English or Chinese')}</small>`:''
  const copy=g.mini||g.novel?'':`<b>${loc(g.hook)}</b>`
  modal('game',fullName(g),`<div class="inside">
  <div class="dialog-head">${closeBtn()}${star(g)}</div>
@@ -452,17 +473,36 @@ function detail(id,origin){
  <div class="copy"><h2>${esc(fullName(g))}</h2><span class="genre">${loc(g.genre)}</span><div class="tags">${tags}</div></div>
  </div>
  <div class="capabilities">${icon(g.mode===SOLO?'home':'pair',17)}<span>${modes.join(' · ')}</span></div>
- <div class="blurb">${copy}<p>${loc(g.pitch)}</p></div>
- <div><a class="leader" href="${en?'/en':''}/guides/${id}/">${icon('info',18)}${tr('玩法与技巧','How to play')}${icon('arrow',15)}</a></div>
- ${id==='emberblade'?`<a class="leader" href="/emberblade/?ggbLang=${lang()}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',15)}</a>`:''}
+ <div class="blurb">${copy}<p>${loc(g.pitch)}</p>${languageNote}</div>
+ <div><a class="leader" href="${guideHref(id)}">${icon('info',18)}${tr('玩法与技巧','How to play')}${icon('arrow',15)}</a></div>
+ ${id==='emberblade'?`<a class="leader" href="/emberblade/?${esc(locale.gameQuery('emberblade',code))}#board">${icon('cup',18)}${tr('烬刃排行榜','Emberblade leaderboard')}${icon('arrow',15)}</a>`:''}
  </div><footer><a class="primary wide" ${launchAttrs(g,origin)}>${icon('play',18)}${tr('开始游戏','Play')}</a><small class="offline" role="status">${onlineOnly(id)&&!navigator.onLine?tr('请先连接网络','Internet required'):''}</small></footer>`)
 }
 const toggle=(k,label,on)=>`<button class="option" data-act="${k}" role="switch" aria-checked="${on}">${label}<b></b></button>`
 const dialogHeading=t=>`<div class="dialog-head"><h2>${t}</h2>${closeBtn()}</div>`
+function languages(){
+ const label=tr('界面语言','Language')
+ const choices=Object.entries(locale.names).map(([key,name])=>
+  `<button class="language-choice" data-language="${key}" lang="${locale.tag(key)}" aria-pressed="${key===code}"><span>${name}</span>${key===code?icon('check',19):''}</button>`).join('')
+ modal('languages',label,`<div class="inside settings">${dialogHeading(label)}<div class="language-list">${choices}</div></div>`)
+}
+function chooseLanguage(key){
+ if(!Object.hasOwn(locale.names,key))return
+ if(key===code){dismiss();return}
+ const next=new URL(location.href)
+ next.pathname='/'+key+'/'
+ next.searchParams.delete('ggbLang')
+ next.searchParams.delete('ggbLocale')
+ next.searchParams.delete('start')
+ locale.set(key)
+ // Retain filters and scroll position, keeping search terms out of the URL.
+ history.replaceState({lobby:snapshot()},'',next)
+ location.reload()
+}
 function options(){
  const t=tr('大厅设置','Settings')
  modal('options',t,`<div class="inside settings">${dialogHeading(t)}
- <button class="option" data-act="lang">${tr('界面语言','Language')}<strong>${tr('简体中文','English')} ${icon('globe',18)}</strong></button>
+ <button class="option" data-act="lang">${tr('界面语言','Language')}<strong>${locale.names[code]} ${icon('globe',18)}</strong></button>
  ${toggle('fx',tr('大厅音效','Menu sounds'),fx)}
  ${toggle('calm',tr('减少动画','Reduce motion'),calm)}
  ${analytics()?`<button class="option" data-act="privacy">${tr('游玩统计设置','Analytics settings')}${icon('arrow',16)}</button>`:''}
@@ -656,6 +696,7 @@ document.addEventListener('click',e=>{
   return
  }
  if(d.act!=='fx')tap()
+ if(d.language){chooseLanguage(d.language);return}
  if(d.go){e.preventDefault();go(d.go);return}
  if(d.game){detail(d.game,d.source);return}
  if(d.star){setStar(d.star);return}
@@ -683,19 +724,7 @@ document.addEventListener('click',e=>{
   case 'options':options();break
   case 'rename':rename();break
   case 'privacy':dismiss();analytics()?.querySelector('.prefs')?.click();break
-  case 'lang':{
-   e.preventDefault()
-   en=!en
-   rememberLanguage()
-   // Reload only when the user chooses a new language. Keep the current
-   // list, scroll position and search term in session history, off the URL.
-   const next=new URL(location.href)
-   next.pathname='/'+lang()+'/'
-   next.searchParams.delete('ggbLang')
-   history.replaceState({lobby:snapshot()},'',next)
-   location.reload()
-   break
-  }
+  case 'lang':e.preventDefault();languages();break
   case 'calm':calm=!calm;write('ggb.app.calm',calm);document.documentElement.classList.toggle('calm',calm);target.setAttribute('aria-checked',String(calm));break
   case 'fx':fx=!fx;write('ggb.app.sound',fx);target.setAttribute('aria-checked',String(fx));tap();break
   case 'reset':confirmClear();break
@@ -706,23 +735,23 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!dialog&&e.target.id!=='query')window.ggbBack()
 })
 addEventListener('storage',e=>{
- if(e.key===pref){en=preferredLanguage();if(!dialog)render();return}
+ if(e.key===locale.key){if(!dialog){syncLanguage();render()}return}
  if(![null,recentKey,savedKey,'ggb.lobby.nickname'].includes(e.key))return
  syncStorage()
  if(dialog)syncStarButtons()
  else if(state.page==='me'||state.page==='home')render()
  else syncStarButtons()
 })
+function syncLanguage(){code=locale.get();en=code!=='zh'}
 addEventListener('pageshow',e=>{
  if(!e.persisted)return
- wipeRoute();syncStorage();en=preferredLanguage()
+ wipeRoute();syncStorage();syncLanguage()
  restore(snapshot())
 })
 addEventListener('popstate',e=>{syncStorage();restore(e.state?.lobby)})
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 const resume=read(routeKey,null,true)
 wipeRoute()
-rememberLanguage()
 const fresh=currentURL.searchParams.get('start')==='1'
 restore(fresh?null:history.state?.lobby||(!location.hash&&resume))
 

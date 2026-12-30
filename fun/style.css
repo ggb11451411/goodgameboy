@@ -124,3 +124,21 @@ header+.return-room{margin-bottom:14px}
 
 .room-tools .room-link{user-select:text;-webkit-user-select:text;cursor:text;font-size:16px;letter-spacing:0;padding:10px 12px;text-align:left;border-radius:10px}
 @media(max-height:720px){.room-tools{gap:8px}.room-tools p{line-height:1.4}#sheet:has(.room-tools){padding:16px}#sheet:has(.room-tools) .stack{gap:10px}}
+
+/* A compact language button keeps both header actions visible on phones. */
+header .play-lang{display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap}
+.play-languages{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.play-languages button{padding:10px 5px;min-height:52px;font-size:15px}
+.play-languages [aria-pressed=true]{background:var(--mint);color:var(--ink)}
+.play header strong,.hero h1,.game strong,.setup h1,.setup button,.room-tools button,.bm-info h1,.private strong,.private h2{overflow-wrap:anywhere}
+.setup,.setup .stack,.setup .duo,.hero .row,.hero .row button,.play header strong{min-width:0}
+.hero .row{flex-wrap:wrap}
+@media(max-width:400px){
+ header .group,header .row{gap:6px;flex-wrap:nowrap}
+ header button{padding-inline:8px;font-size:13px}
+ header .play-lang{gap:4px}
+ .hero h1{max-width:92%}
+ .hero p{max-width:86%}
+ .duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .duo button{padding-inline:7px;overflow-wrap:anywhere}
+}

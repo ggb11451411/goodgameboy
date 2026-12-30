@@ -6,6 +6,11 @@ layout: null
   <url><loc>https://goodgameboy.com/</loc></url>
   <url><loc>https://goodgameboy.com/zh/</loc></url>
   <url><loc>https://goodgameboy.com/en/</loc></url>
+  {%- assign locales = 'es,pt,fr,de,ja,ko' | split: ',' -%}
+  {%- for lang in locales %}
+  <url><loc>https://goodgameboy.com/{{ lang }}/</loc></url>
+  <url><loc>https://goodgameboy.com/{{ lang }}/guides/</loc></url>
+  {%- endfor %}
   <url><loc>https://goodgameboy.com/fun/</loc></url>
   <url><loc>https://goodgameboy.com/trilogy/</loc></url>
 {%- assign groups = 'guides,2-player-games,online-multiplayer,same-screen-games,soulslike-games,no-ads-games,math-games' | split: ',' -%}

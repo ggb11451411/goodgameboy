@@ -35,10 +35,10 @@
   const local=action(icon('two')+t('双人同屏','Share a screen')+icon('forward'),'local','','bm-startPlay'+(!remote&&!single?' bm-main':''))
   const solo=action(icon('cpu')+t('挑战电脑','Play CPU')+icon('forward'),'bot','','bm-startPlay'+(single?' bm-main':''))
   const links='<div class="bm-links">'+button('book',icon('star',17)+t('收藏夹','Saved'))+
-   '<a href="'+t('','/en')+'/guides/fun-beat/">'+icon('book',17)+t('玩法','Guide')+'</a>'+
+   '<a href="'+guidePath('beat')+'">'+icon('book',17)+t('玩法','Guide')+'</a>'+
    action(icon('share',17)+t('分享','Share'),'share')+'</div>'
   root.innerHTML='<header>'+action(icon('back',16)+t('双人小游戏','Playroom'),'home')+
-   '<div class="row">'+button('audio',audioLabel())+action(t('EN','中文'),'lang')+'</div></header>'+
+   '<div class="row">'+button('audio',audioLabel())+languageControl()+'</div></header>'+
    '<section class="bm-menu"><div class="bm-poster"><img src="'+funArt('beat')+'" alt=""><div class="bm-brand"><b>BEAT<span> ME</span></b><i>GGB &nbsp; / &nbsp; 02P</i></div></div>'+
    '<div class="bm-info"><h1>'+titleText()+'</h1><p>'+t('先把自己出的节奏敲对，再让对方接招。','Make a beat. Prove you can repeat it. Then it’s their turn.')+'</p>'+
    '<div class="bm-brief"><b>3 s</b>'+t('出题','to create')+'<i></i><b>4–8</b>'+t('拍','taps')+'<i></i>'+t('先得 <b>5</b> 分','First to <b>5</b>')+'</div>'+

@@ -63,7 +63,9 @@
  const S='ggb.cloud.session.v1',P='ggb.cloud.flow.v1',D='ggb.cloud.pending.v1.'
  let en=!navigator.language.startsWith('zh')
  try{en=(new URLSearchParams(location.search).get('ggbLang')||localStorage.getItem('ggb.language.v1')||sessionStorage.getItem('ggb.language.v1')||(en?'en':'zh'))==='en'}catch{}
- const t=(z,e)=>en?e:z
+ const siteLang=()=>!game&&window.GGBLocale?.get()
+ if(siteLang())en=siteLang()!=='zh'
+ const t=(z,e,params)=>!en?z:siteLang()&&window.GGBCopy?GGBCopy(siteLang(),e,params):e.replace(/\{(\w+)\}/g,(match,k)=>params?.[k]??match)
  const names={eclipsefall:['葬日','Eclipsefall'],emberblade:['烬刃','Emberblade'],eclipsefall2:['葬日 II · 单人','Eclipsefall II · Solo'],eclipsefall2duo:['葬日 II · 双人','Eclipsefall II · Duo'],volt24:['超载24点','Volt 24']}
  const title=slot=>t(...names[slot])
  const json=JSON.stringify
@@ -71,7 +73,7 @@
  const b64=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
  const nonce=()=>b64(crypto.getRandomValues(new Uint8Array(32)))
  const safeName=s=>String(s).replace(/[&<>"']/g,'')
- const stamp=n=>new Date(n).toLocaleString(en?'en-CA':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+ const stamp=n=>new Date(n).toLocaleString(siteLang()|| (en?'en-CA':'zh-CN'),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
  const callback=!game&&location.hash.startsWith('#player?')?new URLSearchParams(location.hash.slice(8)):null
  if(callback)history.replaceState(null,'','/#me')
  let account=read(S),saved={},draft={},reported='',expired=false,busy=false,loaded=false,details=false,leaving=false
@@ -255,19 +257,19 @@
   if(!data)return ''
   if(s==='volt24'){
    const run=data['ggb.volt24.v1.strikeRun']||data['ggb.volt24.v1.clubRun']||data['ggb.volt24.v1.run']
-   return run?t('第 '+n(run.hand)+' 手','Hand '+n(run.hand)):''
+   return run?t('第 '+n(run.hand)+' 手','Hand {n}',{n:n(run.hand)}):''
   }
   if(s==='emberblade'){
    const run=data['eb3.run']||data['eb3.reserve']
-   return run?(run.hard?t('修罗 ','Hard '):'')+t('第 '+(n(run.zone)+1)+' 关','Stage '+(n(run.zone)+1)):t('战绩','Records')
+   return run?(run.hard?t('修罗 ','Hard '):'')+t('第 '+(n(run.zone)+1)+' 关','Stage {n}',{n:n(run.zone)+1}):t('战绩','Records')
   }
   const run=data[slots[s][0]]
   if(!run)return ''
   if(s==='eclipsefall'){
    const lv=(Array.isArray(run.level)?run.level:[]).reduce((acc,v)=>acc+n(v),1)
-   return t((n(run.ng)+1)+' 周目 · 等级 '+lv,'Journey '+(n(run.ng)+1)+' · Lv '+lv)+' · '+(n(run.zone)*2+n(run.stage))+'/12'
+   return t((n(run.ng)+1)+' 周目 · 等级 '+lv,'Journey {n} · Lv {lv}',{n:n(run.ng)+1,lv})+' · '+(n(run.zone)*2+n(run.stage))+'/12'
   }
-  return t('第 '+(n(run.zone)+1)+' 狱','Realm '+(n(run.zone)+1))
+  return t('第 '+(n(run.zone)+1)+' 狱','Realm {n}',{n:n(run.zone)+1})
  }
  function row(s){
   const cloud=saved[s],pending=draft[s],local=guest(s),clash=conflict.has(s)
@@ -295,7 +297,7 @@
   const count=loaded?all.filter(s=>!saved[s]&&!draft[s]&&guest(s)).length:0
   const info=busy?t('正在连接…','Connecting…'):conflict.size?t('有存档冲突，请选择要保留的版本。','Choose a version to resolve your conflict.'):
    Object.keys(draft).length?t('仍有进度待同步。','Some changes are pending.'):
-   count?t(`发现 ${count} 份游客存档可导入`,`${count} guest save(s) available`):
+   count?t(`发现 ${count} 份游客存档可导入`,'{n} guest save(s) available',{n:count}):
    loaded?t('已连接 · 四款游戏自动同步','Connected · Four games sync automatically'):t('暂未连接云端','Cloud saves not connected')
   const more=details?t('收起','Hide'):t('管理存档','Manage saves')
   const action=expired?button('login',t('重新登录','Sign in again'),'',true):

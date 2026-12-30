@@ -7,14 +7,33 @@ const rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],clamp=(x,a,b
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 const choose=(a,score)=>a.map(x=>[x,score(x)+Math.random()*.001]).sort((u,v)=>v[1]-u[1])[0]?.[0]
 const catalog=Object.fromEntries(lineup.map(e=>[e[0],e])),games={},colors=['#69f5cf','#ff9269'],tint=i=>i?'coral':'mint'
+const playLanguages=window.GGBLocale?.names||{zh:'简体中文',en:'English'}
 function initialLanguage(){
+ if(window.GGBLocale)return window.GGBLocale.get()
  const override=url.searchParams.get('ggbLang')
  if(override==='zh'||override==='en')return override
  try{const pref=localStorage.getItem('ggb.language.v1');if(pref==='zh'||pref==='en')return pref}catch{}
- return read('lang',navigator.language.slice(0,2))
+ return read('lang',globalThis.navigator?.language?.slice(0,2))==='zh'?'zh':'en'
 }
-let en=initialLanguage()!=='zh'
-const t=(zh,us)=>en?us:zh,title=id=>catalog[id][en?3:2],rules=id=>catalog[id][en?5:4]
+let playCode=initialLanguage()
+let en=playCode!=='zh'
+const t=(zh,us)=>window.GGBPlayText?window.GGBPlayText(playCode,zh,us):en?us:zh
+const localizedGame=key=>window.GGBLibrary?.[playCode]?.['fun-'+key]
+const title=key=>localizedGame(key)?.name||catalog[key][en?3:2]
+const rules=key=>localizedGame(key)?.rule||catalog[key][en?5:4]
+const category=i=>localizedGame(lineup.find(g=>g[1]===i)?.[0])?.genre||categories[i][+en]
+const guidePath=key=>playCode==='zh'?'/guides/fun-'+key+'/':playCode==='en'?'/en/guides/fun-'+key+'/':'/'+playCode+'/guides/?game=fun-'+key
+const lobbyPath=()=>'/'+playCode+'/'
+const languageControl=()=>'<button type="button" class="play-lang" data-do="lang" aria-haspopup="dialog" aria-label="'+t('语言','Language')+' · '+playLanguages[playCode]+'"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10h18"/></svg>'+(playCode==='zh'?'中文':playCode.toUpperCase())+'</button>'
+function chooseLanguage(){
+ modal('<h2>'+t('语言','Language')+'</h2><div class="play-languages">'+Object.entries(playLanguages).map(([code,name])=>'<button type="button" data-do="choose-lang" data-val="'+code+'" lang="'+(window.GGBLocale?.tag(code)||code)+'" aria-pressed="'+(playCode===code)+'">'+name+'</button>').join('')+'</div>'+action(t('取消','Cancel'),'close'))
+}
+function applyLanguage(code){
+ if(!Object.hasOwn(playLanguages,code))return
+ playCode=code;en=code!=='zh';save('lang',code);window.GGBLocale?.set(code)
+ id?setup(id,false):lobby()
+ window.ggbRefreshConsent?.()
+}
 let predicting=false,id='',G,S=null,mode='local',paused=false,silent=read('mute',false),sound,filter=-2,waitAI=0,raf=0,prev=0,rev=0,privateSeat=-1,variant=0,room=null
 const bot=()=>mode==='bot',guest=()=>!!room&&!room.host,online=()=>!!room,me=()=>guest()?1:0
 const side=i=>cup?'P'+cup.queue[i]:i===1&&bot()?t('电脑','CPU'):['P1','P2','P3','P4'][i]||'P'+(i+1)
@@ -36,13 +55,13 @@ function toast(msg){$('note').textContent=msg;clearTimeout(notice);notice=setTim
 function modal(html){sheet.innerHTML=stack(html);if(!sheet.open)sheet.showModal()}
 function closeSheet(){if(sheet.open)sheet.close();sheet.innerHTML=''}
 const guide=()=>cup&&['ice','pong'].includes(id)?t('拖动球拍，先得 3 分。','Drag to play. Three points to win.'):(G.rules?.()||rules(id))
-function pageLang(){document.documentElement.lang=t('zh-Hans','en');document.title=(id?title(id):t('双人小游戏 · 同屏对战、好友房与聚会游戏','Playroom – Local and online party games'))+' · GGB'}
+function pageLang(){document.documentElement.lang=window.GGBLocale?.tag(playCode)||playCode;document.title=(id?title(id):t('双人小游戏 · 同屏对战、好友房与聚会游戏','Playroom – Local and online party games'))+' · GGB'}
 function route(key){
  if(location.protocol==='file:')return
  const u=new URL(location.href);u.search='';u.hash='';if(key)u.searchParams.set('game',key)
- u.searchParams.set('ggbLang',t('zh','en'));history.replaceState(null,'',u)
+ u.searchParams.set('ggbLang',playCode);history.replaceState(null,'',u)
 }
-const header=()=>'<header><a class="logo" href="https://goodgameboy.com/"><i>GGB</i> '+t('游戏大厅','Arcade')+'</a><div class="row">'+action(t('加入房间','Join room'),'join')+action(t('EN','中文'),'lang')+'</div></header>'
+const header=()=>'<header><a class="logo" href="'+lobbyPath()+'"><i>GGB</i> '+t('游戏大厅','Arcade')+'</a><div class="row">'+action(t('加入房间','Join room'),'join')+languageControl()+'</div></header>'
 const seats=k=>k==='hint'?'4+':k==='spy'?'3–12':k==='draw'?'2+':k==='pin'?'1':games[k]?.bot||games[k]?.cpu||games[k]?.solo?'1–2':'2'
 function stop(){if(S&&!S.end)checkpoint();cancelAnimationFrame(raf);clearTimeout(waitAI);paused=false;S=null;privateSeat=-1;closeSheet();if(room)disconnect();root.className='';window.scrollTo(0,0)}
 const quickPicks=['beat','turbo','tug','signal','vault','echo','weave','salvo','stacker','fuse','mole']
@@ -60,7 +79,7 @@ function collection(n){
 function lobby(n=filter){
  stop();cup=null;series=null;id='';pageLang();route('');filter=n
  const list=collection(n)
- const tabs=[[t('双人','For two'),-2],[t('手速','Reflex'),-3],...categories.map((a,i)=>[a[+en],i]),[t('最近','Recent'),4],[t('全部','All'),-1]]
+ const tabs=[[t('双人','For two'),-2],[t('手速','Reflex'),-3],...categories.map((a,i)=>[category(i),i]),[t('最近','Recent'),4],[t('全部','All'),-1]]
  const count=collection(-2).length
  const card=([key,cat])=>{
   const mode=cat===1?t('传手机','Pass & play'):key==='pin'?t('单人','Solo'):['guard','drift'].includes(key)?t('合作','Co-op'):t('对战','Versus')
@@ -86,9 +105,9 @@ function setup(key,reset=true){
  const choices=remote?roomButtons+localButton+soloButton:single?soloButton+localButton+roomButtons:localButton+soloButton+roomButtons
  if(G.setup)return G.setup({localButton,soloButton,roomButtons,remote,single})
  const opt=G.options?.map((names,i)=>action(t(...names),'variant',i,variant===i?'active':'')).join('')
- root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
+ root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+languageControl())+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+category(catalog[id][1])+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
  (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
- stack((G.net?returnButton(id):'')+choices+'<a class="action center" href="'+t('','/en')+'/guides/fun-'+id+'/">'+t('玩法与技巧','How to play')+'</a>'+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="/">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
+ stack((G.net?returnButton(id):'')+choices+'<a class="action center" href="'+guidePath(id)+'">'+t('玩法与技巧','How to play')+'</a>'+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="'+lobbyPath()+'">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
 }
 function match(m){
  mode=m;privateSeat=-1;closeSheet();paused=false;window.scrollTo(0,0);rev++;cancelAnimationFrame(raf);clearTimeout(waitAI)
@@ -211,7 +230,8 @@ document.addEventListener('click',e=>{
  case 'random':setup(pick(collection(filter))[0]);break
  case 'series':beginSeries();break
  case 'round':id=series.draw[0];G=games[id];variant=0;pageLang();match('local');break
- case 'lang':en=!en;save('lang',t('zh','en'));try{localStorage.setItem('ggb.language.v1',t('zh','en'))}catch{}id?setup(id,false):lobby();break
+ case 'lang':chooseLanguage();break
+ case 'choose-lang':applyLanguage(v);break
  case 'variant':variant=+v;setup(id,false);break
  case 'bot':case 'local':match(k);break
  case 'act':dispatch(v);break
@@ -225,7 +245,7 @@ document.addEventListener('click',e=>{
  case 'resume':resume();break
  case 'mute':silent=!silent;save('mute',silent);b.textContent=muted();unlock();ping();break
  case 'share':shareLink(gameURL());break
- case 'join':if(onMain)location.assign(t('/zh/#join','/en/#join'));else joinSheet();break
+ case 'join':if(onMain)location.assign(lobbyPath()+'#join');else joinSheet();break
  case 'host':launchRoom();break
  case 'reenter':launchRoom(v);break
  case 'dissolve':closeRoom();break

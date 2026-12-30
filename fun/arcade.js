@@ -200,7 +200,7 @@ function finishFrame(){
 }
 function field(mid='',split=true,bg='#161e39'){
  const h=mid+S.score.join('_')+S.round;if(h!==hudKey){
-  if(id==='pin'||id==='drift')$('score').innerHTML='<div class="bar"><b>'+S.score[0]+(id==='pin'?' pts':' / 3')+'</b><span>'+mid+'</span><span>'+(id==='pin'?t('最高 ','Best ')+read('best.pin',0):t('落坑 ','Pits ')+S.score[1])+'</span></div>'
+  if(id==='pin'||id==='drift')$('score').innerHTML='<div class="bar"><b>'+S.score[0]+(id==='pin'?t(' 分',' pts'):' / 3')+'</b><span>'+mid+'</span><span>'+(id==='pin'?t('最高 ','Best ')+read('best.pin',0):t('落坑 ','Pits ')+S.score[1])+'</span></div>'
   else hud(mid)
   hudKey=h
  }
