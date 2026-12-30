@@ -41,6 +41,10 @@ game('burger-corner','burger',1,'汉堡街角','Burger Corner','餐厅经营','R
 game('tideport','fish',1,'潮汐渔港','Tideport','出海钓鱼','Fishing sim',
  '鱼上钩了，先别急着卖。','追着鱼群把船开进浪里，等浮漂一沉就起竿。同一船鱼，两座港口能开出两个价。趁现在靠岸，还是再等一潮？',
  'You’ve landed the fish. Now land the price.','Follow the shoal and set the hook when the float dips. The two ports pay different prices for the same catch. Sell now or wait for the tide to turn.')
+game('spider','spider',SOLO,'蜘蛛纸牌','Spider Solitaire','单人纸牌','Solitaire',
+ '两张 8 都能接 7，哪一张能帮你翻开暗牌？','把同花色的牌从 K 排到 A，收齐 8 组就通关。单花色练手，双花色和四花色挑战布局。支持点选、拖动、提示和撤销，进度自动保存在当前浏览器。',
+ 'Two eights can take your seven. Which move uncovers a card?','Build eight runs from king to ace in the same suit. Warm up with one suit or try two and four. Tap or drag cards, ask for a hint or undo a move. Your game saves in this browser.')
+games.spider.localized=true
 game('eighty','eighty',SOLO|ONLINE,'80分','Tractor 80','四人升级','Trick-taking',
  '闲家已拿 70 分，这张 K 给谁？','和对面的队友打两副牌。亮主、扣底、出拖拉机，闲家抓满 80 分就能上庄。一个人可与电脑练习，2–4 人用五位房间码联机，空位由电脑补齐。',
  'The challengers have 70 points. Who gets your king?','Team up with the player opposite you in this two-deck card game. Call trumps and lead consecutive pairs. The challengers need 80 points to take over the deal. Practice solo or invite friends with a five-digit code. Bots fill the open seats. Chinese interface.')
@@ -148,6 +152,7 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
+ 'spider':'tabletop puzzle',
  'fun-beat':'arcade party','fun-tug':'arcade party','fun-turbo':'arcade party run','fun-signal':'party arcade','fun-vault':'arcade puzzle',
  'fun-echo':'party puzzle','fun-weave':'arcade run','fun-salvo':'strategy arcade','fun-stacker':'arcade puzzle',
  'eighty':'tabletop strategy',
@@ -177,6 +182,7 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
+ 'spider':'蜘蛛纸牌 蜘蛛紙牌 蜘蛛接龙 蜘蛛接龍 纸牌接龙 扑克 单人纸牌 單人撲克 扑克牌 纸牌游戏 单色 双色 四色 单花色 双花色 四花色 solitaire spider patience cards 1 suit 2 suits 4 suits',
  'fun-beat':'节奏 音游 敲鼓 复刻 鼓点 对拍 rhythm drums beat battle','fun-tug':'拔河 手速 较劲 tug of war','fun-turbo':'手速游戏 点击 连点 赛车 tap speed','fun-signal':'手速 反应 红绿灯 reaction',
  'fun-vault':'手速 解锁','fun-stacker':'叠塔 堆叠','fun-echo':'记忆力 memory',
  'eighty':'八十分 80分 升级 拖拉机 打升级 双升 扑克 纸牌 四人 联机 亮主 反主 扣底 甩牌 级牌 2v2 升級 拖拉機 tractor shengji sheng ji eighty points trick taking cards',
@@ -258,11 +264,11 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('fun-beat fun-turbo fun-tug fun-signal fun-vault fun-salvo fun-echo fun-weave fun-stacker eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const arrivals=ids('spider fun-beat fun-turbo fun-tug fun-signal fun-vault fun-salvo fun-echo fun-weave fun-stacker eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
 const sharedPicks=ids('fun-beat fun-turbo fun-tug fun-signal fun-pong fun-weave prism bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
 const networkPicks=ids('fun-beat fun-turbo fun-tug fun-vault fun-salvo eighty mahjong doudizhu prism bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
-const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
+const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 spider eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){
  const terms=query.toLowerCase().trim().split(/\s+/).map(normalize).filter(Boolean)
  const filtered=list.filter(id=>{

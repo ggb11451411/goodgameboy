@@ -463,7 +463,7 @@ function detail(id,origin){
   const label=m===LOCAL&&['zero-hour','ravenhold'].includes(id)?tr('同机轮流','Pass & play'):titleForMode(m)
   return label+' '+seats(g,m)
  })
- const languageNote=!g.mini&&code!=='zh'&&code!=='en'&&!/Chinese/.test(g.pitch[1])?
+ const languageNote=!g.mini&&!g.localized&&code!=='zh'&&code!=='en'&&!/Chinese/.test(g.pitch[1])?
   `<small class="game-language">${icon('globe',15)}${tr('游戏界面为英语或中文','Game interface: English or Chinese')}</small>`:''
  const copy=g.mini||g.novel?'':`<b>${loc(g.hook)}</b>`
  modal('game',fullName(g),`<div class="inside">

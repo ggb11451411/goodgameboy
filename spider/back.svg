@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 144" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="blue" r=".7"><stop stop-color="#20568a"/><stop offset="1" stop-color="#0d2548"/></radialGradient>
+  <linearGradient id="metal" x1="0" x2=".3" y2="1"><stop stop-color="#ffeab6"/><stop offset=".4" stop-color="#c39045"/><stop offset=".8" stop-color="#ffdf9d"/><stop offset="1" stop-color="#b9863a"/></linearGradient>
+  <pattern id="tile" width="14" height="14" patternUnits="userSpaceOnUse" x="1" y="2">
+   <path fill="none" stroke="#89b7d7" stroke-width=".58" d="m7 0 7 7-7 7-7-7Z"/>
+   <path fill="#b9ccd1" d="M7 3.7 8 6 10.3 7 8 8 7 10.3 6 8 3.7 7 6 6Z"/>
+   <path stroke="#8eabc3" stroke-width=".48" d="M0 0 14 14M0 14 14 0"/>
+  </pattern>
+  <g id="panel">
+   <path fill="none" stroke="url(#metal)" stroke-width="1.35" d="M5 22V6H95V22M8 34V17Q16 17 16 9H84Q84 17 92 17V34"/>
+   <path fill="#f4d390" d="m9 9 6 1-5 5Zm82 0-6 1 5 5ZM50 6l2 3-2 3-2-3Z"/>
+   <path fill="none" stroke="#dfbb7b" d="M18 13H36L50 28 64 13H82M50 14 54 18 50 23 46 18Z"/>
+   <path fill="none" stroke="#b79258" stroke-width=".7" d="M8 20 31 44 8 68M92 20 69 44 92 68M8 26 26 44 8 62M92 26 74 44 92 62"/>
+  </g>
+  <path id="legs" d="M48 69 37 60 41 48 39 59 49 67ZM47 71 30 66 29 55 32 64 47 69ZM47 73 34 77 28 88 32 75 47 71ZM47 74 41 81 37 96 39 80 46 72Z"/>
+ </defs>
+ <rect width="100" height="144" rx="7" fill="#f8efd7"/>
+ <rect x="2.2" y="2.2" width="95.6" height="139.6" rx="5" fill="url(#blue)"/>
+ <rect x="5" y="6" width="90" height="132" fill="url(#tile)" opacity=".63"/>
+ <path stroke="url(#metal)" fill="none" stroke-width="1.2" d="M5 21V123M95 21V123M8 28V116M92 28V116"/>
+ <use href="#panel"/><use href="#panel" transform="rotate(180 50 72)"/>
+ <path d="M50 27 89 72 50 117 11 72Z" stroke="url(#metal)" stroke-width="1.5" fill="#0b2243"/>
+ <path d="M50 32 85 72 50 112 15 72Z" fill="none" stroke="#b6955a" stroke-width=".8"/>
+ <circle cx="50" cy="72" r="26" fill="url(#blue)" stroke="#ffdb93" stroke-dasharray="1 2"/>
+ <g fill="#ffde95">
+  <use href="#legs"/><use href="#legs" transform="translate(100 0)scale(-1 1)"/>
+  <path fill-rule="evenodd" d="M50 61Q43 65 48 69 40 75 50 87 60 75 52 69 57 65 50 61M50 72 52 76 50 81 48 76ZM50 35 53 40 50 45 47 40ZM50 109 53 104 50 99 47 104Z"/>
+ </g>
+</svg>

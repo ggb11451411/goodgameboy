@@ -1,4 +1,18 @@
 {
+  "spider": {
+    "title": [
+      "蜘蛛纸牌 · 单花色、双花色与四花色",
+      "Spider Solitaire – One, Two or Four Suits"
+    ],
+    "start": [
+      "先点一张牌，再点目标列，也可以直接拖动。7 能接在任意花色的 8 下方，同花色的 7、6、5 可以一起移走。排成同花色的 K 到 A 会自动收走，共需收齐 8 组。",
+      "Tap a card, then its destination, or drag it across the table. Any 7 fits on an 8. A 7, 6 and 5 can move together if they share a suit. Runs clear automatically from king through ace. Clear eight to win."
+    ],
+    "tip": [
+      "如果两张 8 都能接 7，优先选能翻开暗牌或接成同花色长串的走法。空列可以暂放整串牌。发牌前记得填满十列，每次会给每列补一张，一共能补五排。",
+      "When two eights can take a seven, try to turn over a hidden card or extend a single-suit run. Use an empty column to park a sequence. Fill every column before dealing. The stock holds five rows of ten cards each."
+    ]
+  },
   "breakwater": {
     "title": [
       "裂岸突击 · 单人闯关与双人同屏射击",

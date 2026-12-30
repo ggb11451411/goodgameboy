@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#072e29">
+<!-- GGB:meta -->
+<title>蜘蛛纸牌 · 单花色、双花色与四花色 | Spider Solitaire – GGB</title>
+<meta name="description" content="把同花色的牌从 K 排到 A，收齐 8 组就通关。单花色练手，双花色和四花色挑战布局。支持点选、拖动、提示和撤销，进度自动保存在当前浏览器。">
+<link rel="canonical" href="https://goodgameboy.com/spider/">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Good Game Boy">
+<meta property="og:title" content="蜘蛛纸牌 · 单花色、双花色与四花色 | Spider Solitaire – GGB">
+<meta property="og:description" content="把同花色的牌从 K 排到 A，收齐 8 组就通关。单花色练手，双花色和四花色挑战布局。支持点选、拖动、提示和撤销，进度自动保存在当前浏览器。">
+<meta property="og:url" content="https://goodgameboy.com/spider/">
+<meta property="og:image" content="https://goodgameboy.com/covers/zh/spider.webp">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"蜘蛛纸牌","alternateName":"Spider Solitaire","url":"https://goodgameboy.com/spider/","image":"https://goodgameboy.com/covers/zh/spider.webp","description":"把同花色的牌从 K 排到 A，收齐 8 组就通关。单花色练手，双花色和四花色挑战布局。支持点选、拖动、提示和撤销，进度自动保存在当前浏览器。","genre":"单人纸牌","gamePlatform":"Web browser","playMode":["https://schema.org/SinglePlayer"],"isAccessibleForFree":true,"publisher":{"@type":"Organization","name":"Good Game Boy","url":"https://goodgameboy.com/"}}</script>
+<!-- /GGB:meta -->
+<link rel="icon" href="/ggb.svg">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="stylesheet" href="table.css?v=1">
+<script defer src="/ui/locale.js?v=world1"></script>
+<script defer src="rules.js?v=1"></script>
+<script defer src="cards.js?v=1"></script>
+<script defer src="strings.js?v=1"></script>
+<script defer src="table.js?v=1"></script>
+<script defer src="/ggb-stats.js?v=world1" data-page="spider" data-label="Spider Solitaire"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+  <defs>
+    <path id="s0" d="M12 0C9 5 1 8 1 14.1a5.8 5.8 0 0 0 10 4C10.6 21.2 9 22.6 7.5 24h9c-1.5-1.4-3.1-2.8-3.5-5.9a5.8 5.8 0 0 0 10-4C23 8 15 5 12 0Z"/>
+    <path id="s1" d="M12 23C8.7 18.5.5 14.1.5 7.6.5.6 8.7-1 12 5.4 15.3-1 23.5.6 23.5 7.6 23.5 14.1 15.3 18.5 12 23Z"/>
+    <path id="s2" d="M12 0a5.9 5.9 0 0 0-4.2 10.1 5.8 5.8 0 1 0 3.3 8.3Q10.8 21 7.3 24h9.4q-3.5-3-3.8-5.6a5.8 5.8 0 1 0 3.3-8.3A5.9 5.9 0 0 0 12 0Z"/>
+    <path id="s3" d="M12 0Q16 7 22.5 12 16 17 12 24 8 17 1.5 12 8 7 12 0Z"/>
+    <g id="legs" fill="currentColor">
+      <path d="M46 45 27 29 34 6 30 28 48 40ZM43 49 15 39 13 15 19 36 45 45ZM43 53 20 60 9 83 17 56 43 49ZM44 57 33 70 26 94 29 68 42 52Z"/>
+    </g>
+    <g id="spiderMark" fill="currentColor">
+      <use href="#legs"/><use href="#legs" transform="translate(100 0)scale(-1 1)"/>
+      <path d="M50 30C43 30 41 45 50 45S57 30 50 30ZM50 42Q29 53 50 77 71 53 50 42M50 49 54 56 50 65 46 56Z" fill-rule="evenodd"/>
+      <path d="M49 34 44 25 45 36 55 36 56 25 51 34Z"/>
+    </g>
+    <g id="diamond" fill="currentColor"><path d="M0 -5 3 0 0 5 -3 0Z"/></g>
+    <g id="web"></g>
+    <g id="royals"></g>
+  </defs>
+</svg>
+<main id="table">
+  <header>
+    <a id="home" href="/"><i data-icon="back"></i><svg aria-hidden="true" viewBox="0 0 124 40"><g transform="translate(8 2) skewX(-12)" fill="currentColor" fill-rule="evenodd"><path id="g" d="M10 0h26v9H12l-2 2v14l2 2h14v-5H17v-7h19v21H8L0 28V9Z"/><use href="#g" x="39"/><path d="M78 0h29l7 7v8l-4 3 4 3v8l-7 7H78Zm10 8v6h14l2-2v-2l-2-2zm0 14v6h14l2-2v-2l-2-2z"/></g></svg></a>
+    <h1 data-t="title">蜘蛛纸牌</h1>
+    <button id="mode"><span id="suits"></span><span id="difficulty"></span><i data-icon="down"></i></button>
+    <div id="numbers">
+      <div><i data-icon="score"></i><span data-t="score"></span><b id="score">500</b></div>
+      <div><i data-icon="moves"></i><span data-t="moves"></span><b id="moves">0</b></div>
+      <div><i data-icon="time"></i><span data-t="time"></span><b id="clock">00:00</b></div>
+    </div>
+    <nav>
+      <button id="audio"><i data-icon="sound"></i></button>
+      <button id="help"><i data-icon="help"></i></button>
+    </nav>
+    <div class="rule" aria-hidden="true"></div>
+  </header>
+  <section id="play">
+    <div id="seal" aria-hidden="true"><svg viewBox="-115 -115 230 230"><use href="#web"/><use href="#spiderMark" transform="translate(-51 -51) scale(1.02)"/></svg></div>
+    <div id="board" role="group" tabindex="0"></div>
+    <svg id="arrow" aria-hidden="true"><defs><marker id="end" markerUnits="userSpaceOnUse" markerWidth="17" markerHeight="17" refX="9" refY="8.5" orient="auto"><path d="M1 1 16 8.5 1 16 5 8.5Z" fill="#ffe08d"/></marker></defs><path id="path" marker-end="url(#end)"/></svg>
+  </section>
+  <footer>
+    <div id="finished"><div id="sets" aria-hidden="true"></div><div id="count">0 / 8</div></div>
+    <div id="commands">
+      <button id="undo" disabled><i data-icon="undo"></i><span data-t="undo"></span></button>
+      <button id="redo" disabled><i data-icon="redo"></i><span data-t="redo"></span></button>
+      <button id="hint"><i data-icon="hint"></i><span data-t="hint"></span></button>
+      <button id="new"><i data-icon="new"></i><span data-t="new"></span></button>
+    </div>
+    <button id="deal"><span data-t="deal"></span><span id="deck"></span><b id="left">5</b></button>
+  </footer>
+</main>
+<div id="lift" aria-hidden="true"></div>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="reader" aria-live="polite"></div>
+<dialog id="panel" aria-labelledby="heading">
+  <button id="close"><i data-icon="close"></i></button>
+  <div id="medal" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#spiderMark"/></svg></div>
+  <h2 id="heading"></h2>
+  <div id="content"></div>
+</dialog>
+<noscript>请启用 JavaScript 以玩蜘蛛纸牌。 Please enable JavaScript to play Spider Solitaire.</noscript>
+</body>
+</html>
