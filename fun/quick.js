@@ -164,7 +164,15 @@ function input(a,k,x,y,wire){
  const allowance=a===1&&room?.modern&&Number.isFinite(wire)?Math.min(210,returnWindow(room)+30):0
  const at=allowance?clamp(wire,S.tick-allowance,S.tick):S.tick
  const time=at-S.startAt
- if(time<0||time<p.last+23)return
+ if(time<0)return
+ if(G.chords){
+  // Chord games can receive two fingers in one frame, or several presses in
+  // one relay packet. Sequence numbers filter replays. Allow a short burst
+  // while keeping the sustained 23 ms per tap limit on the host clock.
+  const now=ms(),next=Math.max(now,p.nextTap??0)
+  if(next-now>11*23)return
+  p.nextTap=next+23
+ }else if(time<p.last+23)return
  p.last=time
  G.press(a,p,time,chooseLane(half(a)?360-x:x))
 }
@@ -199,6 +207,9 @@ function clearRound(){
  for(const p of S.pilots){p.last=-100;p.fx=0;p.pulse=-1000}
 }
 addEventListener('keydown',e=>{
+ // Space is a repeated play input. Do not let it activate the pause
+ // dialog's initially focused Resume button. Enter and Escape still work.
+ if(G?.quick&&S&&paused&&e.code==='Space'&&e.target?.dataset?.do==='resume'){e.preventDefault();return}
  if(!G?.quick||!S||S.end||paused||e.repeat||e.altKey||e.metaKey||e.ctrlKey)return
  let j=['ArrowLeft','ArrowDown','ArrowRight'].indexOf(e.code),a=0
  if(j<0){a=1;j=['KeyA','KeyS','KeyD'].indexOf(e.code)}
