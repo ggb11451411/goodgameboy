@@ -289,6 +289,38 @@ function funArt(id) {
       }),-6)+house(151,143,O)+die(251,152,17,.92)+glint(296,91,16,Y)+glint(94,196,10,M)
       break
     }
+    case 'beat': {
+      const blue='#55dfff',hot='#ff614b'
+      const chrome=paint('lacquer',['#202631','#a1b3c5','#fcffff','#596676','#192132','#8493aa','#edf4ff','#465268','#121825'],'linearGradient','x2="1" y2=".14"')
+      const lip=paint('lip',['#dbe4fb','#455369','#141926','#0b1023','#667187'])
+      const wave=(x,y,scale,k)=>put(x,y,[12,24,14,40,66,25,12,37,22,10,18].map((h,i)=>rect((i-5)*9,-h/2,5,h,2.5,k)).join(''),0,scale)
+      function drum(x,y,rot,k,ink,shade){
+        const body=paint('shell'+ink.slice(1),[shade,ink,k,ink,shade,ink,shade],'linearGradient','x2="1" y2=".05"')
+        const skin=paint('skin'+ink.slice(1),['#202638','#0c101c',shade,ink],'radialGradient','r=".64" cx=".42" cy=".34"')
+        return put(x,y,halo(0,0,171,k,.46)+
+          oval(0,56,106,71,lip)+oval(0,51,107,70,chrome)+oval(0,49,104,70,D)+
+          path('M-102 0H102V46A102 70 0 0 1 -102 46Z',body)+
+          many(5,j=>{let a=j*.715+.14;return put(-100*Math.cos(a),69*Math.sin(a)+23,
+            rect(-8,-22,16,43,4,D)+rect(-6,-22,12,41,3,chrome)+rect(-8,-11,16,19,3,chrome)+rect(-6,9,12,4,0,'#171e30'))})+
+          oval(0,9,108,73,chrome)+oval(0,5,108,73,D)+oval(0,3,108,73,k)+
+          grp('scale(1 .68)',dot(0,0,109,lip)+dot(0,0,105,'#0a0c15')+ring(0,0,101,chrome,6)+
+          dot(0,0,96,skin)+many(14,i=>ring(0,0,45+i*3.6,k,.7,.12))+ring(0,0,89,k,3)+
+          many(32,i=>put(0,0,rect(-1.6,91,3.2,4,1,W,.85),11.25*i))+wave(1,2,1,k)+
+          many(8,i=>put(0,0,dot(0,101,5,D)+dot(0,100,4,'#c6cbd6')+rect(-2,99,5,2,1,N),45*i))),rot,.93)
+      }
+      const stick=(x,y,rot,k)=>put(x,y,
+        rect(-5,-154,10,117,4,paint('stick',['#99603e','#ffd798','#fff7d6','#d0804c'],'linearGradient','x2="1" y2="0"'))+
+        rect(-5.2,-153,10.4,60,3,lip)+many(7,j=>rect(-5,-143+j*7,10,2,1,j<5?'#607083':k))+
+        path('M-5 -38L-2 -5H2L5 -38Z','#ffddb7')+oval(0,-3,5,8,'#ffebcb')+halo(0,0,31,k,.96)+glint(0,0,22,W),rot)
+      art=rect(0,0,400,300,0,'#0a0d17')+halo(29,175,241,blue,.32)+halo(390,100,212,hot,.35)+
+        put(0,14,grid(24,'#8eafff',.09),-8)+
+        many(55,i=>{const h=9+28*(1+Math.sin(i*1.26))*(1+Math.sin(i*.57));return rect(i*8,143-h/2,4,h,2,i<25?blue:hot,.68)})+
+        drum(293,121,13,hot,'#e23836','#4d0c29')+drum(116,160,-14,blue,'#057bcc','#0a274a')+
+        stick(270,106,32,hot)+stick(138,142,-34,blue)+
+        many(17,j=>put(j%2?140:265,j%2?137:98,rect(-1.4,-32-(j*31%47),2.8,6+j%4*3,1,j%3?W:j%2?blue:hot,.9),j*69-93))+
+        glint(177,185,14)+glint(367,152,10)+glint(30,105,9)
+      break
+    }
     case 'turbo': {
       const tire=x=>put(x,35,dot(0,0,31,D)+ring(0,0,22,M,4)+many(6,i=>put(0,0,line('M0 -17V0',W,4,.75),i*60))+dot(0,0,7,T))
       art=bg(220,92,T)+halo(80,210,170,O)+many(16,i=>line('M'+(37*i%220-50)+' '+(i*47%280)+'l110 -14',i%3?T:W,1+i%4,.45))+

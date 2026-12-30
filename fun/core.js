@@ -45,12 +45,12 @@ function route(key){
 const header=()=>'<header><a class="logo" href="https://goodgameboy.com/"><i>GGB</i> '+t('游戏大厅','Arcade')+'</a><div class="row">'+action(t('加入房间','Join room'),'join')+action(t('EN','中文'),'lang')+'</div></header>'
 const seats=k=>k==='hint'?'4+':k==='spy'?'3–12':k==='draw'?'2+':k==='pin'?'1':games[k]?.bot||games[k]?.cpu||games[k]?.solo?'1–2':'2'
 function stop(){if(S&&!S.end)checkpoint();cancelAnimationFrame(raf);clearTimeout(waitAI);paused=false;S=null;privateSeat=-1;closeSheet();if(room)disconnect();root.className='';window.scrollTo(0,0)}
-const quickPicks=['turbo','tug','signal','vault','echo','weave','salvo','stacker','fuse','mole']
+const quickPicks=['beat','turbo','tug','signal','vault','echo','weave','salvo','stacker','fuse','mole']
 const isDuel=k=>!!games[k]?.net&&!games[k]?.onlySolo
 function collection(n){
  const last=read('recent',[])
  let list=lineup.filter(([k,c])=>n===-1||n===-2&&isDuel(k)||n===-3&&quickPicks.includes(k)||c===n||n===4&&last.includes(k))
- const priority=n===4?last:n===-2?['turbo','ice','tug','pool','signal','salvo','pong','chess','weave','vault','mole','echo','stacker','guard','fuse','five']:null
+ const priority=n===4?last:n===-2?['beat','turbo','ice','tug','pool','signal','salvo','pong','chess','weave','vault','mole','echo','stacker','guard','fuse','five']:null
  if(priority){
   const pos=k=>priority.includes(k)?priority.indexOf(k):priority.length
   list.sort(([a],[b])=>pos(a)-pos(b))
@@ -84,6 +84,7 @@ function setup(key,reset=true){
  const soloButton=solo?action(G.bot||G.cpu?t('挑战电脑','Play CPU'):t('单人挑战','Solo'),'bot','',G.onlySolo||single?'prime':''):''
  const roomButtons=G.net?'<div class="duo">'+action(t('创建房间','Host room'),'host','',remote?'prime':'')+action(t('输入房号','Join room'),'join')+'</div>'+directOption():''
  const choices=remote?roomButtons+localButton+soloButton:single?soloButton+localButton+roomButtons:localButton+soloButton+roomButtons
+ if(G.setup)return G.setup({localButton,soloButton,roomButtons,remote,single})
  const opt=G.options?.map((names,i)=>action(t(...names),'variant',i,variant===i?'active':'')).join('')
  root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
  (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
@@ -125,6 +126,7 @@ function result(){
  const {w,msg}=S.end;if(cup)return cupResult(w);if(series)return seriesResult(w)
  // Count a finished table once, on the host only. Rendering a result again is not a second round.
  if(!guest()&&!roundReported)roundReported=!!window.ggbRoundStat?.('playroom_finish',roundMode())
+ if(G.result)return G.result()
  const heading=w===2?t('合作成功','Team win'):w===3?t('本局结束','Game over'):w<0?t('平局','Draw'):side(w)+t(' 获胜',' wins')
  const best=id==='pin'||(mode==='bot'&&['mole','turbo','vault','weave','stacker','tug'].includes(id))
  const record='best.'+id+(variant?'.'+variant:'')

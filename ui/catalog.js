@@ -148,7 +148,7 @@ const genres={
  party:['聚会游戏','Party games'],novel:['视觉小说','Visual novels']
 }
 const genresByGame={
- 'fun-tug':'arcade party','fun-turbo':'arcade party run','fun-signal':'party arcade','fun-vault':'arcade puzzle',
+ 'fun-beat':'arcade party','fun-tug':'arcade party','fun-turbo':'arcade party run','fun-signal':'party arcade','fun-vault':'arcade puzzle',
  'fun-echo':'party puzzle','fun-weave':'arcade run','fun-salvo':'strategy arcade','fun-stacker':'arcade puzzle',
  'eighty':'tabletop strategy',
  'mahjong':'tabletop strategy',
@@ -177,7 +177,7 @@ const genresByGame={
  'fun-pin':'arcade','fun-city':'tabletop sim strategy'
 }
 const aliases={
- 'fun-tug':'拔河 手速 较劲 tug of war','fun-turbo':'手速游戏 点击 连点 赛车 tap speed','fun-signal':'手速 反应 红绿灯 reaction',
+ 'fun-beat':'节奏 音游 敲鼓 复刻 鼓点 对拍 rhythm drums beat battle','fun-tug':'拔河 手速 较劲 tug of war','fun-turbo':'手速游戏 点击 连点 赛车 tap speed','fun-signal':'手速 反应 红绿灯 reaction',
  'fun-vault':'手速 解锁','fun-stacker':'叠塔 堆叠','fun-echo':'记忆力 memory',
  'eighty':'八十分 80分 升级 拖拉机 打升级 双升 扑克 纸牌 四人 联机 亮主 反主 扣底 甩牌 级牌 2v2 升級 拖拉機 tractor shengji sheng ji eighty points trick taking cards',
  'mahjong':'麻将 四川麻將 麻雀 川麻 成都麻将 四人麻将 四人麻將 三人麻将 双人麻将 麻将牌 血战到底 血戰到底 换三张 換三張 定缺 碰杠 胡牌 听牌 清一色 自摸 七对 棋牌 麻将联机 联机麻将 四人联机 mah jongg mah-jong majiang mj sichuan sichuanese chinese tiles blood battle 3 players 4 players',
@@ -258,9 +258,9 @@ const features=[
 ]
 const featuredCovers=active=>features.filter((_,i)=>i!==active).map(([id])=>id)
 const libraryPicks=ids('undertow emberblade moon-brew iron-vow fun-ice echo-twelve canal-guilds godslayer zero-hour tideport fun-spy eclipsefall2 saltbound frostfire eclipsefall ashen-couriers lastlight')
-const arrivals=ids('fun-turbo fun-tug fun-signal fun-vault fun-salvo fun-echo fun-weave fun-stacker eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
-const sharedPicks=ids('fun-turbo fun-tug fun-signal fun-pong fun-weave prism bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
-const networkPicks=ids('fun-turbo fun-tug fun-vault fun-salvo eighty mahjong doudizhu prism bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
+const arrivals=ids('fun-beat fun-turbo fun-tug fun-signal fun-vault fun-salvo fun-echo fun-weave fun-stacker eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline breakwater undertow echo-twelve summer nocturne ironrush deadshift fracture tidewake')
+const sharedPicks=ids('fun-beat fun-turbo fun-tug fun-signal fun-pong fun-weave prism bay-tycoon breakwater fun-ice fun-spy fun-guard fun-draw fun-pool fun-coil fun-hint canal-guilds fun-mole fun-chess fun-drift fun-five zero-hour ravenhold')
+const networkPicks=ids('fun-beat fun-turbo fun-tug fun-vault fun-salvo eighty mahjong doudizhu prism bay-tycoon volt24 eclipsefall2 iron-vow zero-hour canal-guilds ashen-couriers twin-comets rushline ravenhold fun-ice fun-chess fun-pool')
 const unique=list=>[...new Set(list)]
 const libraryOrder=unique([...ids('eclipsefall emberblade undertow volt24 eighty mahjong doudizhu prism bay-tycoon frostbell blacktide redline moon-brew fun-ice fun-spy zero-hour iron-vow echo-twelve canal-guilds summer'),...libraryPicks,...allIDs])
 function findGames(list,mode=0,genre='',query='',style='',players=0){

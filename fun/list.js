@@ -1,5 +1,6 @@
 const categories=[['街机对战','Arcade'],['聚会游戏','Party'],['纸牌桌','Cards'],['棋盘对弈','Board']]
 const lineup=[
+['beat',0,'有种再敲一遍','Beat Me','出题人先复刻自己的鼓点。首拍开始计时，3 秒敲 4–8 下。听完回放，出题人先敲，成功才轮到对手。谁失误谁丢分，双方都过则接招者得分。轮流出题，先得 5 分赢。','Set a beat and prove you can play it twice. Your first hit starts 3 seconds for 4–8 taps. Listen, then repeat it. Fail and lose the point. Pass and your rival must copy it to steal the point. Take turns setting beats. First to 5 wins.','♫'],
 ['turbo',0,'手速狂飙','Tap Turbo','10 秒内狂点自己的半场，点击次数多者胜。支持双指交替连点。','Tap your half as fast as you can for 10 seconds. Alternate two fingers. Most taps wins.','ϟ'],
 ['tug',0,'手速拔河','Tug Clash','连点自己的半场攒满 8 格，等指针进入金区再点一次猛拉。把红绳结拉过己方虚线，或在 20 秒结束时领先。','Tap your half to fill all 8 bars. Time the next tap in gold for a burst. Pull the red knot past your line or lead after 20 seconds.','⇳'],
 ['signal',0,'绿灯抢跑','Green Light','绿灯亮起时点自己的半场，黄灯是假信号。抢跑无效，5 轮里反应更快的一方得分。','Tap your half on green. Ignore amber decoys. Early taps forfeit the sprint. Faster reaction scores in each of five rounds.','●'],

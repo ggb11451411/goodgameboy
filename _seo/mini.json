@@ -1,4 +1,9 @@
 {
+  "fun-beat": {
+    "title": ["有种再敲一遍｜双人节奏对决", "Beat Me – A two-player rhythm duel"],
+    "start": ["第一下起算，3 秒内敲 4 到 8 下。听完示范，出题人先重敲自己的节奏，没过就送对手 1 分。过了再让对手接招，对手敲对就拿分，敲错则出题人拿分。每回合换人出题，先拿 5 分获胜。", "Tap 4–8 times in 3 seconds, starting on your first hit. Listen to the playback and prove you can repeat your own beat. If you miss, your rival scores. Otherwise they must repeat it to earn the point. Take turns setting beats. First to 5 wins."],
+    "tip": ["先用两短一长的间隔练习。第一拍可以自己选时间，随后每一拍都跟上一拍比间隔。标准允许相差 128 毫秒，精准允许 84 毫秒。回看时点每一条声轨，听听是哪一拍抢了。", "Start with two short gaps and one long one. Start when ready. Each gap is judged independently, within 128 ms on Standard and 84 ms on Tight. Tap each track in the recap to hear where the timing changed."]
+  },
   "fun-turbo": {
     "title": ["手速狂飙｜双人连点手速挑战", "Tap Turbo – Two-Player Tapping Race"],
     "start": ["选 5 秒冲刺、10 秒标准赛或 20 秒耐力赛。倒计时结束后，连续点自己的半场，每次有效点按得 1 分。时间到时，点得更多的一方获胜。", "Pick a 5-second sprint, a 10-second race or a 20-second endurance run. Start tapping your half when the countdown ends. Each tap scores one point. The most taps at the finish line wins."],
