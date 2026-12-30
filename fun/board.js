@@ -88,11 +88,11 @@ function goScore(a){
   if(edge.size===1)sc[[...edge][0]-1]+=group.size
  });return sc
 }
-games.go={net:true,init(){S.a=fill(81);S.pass=0;S.seen=[S.a.join('')]},view(){
- turnHud(t('提子','Captures'))
- stage(board(9,i=>gridPoint(i,9))+group(p(S.pass?t('上手已停','Last move passed'):S.taken?t('提子 +','Captured +')+S.taken:t('P1 黑 · P2 白','P1 Black · P2 White'))+btn(S.pass?t('停手结算','Pass & score'):t('停一手','Pass'),'pass')))
+games.go={net:true,turnBar:boardTurnBar,summary:captureSummary,init(){S.a=fill(81);S.pass=0;S.seen=[S.a.join('')]},view(){
+ turnHud()
+ stage(withCaptures(board(9,i=>gridPoint(i,9))))
 },act(x){
- if(x==='pass'){if(++S.pass===2){S.score=goScore(S.a);compare(t('数子结果 · 白贴 5.5','Area · White +5.5'));return}}
+ if(x==='pass'){if(++S.pass===2){S.prisoners=S.score;S.score=goScore(S.a);compare(t('数子结果 · 白贴 5.5','Area · White +5.5'));return}}
  else{if(!validCell(x,81))return false
   let m=goTry(+x)
   if(!m){if(!S.a[x]&&(mode==='local'||me()===S.turn))toast(t('禁入点或重复局面','Suicide or repeated position'));return false}
@@ -178,6 +178,48 @@ function chessKey(){
  return [S.a.join(','),S.turn,ep,rights.join('.')].join('/')
 }
 const chessNames=()=>t(['','兵','马','象','车','后','王'],['','Pawn','Knight','Bishop','Rook','Queen','King'])
+const checkerIcon=v=>'<i class="checker">'+(Math.abs(v)===2?'♛':'')+'</i>'
+function boardTurnBar(mid){
+ let detail=S.notation||t('点选或拖动棋子','Tap or drag a piece')
+ if(S.promo)detail=t('选择升变棋子','Choose promotion')
+ if(id==='go')detail=(S.pass?t('上手已停','Passed'):S.taken?t('提子 +','Captured +')+S.taken:'')+
+  btn(S.pass?t('停手结算','Pass & score'):t('停一手','Pass'),'pass')
+ return '<div class="board-turn"><strong>'+mid+'</strong><span>'+detail+'</span></div>'
+}
+// Row ownership follows the captor. The miniature pieces use the opponent's colour.
+function captureRow(seat){
+ const go=id==='go',white=go?seat===1:seat===0
+ const owner=white?t('白方','White'):t('黑方','Black')
+ const enemy=white?t('黑','Black '):t('白','White ')
+ const label=go?t('提子','Captures'):t('吃子','Captures')
+ const pieces=S.trophies?.[seat]||[]
+ const total=go?(S.prisoners||S.score)[seat]:id==='jump'?S.score[seat]:pieces.length
+ const count=Number.isSafeInteger(total)&&total>=0?total:0
+ const groups=[]
+ function add(n,name,icon){
+  if(!Number.isSafeInteger(n)||n<=0)return
+  const desc=enemy+name+' × '+n
+  // Go can exceed a row of stones. Bound the number of icons for any room snapshot.
+  const copies=n>(id==='chess'?15:12)?1:n
+  groups.push('<span class="capture-set" role="img" aria-label="'+desc+'" title="'+desc+'">'+icon.repeat(copies)+'</span>')
+ }
+ if(go)add(count,t('子','stone'),'<i class="stone'+(white?'':' white')+'"></i>')
+ else if(id==='jump'){
+  // Older checkers saves only stored the number taken, without crown information.
+  const kings=pieces.filter(v=>Math.abs(v)===2).length
+  add(count-kings,t('子','checker'),checkerIcon(1))
+  add(kings,t('王','king'),checkerIcon(2))
+ }else{
+  const names=chessNames()
+  for(let k=1;k<=5;k++)add(pieces.filter(v=>Math.abs(v)===k).length,names[k],chessIcon(k))
+ }
+ return '<div class="capture-row'+(!S.end&&S.turn===seat?' on-turn':'')+'" data-seat="'+seat+'">'+
+  '<span class="capture-owner">'+player(seat)+' '+owner+'</span>'+
+  '<span class="captures piece'+(1-seat)+'">'+groups.join('')+'</span>'+
+  '<span class="capture-total">'+label+' <b>'+count+'</b></span></div>'
+}
+function withCaptures(grid){return captureRow(1-me())+grid+captureRow(me())}
+function captureSummary(){return '<div class="capture-summary">'+withCaptures('')+'</div>'}
 const materialCost=[0,100,315,335,505,925,20000]
 // Positive scores favour White. Weight development, bishop pairs and advanced pawns.
 function materialBalance(a){
@@ -234,11 +276,11 @@ function duel(chess){
  const commit=([i,j,take],q)=>{
   const a=S.a,p=S.turn,v=a[i],s=token(p)
   S.from=i;S.last=j;S.sel=-1;S.lock=-1;S.promo=null
-  if(chess){
-   const taken=a[j]||Math.abs(v)===1&&i%8!==j%8&&-s
-   if(taken){S.trophies??=[[],[]];S.trophies[p].push(taken)}
-  }
-  S.notation=(chess&&Math.abs(v)>1?chessChars[Math.abs(v)]+' ':'')+squareName(i)+(a[j]||take!=null||chess&&Math.abs(v)===1&&i%8!==j%8?' × ':' → ')+squareName(j)
+  // Read the victim before applying the move, including en passant and each leg of a jump.
+  const victim=chess&&Math.abs(v)===1&&i%8!==j%8&&!a[j]?j+8*s:take??j
+  const taken=a[victim]
+  if(taken){S.trophies??=[[],[]];S.trophies[p].push(taken)}
+  S.notation=(chess&&Math.abs(v)>1?chessChars[Math.abs(v)]+' ':'')+squareName(i)+(taken?' × ':' → ')+squareName(j)
   if(chess&&Math.abs(v)===6&&Math.abs(i-j)===2)S.notation=j>i?'O-O':'O-O-O'
   if(chess&&Math.abs(v)===1&&(j<8||j>=56))S.notation+=' = '+chessChars[q||5]
   if(chess){
@@ -268,25 +310,23 @@ function duel(chess){
   else if(S.idle>=100)finish(-1,t('五十回合未推进','Fifty moves without progress'))
   else if(S.history.filter(x=>x===key).length>=3)finish(-1,t('三次重复局面','Threefold repetition'))
  }
- return {net:true,init(){
+ return {net:true,turnBar:boardTurnBar,summary:captureSummary,init(){
   const r=[4,2,3,5,6,3,2,4];S.a=chess?[...r.map(x=>-x),...fill(8,-1),...fill(32),...fill(8,1),...r]:seq(64,i=>((i%8+(i>>3))%2)?i<24?-1:i>=40?1:0:0)
+  S.trophies=[[],[]]
   S.rights=[0,4,7,56,60,63];S.ep=S.sel=S.lock=-1;S.idle=0;S.history=[chessKey()]
   if(chess)S.score=[t('白','White'),t('黑','Black')]
  },view(){
   let a=S.a,list=possible(),threat=chess&&check(a,token(S.turn)),jump=!chess&&list[0]?.length===3
   turnHud(threat?t('将军','Check'):jump?S.lock>=0?t('继续跳','Jump again'):t('必吃','Capture'):'')
-  const captured=p=>'<span class="captures piece'+(1-p)+'">'+(S.trophies?.[p]||[]).map(chessIcon).join('')+'</span>'
-  const record=p(S.notation||t('点选或拖动棋子','Tap or drag a piece'))
-  const row=chess&&S.trophies?'<div class="move-log">'+captured(0)+record+captured(1)+'</div>':record
-  const promotion=S.promo&&group(p(t('升变','Promote'))+[5,4,3,2].map(v=>btn(chessIcon(v)+'<span>'+chessNames()[v]+'</span>','p'+v,'promote')).join(''))
-  stage(board(8,k=>{
+  const promotion=S.promo&&group([5,4,3,2].map(v=>btn(chessIcon(v)+'<span>'+chessNames()[v]+'</span>','p'+v,'promote')).join(''))
+  stage(withCaptures(board(8,k=>{
    const i=guest()?63-k:k,v=a[i],target=list.some(m=>m[0]===S.sel&&m[1]===i)
    const cls=[(i%8+(i>>3))%2?'':'light',i===S.sel?'pick':i===S.last?'last':i===S.from?'origin':'',target?v?'legal capture':'legal':'','piece'+(v<0?1:0),threat&&v===6*token(S.turn)?'danger':'',jump&&list.some(m=>m[0]===i)?'forced':''].join(' ')
    const coords=(k%8===0?'<small class="rank">'+(8-(i>>3))+'</small>':'')+(k>=56?'<small class="file">'+'abcdefgh'[i%8]+'</small>':'')
-   const icon=v?chess?chessIcon(v):'<i class="checker">'+(Math.abs(v)===2?'♛':'')+'</i>':''
+   const icon=v?chess?chessIcon(v):checkerIcon(v):''
    const label=squareName(i)+(v?' '+(v<0?t('黑','Black '):t('白','White '))+(chess?chessNames()[Math.abs(v)]:Math.abs(v)===2?t('王','King'):t('子','Man')):'')
    return cell(i,coords+icon,cls,'',label)
-  })+(S.promo?promotion:row))
+  }))+(promotion||''))
  },act(k){
   if(S.promo){if(!/^p[2345]$/.test(k))return false;commit(S.promo,+k[1]);return}
   let list=possible(),j=+k

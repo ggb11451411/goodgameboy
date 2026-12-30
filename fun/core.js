@@ -115,7 +115,7 @@ function mount(){
  $('tips').textContent=(online()?t('你是 ','You are ')+side(me())+' · ':'')+guide()
 }
 function hud(mid='',sc=S.score){
- const html='<div class="bar"><span class="c0">'+side(0)+'　<b>'+sc[0]+'</b></span><em>'+mid+'</em><span class="c1"><b>'+sc[1]+'</b>　'+side(1)+'</span></div>'
+ const html=G.turnBar?.(mid)??'<div class="bar"><span class="c0">'+side(0)+'　<b>'+sc[0]+'</b></span><em>'+mid+'</em><span class="c1"><b>'+sc[1]+'</b>　'+side(1)+'</span></div>'
  const panel=$('score')
  if(panel._shown!==html){panel._shown=html;panel.innerHTML=html}
 }
@@ -131,7 +131,7 @@ function result(){
  const best=id==='pin'||(mode==='bot'&&['mole','turbo','vault','weave','stacker','tug'].includes(id))
  const record='best.'+id+(variant?'.'+variant:'')
  if(best)save(record,Math.max(read(record,0),S.score[0]))
- modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2>'+(!['guard','pin','drift'].includes(id)&&S.score.every(Number.isFinite)&&S.score.some(Boolean)?'<div class="big">'+S.score.join(' : ')+'</div>':'')+p(msg)+(best?p(t('个人最高 ','Best ')+read(record,0)):'')+
+ modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2>'+(!['guard','pin','drift'].includes(id)&&S.score.every(Number.isFinite)&&S.score.some(Boolean)?'<div class="big">'+S.score.join(' : ')+'</div>':'')+p(msg)+(G.summary?.()||'')+(best?p(t('个人最高 ','Best ')+read(record,0)):'')+
  (guest()?p(t('等待房主再来一局','Waiting for the host')):action(t('再来一局','Rematch'),'again','','prime'))+(online()?roomActions(room):'')+action(t('换个游戏','Change game'),'home'))
 }
 function pass(label,next){
