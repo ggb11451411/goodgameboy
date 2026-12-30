@@ -487,4 +487,34 @@
   return english
  }
  window.GGBPlayText=lookup
+ // Online snapshots contain the host's short translated reason. Keep that
+ // format for older clients and resolve it only when the result is shown.
+ const chessReasons=[
+  ['无子可动，逼和','Stalemate'],
+  ['将死','Checkmate'],
+  ['子力不足','Insufficient material'],
+  ['五十回合未推进','Fifty moves without progress'],
+  ['三次重复局面','Threefold repetition']
+ ]
+ const reasonFor=new Map()
+ for(const reason of chessReasons){
+  const [zh,en]=reason
+  for(const label of [zh,en,...messages[en]])reasonFor.set(label,reason)
+ }
+ const stalemate={
+  zh:'逼和。轮到走棋的一方没有任何合法走法，王也没有被将军。',
+  en:'Stalemate. The player to move has no legal move, and their king is not in check.',
+  es:'Ahogado. Quien tiene el turno no puede hacer ninguna jugada legal y su rey no está en jaque.',
+  pt:'Afogamento. Quem está na vez não tem nenhum lance legal e o rei não está em xeque.',
+  fr:'Pat. Le joueur qui a le trait n’a aucun coup légal et son roi n’est pas en échec.',
+  de:'Patt. Wer am Zug ist, hat keinen legalen Zug. Der König steht nicht im Schach.',
+  ja:'ステイルメイト。手番の側には合法手がなく、キングもチェックされていません。',
+  ko:'스테일메이트입니다. 차례가 된 쪽은 둘 수 있는 합법적인 수가 없고 킹도 체크 상태가 아닙니다.'
+ }
+ window.GGBPlayResult=(code,id,msg)=>{
+  if(id!=='chess')return msg
+  const reason=reasonFor.get(msg)
+  if(!reason)return msg
+  return reason[1]==='Stalemate'?stalemate[code]||stalemate.en:lookup(code,...reason)
+ }
 })()

@@ -50,6 +50,16 @@
  function picker(){
   const locale=globalThis.GGBLocale
   if(!locale)return
+  // Follow a later choice when a previous guide is restored from history.
+  function followChoice(){
+   const preferred=locale.manual?.()
+   if(!preferred||preferred===here||!locale.changedSinceVisit?.())return false
+   location.replace(route(preferred)+location.hash)
+   return true
+  }
+  if(locale.isRestore?.()&&followChoice())return
+  history.replaceState({...history.state,ggbPicked:locale.manual?.()},'',location.href)
+  window.addEventListener('pageshow',event=>{if(event.persisted)followChoice()})
   const wrapper=document.createElement('label')
   wrapper.className='lang guide-language'
   const select=document.createElement('select')
@@ -73,7 +83,7 @@
   select.addEventListener('change',()=>{
    if(!Object.hasOwn(locale.names,select.value))return
    locale.set(select.value)
-   location.assign(route(select.value))
+   location.replace(route(select.value))
   })
   window.addEventListener('pageshow',()=>{select.value=here})
   wrapper.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M3 12h18"/></svg>'
@@ -86,7 +96,7 @@
  if(globalThis.GGBLocale)picker()
  else{
   const script=document.createElement('script')
-  script.src='/ui/locale.js?v=world1'
+  script.src='/ui/locale.js?v=keep2'
   script.onload=picker
   document.head.appendChild(script)
  }

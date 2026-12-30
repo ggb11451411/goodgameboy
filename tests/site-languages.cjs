@@ -50,6 +50,25 @@ for(const language of codes){
 }
 ctx.location=new URL('https://goodgameboy.com/?ggbLang=pt-BR')
 assert.equal(locale.get(),'pt')
+// Mobile reload, restoring an earlier tab, and invitations from older clients.
+ctx.performance={getEntriesByType:()=>[{type:'reload'}]}
+ctx.history={state:{ggbPicked:'zh'}}
+for(const language of codes){
+ locale.set(language)
+ const previous=language==='zh'?'fr':'zh'
+ ctx.history.state.ggbPicked=previous
+ for(const old of ['/'+previous+'/','#games','/spider/?ggbLang='+previous,'/fun/?game=chess&ggbLang='+previous,'/fun/?join=12345&ggbLang='+previous]){
+  ctx.location=new URL('https://goodgameboy.com'+(old.startsWith('#')?'/':'')+old)
+  assert.equal(locale.get(),language)
+  locale.remember(previous)
+  assert.equal(locale.manual(),language)
+  assert.equal(storage.getItem(locale.key),language)
+ }
+ // An explicitly visited language page keeps its own language on reload.
+ ctx.history.state.ggbPicked=language
+ ctx.location=new URL('https://goodgameboy.com/'+previous+'/')
+ assert.equal(locale.get(),previous)
+}
 ctx.location=new URL('https://goodgameboy.com/?ggbLang=not-a-code')
 map.clear()
 storage.setItem('ggb.language.v1','zh')

@@ -150,7 +150,7 @@ function result(){
  const best=id==='pin'||(mode==='bot'&&['mole','turbo','vault','weave','stacker','tug'].includes(id))
  const record='best.'+id+(variant?'.'+variant:'')
  if(best)save(record,Math.max(read(record,0),S.score[0]))
- modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2>'+(!['guard','pin','drift'].includes(id)&&S.score.every(Number.isFinite)&&S.score.some(Boolean)?'<div class="big">'+S.score.join(' : ')+'</div>':'')+p(msg)+(G.summary?.()||'')+(best?p(t('个人最高 ','Best ')+read(record,0)):'')+
+ modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2>'+(!['guard','pin','drift'].includes(id)&&S.score.every(Number.isFinite)&&S.score.some(Boolean)?'<div class="big">'+S.score.join(' : ')+'</div>':'')+p(window.GGBPlayResult?.(playCode,id,msg)??msg)+(G.summary?.()||'')+(best?p(t('个人最高 ','Best ')+read(record,0)):'')+
  (guest()?p(t('等待房主再来一局','Waiting for the host')):action(t('再来一局','Rematch'),'again','','prime'))+(online()?roomActions(room):'')+action(t('换个游戏','Change game'),'home'))
 }
 function pass(label,next){
@@ -214,7 +214,7 @@ async function shareLink(link){
  else{await navigator.clipboard.writeText(link);toast(t('链接已复制','Link copied'))}}
  catch(e){if(e.name!=='AbortError')prompt(t('复制链接','Copy link'),link)}
 }
-const gameURL=()=>location.protocol==='file:'?'https://goodgameboy.com/fun/?game='+id:location.href
+const gameURL=()=> (location.protocol==='file:'?'https://goodgameboy.com/fun/':location.origin+location.pathname)+'?game='+id
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b||b.disabled)return
  const {do:k,val:v}=b.dataset;unlock();if(k!=='act')ping()
@@ -277,7 +277,12 @@ addEventListener('pagehide',()=>{
  if(room.epoch&&id)stop()
 })
 addEventListener('pageshow',e=>{
- if(e.persisted&&!room&&!S&&!sheet.open)(id?setup(id,false):lobby())
+ if(e.persisted&&!room&&!S&&!sheet.open){
+  const chosen=window.GGBLocale?.manual?.()
+  if(chosen){playCode=chosen;en=playCode!=='zh'}
+  id?setup(id,false):lobby()
+  window.ggbRefreshConsent?.()
+ }
 })
 window.ggbIsPlaying=()=>!!S&&!S.end&&!paused
 let cup=null

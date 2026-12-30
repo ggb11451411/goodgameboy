@@ -33,12 +33,21 @@ function write(key,v,session=false){
 const locale=window.GGBLocale
 const currentURL=new URL(location.href)
 let code=locale.get(), en=code!=='zh'
-const remembered=locale.set(code)
-if(remembered&&(currentURL.searchParams.has('ggbLang')||currentURL.searchParams.has('ggbLocale'))){
- currentURL.searchParams.delete('ggbLang')
- currentURL.searchParams.delete('ggbLocale')
- history.replaceState(history.state,'',currentURL)
+locale.remember?.(code)
+function alignPath(){
+ const url=new URL(location.href)
+ const query=url.searchParams.has('ggbLang')||url.searchParams.has('ggbLocale')
+ if(query||/^\/[a-z]{2}\//.test(url.pathname)){
+  url.pathname='/'+code+'/'
+  url.searchParams.delete('ggbLang')
+  url.searchParams.delete('ggbLocale')
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+ }
 }
+alignPath()
+// A restored language path may differ from the HTML originally fetched.
+const statsScript=document.querySelector('script[data-page="lobby"]')
+if(statsScript&&location.pathname==='/'+code+'/')statsScript.dataset.route='/'+code+'/'
 const tr=(zh,english,params)=>en?GGBCopy(code,english,params):zh
 const translations=new WeakMap()
 const loc=pair=>translations.get(pair)?.[code]??tr(pair[0],pair[1])
@@ -430,6 +439,7 @@ function render(){
   other.replaceWith(language)
  }
  root.innerHTML=header()+views[state.page]()
+ delete document.documentElement.dataset.localeLoading
  window.ggbRefreshConsent?.()
 }
 function feedback(message){
@@ -488,7 +498,7 @@ function languages(){
 }
 function chooseLanguage(key){
  if(!Object.hasOwn(locale.names,key))return
- if(key===code){dismiss();return}
+ if(key===code){locale.set(key);alignPath();dismiss();return}
  const next=new URL(location.href)
  next.pathname='/'+key+'/'
  next.searchParams.delete('ggbLang')
@@ -595,7 +605,7 @@ function routeURL(){
  return location.pathname+location.search+hash
 }
 function mark(push=false){
- try{history[push?'pushState':'replaceState']({lobby:snapshot()},'',routeURL())}catch{}
+ try{history[push?'pushState':'replaceState']({lobby:snapshot(),ggbPicked:locale.manual?.()},'',routeURL())}catch{}
 }
 function go(page,patch={},replace=false){
  if(!Object.hasOwn(views,page))return
@@ -735,20 +745,24 @@ addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!dialog&&e.target.id!=='query')window.ggbBack()
 })
 addEventListener('storage',e=>{
- if(e.key===locale.key){if(!dialog){syncLanguage();render()}return}
+ if(e.key===locale.key||e.key===locale.choice){if(!dialog){syncLanguage();render()}return}
  if(![null,recentKey,savedKey,'ggb.lobby.nickname'].includes(e.key))return
  syncStorage()
  if(dialog)syncStarButtons()
  else if(state.page==='me'||state.page==='home')render()
  else syncStarButtons()
 })
-function syncLanguage(){code=locale.get();en=code!=='zh'}
+function syncLanguage(){
+ code=locale.manual?.()||locale.get()
+ en=code!=='zh'
+ alignPath()
+}
 addEventListener('pageshow',e=>{
  if(!e.persisted)return
  wipeRoute();syncStorage();syncLanguage()
  restore(snapshot())
 })
-addEventListener('popstate',e=>{syncStorage();restore(e.state?.lobby)})
+addEventListener('popstate',e=>{syncStorage();syncLanguage();restore(e.state?.lobby)})
 if('scrollRestoration' in history)history.scrollRestoration='manual'
 const resume=read(routeKey,null,true)
 wipeRoute()

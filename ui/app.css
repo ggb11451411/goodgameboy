@@ -456,3 +456,5 @@ html:lang(ko){font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo"
  .topbar{gap:20px}
  .tools{gap:7px}
 }
+
+html[data-locale-loading] :is(.fallback,nav.explore){visibility:hidden}
