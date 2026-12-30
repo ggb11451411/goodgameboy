@@ -66,7 +66,7 @@ function lobby(n=filter){
   const mode=cat===1?t('传手机','Pass & play'):key==='pin'?t('单人','Solo'):['guard','drift'].includes(key)?t('合作','Co-op'):t('对战','Versus')
   return '<button class="game" data-do="open" data-val="'+key+'"><img alt="" loading="lazy" src="'+funArt(key)+'"><span class="tag">'+seats(key)+t(' 人','P')+' · '+mode+'</span><strong>'+title(key)+'</strong><small>'+rules(key).split(/[。.]/)[0]+'</small></button>'
  }
- root.innerHTML=header()+'<section class="hero" style="background-image:linear-gradient(99deg,#0d122dee,transparent 80%),url('+funArt('banner')+')"><div class="eyebrow">GGB　/　PLAYROOM</div><h1>'+t('双人小游戏','Two-player games')+'</h1>'+p(t(count+' 款双人游戏，同屏或联机。',count+' games for two. One screen or online.'))+
+ root.innerHTML=header()+returnButton()+'<section class="hero" style="background-image:linear-gradient(99deg,#0d122dee,transparent 80%),url('+funArt('banner')+')"><div class="eyebrow">GGB　/　PLAYROOM</div><h1>'+t('双人小游戏','Two-player games')+'</h1>'+p(t(count+' 款双人游戏，同屏或联机。',count+' games for two. One screen or online.'))+
   '<div class="row">'+action(t('同屏三胜赛','First to 3'),'series','','prime')+action(t('好友淘汰赛','Knockout cup'),'cup','','compact')+'</div></section>'+
   '<div class="tabs">'+tabs.map(([l,k])=>action(l,'filter',k,k===n?'active':'')).join('')+'</div>'+
   '<div class="shelf"><h2>'+tabs.find(a=>a[1]===n)[0]+' <i>'+list.length+'</i></h2>'+(list.length?action('<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c6 0 7 12 14 12h2m-4-4 4 4-4 4M3 18h2q3 0 5-4m4-5q2-3 5-3h2m-4-4 4 4-4 4"/></svg>'+t('随机一局','Shuffle'),'random','','shuffle'):'')+'</div>'+
@@ -87,7 +87,7 @@ function setup(key,reset=true){
  const opt=G.options?.map((names,i)=>action(t(...names),'variant',i,variant===i?'active':'')).join('')
  root.innerHTML='<header>'+action(t('全部游戏','All games'),'home')+group(action(muted(),'mute')+action(t('EN','中文'),'lang'))+'</header><section class="setup"><img src="'+funArt(id)+'" alt=""><div class="eyebrow">'+categories[catalog[id][1]][+en]+'　 /　'+seats(id)+t(' 人','P')+'</div><h1>'+title(id)+'</h1>'+p(guide())+(opt?group(opt):'')+(loadSave()?action(t('继续上次对局','Resume last game'),'restore','','warm'):'')+
  (id==='spy'?'<label>'+t('人数','Players')+' <select id="players">'+seq(10,i=>'<option '+(i===2?'selected':'')+'>'+(i+3)+'</option>').join('')+'</select></label>':'')+
- stack(choices+'<a class="action center" href="'+t('','/en')+'/guides/fun-'+id+'/">'+t('玩法与技巧','How to play')+'</a>'+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="/">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
+ stack((G.net?returnButton(id):'')+choices+'<a class="action center" href="'+t('','/en')+'/guides/fun-'+id+'/">'+t('玩法与技巧','How to play')+'</a>'+action(t('分享这款游戏','Share game'),'share','','subtle')+'<a class="action center" href="/">'+t('返回 GGB 大厅','Back to GGB')+'</a>')+'</section>'
 }
 function match(m){
  mode=m;privateSeat=-1;closeSheet();paused=false;window.scrollTo(0,0);rev++;cancelAnimationFrame(raf);clearTimeout(waitAI)
@@ -130,7 +130,7 @@ function result(){
  const record='best.'+id+(variant?'.'+variant:'')
  if(best)save(record,Math.max(read(record,0),S.score[0]))
  modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2>'+(!['guard','pin','drift'].includes(id)&&S.score.every(Number.isFinite)&&S.score.some(Boolean)?'<div class="big">'+S.score.join(' : ')+'</div>':'')+p(msg)+(best?p(t('个人最高 ','Best ')+read(record,0)):'')+
- (guest()?p(t('等待房主再来一局','Waiting for the host')):action(t('再来一局','Rematch'),'again','','prime'))+action(t('换个游戏','Change game'),'home'))
+ (guest()?p(t('等待房主再来一局','Waiting for the host')):action(t('再来一局','Rematch'),'again','','prime'))+(online()?roomActions(room):'')+action(t('换个游戏','Change game'),'home'))
 }
 function pass(label,next){
  $('stage').innerHTML='<div class="private"><div class="eyebrow">'+t('请传递设备','Pass the device')+'</div><h2>'+label+'</h2>'+next+'</div>'
@@ -166,7 +166,7 @@ function pause(leave=false){
  paused=true;clearTimeout(waitAI);clearControls()
  if(room){room.mine=true;netPause()}
  if(G.hidden&&mode==='local'){privateSeat=-1;refresh()}
- modal('<h2>'+t('已暂停','Paused')+'</h2>'+p(guide())+action(t('继续','Resume'),'resume','','prime')+action(muted(),'mute')+(!online()?action(t('重新开始','Restart'),'again'):'')+action(leave?t('确认退出','Leave game'):t('返回选单','Exit to menu'),cup||series?'home':'back'))
+ modal('<h2>'+t('已暂停','Paused')+'</h2>'+p(guide())+action(t('继续','Resume'),'resume','','prime')+action(muted(),'mute')+(online()?roomActions(room):action(t('重新开始','Restart'),'again')+action(leave?t('确认退出','Leave game'):t('返回选单','Exit to menu'),cup||series?'home':'back')))
 }
 function resume(){
  closeSheet();if(room){room.mine=false;netPause();if(room.theirs){waiting();return}}
@@ -187,7 +187,7 @@ function loop(now){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&!S.end){if(!paused)pause();checkpoint()}})
 document.addEventListener('contextmenu',e=>{if(S)e.preventDefault()})
-sheet.addEventListener('cancel',e=>{e.preventDefault();if(S?.end){result();return}if(S&&paused&&!room?.theirs)resume();else if(!S){if(room)disconnect();cup=null;series=null;closeSheet()}})
+sheet.addEventListener('cancel',e=>{e.preventDefault();if(S?.end){result();return}if(S&&paused&&!room?.theirs)resume();else if(!S){if(room&&id)setup(id,false);else{if(room)disconnect();cup=null;series=null;closeSheet()}}})
 async function shareLink(link){
  try{if(navigator.share)await navigator.share({title:'Good Game Boy',url:link})
  else{await navigator.clipboard.writeText(link);toast(t('链接已复制','Link copied'))}}
@@ -225,6 +225,9 @@ document.addEventListener('click',e=>{
  case 'share':shareLink(gameURL());break
  case 'join':if(onMain)location.assign(t('/zh/#join','/en/#join'));else joinSheet();break
  case 'host':launchRoom();break
+ case 'reenter':launchRoom(v);break
+ case 'dissolve':closeRoom();break
+ case 'copyRoom':copyRoomLink();break
  case 'enter':launchRoom($('code').value.trim());break
  case 'invite':shareLink(inviteURL());break
  case 'close':if(room)disconnect();closeSheet();break
@@ -246,7 +249,14 @@ function restoreGame(){
  const x=loadSave();if(!x)return
  mode=x.mode;S=x.S;variant=x.variant;privateSeat=-1;paused=false;mount();refresh();prev=performance.now();raf=requestAnimationFrame(loop)
 }
-addEventListener('pagehide',checkpoint)
+addEventListener('pagehide',()=>{
+ if(!room){checkpoint();return}
+ // Do not disconnect on a brief app switch. A real navigation releases the tab.
+ if(room.epoch&&id)stop()
+})
+addEventListener('pageshow',e=>{
+ if(e.persisted&&!room&&!S&&!sheet.open)(id?setup(id,false):lobby())
+})
 window.ggbIsPlaying=()=>!!S&&!S.end&&!paused
 let cup=null
 // A fixed pair plays different games until one player has three victories.

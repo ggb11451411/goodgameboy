@@ -111,3 +111,16 @@ button.card:not(:disabled){box-shadow:0 0 0 2px var(--mint),0 5px 0 #1b6655}
 /* A first visit must not put a consent panel over either player's controls.
    Undecided visitors see the same opt-in prompt when they return to the menu. */
 #root.play ~ #ggb-stats-choice{display:none!important}
+
+.room-tools{display:grid;gap:12px}
+.room-tools p{font-size:14px}
+.room-tools .duo button{padding:10px 6px}
+.room-tools .duo button:first-child{background:var(--mint);color:var(--ink)}
+.return-room{background:#173d39;border-color:#4d9e8a;color:var(--mint);width:100%}
+header+.return-room{margin-bottom:14px}
+.end-room{color:#ffac9c;background:transparent;border:0;min-height:44px}
+#copied{color:var(--mint);font-size:14px}
+#copied:empty{display:none}
+
+.room-tools .room-link{user-select:text;-webkit-user-select:text;cursor:text;font-size:16px;letter-spacing:0;padding:10px 12px;text-align:left;border-radius:10px}
+@media(max-height:720px){.room-tools{gap:8px}.room-tools p{line-height:1.4}#sheet:has(.room-tools){padding:16px}#sheet:has(.room-tools) .stack{gap:10px}}

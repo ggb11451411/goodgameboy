@@ -7,23 +7,97 @@ const here=()=>onMain||location.pathname.startsWith('/play/')&&location.protocol
 const tableAPI=onMain?new URL('/api/table',server).href:'/api/table'
 const directOption=()=>typeof RTCPeerConnection==='function'?'<label class="prefer"><input type="checkbox" data-direct '+(read('direct',true)?'checked':'')+'><span>'+t('优先低延迟直连','Prefer low-latency direct play')+'<small>'+t('仅与信任的好友使用。直连可能让对方看到你的公网 IP。关闭可仅用中转。','For trusted friends. Direct play may reveal your public IP to your friend. Turn off to use relay only.')+'</small></span></label>':''
 document.addEventListener('change',e=>{if(e.target.matches('[data-direct]'))save('direct',e.target.checked)})
+// Reusable room codes are shareable. Seat keys stay on this browser.
+const seatToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+function seatFor(code){
+ if(typeof code!=='string'||!/^\d{5}$/.test(code))return null
+ const seat=read('seat.'+code,null)
+ return seat&&seat.code===code&&/^[a-f0-9]{32}$/.test(seat.key)&&Object.hasOwn(games,seat.game)&&games[seat.game].net&&seat.expires>Date.now()?seat:null
+}
+function forgetSeats(){
+ try{
+  const prefix='ggb.fun.seat.'
+  for(let i=localStorage.length-1;i>=0;i--){
+   const key=localStorage.key(i)
+   if(key?.startsWith(prefix)&&!seatFor(key.slice(prefix.length)))localStorage.removeItem(key)
+  }
+ }catch{}
+}
+forgetSeats()
+function rememberRoom(r){
+ if(!r.epoch||!r.code)return
+ const {host,code,key,split}=r
+ const expires=Date.now()+3600000
+ r.savedAt=Date.now()
+ save('seat.'+code,{game:id,variant,host,code,key,stamp:r.stamp,split,expires})
+ save('lastRoom',code);save('lastRoom.'+id,code)
+}
+function returnButton(key=''){
+ const seat=seatFor(read(key?'lastRoom.'+key:'lastRoom',''))
+ if(!seat||key&&seat.game!==key)return ''
+ const label=t('返回房间 ','Return to room ')+seat.code+' · '+(key?(seat.host?t('房主','Host'):t('玩家','Guest')):title(seat.game))
+ return action(label,'reenter',seat.code,'return-room')
+}
 function joinSheet(code=''){
- modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(t('输入朋友的五位房号。','Enter your friend’s five digits.'))+
- '<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" value="'+(/^[0-9]{5}$/.test(code)?code:'')+'">'+directOption()+action(t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
+ const returning=seatFor(code)
+ modal('<h2>'+t('好友房间','Friend room')+'</h2>'+p(returning?t('返回后，双方到齐就开新一局。','Start a fresh round when both players are back.'):t('输入朋友的五位房号。','Enter your friend’s five digits.'))+
+ '<input id="code" inputmode="numeric" maxlength="5" placeholder="00000" value="'+(/^[0-9]{5}$/.test(code)?code:'')+'">'+directOption()+action(returning?t('返回房间','Return to room'):t('加入','Join'),'enter','','prime')+action(t('取消','Cancel'),'close'))
 }
 const inviteURL=()=>location.origin+location.pathname+'?join='+room.code+'&ggbLang='+t('zh','en')
+function roomActions(r){
+ if(!r?.epoch)return action(t('退出房间','Leave room'),'back')
+ return '<div class="room-tools"><div class="duo">'+action(t('分享邀请','Share invite'),'invite')+action(t('复制链接','Copy link'),'copyRoom')+'</div>'+
+ '<input class="room-link" aria-label="'+t('邀请链接','Invitation link')+'" readonly value="'+inviteURL().replaceAll('&','&amp;')+'" hidden>'+
+ '<small role="status" id="copied"></small>'+
+ p(seatFor(r.code)?t('暂离后房间保留 1 小时。用原浏览器返回，双方到齐后重新开局。','Room kept for 1 hour. Return in this browser to start a new round together.'):t('浏览器无法保存座位，暂离后可能无法返回。','This browser cannot save your seat. You may be unable to return.'))+
+ action(t('暂离并保留房间','Leave and keep room'),'back','','subtle')+
+ (r.host?action(t('解散房间','Close room'),'dissolve','','end-room'):'')+'</div>'
+}
+function selectRoomLink(){
+ const input=sheet.querySelector('.room-link')
+ if(input){input.hidden=false;input.focus();input.select();input.setSelectionRange(0,input.value.length)}
+}
+document.addEventListener('click',e=>{if(e.target.matches('.room-link'))selectRoomLink()})
+async function copyRoomLink(){
+ const link=inviteURL()
+ try{
+  await navigator.clipboard.writeText(link)
+  if($('copied'))$('copied').textContent=t('邀请链接已复制','Invite link copied')
+ }catch{
+  if($('copied')){$('copied').textContent=t('长按选中的链接，点复制','Press and hold the link to copy it');selectRoomLink()}
+  else prompt(t('复制邀请链接','Copy invite'),link)
+ }
+}
+function showWaiting(r,changed=false){
+ const heading=r.host?t('等待朋友','Waiting for a friend'):t('等待房主','Waiting for the host')
+ modal('<div class="eyebrow">'+title(id)+'</div><h2>'+heading+'</h2><b class="room">'+r.code+'</b>'+
+ p(changed?t('对方已暂离，房间码不变。','Your friend left. The code stays the same.'):r.host?t('好友在 GGB 首页点「加入房间」，输入这五位数字。','Friends can enter this code on the GGB homepage.'):t('房主回来后自动开始。','Play starts when the host returns.'))+
+ (r.epoch?roomActions(r):action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close')))
+}
 function roomError(msg){
- if(room)disconnect()
+ if(room)disconnect('detach')
  cancelAnimationFrame(raf);clearTimeout(waitAI);S=null
  if(id)setup(id,false);else lobby()
  modal('<h2>'+t('连接中断','Connection ended')+'</h2>'+p(msg)+action(t('知道了','Okay'),'close','','prime'))
 }
 async function requestTable(r,op,extras={}){
  const resp=await fetch(tableAPI,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({op,key:r.key,protocol:2,host:r.host,code:r.code,...extras}),
-  keepalive:op==='close'||!!document.hidden,signal:AbortSignal.timeout(op==='sync'?4200:9000)})
+  body:JSON.stringify({op,key:r.key,protocol:2,roomV:3,tab:r.tab,epoch:r.epoch,host:r.host,code:r.code,...extras}),
+  keepalive:op==='close'||op==='leave'||!!document.hidden,signal:AbortSignal.timeout(op==='sync'?4200:9000)})
  if(!resp.ok)throw Error('HTTP'+resp.status)
  return resp.json()
+}
+function newConnection(seat){
+ return {...seat,counter:0,seq:0,seen:0,issued:0,ack:0,queue:[],inFlight:0,dirty:null,
+  mine:false,theirs:false,start:Date.now(),last:Date.now(),lastSend:0,fail:0,active:false}
+}
+function beginPolling(r,changed=false){
+ r.streaming=G.net==='fast'
+ rememberRoom(r)
+ route(id)
+ showWaiting(r,changed)
+ r.pulse=setInterval(()=>pulseRoom(r),850)
+ poll(r)
 }
 async function launchRoom(code,split=false){
  if(code!==undefined&&!/^\d{5}$/.test(code)){const box=$('code');if(box){box.focus();box.setCustomValidity(t('请输入五位数字','Enter five digits'));box.reportValidity();box.oninput=()=>box.setCustomValidity('')}return}
@@ -36,30 +110,65 @@ async function launchRoom(code,split=false){
   return
  }
  if(room)return
+ const seat=code&&seatFor(code)
  const direct=typeof RTCPeerConnection==='function'&&!!(document.querySelector?.('dialog [data-direct]')||document.querySelector?.('[data-direct]'))?.checked
  modal('<h2>'+t('连接中…','Connecting…')+'</h2>'+action(t('取消','Cancel'),'close'))
- const r=room={host:!code,code,split,direct,key:Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join(''),
-  counter:0,seq:0,seen:0,issued:0,ack:0,queue:[],inFlight:0,dirty:null,mine:false,theirs:false,start:Date.now(),last:Date.now(),lastSend:0,fail:0,active:false}
+ const r=room=newConnection({host:!code||!!seat?.host,code,split:seat?.split??split,direct,key:seat?.key||seatToken(),tab:seatToken(),stamp:seatToken()})
  try{
-  const info=await requestTable(r,code?'join':'create',{game:id,direct})
-  if(r!==room){if(info.code||code)requestTable({...r,code:info.code||code},'close').catch(()=>{});return}
-  if(r.host){
-   r.code=info.code;modal('<div class="eyebrow">'+title(id)+'</div><h2>'+t('等待朋友','Waiting for a friend')+'</h2><b class="room">'+r.code+'</b>'+p(t('好友在 GGB 首页点「加入房间」，输入这五位数字。','Friends can enter these digits on the GGB homepage.'))+action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close'))
-  }else{
-   if(!Object.hasOwn(games,info.game)||!games[info.game].net)throw Error()
-   id=info.game;G=games[id];pageLang();route(id)
-   modal('<h2>'+title(id)+'</h2>'+p(t('正在与房主配对…','Pairing with host…'))+action(t('取消','Cancel'),'close'))
+  const info=await requestTable(r,!code?'create':r.host?'return':'join',{game:id,direct})
+  r.code=info.code||code;r.epoch=info.epoch||0
+  if(r!==room){if(r.code)requestTable(r,r.epoch&&code?'leave':'close').catch(()=>{});return}
+  if(code){
+   const game=info.game?.replace(/^fun-/,'')
+   if(!Object.hasOwn(games,game)||!games[game].net){
+    disconnect();roomError(t('请刷新游戏后重试。','Refresh the game and try again.'));return
+   }
+   id=game;G=games[id];pageLang()
+   variant=r.host?clamp(seat.variant||0,0,(G.options?.length||1)-1):0
   }
-  r.streaming=G.net==='fast'
-  r.pulse=setInterval(()=>pulseRoom(r),850)
-  poll(r)
- }catch{if(room===r)roomError(t('房号无效、房间已满或服务暂不可用。','Invalid code, full table or service unavailable.'))}
+  beginPolling(r)
+ }catch(e){
+  if(room!==r)return
+  if(e.message==='HTTP404'||e.message==='HTTP409'){
+   if(seat&&seatFor(code)?.stamp===seat.stamp)save('seat.'+code,null)
+   roomError(t('房间已满或已失效，请核对房间码。','Room full or expired. Check the code.'))
+  }else roomError(t('暂时连不上房间，请检查网络再试。','Could not connect. Check your connection and try again.'))
+ }
 }
-function disconnect(){
+function stopPolling(r){
+ clearTimeout(r.timer);clearTimeout(r.retry);clearInterval(r.pulse);clearTimeout(r.gather);clearTimeout(r.negotiation);clearTimeout(r.flush);r.pc?.close()
+}
+function resetPair(r,epoch){
+ if(room!==r||!Number.isSafeInteger(epoch)||epoch<=r.epoch)return
+ const {host,code,split,direct,key,tab,stamp}=r
+ const next=room=newConnection({host,code,split,direct,key,tab,stamp,epoch})
+ stopPolling(r);clearControls();cancelAnimationFrame(raf);clearTimeout(waitAI)
+ S=null;paused=false;root.className='';root.innerHTML=''
+ beginPolling(next,!!r.paired)
+}
+function disconnect(op='leave'){
  const r=room;if(!r)return
- if(r.live)try{r.dc.send('{"leave":true}')}catch{}
- room=null;clearTimeout(r.timer);clearTimeout(r.retry);clearInterval(r.pulse);clearTimeout(r.gather);clearTimeout(r.negotiation);clearTimeout(r.flush);r.pc?.close()
- if(r.code)requestTable(r,'close').catch(()=>{})
+ room=null;stopPolling(r)
+ if(!r.code||op==='detach'||r.epoch===undefined)return
+ if(r.epoch){if(seatFor(r.code)?.stamp===r.stamp)rememberRoom(r)}
+ else op='close'
+ requestTable(r,op).catch(()=>{})
+}
+async function closeRoom(){
+ const r=room
+ if(!r?.host||!r.epoch)return
+ if(!confirm(t('解散后，房号和邀请链接立即失效。确认解散？','Close the room and invalidate the invitation?')))return
+ try{
+  r.closing=true
+  const info=await requestTable(r,'close')
+  if(room!==r)return
+  if(!info.closed)throw Error()
+  save('seat.'+r.code,null);disconnect('detach');S=null;setup(id,false)
+  toast(t('房间已解散','Room closed'))
+ }catch{
+  r.closing=false
+  if(room===r&&$('copied'))$('copied').textContent=t('未确认解散，请检查网络。','Could not confirm closure. Check your connection.')
+ }
 }
 function statusRoom(r){
  const bar=$('linkState');if(!bar||room!==r||!r.active)return
@@ -75,6 +184,11 @@ function smooth(a,b){return a==null?b:a*.74+b*.26}
 function pulseRoom(r){
  if(room!==r||!r.paired)return
  const gap=Date.now()-r.last
+ if(r.epoch&&r.active&&Date.now()-r.savedAt>45000){
+  if(seatFor(r.code)?.stamp===r.stamp)rememberRoom(r)
+  else r.savedAt=Date.now()
+  if(r.live)requestTable(r,'touch').then(msg=>resetPair(r,msg.epoch)).catch(()=>fallback(r))
+ }
  if(r.live){
   if(gap>2600&&!document.hidden)fallback(r)
   else if(r.dc.readyState==='open'&&r.dc.bufferedAmount<4096){
@@ -145,6 +259,7 @@ async function poll(r){
   const msg=await requestTable(r,'sync',{seq:r.seq,hasRtc:!!r.gotRtc,data:out?.data,id:out?.id})
   if(room!==r||r.live)return
   r.http=smooth(r.http,Date.now()-start);r.fail=0
+  if(r.epoch&&msg.epoch!==r.epoch)return resetPair(r,msg.epoch)
   if(msg.paired&&!r.paired)pairedRoom(r,msg)
   if(msg.relay&&!r.fallback)fallback(r,false)
   if(r.paired&&msg.rtc&&!r.gotRtc&&!r.fallback&&r.pc){
@@ -154,11 +269,12 @@ async function poll(r){
   if(msg.data&&msg.id>r.seq){
    r.seq=msg.id;receive(r,msg.data)
   }
-  if(Date.now()-r.start>3500000&&!r.active)return roomError(t('房间已过期','Room expired'))
+  if(!r.epoch&&Date.now()-r.start>3500000&&!r.active)return roomError(t('房间已过期','Room expired'))
  }catch(e){
-  if(room!==r||r.live)return
+  if(room!==r||r.live||r.closing)return
   if(out&&!r.dirty&&out.id===r.sentID)r.dirty=out
-  if(e.message==='HTTP404'||++r.fail>12)return roomError(t('房间已关闭，或网络连接断开。','The room closed or disconnected.'))
+  if(e.message==='HTTP404'&&seatFor(r.code)?.stamp===r.stamp)save('seat.'+r.code,null)
+  if(e.message==='HTTP404'||++r.fail>12)return roomError(t('房间已解散、已过期、在其他页面打开，或网络已断开。','Room closed, expired, opened in another tab or disconnected.'))
  }finally{
   r.inFlight--
   if(!r.inFlight||paced(r)||r.dirty)scheduleSync(r)
@@ -313,7 +429,7 @@ function netPause(){
  }else syncNow()
 }
 function waiting(){
- paused=true;clearControls();modal('<h2>'+t('对方已暂停','Friend paused')+'</h2>'+p(t('对方回来后继续','Play resumes when your friend returns.'))+action(t('离开','Leave'),'back'))
+ paused=true;clearControls();modal('<h2>'+t('对方已暂停','Friend paused')+'</h2>'+p(t('对方回来后继续','Play resumes when your friend returns.'))+roomActions(room))
 }
 function takeInputs(r,m){
  const inputs=Array.isArray(m.inputs)?m.inputs.slice(0,18):[m]

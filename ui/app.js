@@ -175,33 +175,75 @@ function playroomFeature(){
 }
 function roomDialog(){
  const head=tr('加入房间','Join room')
+ const prompt=tr('输入好友的 5 位房间码','Enter a 5-digit room code')
  modal('room',head,`<section class="inside check-room">${dialogHeading(head)}
- <label for="room-input">${tr('输入好友发来的 5 位房间码','Enter your friend’s 5-digit room code')}</label>
- <input id="room-input" autocomplete="off" inputmode="numeric" type="text" pattern="[0-9]{5}" maxlength="5" placeholder="• • • • •" enterkeyhint="go" autofocus>
- <div class="room-result" id="match-room" role="status" aria-live="polite"></div></section>`)
- const field=$('room-input'),result=$('match-room')
+ <div class="room-result" id="match-room" role="status" aria-live="polite" aria-atomic="true"></div>
+ <input id="room-input" aria-label="${prompt}" autocomplete="off" inputmode="numeric" type="text" pattern="[0-9]{5}" maxlength="5" placeholder="• • • • •" enterkeyhint="done" autofocus></section>`)
+ const field=$('room-input'),result=$('match-room'),title=sheet.querySelector('h2')
+ const last=read('ggb.fun.lastRoom','')
+ const recentSeat=typeof last==='string'&&/^\d{5}$/.test(last)&&read('ggb.fun.seat.'+last,null)
+ const recentGame=recentSeat&&games['fun-'+recentSeat.game]
+ if(recentGame?.mini&&recentSeat.code===last&&recentSeat.expires>Date.now()){
+  const resume=document.createElement('button')
+  resume.className='room-last'
+  resume.textContent=tr('上次房间 · ','Last room · ')+loc(recentGame.name)+' · '+last
+  resume.onclick=()=>{field.value=last;check()}
+  field.after(resume)
+ }
  let controller,serial=0
  const alive=token=>token===serial&&dialog==='room'&&field.isConnected
- function report(text,retry=false){
-   result.textContent=text
-   if(retry){
-    const button=document.createElement('button')
-    button.className='secondary';button.textContent=tr('重试','Retry');button.onclick=check
-    result.append(button)
-   }
+
+ // The keyboard can shrink and pan the visual viewport without resizing the page.
+ const view=window.visualViewport
+ function fitRoom(){
+  if(!field.isConnected)return
+  const height=view?.height||innerHeight
+  sheet.style.setProperty('--room-top',(view?.offsetTop||0)+'px')
+  sheet.style.setProperty('--room-height',height+'px')
+  sheet.toggleAttribute('data-compact',height<300)
+ }
+ fitRoom()
+ view?.addEventListener('resize',fitRoom)
+ view?.addEventListener('scroll',fitRoom)
+ window.addEventListener('resize',fitRoom)
+ sheet.addEventListener('close',()=>{
+  serial++;controller?.abort()
+  view?.removeEventListener('resize',fitRoom)
+  view?.removeEventListener('scroll',fitRoom)
+  window.removeEventListener('resize',fitRoom)
+  if(dialog!=='room'){
+   sheet.style.removeProperty('--room-top')
+   sheet.style.removeProperty('--room-height')
+   sheet.removeAttribute('data-compact')
+  }
+ },{once:true})
+
+ function report(text,retry=false,status='error'){
+  title.textContent=head
+  field.hidden=false
+  result.dataset.state=status
+  result.innerHTML=`<span>${esc(text)}</span>`
+  if(status==='typing'){
+   const count=document.createElement('b')
+   count.textContent=field.value.length+'/5'
+   result.append(count)
+  }else if(retry){
+   const button=document.createElement('button')
+   button.className='secondary';button.textContent=tr('重试','Retry');button.onclick=check
+   result.append(button)
+  }
  }
  async function check(){
   const token=++serial
   controller?.abort()
   const code=field.value=field.value.normalize('NFKC').replace(/\D/g,'').slice(0,5)
-  result.replaceChildren()
-  if(code.length<5)return
-  const missing=tr('没找到房间，请检查房间码或让好友重新开房。','Room not found. Check the code or ask your friend to host again.')
+  if(code.length<5)return report(prompt,false,'typing')
+  const missing=tr('没找到房间，请核对房间码','Room not found. Check the code.')
   if(code[0]==='0'){report(missing);return}
   const [,service]=roomRanges.find(([limit])=>Number(code)<limit)
   const ctrl=controller=new AbortController()
   const timer=setTimeout(()=>ctrl.abort(),8500)
-  report(tr('正在查找房间…','Looking up room…'))
+  report(tr('正在查找房间…','Looking up room…'),false,'loading')
   try{
    const res=await fetch('https://'+service+'.glitteringlatch32.chatgpt.site/api/lookup',{
     method:'POST',headers:{'Content-Type':'text/plain'},body:code,credentials:'omit',referrerPolicy:'no-referrer',signal:ctrl.signal,cache:'no-store'
@@ -212,25 +254,41 @@ function roomDialog(){
    if(!res.ok)throw Error()
    const data=await res.json()
    if(!alive(token))return
-   const key=data.game,classic=key==='classic',bay=key==='bay'&&service==='tonight-by-the-bay'&&/^\/harbor-[a-z0-9]+\/$/.test(data.path)
+   const playroom=service==='ggb-playroom'
+   const key=playroom?'fun-'+String(data.game).replace(/^fun-/,''):data.game
+   const classic=key==='classic',bay=key==='bay'&&service==='tonight-by-the-bay'&&/^\/harbor-[a-z0-9]+\/$/.test(data.path)
    const game=classic?'ashen-couriers':key,g=valid(game)?games[game]:null
-   if(!bay&&(!g||!(g.mode&ONLINE)))return report(missing)
+   if(!bay&&(!g||!(g.mode&ONLINE)||!!g.mini!==playroom))return report(missing)
+   // A waiting guest occupies the public slot even if the host stepped out.
+   // A remembered seat only enables the button. The service verifies ownership.
+   const seat=playroom&&read('ggb.fun.seat.'+code,null)
+   const returning=!!seat&&seat.game===g.art&&seat.code===code&&seat.expires>Date.now()
+   const closed=data.closed&&!returning
    const name=bay?tr('下一关，还是你','Tonight by the Bay'):classic?tr('灰烬信使 · 经典版','Ashen Couriers · Classic'):fullName(g)
    const path=bay?data.path:classic?'/ashen-couriers/classic.html':g.mini?'/fun/':'/'+game+'/'
    const url=path+'?ggbLang='+lang()+(g?.mini?'&game='+g.art:'')
    const direct=g?.mini||['ashen-couriers','eclipsefall2','iron-vow','ravenhold','twin-comets','zero-hour'].includes(game)
-   const note=data.closed?tr('房间已满或已开局。原玩家请在游戏里重连。','Room full or already started. Returning players can reconnect in the game.'):tr('确认加入这个房间吗？','Join this room?')
    field.blur()
-   result.innerHTML=`<div class="room-found">${bay?icon('pair',34):image(g,true)}<div><strong>${esc(name)}</strong><span>${note}</span></div></div>
-    ${!data.closed&&direct?'<small>'+tr('直连可能让对方看到你的公网 IP，请只和信任的好友游玩。','Direct play can share your IP with your friend. Play with people you trust.')+'</small>':''}
-    <div class="room-actions"><button class="secondary" id="room-cancel">${tr('取消','Cancel')}</button>
-    ${data.closed?'':`<button class="primary" id="room-go">${tr('确认加入','Join room')}</button>`}</div>`
-   $('room-cancel').onclick=dismiss
+   field.hidden=true
+   title.textContent=closed?tr('暂时无法加入','Room unavailable'):returning?tr('可返回房间','Welcome back'):tr('已找到房间','Room found')
+   result.dataset.state='found'
+   result.innerHTML=`<div class="room-found">${bay?icon('pair',34):image(g,true)}<div><strong>${esc(name)}</strong><span>${closed?'':icon('check',17)}${tr('房间码 ','Room code ')}${code}</span></div></div>
+    ${closed?'<small>'+tr('房间已满或已开局。原玩家请在游戏里重连。','Room full or already started. Returning players can reconnect in the game.')+'</small>':''}
+    ${!closed&&direct?'<small>'+tr('直连可能暴露公网 IP，请只与信任的好友玩。','Direct play can share your IP with your friend. Play with people you trust.')+'</small>':''}
+    <div class="room-actions"><button class="secondary" id="room-edit">${tr('修改房间码','Edit code')}</button>
+    ${closed?'':`<button class="primary" id="room-go">${returning?tr('返回房间','Rejoin room'):tr('确认加入','Join room')}</button>`}</div>`
+   $('room-edit').onclick=()=>{
+    serial++
+    report(tr('修改房间码后会自动查找','Edit the code to search again'),false,'typing')
+    field.focus({preventScroll:true})
+    field.select()
+   }
    const button=$('room-go')
    if(button)button.onclick=()=>{
     if(!alive(token)||field.value!==code)return
     if(window.GGBCloud?.busy&&['eclipsefall2','volt24'].includes(game)){report(tr('正在读取云存档，请稍后重试。','Loading cloud saves. Try again shortly.'),true);return}
     button.disabled=true
+    button.textContent=tr('正在加入…','Joining…')
     if(!GGBRoom.enter(key,code,url))report(tr('请允许此标签页暂存入房信息后重试。','Enable session storage to join.'),true)
    }
   }catch{
@@ -243,8 +301,7 @@ function roomDialog(){
   if(digits?.length>5){e.preventDefault();field.value='';check();report(tr('房间码应为 5 位数字。旧房间请让好友重新创建。','Use a 5-digit code. Ask your friend to recreate older rooms.'));return}
   if(digits?.length===5){e.preventDefault();field.value=digits;check()}
  })
- sheet.addEventListener('close',()=>{serial++;controller?.abort()},{once:true})
- field.focus({preventScroll:true})
+ report(prompt,false,'typing')
 }
 
 function home(){
@@ -363,11 +420,12 @@ function feedback(message){
 function modal(type,heading,html){
  if(!dialog)opener=document.activeElement
  dialog=type
+ sheet.dataset.modal=type
  sheet.setAttribute('aria-label',heading)
  sheet.innerHTML=html
  if(!sheet.open)sheet.showModal()
  document.body.classList.add('blocked')
- const first=sheet.querySelector('[autofocus],button')
+ const first=sheet.querySelector('[autofocus]')||sheet.querySelector('button')
  if(first)first.focus({preventScroll:true})
 }
 function dismiss(){
@@ -615,7 +673,7 @@ document.addEventListener('click',e=>{
   return
  }
  switch(d.act){
-  case 'room':roomDialog();break
+  case 'room':e.preventDefault();roomDialog();break
   case 'discover':go('home');break
   case 'search':go('library');$('query').focus({preventScroll:true});break
   case 'recent':go('me',{tab:'recent'});break
