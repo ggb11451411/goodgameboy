@@ -204,7 +204,8 @@ function line(cards){
 }
 function layoutHand(){
  const el=$('.hand');if(!el||!g)return
- const h=g.phase==='bid'&&!dealing?sorted(g.players[me].hand):g.players[me].hand,w=el.clientWidth,H=el.clientHeight
+ const hand=g.players[me].hand,w=el.clientWidth,H=el.clientHeight
+ const h=dealing?(g.drawOrder??hand):g.phase==='bid'?sorted(hand):hand
  let rows=[h]
  if(w<650&&h.length>Math.floor(w/27)&&H>123){
   let j=Math.ceil(h.length/2)
