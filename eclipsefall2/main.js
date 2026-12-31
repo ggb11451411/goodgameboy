@@ -8,7 +8,7 @@ import {controls} from './controls.js?v=temple4'
 import {viewport} from './view.js?v=temple4&perf=1'
 import {sound} from './sound.js?v=temple4'
 import {interface2D,mapDraw} from './hud.js?v=temple4&perf=1'
-import {remembered,connect} from './net.js?v=pair5a'
+import {remembered,connect} from './net.js?v=return1'
 import {technique} from './skills.js'
 const $=s=>document.querySelector(s),en=document.documentElement.lang==='en'
 const T=(cn,eng)=>en?eng:cn,tr=a=>Array.isArray(a)?a[+en]:a||'',pad=i=>String(i).padStart(2,'0')
@@ -231,6 +231,11 @@ function cooperate(){
  btn('host',save?T('继续开房','Host saved run'):T('创建房间','Create room'),worldName(save),'hot'),
  btn('join',T('输入房间码','Join by code'),'→'),code?btn('resume',T('重连上次房间','Reconnect'),code):'',goBack()))
 }
+function joinByCode(code){
+ roomCode=code
+ if(remembered(code))return online(code,true)
+ origins('guest',1)
+}
 function join(){
  dialog('join','CO-OP',T('加入同伴','Join partner'),'<input id="code" inputmode="numeric" autocomplete="off" maxlength="5" pattern="[0-9]{5}" placeholder="00000" aria-label="Room code">'+rows(btn('pair',T('加入','Join'),'→','hot'),goBack()))
  $('#code').oninput=e=>e.target.value=e.target.value.replace(/[^0-9]/g,'')
@@ -419,6 +424,9 @@ async function online(code='',recover=false,role=null){
   const data=read('duo',{})||{}
   joinRole=id?role:null;accepted=0
   if(!id&&role!==null)data.roles=[role,data.roles?.[1]??1]
+  // A host still waiting for a partner has not written the first camp save yet.
+  const waitingRole=link.saved?.world?.players?.[0]?.role
+  if(!id&&!link.paired&&[0,1].includes(waitingRole))data.roles=[waitingRole,data.roles?.[1]??1]
   if(!launch(data,true)){link.close();return}
   dialog('wait','CO-OP   /   '+seat(),T('等待同伴','Waiting for partner'),'<div class="code">'+net.code+'</div>'+p(id?T('等候房主同步当前旅程。','Waiting for the host world.'):T('将房间码发给同伴。对方加入后自动开始。','Share this code. Play begins when your partner joins.'))+rows(btn('copy',T('复制房间码','Copy code')),goBack()))
   link.run(send,receive,err=>{if(net===link)fault(err)})
@@ -428,7 +436,7 @@ const actions={
  firstEnding:()=>location.replace('/eclipsefall/?ggbLang='+(en?'en':'zh')+'#ending'),
  solo:()=>solo(),restart:()=>dialog('restart','NEW JOURNEY',T('重新开始独行？','Start over?'),p(T('新旅程会覆盖此浏览器的单人进度。双人存档不受影响。','Replace this browser’s solo save? Co-op progress is separate.'))+rows(btn('fresh',T('覆盖并开始','Replace and begin'),'','hot'),goBack())),
  fresh:()=>origins('solo'),guide,options,coop:cooperate,host:()=>origins('host',read('duo')?.roles?.[0]),resume:()=>online('',true),join,
- pair:()=>{let c=$('#code').value;if(!/^\d{5}$/.test(c)){notice(T('请输入五位数字','Enter five digits.'));return}roomCode=c;origins('guest',1)},
+ pair:()=>{let c=$('#code').value;if(!/^\d{5}$/.test(c)){notice(T('请输入五位数字','Enter five digits.'));return}joinByCode(c)},
  bag:()=>bag(),change:()=>{if(mode==='camp')bagFrom='change';origins('change',s.players[id].role)},
  pick0:()=>choose(0),pick1:()=>choose(1),commitRole,
  addRed:()=>allot(-1),addBlue:()=>allot(1),
@@ -579,6 +587,6 @@ function frame(t){
 }
 title()
 roomCode=window.GGBRoom?.take('eclipsefall2')||''
-if(roomCode)origins('guest',1)
+if(roomCode)joinByCode(roomCode)
 else epilogue()
 requestAnimationFrame(frame)

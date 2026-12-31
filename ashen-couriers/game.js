@@ -2,6 +2,7 @@ const ggbT=globalThis.GGB?.t ?? (s=>s);
 import {World} from './world.js';
 import {fresh,step,goal} from './physics.js';
 import {stages,count,clamp,progress} from './routes.js';
+import {readSeat,storeSeat,forgetSeat} from './seat.js';
 const arcadeServer=document.querySelector('meta[name="courier-server"]')?.content||'';
 const $=id=>document.getElementById(id),show=(k,v=true)=>$(k).hidden=!v,txt=(k,v)=>{if($(k).textContent!==v)$(k).textContent=v};
 let ctx=null,volume=true,beat=0,nextBeat=0;
@@ -124,8 +125,9 @@ function win(){
  if(!role)$('again').onclick=async()=>{try{const s=await call({...session,op:'again'});if(s.level!==1)toast(ggbT('等队友重新加入后再出发'));else apply(s,true)}catch(e){toast(e.message)}}
 }
 function restoreButton(){
- const s=read('flight');
+ const s=readSeat('cc2-flight');
  show('restore',!!s);if(s)txt('restore',ggbT('回到房间  ')+s.code);
+ $('restore').onclick=()=>{if(s)connect('resume',s)};
 }
 function joinForm(code=''){
  card('join',ggbT('加入房间'),ggbT('<form id="entry"><p>输入朋友发来的五位联机码</p><input type="text" id="entrycode" placeholder="12345" aria-label="五位联机码" required inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="5"><p id="reason" role="alert" class="danger" hidden></p><button id="connect" type="submit" class="big yellow">进入房间</button></form>'));
@@ -133,13 +135,12 @@ function joinForm(code=''){
  $('entry').onsubmit=e=>{
   e.preventDefault();const c=box.value;
   if(!/^[0-9]{5}$/.test(c)){txt('reason',ggbT('联机码由五位数字组成'));show('reason');return}
-  const prev=read('flight');
-  if(prev&&prev.code===c)connect('resume',prev);else connect('join',{code:c})
+  const prev=readSeat('cc2-flight',c);
+  if(prev)connect('resume',prev);else connect('join',{code:c})
  };
  if(!code)box.focus()
 }
 $('host').onclick=()=>connect('new');$('join').onclick=()=>{enableSound();note(541);joinForm()};
-$('restore').onclick=()=>connect('resume',read('flight'));
 async function copy(value,success){
  try{await navigator.clipboard.writeText(value);toast(success)}catch{
   card('copy',ggbT('复制给朋友'),ggbT('<p>长按或选中下方内容复制</p><input aria-label="邀请内容" id="manualcopy" readonly><button class="big yellow" id="copied">完成</button>'));
@@ -183,13 +184,13 @@ async function connect(op,prev={}){
   const {state:s,elapsed}=await openRoom({op,key,code:prev?.code});rtt=elapsed;offset=s.now-Date.now()+rtt*.5;
   if(!world)world=new World();
   session={code:s.code,key,role:s.role};role=s.role;level=-1;peer=null;lastRemote=0;seq=Date.now()*100;prevPing=0;peerAway=false;wasLost=false;
-  keep('flight',session);round++;lastSync=performance.now();closeCard();
+  storeSeat('cc2-flight',JSON.stringify(session));round++;lastSync=performance.now();closeCard();
   if(location.search)history.replaceState(null,'',location.pathname);
   $('root').dataset.mode='game';show('cover',false);show('field');show('menu');txt('code',s.code);
   apply(s,true);schedule(50);tick=performance.now();if(!rendering){rendering=true;requestAnimationFrame(frame)}
  }catch(e){
   if(session)leave(false);
-  if(op==='resume'&&[404,409,410].includes(e.status)){keep('flight',null);restoreButton()}
+  if(op==='resume'&&[403,404,409,410].includes(e.status)){forgetSeat('cc2-flight',prev);restoreButton()}
   if($('reason')&&modal==='join'){txt('reason',e.message);show('reason')}else toast(e.status?e.message:e.message===ggbT('网络连接中断，请稍后再试')?e.message:ggbT('无法载入游戏，请刷新重试'),4300);
   console.warn('connect',e.message)
  }finally{
@@ -224,7 +225,7 @@ $('trial').onclick=trial;$('swap').onclick=()=>switchTrial(1-role)
 function leave(tell=true){
  const old=session;session=null;level=-1;round++;clearTimeout(pollTimer);clearInput();modal='';closeCard();show('field',false);show('menu',false);show('cover');$('root').dataset.mode='home';
  show('status');show('ping');show('swap',false);
- if(!old?.trial)keep('flight',null);
+ if(tell)forgetSeat('cc2-flight',old);
  restoreButton();
  if(tell&&old&&!old.trial)call({...old,op:'leave'}).catch(()=>{})
 }
@@ -302,7 +303,7 @@ async function sync(){
   schedule(Math.max(18,delay-(performance.now()-before)))
  }catch(e){
   if(n!==round||!session)return;
-  if([404,409,410].includes(e.status)){leave(false);toast(e.message,4200);return}
+  if([403,404,409,410].includes(e.status)){forgetSeat('cc2-flight',session);leave(false);toast(e.message,4200);return}
   wasLost=true;txt('latency',ggbT('正在重连…'));schedule(820)
  }
 }

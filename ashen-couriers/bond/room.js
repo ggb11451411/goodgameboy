@@ -114,7 +114,7 @@ export class Link{
      this.nextHTTP=now()+(direct?18000:!this.paired?805:this.urgent?0:this.active?58:211)
    }catch(e){
      if(this.dead)return
-     if((e.reason==='gone'||e.reason==='version')&&!this.direct)return this.fail(e.message)
+     if((e.reason==='gone'||e.reason==='version')&&!this.direct)return this.fail(e.message,e.reason)
      this.nextHTTP=now()+651
    }finally{this.busy=false}
  }
@@ -138,9 +138,9 @@ export class Link{
    if(!this.direct){this.nextHTTP=0;this.urgent=true}
    this.tick()
  }
- fail(text){
+ fail(text,reason){
    if(this.dead)return
-   this.close(false);this.drop(text)
+   this.close(false);this.drop(text,reason)
  }
  close(notify=true){
    if(this.dead)return

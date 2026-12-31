@@ -126,6 +126,7 @@ window.VoltArena=({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx
   const last=read('active',null)
   let code=action==='resume'?last?.code:find('#code')?.value||''
   if(action==='join'&&!/^\d{5}$/.test(code)){status(t('请输入五位房间码','Enter a 5-digit room code'));return}
+  if(action==='join'&&last?.code===code&&!last.speed&&last.until>Date.now())action='resume'
   const name=find('#alias')?.value.trim()||''
   if(action!=='resume')write('alias',name)
   initMatch()

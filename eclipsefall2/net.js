@@ -5,24 +5,25 @@ const game='eclipsefall2', tag='ggb.eclipsefall2.pair.1', protocol='ef2-4'
 const now=()=>performance.now(), valid=c=>typeof c==='string'&&/^\d{5}$/.test(c)
 const limit=side=>side?8192:62000
 const validSeat=s=>valid(s?.code)&&[0,1].includes(s.side)&&typeof s.key==='string'&&s.key.length===36
-function store(s){
+function store(s,mode='save'){
  for(const kind of ['sessionStorage','localStorage']){
   try{
    const storage=globalThis[kind]
-   if(!s)storage.removeItem(tag)
+   if(mode!=='save'&&JSON.parse(storage.getItem(tag))?.key!==s.key)continue
+   if(mode==='remove')storage.removeItem(tag)
    else storage.setItem(tag,JSON.stringify(s))
   }catch{}
  }
 }
-function previous(){
+function previous(code){
  for(const kind of ['sessionStorage','localStorage']){
   try{
    const s=JSON.parse(globalThis[kind].getItem(tag))
-   if(validSeat(s)&&Date.now()-s.time<21600000)return s
+   if(validSeat(s)&&(!code||s.code===code)&&Date.now()-s.time<21600000)return s
   }catch{}
  }
 }
-export function remembered(){return previous()?.code||''}
+export function remembered(code){return previous(code)?.code||''}
 async function request(p){
  const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),8500)
  try{
@@ -48,17 +49,17 @@ function decode(raw,side,code){
 }
 export async function connect(code='',resume=false){
  code=String(code||'').trim()
- const old=previous()
+ const old=previous(code)
  if(code&&!valid(code))throw Error('code')
  let seat,saved=null,paired=false
- if(resume||(code&&old?.code===code&&old.side===1)){
+ if(resume||(code&&old)){
   if(!old||code&&old.code!==code)throw Error('gone')
   seat={code:old.code,key:old.key,side:old.side}
   try{
    const r=await request({op:'recover',...seat})
    paired=!!r.paired
    if(!seat.side)saved=decode(r.own,0,seat.code)?.data??null
-  }catch(e){if(e.message==='gone')store(null);throw e}
+  }catch(e){if(e.message==='gone')store(seat,'remove');throw e}
  }else{
   const r=await request(code?{op:'join',code}:{op:'create'})
   if(!validSeat(r)||r.side!==Number(!!code)||code&&r.code!==code)throw Error('offline')
@@ -178,7 +179,7 @@ class Link{
    this.success=now();this.failures=0
    if(this.success-this.touch>60000){
     this.touch=this.success
-    if(previous()?.key===this.seat.key)store({...this.seat,time:Date.now()})
+    store({...this.seat,time:Date.now()},'touch')
    }
    if(signal===this.signal)this.signal=null
    this.paired=!!r.paired
@@ -211,7 +212,7 @@ class Link{
  }
  drop(reason){
   this.close()
-  if(reason==='gone'&&previous()?.key===this.seat.key)store(null)
+  if(reason==='gone')store(this.seat,'remove')
   this.fail?.(reason)
  }
  close(){

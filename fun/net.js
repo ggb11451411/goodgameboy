@@ -9,17 +9,22 @@ const directOption=()=>typeof RTCPeerConnection==='function'?'<label class="pref
 document.addEventListener('change',e=>{if(e.target.matches('[data-direct]'))save('direct',e.target.checked)})
 // Reusable room codes are shareable. Seat keys stay on this browser.
 const seatToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
-function seatFor(code){
+function savedSeat(code){
  if(typeof code!=='string'||!/^\d{5}$/.test(code))return null
  const seat=read('seat.'+code,null)
- return seat&&seat.code===code&&/^[a-f0-9]{32}$/.test(seat.key)&&Object.hasOwn(games,seat.game)&&games[seat.game].net&&seat.expires>Date.now()?seat:null
+ return seat&&seat.code===code&&/^[a-f0-9]{32}$/.test(seat.key)&&typeof seat.host==='boolean'&&seat.expires>Date.now()?seat:null
+}
+function seatFor(code){
+ const seat=savedSeat(code)
+ return seat&&Object.hasOwn(games,seat.game)&&games[seat.game].net?seat:null
 }
 function forgetSeats(){
  try{
   const prefix='ggb.fun.seat.'
   for(let i=localStorage.length-1;i>=0;i--){
    const key=localStorage.key(i)
-   if(key?.startsWith(prefix)&&!seatFor(key.slice(prefix.length)))localStorage.removeItem(key)
+   // Beat Me and other late scripts may not have registered their game yet.
+   if(key?.startsWith(prefix)&&!savedSeat(key.slice(prefix.length)))localStorage.removeItem(key)
   }
  }catch{}
 }
@@ -27,9 +32,12 @@ forgetSeats()
 function rememberRoom(r){
  if(!r.epoch||!r.code)return
  const {host,code,key,split}=r
- const expires=Date.now()+3600000
+ const previous=read('seat.'+code,null)
+ // A delayed sync or leave from the previous tab cannot take back the seat.
+ if(r.savedAt!=null&&previous?.stamp!==r.stamp)return
+ if(previous?.key===key&&previous.epoch>r.epoch)return
  r.savedAt=Date.now()
- save('seat.'+code,{game:id,variant,host,code,key,stamp:r.stamp,split,expires})
+ save('seat.'+code,{game:id,variant,host,code,key,stamp:r.stamp,split,epoch:r.epoch,expires:r.savedAt+3600000})
  save('lastRoom',code);save('lastRoom.'+id,code)
 }
 function returnButton(key=''){
@@ -46,7 +54,7 @@ function joinSheet(code=''){
 const inviteURL=()=>location.origin+location.pathname+'?join='+room.code
 function roomActions(r){
  if(!r?.epoch)return action(t('退出房间','Leave room'),'back')
- return '<div class="room-tools"><div class="duo">'+action(t('分享邀请','Share invite'),'invite')+action(t('复制链接','Copy link'),'copyRoom')+'</div>'+
+ return '<div class="room-tools">'+(r.active?'<b class="room">'+r.code+'</b>':'')+'<div class="duo">'+action(t('分享邀请','Share invite'),'invite')+action(t('复制链接','Copy link'),'copyRoom')+'</div>'+
  '<input class="room-link" aria-label="'+t('邀请链接','Invitation link')+'" readonly value="'+inviteURL().replaceAll('&','&amp;')+'" hidden>'+
  '<small role="status" id="copied"></small>'+
  p(seatFor(r.code)?t('暂离后房间保留 1 小时。用原浏览器返回，双方到齐后重新开局。','Room kept for 1 hour. Return in this browser to start a new round together.'):t('浏览器无法保存座位，暂离后可能无法返回。','This browser cannot save your seat. You may be unable to return.'))+
@@ -75,10 +83,12 @@ function showWaiting(r,changed=false){
  (r.epoch?roomActions(r):action(t('邀请朋友','Invite friend'),'invite','','prime')+action(t('取消','Cancel'),'close')))
 }
 function roomError(msg){
+ const seat=seatFor(room?.code)
  if(room)disconnect('detach')
  cancelAnimationFrame(raf);clearTimeout(waitAI);S=null
  if(id)setup(id,false);else lobby()
- modal('<h2>'+t('连接中断','Connection ended')+'</h2>'+p(msg)+action(t('知道了','Okay'),'close','','prime'))
+ const retry=seat?action(t('返回房间 ','Return to room ')+seat.code,'reenter',seat.code,'prime'):''
+ modal('<h2>'+t('连接中断','Connection ended')+'</h2>'+p(msg)+retry+action(t('知道了','Okay'),'close','',retry?'':'prime'))
 }
 async function requestTable(r,op,extras={}){
  const resp=await fetch(tableAPI,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
@@ -130,7 +140,8 @@ async function launchRoom(code,split=false){
  }catch(e){
   if(room!==r)return
   if(e.message==='HTTP404'||e.message==='HTTP409'){
-   if(seat&&seatFor(code)?.stamp===seat.stamp)save('seat.'+code,null)
+   // A conflict during a handoff is not proof that the seat is gone.
+   if(e.message==='HTTP404'&&seat&&seatFor(code)?.stamp===seat.stamp)save('seat.'+code,null)
    roomError(t('房间已满或已失效，请核对房间码。','Room full or expired. Check the code.'))
   }else roomError(t('暂时连不上房间，请检查网络再试。','Could not connect. Check your connection and try again.'))
  }
@@ -140,8 +151,8 @@ function stopPolling(r){
 }
 function resetPair(r,epoch){
  if(room!==r||!Number.isSafeInteger(epoch)||epoch<=r.epoch)return
- const {host,code,split,direct,key,tab,stamp}=r
- const next=room=newConnection({host,code,split,direct,key,tab,stamp,epoch})
+ const {host,code,split,direct,key,tab,stamp,savedAt}=r
+ const next=room=newConnection({host,code,split,direct,key,tab,stamp,savedAt,epoch})
  stopPolling(r);clearControls();cancelAnimationFrame(raf);clearTimeout(waitAI)
  S=null;paused=false;root.className='';root.innerHTML=''
  beginPolling(next,!!r.paired)
@@ -150,7 +161,11 @@ function disconnect(op='leave'){
  const r=room;if(!r)return
  room=null;stopPolling(r)
  if(!r.code||op==='detach'||r.epoch===undefined)return
- if(r.epoch){if(seatFor(r.code)?.stamp===r.stamp)rememberRoom(r)}
+ if(r.epoch){
+  const seat=seatFor(r.code)
+  if(seat&&seat.stamp!==r.stamp)return
+  rememberRoom(r)
+ }
  else op='close'
  requestTable(r,op).catch(()=>{})
 }
@@ -163,7 +178,8 @@ async function closeRoom(){
   const info=await requestTable(r,'close')
   if(room!==r)return
   if(!info.closed)throw Error()
-  save('seat.'+r.code,null);disconnect('detach');S=null;setup(id,false)
+  if(seatFor(r.code)?.stamp===r.stamp)save('seat.'+r.code,null)
+  disconnect('detach');S=null;setup(id,false)
   toast(t('房间已解散','Room closed'))
  }catch{
   r.closing=false
@@ -182,13 +198,14 @@ function statusRoom(r){
 }
 function smooth(a,b){return a==null?b:a*.74+b*.26}
 function pulseRoom(r){
- if(room!==r||!r.paired)return
- const gap=Date.now()-r.last
- if(r.epoch&&r.active&&Date.now()-r.savedAt>45000){
+ if(room!==r)return
+ if(r.epoch&&Date.now()-r.savedAt>45000){
   if(seatFor(r.code)?.stamp===r.stamp)rememberRoom(r)
   else r.savedAt=Date.now()
   if(r.live)requestTable(r,'touch').then(msg=>resetPair(r,msg.epoch)).catch(()=>fallback(r))
  }
+ if(!r.paired)return
+ const gap=Date.now()-r.last
  if(r.live){
   if(gap>2600&&!document.hidden)fallback(r)
   else if(r.dc.readyState==='open'&&r.dc.bufferedAmount<4096){
@@ -201,7 +218,7 @@ function pulseRoom(r){
  if(r.modern&&r.active&&S&&!S.end&&!document.hidden){
   if(gap>5500&&!r.lost&&!paused){
    r.lost=true;paused=true;clearControls()
-   modal('<h2>'+t('正在重连…','Reconnecting…')+'</h2>'+p(t('对局已保留，等双方连上后自动继续。','Your game is paused. Play will resume when both players reconnect.'))+action(t('退出','Exit'),'back'))
+   modal('<h2>'+t('正在重连…','Reconnecting…')+'</h2><b class="room">'+r.code+'</b>'+p(t('对局已保留，等双方连上后自动继续。','Your game is paused. Play will resume when both players reconnect.'))+action(t('退出','Exit'),'back'))
    netPause()
   }
   if(gap>90000&&!r.mine&&!r.theirs)return roomError(t('长时间没有收到好友的回应。','Your friend has been offline for too long.'))
@@ -273,7 +290,8 @@ async function poll(r){
  }catch(e){
   if(room!==r||r.live||r.closing)return
   if(out&&!r.dirty&&out.id===r.sentID)r.dirty=out
-  if(e.message==='HTTP404'&&seatFor(r.code)?.stamp===r.stamp)save('seat.'+r.code,null)
+  // Sync also returns 404 when a new tab has taken over but its join response
+  // is still in flight. Only an explicit return can confirm expiration.
   if(e.message==='HTTP404'||++r.fail>12)return roomError(t('房间已解散、已过期、在其他页面打开，或网络已断开。','Room closed, expired, opened in another tab or disconnected.'))
  }finally{
   r.inFlight--

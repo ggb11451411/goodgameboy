@@ -3,7 +3,8 @@ import {spawn,start,advance,current,limit,gap,die,fixed} from './oath.js?v=bond3
 import {clamp,lang as L,region,title,letter,enemy,rival,book} from './campaign.js?v=bond3'
 import {Pair} from './linkplay.js?v=bond3'
 import {Scene} from './scene.js?v=bond3'
-import {enter} from './room.js?v=pair5a'
+import {enter} from './room.js?v=rejoin1'
+import {readSeat,storeSeat,forgetSeat} from '../seat.js'
 import {objective,how,roleName} from './guide.js?v=bond3'
 const $=k=>document.getElementById(k)
 const text=(k,v)=>{const e=$(k);if(e.textContent!==v)e.textContent=v}
@@ -246,33 +247,24 @@ function launch(n,kind,id=run+1,origin=null){
  else info(two(n)+'　'+region(n)+' · '+title(n),1850)
 }
 let lastSave=''
-function readSeat(key='cc3-seat'){
- try{
-    const p=JSON.parse(sessionStorage.getItem(key))
-    if(p&&/^[0-9]{5}$/.test(p.code)&&p.key)return p
- }catch{}
- return null
-}
 function remember(){
  if(!room)return
  const {stage,shards,falls,flight}=g?.state||{}
  const item=JSON.stringify({...room.auth,run,n:g?.map.n||selected,stage,shards,falls,flight})
  if(lastSave===item)return
- try{sessionStorage.setItem('cc3-seat',item);lastSave=item}catch{}
-}
-function forget(){
- try{sessionStorage.removeItem('cc3-seat')}catch{}
- lastSave=''
+ storeSeat('cc3-seat',item);lastSave=item
 }
 function restore(){
- const seat=readSeat()||readSeat('cc2-flight')
+ const bond=readSeat('cc3-seat'),seat=bond||readSeat('cc2-flight')
  show('restore',!!seat)
  if(!seat)return
  text('restore',L('回到房间 ','Resume room ')+seat.code)
- $('restore').onclick=()=>readSeat()?connect(seat.code):location.assign('./classic.html?room='+seat.code)
+ $('restore').onclick=()=>bond?connect(seat.code):location.assign('./classic.html?room='+seat.code)
 }
 function home(notify=true){
- const link=room;room=null;link?.close(notify!==false);if(link&&notify!==false)forget();restore();pair=null;g=null;freeze='';run=0
+ const link=room;room=null;link?.close(notify!==false)
+ if(link&&notify!==false)forgetSeat('cc3-seat',link.auth)
+ lastSave='';restore();pair=null;g=null;freeze='';run=0
  close();show('home');show('field',false);show('ggb-language');document.body.classList.remove('play');summary();music()
  if(location.search||location.hash)history.replaceState(null,'',location.pathname)
 }
@@ -340,7 +332,7 @@ $('host').onclick=()=>{
 }
 async function connect(code){
  if(busy||room)return
- const saved=readSeat(),previous=code&&saved?.code===code?saved:null
+ const previous=code?readSeat('cc3-seat',code):null
  busy=true;unlock()
  if(!$('submit'))card('rejoin',L('回到房间','Resume room'),action('submit','…'),false)
  show('close',false);$('submit').disabled=true;text('submit',L('连接中…','Connecting…'))
@@ -348,7 +340,8 @@ async function connect(code){
    const link=await enter(code,previous)
    room=link;link.active=false
    let matched=null
-   if(!previous)remember()
+   if(previous)storeSeat('cc3-seat',JSON.stringify(previous))
+   else remember()
    card('waiting',link.host?L('等待好友加入','Waiting for friend'):L('正在加入','Joining'),
      '<b id="inviteCode">'+link.code+'</b>'+note(L('灰烬信使 · 五位联机码','Ashen Couriers · Room code'))+
      (link.host?action('copy',L('复制邀请链接','Copy invite link'),true):'')+action('cancel',L('取消','Cancel')),false)
@@ -385,10 +378,14 @@ async function connect(code){
      if(first&&!link.host&&pair.ready&&data.world?.s?.epoch===1&&g.t<.5){
        info(g.state.flight?L('重连成功，重新起飞','Reconnected. Relaunching'):L('重连成功，已返回共同落脚点','Reconnected at the shared checkpoint'),2700)
      }
-   },msg=>{if(room===link){home(false);error(msg)}},()=>{})
+   },(msg,reason)=>{
+     if(room!==link)return
+     if(reason==='gone')forgetSeat('cc3-seat',link.auth)
+     home(false);error(msg)
+   },()=>{})
  }catch(e){
+   if(previous&&['classic','gone'].includes(e.reason)){forgetSeat('cc3-seat',previous);restore()}
    if(e.reason==='classic'){location.assign('./classic.html?room='+code);return}
-   if(previous&&e.reason==='gone'){forget();restore()}
    if(room)home(false)
    else close()
    error(e instanceof TypeError?L('暂时连不上房间，请稍后重试','Connection failed. Please retry.'):e.message)

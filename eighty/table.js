@@ -118,7 +118,8 @@ root.addEventListener('submit',e=>{
   e.preventDefault()
   const data=new FormData(e.target), name=data.get('nick').trim(), code=data.get('code')?.trim()
   save('nick',name)
-  net.send(modal,{name,code})
+  if(modal==='join'&&code===net.resume()&&read('seat.'+code))net.send('sync',{code})
+  else net.send(modal,{name,code})
 })
 function receive(x){
   if(!x){

@@ -1,6 +1,6 @@
 const ggbT = globalThis.GGB?.t ?? (text => text);
 import {heroes} from './roster.js'
-import {enter} from './link.js?v=pair5a'
+import {enter} from './link.js?v=rejoin1'
 import {Challenger,Referee,mirror} from './versus.js'
 let room=null,remote=null,hostGame=null,visitor=null,series=0,locked=false,joining=0,bot=-1
 import {build,render,resolution,clang,adjust} from './stage.js?perf=1'
@@ -523,14 +523,14 @@ function disconnect(){
  $('ebar').querySelector('small').textContent='AI'
 }
 function home(){disconnect();duel=null;highlightHome(0);screen('home')}
-function drop(text){home();onlinePanel();$('roomMsg').textContent=text}
+function drop(text){const code=room?.code;home();onlinePanel(code);$('roomMsg').textContent=text}
 async function connect(code){
  const ticket=++joining
  $('roomMsg').textContent=code?ggbT('正在加入…'):ggbT('正在创建…')
  $('create').disabled=$('join').disabled=true
  try{
    const link=await enter(code)
-   if(ticket!==joining||panel!=='online'){link.close();return}
+   if(ticket!==joining||panel!=='online'){link.close(!link.returning);return}
    build();room=link;series=0;remote=null;hostGame=visitor=null
    $('pause').setAttribute('aria-label',ggbT('对战菜单'))
    $('pauseTitle').textContent=ggbT('对决继续中')
@@ -569,7 +569,11 @@ function outgoing(){
  else if(visitor){pkt.q=visitor.commands;pkt.m=visitor.vector}
  return pkt
 }
-function incoming(pkt){
+function incoming(pkt,reconnected){
+ if(reconnected){
+   series=0;hostGame=visitor=remote=null
+   restoreLobby();return
+ }
  if(!Number.isInteger(pkt.h)||!heroes[pkt.h]||!Number.isSafeInteger(pkt.i))return
  remote={hero:pkt.h,ready:pkt.r===true,i:pkt.i}
  if(room.host){
@@ -635,7 +639,7 @@ function checkInvitation(){
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
 window.addEventListener('hashchange',checkInvitation)
-window.addEventListener('pagehide',()=>{if(room)home()})
+window.addEventListener('pagehide',()=>{if(room){room.close(false);home()}})
 const lobbyInvite=window.GGBRoom?.take('iron-vow')
 if(lobbyInvite){onlinePanel(lobbyInvite);connect(lobbyInvite)}
 else if(new URLSearchParams(location.search).get('mode')==='friends'&&!location.hash)onlinePanel()

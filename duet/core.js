@@ -38,9 +38,22 @@ export function boot(G){
  const t=(a,b)=>Array.isArray(a)?a[+en]:en?b:a
  const btn=(name,text,cl='')=>`<button class="${cl}" id="${name}">${text}</button>`
  let seat,pair,state,local=false,side=0,queue=[],cmd=0,drive=null,friend=null,view=null,stamp='',modal='',prev='',done=0,mark=0
- const stored=()=>get(K+'.seat'),unlocked=()=>clamp(get(K+'.level')||0,0,total-1)
- const remembered=()=>{try{return JSON.parse(sessionStorage.getItem(K+'.seat'))||stored()}catch{return stored()}}
- const keep=v=>{set(K+'.seat',v);try{sessionStorage.setItem(K+'.seat',JSON.stringify(v))}catch{}}
+ const unlocked=()=>clamp(get(K+'.level')||0,0,total-1)
+ const seatTag=K+'.seat'
+ function remembered(code){
+  for(const kind of ['sessionStorage','localStorage'])try{
+   const v=JSON.parse(globalThis[kind].getItem(seatTag))
+   if(/^\d{5}$/.test(v?.code)&&(!code||v.code===code)&&typeof v.key==='string'&&v.key&&[0,1].includes(v.side))
+    return {code:v.code,key:v.key,side:v.side}
+  }catch{}
+ }
+ function keep(v){
+  for(const kind of ['sessionStorage','localStorage'])try{
+   const storage=globalThis[kind]
+   if(v)storage.setItem(seatTag,JSON.stringify(v))
+   else if(JSON.parse(storage.getItem(seatTag))?.key===seat.key)storage.removeItem(seatTag)
+  }catch{}
+ }
  const info=n=>pad(Math.floor(n/m.per)+1)+' · '+pad(n%m.per+1)
  const label=n=>t(m.levels[n])
  const fresh=n=>({n,phase:'brief',ver:1,ack:0,ready:[false,false],gear:[0,0],paused:false,elapsed:0,attempt:0})
@@ -82,13 +95,17 @@ export function boot(G){
    bind('close',close);$('pin').focus()
    $('pin').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'')
    $('pin').onkeydown=e=>{if(e.key==='Enter')$('go').click()}
-   bind('go',()=>{const code=$('pin').value;if(/^\d{5}$/.test(code))connect('join',0,{code});else toast(t('输入五位数字','Enter five digits'))})
+   bind('go',()=>{const code=$('pin').value;if(/^\d{5}$/.test(code))joinByCode(code);else toast(t('输入五位数字','Enter five digits'))})
   })
  }
  function fail(error){
   if(error==='gone'&&seat)keep(null)
   const errors={full:['两席已满','Room is full'],gone:['房间已过期或游戏不匹配','Room expired or wrong game'],update:['请刷新至最新版本','Please refresh to update'],size:['同步包过大，请重开本关','Sync limit reached. Restart the stage.']}
   lobby();toast(t(errors[error]||['房间暂时连不上，请稍后重试','Connection failed. Try again.']))
+ }
+ function joinByCode(code){
+  const old=remembered(code)
+  return old?connect('recover',0,old):connect('join',0,{code})
  }
  async function connect(op,n,arg={}){
   dialog('connecting',head(t(m.name),t('连接房间中…','Connecting…')))
@@ -255,10 +272,6 @@ export function boot(G){
  addEventListener('visibilitychange',()=>{if(!pair&&!document.hidden&&state?.phase==='live')send('pause',1);pair?.flush()})
  top();lobby();
  const incoming=window.GGBRoom?.take(id)
- if(incoming){
-  const seat=remembered()
-  if(seat?.code===incoming)connect('recover',0,seat)
-  else connect('join',0,{code:incoming})
- }
+ if(incoming)joinByCode(incoming)
  let last=performance.now();requestAnimationFrame(loop)
 }

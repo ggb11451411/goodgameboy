@@ -195,10 +195,51 @@ function playroomFeature(){
  <button class="room-key" data-act="room">${icon('code',26)}<span>${tr('加入房间','Join room')}<small>${tr('5 位数字','5 digits')}</small></span></button>
  </div>`
 }
+// A full room may still accept its original players. Read the same browser
+// records as the games, without copying any private key into the invitation.
+// This only changes the button. The room service still authenticates the seat.
+function hasRoomSeat(game,code){
+ if(typeof code!=='string'||!/^[1-9]\d{4}$/.test(code))return false
+ const now=Date.now()
+ const key32=k=>typeof k==='string'&&/^[a-f0-9]{32}$/.test(k)
+ const key48=k=>typeof k==='string'&&/^[a-f0-9]{48}$/.test(k)
+ const paired=s=>[0,1].includes(s.side)&&typeof s.key==='string'&&s.key.length>0
+ const matches=(name,test,local=name)=>[read(name,null,true),read(local,null)].some(s=>s?.code===code&&test(s))
+ if(game.startsWith('fun-')){
+  const seat=read('ggb.fun.seat.'+code,null)
+  return seat?.code===code&&seat.game===game.slice(4)&&typeof seat.host==='boolean'&&seat.expires>now&&key32(seat.key)
+ }
+ switch(game){
+  case 'volt24':{
+   const active=read('ggb.volt24.v1.active',null)
+   return active?.code===code&&!active.speed&&active.until>now&&key32(read('ggb.volt24.v1.seat',null))
+  }
+  case 'prism':
+   try{return key32(localStorage.getItem('prism.token'+code))}catch{return false}
+  case 'eighty':return key48(read('ggb.80.seat.'+code,null))
+  case 'bay-tycoon':return matches('ggb.harbor.room.v1',s=>key48(s.token))
+  case 'mahjong':return matches('ggb.mj.seat.1',s=>key48(s.token))
+  case 'doudizhu':{
+   // An explicit guest wallet belongs to this tab, even when the main wallet is playing elsewhere.
+   const name='ggb.ddz.online.v1',guest=read(name,null,true)
+   const wallet=key48(guest?.token)?guest:read(name,null)
+   return wallet?.code===code&&key48(wallet.token)
+  }
+  case 'canal-guilds':return matches('ggb.cg.active',s=>s.transport==='canal-tables-v1'&&now-s.saved<86400000&&s.auth?.code===code&&key32(s.auth.key),'ggb.cg.lastRoom')
+  case 'bay':return matches('bay.us.v1.activeRoom',s=>s.expires>now&&key32(s.key),'bay.us.v1.net')
+  case 'eclipsefall2':return matches('ggb.eclipsefall2.pair.1',s=>paired(s)&&s.key.length===36&&now-s.time<21600000)
+  case 'twin-comets':case 'ravenhold':case 'zero-hour':return matches('ggb.duet.'+game+'.seat',paired)
+  case 'rushline':return matches('rush.match',s=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(s.key)&&Number.isSafeInteger(s.round)&&s.round>0)
+  case 'ashen-couriers':return matches('cc3-seat',s=>key32(s.key))
+  case 'classic':return matches('cc2-flight',s=>key32(s.key))
+  case 'iron-vow':return matches('ggb.iron-vow.seat',s=>[0,1].includes(s.side)&&typeof s.key==='string'&&s.key.length>=16&&s.expires>now)
+  default:return false
+ }
+}
 function roomDialog(){
  const siteLanguage=code
  const head=tr('加入房间','Join room')
- const prompt=tr('输入好友的 5 位房间码','Enter a 5-digit room code')
+ const prompt=tr('输入 5 位房间码，加入或返回原房间','Enter 5 digits to join or rejoin')
  modal('room',head,`<section class="inside check-room">${dialogHeading(head)}
  <div class="room-result" id="match-room" role="status" aria-live="polite" aria-atomic="true"></div>
  <input id="room-input" aria-label="${prompt}" autocomplete="off" inputmode="numeric" type="text" pattern="[0-9]{5}" maxlength="5" placeholder="• • • • •" enterkeyhint="done" autofocus></section>`)
@@ -206,7 +247,7 @@ function roomDialog(){
  const last=read('ggb.fun.lastRoom','')
  const recentSeat=typeof last==='string'&&/^\d{5}$/.test(last)&&read('ggb.fun.seat.'+last,null)
  const recentGame=recentSeat&&games['fun-'+recentSeat.game]
- if(recentGame?.mini&&recentSeat.code===last&&recentSeat.expires>Date.now()){
+ if(recentGame?.mini&&hasRoomSeat(recentGame.id,last)){
   const resume=document.createElement('button')
   resume.className='room-last'
   resume.textContent=tr('上次房间 · ','Last room · ')+loc(recentGame.name)+' · '+last
@@ -282,10 +323,7 @@ function roomDialog(){
    const classic=key==='classic',bay=key==='bay'&&service==='tonight-by-the-bay'&&/^\/harbor-[a-z0-9]+\/$/.test(data.path)
    const game=classic?'ashen-couriers':key,g=valid(game)?games[game]:null
    if(!bay&&(!g||!(g.mode&ONLINE)||!!g.mini!==playroom))return report(missing)
-   // A waiting guest occupies the public slot even if the host stepped out.
-   // A remembered seat only enables the button. The service verifies ownership.
-   const seat=playroom&&read('ggb.fun.seat.'+code,null)
-   const returning=!!seat&&seat.game===g.art&&seat.code===code&&seat.expires>Date.now()
+   const returning=hasRoomSeat(key,code)
    const closed=data.closed&&!returning
    const name=bay?tr('下一关，还是你','Tonight by the Bay'):classic?tr('灰烬信使 · 经典版','Ashen Couriers · Classic'):fullName(g)
    const path=bay?data.path:classic?'/ashen-couriers/classic.html':g.mini?'/fun/':'/'+game+'/'
@@ -296,7 +334,7 @@ function roomDialog(){
    title.textContent=closed?tr('暂时无法加入','Room unavailable'):returning?tr('可返回房间','Welcome back'):tr('已找到房间','Room found')
    result.dataset.state='found'
    result.innerHTML=`<div class="room-found">${bay?icon('pair',34):image(g,true)}<div><strong>${esc(name)}</strong><span>${closed?'':icon('check',17)}${tr('房间码 ','Room code ')}${code}</span></div></div>
-    ${closed?'<small>'+tr('房间已满或已开局。原玩家请在游戏里重连。','Room full or already started. Returning players can reconnect in the game.')+'</small>':''}
+    ${closed?'<small>'+tr('房间已满或已开局。请用上次玩游戏的浏览器输入原码。','Room full or in progress. Rejoin from your original browser.')+'</small>':''}
     ${!closed&&direct?'<small>'+tr('直连可能暴露公网 IP，请只与信任的好友玩。','Direct play can share your IP with your friend. Play with people you trust.')+'</small>':''}
     <div class="room-actions"><button class="secondary" id="room-edit">${tr('修改房间码','Edit code')}</button>
     ${closed?'':`<button class="primary" id="room-go">${returning?tr('返回房间','Rejoin room'):tr('确认加入','Join room')}</button>`}</div>`

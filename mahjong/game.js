@@ -1,6 +1,6 @@
 import {create,step,view,pending,botAction,hint,waits} from './rules.js'
 import {face} from './tiles.js'
-import {createNet} from './net.js?v=pair5a'
+import {createNet} from './net.js?v=rejoin1'
 
 const q=s=>document.querySelector(s), root=q('#mj'), params=new URLSearchParams(location.search)
 const read=(k,d=null)=>{try{return JSON.parse(localStorage.getItem('ggb.shu.v1.'+k))??d}catch{return d}}
@@ -405,6 +405,7 @@ async function connect(){
  save('name',nick)
  const j=modal==='join'
  if(j)invite=q('#code').value
+ if(j&&net.saved(invite)===invite)return send(()=>net.resume(invite))
  await send(()=>j?net.join(invite,nick):net.create(nick))
 }
 async function copy(str){
@@ -469,6 +470,6 @@ setInterval(tick,300)
 const incoming=window.GGBRoom?.take('mahjong')
 if(incoming)invite=incoming
 if(/^[1-9]\d{4}$/.test(invite)){
- if(net.saved()===invite)send(()=>net.resume())
+ if(net.saved(invite)===invite)send(()=>net.resume(invite))
  else {popup('join');if(incoming)connect()}
 }else if(params.get('mode')==='solo')single(!!stored)

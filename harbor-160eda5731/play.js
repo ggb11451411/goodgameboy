@@ -296,13 +296,12 @@ async function choose(val){
  else showGate()
 }
 function tabSeat(){try{return JSON.parse(sessionStorage.getItem(base+'activeRoom'))}catch{return null}}
-function keepRoom(r){try{if(r)sessionStorage.setItem(base+'activeRoom',JSON.stringify(r));else sessionStorage.removeItem(base+'activeRoom')}catch{}
- if(r||read('net')?.key===room?.key||!room)save('net',r)
+function keepRoom(r){
+ try{sessionStorage.setItem(base+'activeRoom',JSON.stringify(r))}catch{}
+ save('net',r)
 }
-function netRead(){
- let r=tabSeat()||read('net')
- if(r&&r.expires<Date.now()){keepRoom(null);r=null}
- return r
+function netRead(code){
+ return [tabSeat(),read('net')].find(r=>r?.key&&/^\d{5}$/.test(r.code)&&r.expires>Date.now()&&(!code||r.code===code))
 }
 const apiErrors={missing:'没找到房间，请核对五位码或重新建房。',full:'房间已有人了。请让房主核对席位。',seat:'席位已失效，请重新输入联机码。',rate:'进房太频繁，稍后再试。',wait:'先等对方说完。',phase:'请先等房主开场。',code:'请输入五位数字。',server:'房间服务暂时不可用，请稍后再试。',busy:'房间正在同步，请再试一次。'}
 async function send(r,op,data={}){
@@ -321,12 +320,18 @@ function joinUI(code=''){
  openPanel('join','输入联机码','<p>请另一位玩家在「创建房间」里选好角色，把五位联机码发给你。</p><input inputmode="numeric" autocomplete="off" pattern="[0-9]*" aria-label="五位联机码" class="codebox" id="pin" maxlength="5" placeholder="00000" value="'+code+'">'+btn('enter','加入房间','pair','big')+'<p class="note center">无需账号，只把房间码发给约好的人。</p>')
  $('pin').focus();$('pin').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)
 }
-function forgetRoom(){const r=netRead();if(r)save('seat.'+r.code+'.'+r.side,null);keepRoom(null)}
+function forgetRoom(r=room||netRead()){
+ if(!r)return
+ const slot='seat.'+r.code+'.'+r.side
+ if(read(slot)?.key===r.key)save(slot,null)
+ if(read('net')?.key===r.key)save('net',null)
+ try{if(tabSeat()?.key===r.key)sessionStorage.removeItem(base+'activeRoom')}catch{}
+}
 async function beginRoom(op,side,code){
  if(onlineBusy)return
- const old=netRead(),id=++epoch
- if(op==='join'&&old?.code===code&&(!old.host||tabSeat()?.code===code))op='read'
- if(op!=='read'&&old&&!side?.force&&!(op==='join'&&old.code===code&&old.host)){
+ const old=netRead(code)||netRead(),id=++epoch
+ if(op==='join'&&old?.code===code)op='read'
+ if(op!=='read'&&old&&!side?.force){
   const data=op+'|'+(side??0)+'|'+(code||'')
   openPanel('switch','还有一个联机存档','<p>切换房间后，这台设备将不再保留原房间的席位。</p>'+btn('reenter','回到 '+old.code,'pair','big')+btn('switch','切换到新房间','','alt',data));return
  }
@@ -341,7 +346,7 @@ async function beginRoom(op,side,code){
  }catch(e){
   if(id!==epoch)return
   onlineBusy=false
-  if(op==='read'&&['missing','seat'].includes(e.message)){forgetRoom();goHome()}
+  if(op==='read'&&['missing','seat'].includes(e.message)){forgetRoom(r);goHome()}
   else if(op==='join')joinUI(code)
   else if(op==='create')roles('net')
   else resumePanel()

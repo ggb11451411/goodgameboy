@@ -89,10 +89,31 @@ if(!document.documentElement.requestFullscreen&&!document.documentElement.webkit
 $('full').onclick=async()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement)await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}catch{toast(ggbT('浏览器未允许全屏，可横屏游玩'))}};
 document.addEventListener('fullscreenchange',fullIcon);document.addEventListener('webkitfullscreenchange',fullIcon);
 $('help').onclick=help;$('course').onclick=pick;$('pause').onclick=gameMenu;
-function session(n){try{if(n)sessionStorage.setItem('rush.match',JSON.stringify({code:n.code,round:n.round,key:n.key}));else sessionStorage.removeItem('rush.match')}catch{}}
+const stores=['sessionStorage','localStorage'];
+function savedRace(code){
+ // Only prompt on reload in the same tab. An explicit code can recover
+ // the matching seat from this browser after the old tab has closed.
+ for(const kind of code?stores:['sessionStorage'])try{
+   const n=JSON.parse(globalThis[kind].getItem('rush.match'));
+   if(/^[1-9]\d{4}$/.test(n?.code)&&(!code||n.code===code)&&Number.isSafeInteger(n.round)&&n.round>0&&
+      /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(n.key))return n
+ }catch{}
+ return null
+}
+function session(n){
+ const item=JSON.stringify({code:n.code,round:n.round,key:n.key});
+ for(const kind of stores)try{globalThis[kind].setItem('rush.match',item)}catch{}
+}
+function forgetRace(n){
+ for(const kind of stores)try{
+   const storage=globalThis[kind];
+   if(JSON.parse(storage.getItem('rush.match'))?.key===n.key)storage.removeItem('rush.match')
+ }catch{}
+}
 function home(){
- const n=net;seq++;net=null;session(null);
- if(n){clearTimeout(n.timer);if(n.code)request(n,{op:'leave'},true).catch(()=>{})}
+ const n=net;seq++;net=null;
+ if(n)clearTimeout(n.timer);
+ if(n?.accepted){forgetRace(n);request(n,{op:'leave'},true).catch(()=>{})}
  state='home';online=false;paused=0;$('lobby').hidden=false;$('scene').hidden=true;$('help').hidden=false;$('pause').hidden=true;$('ping').textContent='';
  $('banner').hidden=true;dismiss();if(location.search)history.replaceState({},'',location.pathname)
 }
@@ -178,7 +199,7 @@ function join(code='',err=''){
  field.oninput=()=>{field.value=field.value.replace(/\D/g,'').slice(0,5)};
  $('entry').onsubmit=e=>{e.preventDefault();if(field.value.length===5)connect('join',field.value)};if(!code)field.focus();
 }
-async function connect(op,code='',prior=null){
+async function connect(op,code='',prior=code?savedRace(code):null){
  const token=++seq;
  const n={code,key:prior?.key||crypto.randomUUID(),round:prior?.round||1,start:0,side:0,time:0,samples:[],busy:false,timer:0,ack:0,last:performance.now()};
  net=n;
@@ -187,18 +208,22 @@ async function connect(op,code='',prior=null){
  try{
    const r=await request(n,{op,track});
    if(seq!==token){if(!prior)request({...n,code:r.code},{op:'leave'},true).catch(()=>{});return}
-   n.code=r.code;n.side=r.side;n.track=r.track;n.round=r.round;session(n);
+   n.accepted=true;n.code=r.code;n.side=r.side;n.track=r.track;n.round=r.round;session(n);
    if(!r.start)waiting(n);receive(n,r);schedule(n,r.start?80:520)
  }catch(e){
    if(seq!==token)return;
-   net=null;if(e.status&&e.status<500)session(null);
+   net=null;if(prior&&[403,404,410].includes(e.status))forgetRace(prior);
    let msg=e.status?e.message:ggbT('未能连接服务器，请检查网络后重试');
    if(op==='join'&&!prior)join(code,msg);
    else{show('ended','RUSHLINE',ggbT('连接失败'),'<p id="errorMsg"></p>'+action('retry',ggbT('重试'))+action('exit',ggbT('返回主菜单'),true),false);$('errorMsg').textContent=msg;$('retry').onclick=()=>connect(op,code,prior);$('exit').onclick=home}
  }
 }
-function lost(text){
- const n=net;net=null;seq++;session(null);clearTimeout(n?.timer);
+function lost(text,expired=true){
+ const n=net;net=null;seq++;if(expired)forgetRace(n);clearTimeout(n.timer);
+ if(!expired){
+   state='ended';show('ended','ROOM '+n.code,text,action('retry',ggbT('尝试重连'))+action('exit',ggbT('返回主菜单'),true),false);
+   $('retry').onclick=()=>connect('join',n.code,n);$('exit').onclick=home;return
+ }
  if(state==='score'){$('againInfo').textContent='';$('again').disabled=true;$('again').textContent=text;return}
  state='ended';show('ended','RUSHLINE',text,ggbT('<p>这场比赛已结束，可以重新建房。</p>')+action('exit',ggbT('返回主菜单')),false);$('exit').onclick=home
 }
@@ -231,7 +256,7 @@ function receive(n,r){
    advance(r.result.end);
    draw(game,side,true,game.t,()=>{});hud();finish(r.result)
  }
- if(r.seen<0||r.now-r.seen>26000){lost(r.seen<0?ggbT('对手已退出'):ggbT('对手连接已中断'));return}
+ if(r.seen<0){lost(ggbT('对手已退出'));return}
  $('ping').textContent=(r.now-r.seen>6500?ggbT('等待对手重连'):n.ping+' ms');
  if(state==='score'){
    if($('againInfo'))$('againInfo').textContent=(r.again&(1<<(1-side)))?ggbT('对方想再来一局'):'';
@@ -261,7 +286,7 @@ async function poll(n){
    const elapsed=performance.now()-n.last;
    if(n.start)$('ping').textContent=ggbT('断线重连中');
    else if($('waitNote'))$('waitNote').textContent=ggbT('网络波动，正在重连…');
-   if(elapsed>30000){lost(ggbT('连接超时'));return}
+   if(elapsed>30000){lost(ggbT('连接超时'),false);return}
    delay=900;
  }finally{
    n.busy=false;
@@ -354,10 +379,9 @@ document.addEventListener('visibilitychange',()=>{
  else if(net)schedule(net,0);
 });
 document.addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
-let prior;
-try{prior=JSON.parse(sessionStorage.getItem('rush.match'))}catch{}
+const prior=savedRace();
 const incoming=window.GGBRoom?.take('rushline')
-if(incoming)connect('join',incoming,prior?.code===incoming?prior:null)
+if(incoming)connect('join',incoming)
 else if(/^\d{5}$/.test(params.get('room')||''))join(params.get('room'));
 else if(params.get('mode')==='join')join();
 else if(params.get('mode')==='solo')solo();

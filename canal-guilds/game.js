@@ -595,11 +595,12 @@ const msgFor=reason=>({
 })[reason]||t('暂时连不上房间，请检查网络后重试。','Could not reach the room. Check your connection and try again.')
 const err=reason=>Object.assign(Error(reason),{reason})
 const roomKey='ggb.cg.active'
-function recovery(auto=false){
-  try{
-    const v=JSON.parse(sessionStorage.getItem(roomKey))||(!auto&&safeRead('lastRoom'))
-    if(v?.transport===transport&&Date.now()-v.saved<86400000&&validCode(v.code))return v
-  }catch{}
+function recovery(auto=false,code=''){
+  let tab
+  try{tab=JSON.parse(sessionStorage.getItem(roomKey))}catch{}
+  return [tab,!auto&&safeRead('lastRoom')].find(v=>
+    v?.transport===transport&&Date.now()-v.saved<86400000&&validCode(v.code)&&
+    (!code||v.code===code)&&v.auth?.key&&v.auth.code===v.code)
 }
 function remember(r){
   const v={transport,code:r.code,auth:r.auth,data:r.data,saved:Date.now()}
@@ -630,7 +631,7 @@ function onlinePanel(code='',error=''){
 }
 function initRoom(){
   const incoming=window.GGBRoom?.take('canal-guilds')
-  if(incoming){onlinePanel(incoming);openRoom(recovery()?.code===incoming?'rejoin':'join');return}
+  if(incoming){onlinePanel(incoming);openRoom('join');return}
   const url=new URL(location.href),code=url.searchParams.get('room')
   if(code!==null){
     url.searchParams.delete('room')
@@ -658,8 +659,9 @@ async function request(url,body){
 }
 async function openRoom(op){
   if(online||connecting)return
-  const code=op==='join'?$('invite')?.value.trim():'',old=op==='rejoin'?recovery():null
+  const code=op==='join'?$('invite')?.value.trim():''
   if(op==='join'&&!validCode(code)){$('joinError').textContent=msgFor('code');$('invite').focus();return}
+  const old=op==='host'?null:recovery(false,code)
   if(op==='rejoin'&&!old)return onlinePanel()
   connecting=true
   show('opening',t('好友联机','Play online'),`<p class="sub">${t('正在连接房间…','Connecting to room…')}</p>`,'mini',false)
@@ -670,7 +672,7 @@ async function openRoom(op){
     accept(room,room.data,true)
     poll(room,0)
   }catch(e){
-    if(old&&['key','gone','version'].includes(e.reason))forget(old)
+    if(old&&['key','gone'].includes(e.reason))forget(old)
     online=null;onlinePanel(code,msgFor(e.reason))
   }finally{connecting=false}
 }
@@ -861,7 +863,7 @@ function seatKey(){
 }
 async function connectTable(code,old){
   const key=old?.auth?.key||joining.get(code)||seatKey()
-  if(code)joining.set(code,key)
+  if(code&&!old)joining.set(code,key)
   const body=old?{op:'sync',code:old.code}:code?{op:'join',code}:{op:'create',...roomConfig}
   const data=await tableRequest({...body,key})
   if(code)joining.delete(code)

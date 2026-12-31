@@ -760,11 +760,11 @@ function botAction(s) {
     let controller=null;
     const notify = msg=>{ if(typeof onError==="function") onError(msg); };
     const publish = info=>{ if(typeof onUpdate==="function") onUpdate(info); };
-    function read() {
-      if(fallback!==undefined) return fallback;
-      try {
-        const data = JSON.parse(root.sessionStorage.getItem(key) || root.localStorage.getItem(key));
-        if(data && /^[1-9]\d{4}$/.test(data.code) && /^[0-9a-f]{48}$/.test(data.token)) return data;
+    function read(code) {
+      if(fallback && (!code || fallback.code===code)) return fallback;
+      for(const kind of ["sessionStorage","localStorage"]) try {
+        const data=JSON.parse(root[kind].getItem(key));
+        if(data && (!code || data.code===code) && /^[1-9]\d{4}$/.test(data.code) && /^[0-9a-f]{48}$/.test(data.token)) return data;
       } catch {}
       return null;
     }
@@ -802,7 +802,7 @@ function botAction(s) {
         notify("好友房间需要联网版。离线版可用同屏模式。"); return false;
       }
       if(op==="resume") {
-        auth=read();
+        auth=read(fields.code);
         if(!auth) {notify("这台设备还没有可恢复的房间。");return false;}
       }
       const payload = {v:1,op:op==="resume"?"sync":op,...fields};
@@ -873,8 +873,8 @@ function botAction(s) {
     return {
       create:(name,limit=0)=>run("create",{name,limit}),
       join:(code,name)=>run("join",{name,code:String(code).trim()}),
-      resume:()=>run("resume"),
-      saved:()=>read()?.code || null,
+      resume:code=>run("resume",{code}),
+      saved:code=>read(code)?.code || null,
       start:(bots=0)=>run("start",{bots}),
       act:action=>run("act",{action}),
       leave:()=>run("leave"),
@@ -1403,12 +1403,15 @@ root.addEventListener('click',e=>{
   case 'create':case 'join':
     if(k==='join'&&!/^[1-9]\d{4}$/.test(code))return notify('请输入有效的五位房间码');
     storage.set('nick',nick);
-    if(k==='join'&&code===net.saved()){
+    if(k==='join'&&code===net.saved(code)){
       dialog('choose','选择座位',`<div class="stack"><p class="notes">这个浏览器已有该房间的座位。加入新座位会更新本机的重连记录。</p>${action('rejoin','重连原座位','primary')}${action('extra','以新身份加入','ghost')}</div>`);break;
     }
     onlineRequest(()=>k==='join'?net.join(code,nick):net.create(nick,rounds));break;
   case 'extra':closeModal();onlineRequest(()=>net.join(code,nick));break;
-  case 'rejoin':closeModal();onlineRequest(()=>net.resume());break;
+  case 'rejoin':{
+    const target=modalId==='choose'?code:net.saved();
+    closeModal();onlineRequest(()=>net.resume(target));break;
+  }
   case 'copy':copyRoom();break;
   case 'invite':{
    const invite='https://goodgameboy.com/bay-tycoon/#'+room.code;
@@ -1430,5 +1433,5 @@ document.addEventListener('keydown',e=>{
 const incoming=window.GGBRoom?.take('bay-tycoon')
 if(incoming){code=incoming;mode='net'}
 setup();
-if(incoming)onlineRequest(()=>net.saved()===incoming?net.resume():net.join(incoming,nick))
+if(incoming)onlineRequest(()=>net.saved(incoming)===incoming?net.resume(incoming):net.join(incoming,nick))
 })();

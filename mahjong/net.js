@@ -15,6 +15,16 @@ function fresh() {
 export function createNet(onUpdate,onError=()=>{},endpoint='/api/room') {
   const local=storage('localStorage'), session=storage('sessionStorage')
   let seat=read(session)||read(local), current=null, task=null, timer, failures=0
+  function previous(code) {
+    return [seat,read(session),read(local)].find(item=>item&&(!code||item.code===code))
+  }
+  function resume(code) {
+    if(current || task) return Promise.resolve(false)
+    const saved=previous(code)
+    if(!saved) return Promise.resolve(false)
+    seat=saved
+    return send('sync')
+  }
   function remember(account,guest) {
     if(seat?.token===account.token && seat.code===account.code) return
     seat=account
@@ -121,11 +131,11 @@ export function createNet(onUpdate,onError=()=>{},endpoint='/api/room') {
   return {
     create:(name,extra=false)=>send('create',{name},false,extra),
     join:(code,name,extra=false)=>send('join',{code:String(code).trim(),name},false,extra),
-    resume:()=>seat?.code ? send('sync') : Promise.resolve(false),
+    resume,
     start:()=>current ? send('start') : Promise.resolve(false),
     act:action=>current ? send('act',{action}) : Promise.resolve(false),
     leave:()=>seat?.code ? send('leave') : Promise.resolve(true),
-    saved:()=>seat?.code||null,
+    saved:code=>previous(code)?.code||null,
     disconnect,
   }
 }
