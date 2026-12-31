@@ -1,4 +1,5 @@
-import {create,apply,rank,suit,group,sortHand,points,describe,hint,bids,leading} from './engine.js'
+import {dealIn,canAnimateDeal,handPositions,settleHand} from '../ggb-deal.js?v=deal2'
+import {create,apply,rank,suit,group,sortHand,points,describe,hint,bids,leading} from './engine.js?v=deal2'
 import {read,save,connect} from './network.js?v=pair5a'
 
 const $=x=>document.querySelector(x)
@@ -13,7 +14,36 @@ const seatIds=[0,1,2,3]
 const net=connect(receive,toast)
 let game=null, online=null, me=0, selected=new Set(), displayLast=false, lastTimer, botTimer, noteTimer
 let screen='home', swipe=null, sound=read('sound')!==false, quick=!!read('fast'), ac, audioBuf, modal=''
-let seats=[], lastTap=0
+let seats=[], lastTap=0, dealing=false, stopDeal
+function cancelDeal(){
+  stopDeal?.();stopDeal=null;dealing=false
+}
+function finishDeal(sort=true){
+  if(!dealing)return
+  const before=sort?handPositions('#hand [data-id]'):null
+  cancelDeal()
+  draw()
+  settleHand('#hand [data-id]',before)
+  scheduleBot()
+}
+function startDeal(){
+  cancelDeal()
+  if(game.phase!=='bid'||game.bid||game.passes||!canAnimateDeal()){
+    draw(); scheduleBot();return
+  }
+  clearTimeout(botTimer)
+  dealing=true
+  draw()
+  const counts=seatIds.map(i=>i===me?$('.myinfo small'):$('.pos'+rel(i)+' .who small'))
+  try{
+    stopDeal=dealIn({
+      source:$('.shoe'),targets:seatIds.map(i=>i===me?null:$('.player.pos'+rel(i))),
+      cards:Array.from(document.querySelectorAll('#hand [data-id]')),me,first:game.dealer,quick:!online&&quick,
+      count(i,n){counts[i].textContent=(i!==me&&ally(i)?'队友 · ':'')+n+' 张'},
+      tick:()=>tap('paper'),done:finishDeal
+    })
+  }catch{finishDeal(false)}
+}
 const paths={
   sound:'<path d="M11 4 5 9H2v6h3l6 5ZM15 8q4 4 0 8M18 5q7 7 0 14"/>',
   mute:'<path d="M11 4 5 9H2v6h3l6 5ZM16 9l6 6m0-6-6 6"/>',
@@ -58,14 +88,13 @@ function enableAudio(){
 }
 function tap(type='pick'){
   if(!ac||!audioBuf||!sound||ac.state!=='running')return
-  const deal=type==='deal'
-  for(let i=0;i<(deal?7:type==='play'?2:1);i++){
-    const t=ac.currentTime+i*(deal?.054:.025)
+  for(let i=0;i<(type==='play'?2:1);i++){
+    const t=ac.currentTime+i*.025
     const src=ac.createBufferSource(),f=ac.createBiquadFilter(),amp=ac.createGain()
     src.buffer=audioBuf;f.type='bandpass';f.frequency.value=(type==='pick'?2600:!i&&type==='play'?300:1150)+Math.random()*350
     f.Q.value=.9
-    amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(type==='pick'?.095:.24,t+.004)
-    amp.gain.exponentialRampToValueAtTime(.0001,t+(type==='pick'?.06:.17))
+    amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(type==='paper'?.071:type==='pick'?.095:.24,t+.004)
+    amp.gain.exponentialRampToValueAtTime(.0001,t+(type==='paper'?.084:type==='pick'?.06:.17))
     src.connect(f).connect(amp).connect(ac.destination);src.start(t)
   }
 }
@@ -82,6 +111,7 @@ function header(){
     btn('help',icon('help')+'<span>玩法</span>','guide',false,'玩法')+'</div></header>'
 }
 function home(){
+  cancelDeal()
   clearTimeout(botTimer);clearTimeout(lastTimer);displayLast=false
   screen='home';online=null;game=null;me=0
   selected.clear()
@@ -132,8 +162,9 @@ function receive(x){
     close();selected.clear();displayLast=false;clearTimeout(lastTimer)
   }
   online=x;me=x.me;seats=x.seats;game=x.game
-  if(fresh&&game)tap('deal')
+  if(dealing)cancelDeal()
   if(!game)return lobby()
+  if(fresh&&old&&game.phase==='bid')return startDeal()
   if(!fresh&&old.rev!==x.rev){
     const previous=old.game
     if(previous.hands[me].length!==game.hands[me].length)selected.clear()
@@ -159,21 +190,27 @@ function lobby(){
 function solo(fresh=false){
   close();me=0;online=null
   seats=['我','青松','白鹤','流云'].map((name,i)=>({name,bot:!!i}))
-  game=(!fresh&&read('solo'))||create()
-  selected.clear();displayLast=false;tap('deal');draw();scheduleBot()
+  const saved=!fresh&&read('solo')
+  clearTimeout(lastTimer);cancelDeal()
+  game=saved||create()
+  selected.clear();displayLast=false
+  if(!saved)return startDeal()
+  draw();scheduleBot()
 }
 function scheduleBot(){
   clearTimeout(botTimer)
-  if(!game||online||game.phase==='result'||game.turn===me||displayLast||sheet.open)return
+  if(!game||dealing||online||game.phase==='result'||game.turn===me||displayLast||sheet.open)return
   botTimer=setTimeout(()=>submit(hint(game,game.turn),game.turn),quick?220:game.phase==='bury'?1100:710)
 }
+function trickDuration(){return game.phase==='result'?2200:!online&&quick?640:1490}
 function showTrick(){
   clearTimeout(lastTimer)
   displayLast=true
-  lastTimer=setTimeout(()=>{displayLast=false;draw();scheduleBot()},!online&&quick?640:1490)
+  const hold=trickDuration()
+  lastTimer=setTimeout(()=>{displayLast=false;draw();scheduleBot()},hold)
 }
 function submit(action,i=me){
-  if(!game||displayLast)return
+  if(!game||displayLast||dealing)return
   if(online){
     return net.send(action.type==='next'?'next':'act',{action})
   }
@@ -181,7 +218,8 @@ function submit(action,i=me){
   const err=apply(game,i,action)
   if(err)return toast(err)
   if(i===me)selected.clear()
-  tap(action.type==='next'?'deal':'play')
+  if(action.type==='next')return startDeal()
+  tap('play')
   if(game.count>n)showTrick()
   draw();scheduleBot()
 }
@@ -208,7 +246,7 @@ function status(){
     btn('level','第 '+g.number+' 局 <span>局况</span>','levels')+'</div>'
 }
 function portrait(i){
-  const g=game,active=i===g.turn&&!displayLast, dealer=g.dealer===i&&(g.phase!=='bid'||g.bid||g.number>1)
+  const g=game,active=!dealing&&i===g.turn&&!displayLast, dealer=g.dealer===i&&(g.phase!=='bid'||g.bid||g.number>1)
   return '<div class="player pos'+rel(i)+(active?' current':'')+(ally(i)?' partner':'')+'">'+
     '<div class="crest"><strong>'+['南','东','北','西'][i]+'</strong>'+(dealer?'<em>庄</em>':'')+'</div>'+
     '<div class="who"><b>'+name(i)+'</b><small>'+(i===me+2||i===me-2?'队友 · ':'')+g.hands[i].length+' 张</small></div></div>'
@@ -219,6 +257,7 @@ function bidText(b){
 }
 function prompt(){
   const g=game, mine=g.turn===me
+  if(dealing)return '轮流发牌 · 每家 25 张，留底 8 张'
   if(online?.offline)return '网络不稳，正在重连…'
   if(displayLast)return name(g.last.winner)+' 拿下这一墩 · '+g.last.points+' 分'
   if(g.phase==='bid'){
@@ -235,7 +274,9 @@ function prompt(){
 function court(){
   const g=game,plays=displayLast?g.last.plays:g.trick
   let center='',played=''
-  if(displayLast||g.phase==='play'){
+  if(dealing){
+    center='<div class="auction"><div class="shoe"></div></div>'
+  } else if(displayLast||g.phase==='play'){
     const winner=displayLast?g.last.winner:leading(g)
     const total=sum(plays.flatMap(p=>p.cards))
     center='<div class="center"><small>第 '+(g.count+Number(!displayLast))+' 墩</small><strong>'+total+' <small>分</small></strong></div>'
@@ -251,6 +292,7 @@ function court(){
 }
 function actionRow(){
   const g=game
+  if(dealing)return btn('skip','跳过发牌','ghost')
   if(displayLast||g.turn!==me)return ''
   if(g.phase==='bid'){
     const list=bids(g,me)
@@ -260,7 +302,7 @@ function actionRow(){
     btn('play','出牌','gold',true)
 }
 function hand(){
-  const g=game, list=sortHand(g,g.hands[me])
+  const g=game, list=dealing?g.hands[me]:sortHand(g,g.hands[me])
   const w=Math.min(1180,stage.clientWidth), compressed=matchMedia('(max-height:510px) and (orientation:landscape)').matches
   const space=w-parseFloat(getComputedStyle(stage).paddingLeft)-parseFloat(getComputedStyle(stage).paddingRight)-(w>650?26:0)
   const cw=compressed?42:w>=850?70:w>=540?57:w<366?42:48
@@ -274,7 +316,7 @@ function hand(){
     const delta=Math.min(cw-4,(space-cw)/Math.max(1,row.length-1))
     html+='<div class="line" style="--delta:'+delta+'px">'+row.map(id=>card(id,true,must&&group(g,id)!==col)).join('')+'</div>'
   }
-  const role=g.phase==='bid'&&!g.bid&&g.number===1?'亮主中':g.dealer===me?'庄家':ally(g.dealer)?'帮庄':'闲家'
+  const role=dealing?'接牌中':g.phase==='bid'&&!g.bid&&g.number===1?'亮主中':g.dealer===me?'庄家':ally(g.dealer)?'帮庄':'闲家'
   return '<div class="myinfo"><b>我 · '+role+'</b><small>'+list.length+' 张</small><span id="pick"></span>'+
     (g.phase==='play'&&g.dealer===me?btn('bottom',icon('eye')+'底牌','see'):'')+'</div>'+
     '<section id="hand" style="--cw:'+cw+'px">'+html+'</section>'
@@ -289,7 +331,7 @@ function selection(){
     play.disabled=bury?n!==8:!n||!!g.trick.length&&n!==g.trick[0].cards.length
     play.textContent=bury?'埋底 '+n+'/8':'出牌'+(n?' '+n:'')
   }
-  $('#pick').textContent= n?(bury?'已选 '+n+'/8':describe(g,cards)+' · '+n+' 张')+(sum(cards)?' · '+sum(cards)+' 分':''):
+  $('#pick').textContent= dealing?'':n?(bury?'已选 '+n+'/8':describe(g,cards)+' · '+n+' 张')+(sum(cards)?' · '+sum(cards)+' 分':''):
     (g.phase==='bid'?'金边为主牌':g.turn===me&&!displayLast?'点选或横滑多选':'')
   for(const el of document.querySelectorAll('#hand button')){
     const yes=selected.has(+el.dataset.id)
@@ -303,17 +345,33 @@ function draw(){
   const g=game
   if(!online)save('solo',g)
   if(g.phase==='result'&&!displayLast)return end()
-  const mine=g.turn===me&&!displayLast
+  const mine=!dealing&&g.turn===me&&!displayLast
   const controls=actionRow()
-  stage.className='playing'+(mine?' myturn':'')
+  stage.className='playing'+(mine?' myturn':'')+(displayLast?' taking':'')
   stage.innerHTML=header()+status()+court()+
     '<div class="prompt" role="status">'+prompt()+'<span id="timer"></span></div>'+
     '<div class="acts">'+(controls||'<span class="pending">'+(displayLast?(ally(g.last.winner)?'我方':'对方')+'收牌':g.phase==='bid'?'轮流亮主':g.phase==='bury'?'庄家选牌':(g.trick.length?'第 '+(g.trick.length+1)+' 家出牌':'等待出牌'))+'</span>')+'</div>'+hand()
   selection();clock()
+  if(displayLast)collectTrick()
+}
+// Let the whole trick sit on the felt before gathering it toward the winner.
+function collectTrick(){
+  if(!canAnimateDeal())return
+  const target=rel(game.last.winner)
+  const to=(target?$('.player.pos'+target):$('#hand')).getBoundingClientRect()
+  const piles=Array.from(document.querySelectorAll('.played'))
+  const rects=piles.map(el=>el.getBoundingClientRect())
+  const hold=trickDuration()
+  const duration=hold<1000?165:330
+  piles.forEach((el,i)=>{
+    const r=rects[i],x=to.left+to.width/2-r.left-r.width/2,y=to.top+to.height/2-r.top-r.height/2
+    el.animate([{translate:'0px 0px',scale:1,opacity:1},{translate:x+'px '+y+'px',scale:.45,opacity:0}],
+      {duration,delay:hold-duration-10,fill:'forwards',easing:'cubic-bezier(.55,.03,.7,.86)'})
+  })
 }
 function clock(){
   const node=$('#timer')
-  if(!node||!online?.until||displayLast||online.seats[game.turn].auto)return
+  if(dealing||!node||!online?.until||displayLast||online.seats[game.turn].auto)return
   node.textContent=' · '+Math.max(0,Math.ceil((online.until-Date.now())/1000))+'s'
 }
 setInterval(clock,500)
@@ -340,6 +398,7 @@ function review(){
 }
 function rules(){
   popup('help','80分怎么玩','<article><h3>你和对面是一队</h3><p>两副牌共 108 张，每人 25 张，底牌 8 张。闲家要抢到 <b>80 分</b> 才能上庄，庄家和队友要把闲家压在 80 分以下。5 算 5 分，10 和 K 各算 10 分。</p>'+
+    '<p>每局把 108 张牌随机洗一次，从首家起轮流发 25 圈，最后 8 张留底。真人和电脑按同一顺序拿牌，不按牌力重发。发完后自动理牌。</p>'+
     '<h3>① 亮主，庄家埋底</h3><p>首局打 2，先亮的人坐庄。亮哪门级牌，哪门就是主。单张级牌可被同花色的一对级牌反主，双小王更高，双大王最高。用双王定主时，只有级牌和王是主牌。没人亮就翻底定主。庄家拿底，再选 8 张扣下。</p>'+
     '<h3>② 跟牌，抢下这一墩</h3><p>庄家先出，之后每墩由赢家先出。每人都出一样多的牌。先跟同门，有连对跟连对，有对子跟对子；同门不足就全跟上，用其他牌补足。缺门时可用同牌型的全主牌压过副牌。</p>'+
     '<p>例如打 2、红桃为主时，♠8 ♠8 ♠9 ♠9 是拖拉机。级牌从原来的花色中跳过。也能甩同门多组牌，如果别人能压住其中一组，就只出被压的小组，不罚分。</p>'+
@@ -398,6 +457,7 @@ root.addEventListener('click',async e=>{
   const a=el.dataset.act
   if(el.disabled||root.classList.contains('busy')&&!['help','sound'].includes(a))return
   if(a!=='sound')tap()
+  if(a==='skip')finishDeal(false)
   if(a==='close')close()
   if(a==='help')rules()
   if(a==='sound'){
@@ -449,7 +509,7 @@ document.addEventListener('keydown',e=>{
 })
 let resize
 window.addEventListener('resize',()=>{
-  clearTimeout(resize);resize=setTimeout(()=>{if(game)draw()},100)
+  clearTimeout(resize);resize=setTimeout(()=>{if(dealing)finishDeal(false);else if(game)draw()},100)
 })
 home()
 const incoming=window.GGBRoom?.take('eighty')

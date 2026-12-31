@@ -1,4 +1,5 @@
-import {create,step,view,moves,analyze,rank} from './rules.js'
+import {dealIn,canAnimateDeal,handPositions,settleHand} from '../ggb-deal.js?v=deal2'
+import {create,step,view,moves,analyze,rank,sorted} from './rules.js?v=deal2'
 import {botAction} from './brain.js'
 import {createNet} from './network.js'
 const $=s=>document.querySelector(s), root=$('#ddz')
@@ -9,9 +10,11 @@ const put=(k,x)=>{try{localStorage.setItem('ddz.ggb.2.'+k,JSON.stringify(x))}cat
 const api=/^(www\.)?goodgameboy\.com$/i.test(location.hostname)?'https://ggb-doudizhu.glitteringlatch32.chatgpt.site/api/room':'/api/room'
 const net=createNet(receive,toast,api)
 let sound=get('sound')??true,name=get('name')||'牌友'+Math.floor(Math.random()*900+100),local=get('save')||null
-let room=null,g=null,me=0,choice=[],hintIndex=0,options=[],pending=false,modal='',savedInvite='',botTimer,flashTimer,speechTimer,ctx,drag
+let room=null,g=null,me=0,choice=[],hintIndex=0,options=[],pending=false,modal='',savedInvite='',botTimer,flashTimer,ctx,drag
 const suits=['♠','♥','♣','♦'],labels='0 1 2 3 4 5 6 7 8 9 10 J Q K A 2 小 大'.split(' ')
 const icons={
+ music:'M9 17V5l12-3v13M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+ quiet:'M9 17V9m2-4 10-3v12M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M3 3l18 18',
  back:'M20 12H4m7-7-7 7 7 7',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  sound:'M11 4 5.5 9H2v6h3.5l5.5 5zM15 8q4 4 0 8m3-11q7 7 0 14',mute:'M11 4 5.5 9H2v6h3.5l5.5 5zM16 10l5 5m0-5-5 5',
  copy:'M8 8h13v13H8zM16 5V3H3v13h2',pen:'m3 21 1-5L17 3l4 4L8 20zM14 6l4 4',
@@ -26,7 +29,87 @@ const wallet=n=>`<b class="wallet">${coin}${money(n)}</b>`
 const avatar=i=>`<i class="avatar av${i}"></i>`
 const btn=(id,label,cl='',off=false)=>`<button type="button" data-do="${id}" class="btn ${cl}" ${off?'disabled':''}>${label}</button>`
 const key=(id,label,symbol)=>`<button class="key" data-do="${id}" title="${label}" aria-label="${label}">${icon(symbol||id)}</button>`
-function unlock(){if(!sound)return;try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume()}catch{}}
+let music=get('music')??sound, song, soundtrack, musicVolume, loadingSong=false, loadFailed=false
+let dealing=false, stopDeal, showingLast=false, finishTimer, countFrame
+
+function unlock(){
+ if(!sound&&!music)return
+ try{
+  ctx??=new (window.AudioContext||window.webkitAudioContext)()
+  if(ctx.state==='suspended'||ctx.state==='interrupted')ctx.resume().catch(()=>{})
+  syncMusic()
+ }catch{}
+}
+// Decode once, after a gesture. A gain node also works on phones where
+// changing HTMLMediaElement.volume is ignored. Audio never blocks a move.
+function syncMusic(){
+ if(!ctx)return
+ if(!music||document.hidden||(!room&&!g)){
+  if(soundtrack){
+   musicVolume.gain.setTargetAtTime(0,ctx.currentTime,.025)
+   soundtrack.stop(ctx.currentTime+.14)
+   soundtrack=null
+  }
+  return
+ }
+ if(!song){
+  if(loadingSong||loadFailed)return
+  loadingSong=true
+  fetch(new URL('./teahouse.mp3',import.meta.url)).then(r=>{
+   if(!r.ok)throw new Error('audio')
+   return r.arrayBuffer()
+  }).then(bytes=>ctx.decodeAudioData(bytes)).then(buffer=>{
+   song=buffer;loadingSong=false;syncMusic()
+  }).catch(()=>{loadingSong=false;loadFailed=true;if(music&&(room||g))toast('配乐加载失败，点音符可重新开启')})
+  return
+ }
+ if(!soundtrack){
+  soundtrack=ctx.createBufferSource();soundtrack.buffer=song;soundtrack.loop=true
+  musicVolume=ctx.createGain();musicVolume.gain.value=0
+  soundtrack.connect(musicVolume).connect(ctx.destination)
+  soundtrack.start()
+ }
+ musicVolume.gain.setTargetAtTime(showingLast ? .14 : g?.phase==='over' ? .22 : .42,ctx.currentTime,.105)
+}
+function toggleAudio(id){
+ if(id==='sound')sound=!sound
+ else{music=!music;loadFailed=false}
+ const on=id==='sound'?sound:music, label=id==='sound'?'音效':'配乐'
+ put(id,on)
+ const b=$('[data-do='+id+']')
+ b.innerHTML=icon(id==='sound'?(on?'sound':'mute'):(on?'music':'quiet'))
+ b.title=(on?'关闭':'开启')+label
+ b.setAttribute('aria-label',b.title)
+ unlock();syncMusic()
+ if(id==='sound')fx()
+ toast(label+(on?'已开启':'已关闭'))
+}
+function endDeal(){
+ stopDeal?.();stopDeal=null;dealing=false
+}
+function finishDeal(sort=true){
+ if(!dealing)return
+ const before=sort?handPositions('.handcard'):null
+ endDeal();render()
+ settleHand('.handcard',before)
+ scheduleBot(650)
+}
+function launchDeal(){
+ const seats=[0,1,2], side=i=>i===(me+1)%3?'.east':'.west'
+ const counts=seats.map(i=>i===me?$('#selected'):$(side(i)+' .counts b'))
+ try{
+  stopDeal=dealIn({source:$('.shoe'),targets:seats.map(i=>i===me?null:$(side(i)+' .portrait')),
+   cards:Array.from(document.querySelectorAll('.handcard')),me,first:g.start,
+   count(i,n){counts[i].textContent=i===me?n+' 张手牌':String(n)},
+   tick:()=>fx('paper'),done:finishDeal})
+ }catch{finishDeal(false)}
+}
+function scheduleBot(delay){
+ clearTimeout(botTimer)
+ if(room||!g||dealing||g.turn<0||g.turn===me)return
+ const next=g
+ botTimer=setTimeout(()=>{if(g===next&&!room)act(botAction(view(g,g.turn)))},delay)
+}
 function fx(tag='tap'){
  if(!ctx||!sound)return
  const whoosh=(length,cut,amp,time=0)=>{
@@ -42,7 +125,8 @@ function fx(tag='tap'){
   v.gain.setValueAtTime(0.0001,start);v.gain.linearRampToValueAtTime(amp,start+0.004);v.gain.exponentialRampToValueAtTime(.0001,start+sec)
   o.connect(v).connect(ctx.destination);o.start(start);o.stop(start+sec+.01)
  }
- if(tag==='deal')for(let i=0;i<9;i++)whoosh(.075,4800,.14,i*.043)
+ if(tag==='paper')whoosh(.095,3600,.142)
+ else if(tag==='deal')for(let i=0;i<9;i++)whoosh(.075,4800,.14,i*.043)
  else if(tag==='play'){whoosh(.19,4100,.22);pop(230,70,.16,.21,.04)}
  else if(tag==='bomb'){whoosh(.85,780,.64);pop(125,24,.78,.5)}
  else if(tag==='chips'){for(let i=0;i<6;i++){pop(2200+i*217,2070+i*209,.2,.042,i*.06);whoosh(.03,6100,.15,i*.06)}}
@@ -50,9 +134,9 @@ function fx(tag='tap'){
 }
 root.innerHTML=`<div id="scene"></div><main id="screen"></main><div id="popup"></div><div role="status" id="flash"></div>`
 function toast(message){clearTimeout(flashTimer);const el=$('#flash');el.textContent=message;el.classList.add('show');flashTimer=setTimeout(()=>el.classList.remove('show'),2350)}
-function top(label=''){
+function top(){
  return `<header>${!g&&!room?'<a class="brand" href="https://goodgameboy.com/">'+icon('back')+' GGB</a>':key('back','离开牌桌')+'<span class="tag">'+(room?'房间 '+room.code:'单人')+(g?' · 第 '+g.round+' 局':'')+'</span>'}
- <div class="tools">${g?key('history','牌局记录'):''}${key('sound','音效',sound?'sound':'mute')}${key('help','规则','book')}</div></header>`
+ <div class="tools">${g?key('history','牌局记录'):''}${key('music',music?'关闭配乐':'开启配乐',music?'music':'quiet')}${key('sound',sound?'关闭音效':'开启音效',sound?'sound':'mute')}${key('help','规则','book')}</div></header>`
 }
 function card(c,kind=''){
  if(c<0)return '<span class="card back"><i>♠</i></span>'
@@ -61,6 +145,7 @@ function card(c,kind=''){
 }
 const stack=(n,cl)=>`<div class="stack ${cl}">${Array.from({length:n},(_,i)=>`<i style="bottom:${i*.094}em"></i>`).join('')}</div>`
 function render(){
+ syncMusic()
  const home=!room&&!g
  root.className=home?'home':g?'gaming':'waiting'
  const v=$('#screen')
@@ -77,27 +162,28 @@ function render(){
  }
  if(!g){waiting();return}
  const my=g.players[me],myTurn=g.turn===me,bid=g.phase==='bid',over=g.phase==='over'
- const hand=my.hand
  const prev=(me+2)%3,next=(me+1)%3
  const players=i=>{
-  const p=g.players[i],s=room?.seats[i],active=g.turn===i
+  const p=g.players[i],s=room?.seats[i],active=!dealing&&g.turn===i
   return `<div class="person ${active?'active':''} ${i===me?'self':''}"><div class="portrait">${avatar(i)}${g.landlord<0?'':role(i)}</div><div class="persontext"><strong>${i===me?'我':esc(p.name)}</strong>${wallet(p.chips)}
-   ${i===me?'':`<div class="counts ${p.count<=2?'warn':''}">${icon('card')}${p.count}<small>${s&&!s.online?'掉线':p.bot?'电脑':''}</small></div>`}</div></div>`
+   ${i===me?'':`<div class="counts ${p.count<=2?'warn':''}">${icon('card')}<b>${p.count}</b><small>${s&&!s.online?'掉线':p.bot?'电脑':''}</small></div>`}</div></div>`
  }
  const recent=i=>{const a=g.actions[i]
+  if(dealing)return ''
   if(g.turn===i)return `<span class="thinking">${bid?'叫分':'思考'}中<b>…</b></span>`
   if(!a||a.type==='play')return ''
   return `<span class="said">${a.type==='pass'?'不出':a.value?a.value+' 分':'不叫'}</span>`
  }
  let status=''
- if(over)status='本局结束'
+ if(dealing)status='每人 17 张 · 留底 3 张'
+ else if(over)status='本局结束'
  else if(bid)status=myTurn?'轮到你叫分':'等待叫分'
  else if(!g.last)status=myTurn?'你先出牌':esc(g.players[g.turn].name)+' 先出牌'
  else status=myTurn?'轮到你出牌':'等待出牌'
- const badge=room?`<b id="clock"></b>`:''
- const buttons=over?btn('result','查看结算','gold'):!myTurn?`<span class="standby">${!bid&&g.actions[me]?.type==='pass'?'你已不出':bid&&my.bid!==null?'你'+(my.bid?'叫了 '+my.bid+' 分':'不叫'):'可以提前选牌'}</span>`:bid?[0,1,2,3].map(n=>btn('bid'+n,n===0?'不叫':n+' 分',n===3?'gold':'',n>0&&n<=g.bid)).join(''): (g.last?btn('pass','不出'):btn('clear','重选'))+btn('hint','提示','jade')+btn('play','出牌','gold',true)
+ const badge=room&&!dealing&&!over?`<b id="clock"></b>`:''
+ const buttons=dealing?btn('skip','跳过发牌'):over?btn('result','查看结算','gold'):!myTurn?`<span class="standby">${!bid&&g.actions[me]?.type==='pass'?'你已不出':bid&&my.bid!==null?'你'+(my.bid?'叫了 '+my.bid+' 分':'不叫'):'可以提前选牌'}</span>`:bid?[0,1,2,3].map(n=>btn('bid'+n,n===0?'不叫':n+' 分',n===3?'gold':'',n>0&&n<=g.bid)).join(''): (g.last?btn('pass','不出'):btn('clear','重选'))+btn('hint','提示','jade')+btn('play','出牌','gold',true)
  let action=g.last
- const center=action?`<div class="played"><div>${g.leader===me?'我':esc(g.players[g.leader].name)} · ${action.name}</div>${line(action.cards)}</div>`:`<div class="watermark"><div>♠</div>GGB</div>`
+ const center=dealing?'<div class="shoe"></div>':action?`<div class="played"><div>${g.leader===me?'我':esc(g.players[g.leader].name)} · ${action.name}</div>${line(action.cards)}</div>`:`<div class="watermark"><div>♠</div>GGB</div>`
  v.innerHTML=top()+`<div class="board">
  <div class="tablecloth"></div>
  <div class="kitty"><div>${(bid?[-1,-1,-1]:g.bottom).map(c=>card(c)).join('')}</div><span>底分 ${g.bid?100*g.bid:100}　倍数 ×${g.mult}</span></div>
@@ -118,7 +204,8 @@ function line(cards){
 }
 function layoutHand(){
  const el=$('.hand');if(!el||!g)return
- const h=g.players[me].hand,w=el.clientWidth,H=el.clientHeight
+ const hand=g.players[me].hand,w=el.clientWidth,H=el.clientHeight
+ const h=dealing?(g.drawOrder??hand):g.phase==='bid'?sorted(hand):hand
  let rows=[h]
  if(w<650&&h.length>Math.floor(w/27)&&H>123){
   let j=Math.ceil(h.length/2)
@@ -130,7 +217,7 @@ function layoutHand(){
  const gap=Math.min(cw*.89,(w-cw)/Math.max(1,Math.max(...rows.map(a=>a.length))-1))
  el.style.setProperty('--cw',cw+'px')
  el.style.setProperty('--gap',gap+'px')
- el.innerHTML=rows.map((a,i)=>`<div class="row">${a.map((c,k)=>card(c,'handcard').replace('data-card=', 'style="--k:'+k+'" data-card=')).join('')}</div>`).join('')
+ el.innerHTML=rows.map((a,i)=>`<div class="row">${a.map(c=>card(c,'handcard')).join('')}</div>`).join('')
  updateChoice()
 }
 function updateChoice(){
@@ -138,7 +225,7 @@ function updateChoice(){
   const yes=choice.includes(+b.dataset.card);b.classList.toggle('chosen',yes);b.setAttribute('aria-pressed',yes)
  }
  const play=$('[data-do=play]'),label=$('#selected')
- if(!g||!label)return
+ if(!g||!label||dealing)return
  const legit=choice.length&&analyze(choice,g.last)
  if(play)play.disabled=!legit||pending
  const a=legit||analyze(choice)
@@ -150,7 +237,7 @@ function clock(){
  el.textContent=room?.deadline?Math.max(0,Math.ceil((room.deadline-Date.now())/1000))+'s':''
 }
 setInterval(clock,300)
-window.addEventListener('resize',()=>{if(g)layoutHand()})
+window.addEventListener('resize',()=>{if(dealing)finishDeal(false);else if(g)layoutHand()})
 window.ggbIsPlaying=()=>!!g&&g.phase!=='over'
 
 function waiting(){
@@ -169,7 +256,7 @@ function dialog(type,title,html){
  modal=type
  $('#popup').innerHTML=`<div class="shade"><section class="panel" role="dialog" aria-modal="true" aria-label="${title}">${key('close','关闭')}<h2>${title}</h2>${html}</section></div>`
 }
-function close(){modal='';$('#popup').innerHTML=''}
+function close(){cancelAnimationFrame(countFrame);modal='';$('#popup').innerHTML=''}
 function friends(){
  const existing=net.saved()
  dialog('friends','好友联机',`<div class="centertext">联机筹码　${wallet(net.balance())}</div>
@@ -188,7 +275,7 @@ function help(){
  <p>四张同点数单独出是炸弹，能压普通牌。双王一起出是王炸，最大。四带二不算炸弹。</p>
  <h3>筹码怎么算</h3><p>每人初始 10,000 枚。每位农民与地主结算 100 × 叫分 × 倍数，地主收付两份。每次炸弹、王炸都翻倍。地主赢且农民都没出过牌为春天，农民赢且地主只出过一手为反春，也翻倍。</p>
  <p>例如叫 2 分、出一次炸弹，地主赢得 800 枚，两位农民各扣 400 枚。输家最多扣到零，地主余额不足时两位农民平分，先出完者得余数。下局归零者免费补到 10,000 枚。</p>
- <h3>牌桌操作</h3><p>点选或划过手牌，点出牌确认。再次点牌取消选择，点牌桌空白处清空。连续点提示可换牌。记牌器统计你手牌和已出牌以外的牌。</p>
+ <h3>牌桌操作</h3><p>音符控制配乐《茶馆对局》，喇叭控制出牌音效。结算时可以回看最后一手。</p><p>点选或划过手牌，点出牌确认。再次点牌取消选择，点牌桌空白处清空。连续点提示可换牌。记牌器统计你手牌和已出牌以外的牌。</p>
  <p>联机时每次有 45 秒，超时电脑代出，离线 60 秒后托管。回原浏览器可重连。中途主动离桌扣当前一份分值，地主扣两份，最多扣至零。筹码仅用于记分，不能充值、兑换或转让。请在同一浏览器继续游玩。</p>${btn('close','知道了','gold stretch')}`)
 }
 function details(type){
@@ -202,49 +289,143 @@ function details(type){
  }
 }
 function short(cards){return '<div class="short">'+cards.map(c=>'<b class="'+(c%2?'red':'')+'">'+labels[rank(c)]+'</b>').join('')+'</div>'}
-function result(){
- const r=g.result,myWins=r.landlordWon===(g.landlord===me),ready=room?.seats[me].ready
- dialog('result',myWins?'你赢了':'本局惜败',`<div class="total ${myWins?'':'loss'}">${coin} ${gain(r.deltas[me])}</div>
- <p class="centertext">${r.landlordWon?'地主':'农民'}胜 · ${g.bid} 分 · ${g.bombs} 次炸弹或王炸${r.spring?' · '+r.spring:''}<br>每份 100 × ${g.bid} × ${g.mult} = ${money(r.unit)} 枚${r.capped?'<br>筹码不足，按余额结算':''}</p>
- ${g.players.map((p,i)=>`<div class="settle">${role(i)}<span>${i===me?'我':esc(p.name)}${room&&room.seats[i].ready?' ✓':''}</span><strong>${gain(r.deltas[i])}</strong>${wallet(p.chips)}</div>`).join('')}
- <details><summary>查看最后一手与剩余手牌</summary><p>${esc(g.players[r.winner].name)} · ${g.last?.name||''}</p>${short(g.last?.cards||[])}${g.players.filter(p=>p.count).map(p=>'<p>'+esc(p.name)+' · 剩 '+p.count+' 张</p>'+short(p.hand)).join('')}</details>
+function playerName(i){return i===me?'你':esc(g.players[i].name)}
+function finalCards(){
+ const cards=g.last.cards
+ const rows=cards.length<=10?[cards]:[cards.slice(0,Math.ceil(cards.length/2)),cards.slice(Math.ceil(cards.length/2))]
+ return `<div class="last-cards" aria-label="最后一手">${rows.map(line).join('')}</div>`
+}
+function summaryLine(){
+ const r=g.result
+ return `<div class="finish-who">${role(r.winner)} <strong>${playerName(r.winner)}</strong><span>${g.last.name} · ${g.last.cards.length} 张</span></div>`
+}
+function spotMarkup(){
+ const r=g.result, special=['bomb','rocket'].includes(g.last.type)
+ const direction=['south','eastward','westward'][(r.winner-me+3)%3]
+ return `<section class="closing ${direction} ${special?'blast':''}" role="status">
+   <div class="closing-light"></div><div class="finishing">
+    <div class="last-label">最后一手</div>${summaryLine()}${finalCards()}
+    <div class="finish-claim">${r.landlordWon?'地主':'农民'}胜出${r.spring?' · '+r.spring:''}　×${g.mult}</div>
+    ${btn('result','查看结算','go-score')}
+   </div></section>`
+}
+function endFinale(){
+ clearTimeout(finishTimer);cancelAnimationFrame(countFrame)
+ showingLast=false
+ $('.closing')?.remove()
+ $('.board')?.classList.remove('finishing-now')
+ syncMusic()
+}
+function timeFinale(){
+ clearTimeout(finishTimer)
+ if(document.hidden||!showingLast)return
+ const wait=2400+Math.min(900,Math.max(0,g.last.cards.length-4)*90)+(g.result.spring?300:0)
+ finishTimer=setTimeout(()=>{if(showingLast&&!document.hidden)result(true)},wait)
+}
+document.addEventListener('visibilitychange',()=>{
+ syncMusic()
+ if(showingLast)timeFinale()
+})
+window.addEventListener('pagehide',()=>{if(ctx?.state==='running')ctx.suspend().catch(()=>{})})
+window.addEventListener('pageshow',()=>{if(ctx)unlock()})
+function showFinale(){
+ if(g?.phase!=='over'||!g.last)return
+ close()
+ clearTimeout(flashTimer);$('#flash').classList.remove('show')
+ showingLast=true;syncMusic()
+ const board=$('.board')
+ board.classList.add('finishing-now')
+ board.insertAdjacentHTML('beforeend',spotMarkup())
+ fx(['bomb','rocket'].includes(g.last.type)?'bomb':'play')
+ timeFinale()
+}
+function syncReady(){
+ if(!room||modal!=='result')return
+ room.seats.forEach((s,i)=>{
+  const mark=$('[data-ready="'+i+'"]')
+  if(mark)mark.textContent=s.ready?' ✓':''
+ })
+ const btn=$('[data-do=next]')
+ btn.disabled=!!room.seats[me].ready
+ btn.textContent=btn.disabled?'等其他人准备':'再来一局'
+}
+function result(animate=false){
+ if(g?.phase!=='over')return
+ endFinale()
+ const r=g.result,myWins=r.landlordWon===(g.landlord===me)
+ const change=r.deltas[me]
+ const pretty=animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const title=myWins?'你赢了':'本局惜败'
+ const moneyRows=g.players.map((p,i)=>`<div class="settle ${i===me?'my-score':''}" style="--row:${i}">
+  ${role(i)}<span>${playerName(i)}<b data-ready="${i}"></b></span><strong class="${r.deltas[i]<0?'loss':''}">${gain(r.deltas[i])}</strong>${wallet(p.chips)}</div>`).join('')
+ dialog('result',title,`<div class="total ${myWins?'':'loss'}">${coin}<span id="payout" aria-label="${gain(change)}">${gain(change)}</span></div>
+ <div class="decisive">
+  ${summaryLine()}${finalCards()}
+  <button data-do="replay" class="watch">${icon('history')} 回看最后一手</button>
+ </div>
+ <p class="mathline">${r.landlordWon?'地主':'农民'}胜 · ${g.bombs} 次炸弹或王炸${r.spring?' · '+r.spring:''}<br>每份 100 × ${g.bid} × ${g.mult} = ${money(r.unit)} 枚${r.capped?'<br>筹码不足，按余额结算':''}</p>
+ ${moneyRows}
+ <details><summary>查看剩余手牌</summary>${g.players.filter(p=>p.count).map(p=>'<p>'+esc(p.name)+' · 剩 '+p.count+' 张</p>'+short(p.hand)).join('')}</details>
  ${g.players[me].chips===0?'<p>下局免费补充 10,000 枚筹码</p>':''}
- <div class="rowbtn">${btn('exit','离桌')+btn('next',ready?'等其他人准备':'再来一局','gold',ready)}</div>`)
+ <div class="rowbtn">${btn('exit','离桌')+btn('next','再来一局','gold')}</div>`)
+ const panel=$('#popup .panel')
+ panel.classList.add('scorecard',myWins?'won':'lost')
+ syncReady()
+ if(animate)fx('chips')
+ if(!pretty)return
+ panel.classList.add('arrive')
+ const payout=$('#payout'),begin=performance.now()
+ function count(now){
+  if(!payout.isConnected)return
+  const k=Math.min(1,Math.max(0,(now-begin-120)/710))
+  payout.textContent=gain(k===1?change:Math.round(change*(1-(1-k)**3)))
+  if(k<1)countFrame=requestAnimationFrame(count)
+ }
+ count(begin)
 }
 function receive(next){
  const old=g,prevRev=room?.rev
  room=next;me=room?.me??0
- if(!room){g=null;close();render();return}
- if(prevRev==null){close();savedInvite='';if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
- if(!room.game){g=null;render();return}
- if(prevRev===room.rev&&old){render();return}
+ if(room&&prevRev==null){close();savedInvite='';if(location.hash)try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+ if(!room||!room.game){
+  endDeal();g=null;endFinale();close();render();return
+ }
+ if(prevRev===room.rev&&old){
+  if(!showingLast&&!dealing&&old.phase!=='over')render()
+  return
+ }
  setGame(room.game)
 }
-function setGame(next){
- const old=g, fresh=!old||old.round!==next.round||old.deal!==next.deal
+function setGame(next,resumed=false){
+ const old=g,fresh=!old||old.round!==next.round||old.deal!==next.deal
  g=next;drag=null;hintIndex=0;options=[]
+ // Ready, leave and heartbeat updates must not restart the finishing move,
+ // reset a scroll position or settle the same hand a second time.
+ if(!fresh&&old.phase==='over'&&g.phase==='over'){syncReady();return}
+ endDeal();endFinale();clearTimeout(botTimer)
  if(fresh||old?.turn===me||old?.phase!==g.phase||g.phase==='over')choice=[]
  else choice=choice.filter(c=>g.players[me].hand.includes(c))
  if(!room){local=g;put('save',local)}
  if(fresh||old?.phase!==g.phase&&modal==='result')close()
+ dealing=fresh&&!resumed&&g.phase==='bid'&&!g.history.length&&canAnimateDeal()
  render()
- if(fresh) $('.board').classList.add('deal')
- else if(old.phase==='bid'&&g.phase==='play')$('.board').classList.add('turnup')
+ if(g.phase==='over'){showFinale();return}
  const a=g.history.at(-1)
  if(fresh){
-  fx('deal')
-  if(g.deal>1)toast('全员不叫，重新发牌')
-  else if(g.supplements[me])toast('已免费补充 10,000 枚筹码')
- }else if(old.phase==='bid'&&g.phase!=='bid'){fx('deal');toast((g.landlord===me?'你':g.players[g.landlord].name)+'成为地主，收下三张底牌')}
- else if(['bomb','rocket'].includes(a?.combo?.type)){fx('bomb');toast(a.combo.name+'！倍数 ×'+g.mult)}
- else if(a?.type==='play'){fx('play');if(g.players[a.seat].count<=2&&g.phase!=='over')toast(g.players[a.seat].name+' 还剩 '+g.players[a.seat].count+' 张')}
- else fx()
- if(g.phase==='over'){if(!old?.result)fx('chips');result()}
- else if(modal==='history'||modal==='counter')details(modal)
- if(!room&&g.turn>=0&&g.turn!==me){
-  clearTimeout(botTimer)
-  botTimer=setTimeout(()=>{if(g===next&&!room)act(botAction(view(g,g.turn)))},fresh?1220:old.phase==='bid'&&g.phase==='play'?1400:820+Math.random()*410)
- }
+  if(!resumed&&g.deal>1)toast('全员不叫，重新发牌')
+  else if(!resumed&&g.supplements[me])toast('已免费补充 10,000 枚筹码')
+  if(dealing){launchDeal();return}
+ }else if(old.phase==='bid'&&g.phase==='play'){
+  $('.board').classList.add('turnup')
+  fx('deal');toast((g.landlord===me?'你':g.players[g.landlord].name)+'成为地主，收下三张底牌')
+ }else if(a?.type==='play'){
+  const side=['south','eastward','westward'][(a.seat-me+3)%3]
+  $('.played')?.classList.add('land',side)
+  if(['bomb','rocket'].includes(a.combo.type)){fx('bomb');toast(a.combo.name+'！倍数 ×'+g.mult)}
+  else{fx('play');if(g.players[a.seat].count<=2)toast(g.players[a.seat].name+' 还剩 '+g.players[a.seat].count+' 张')}
+ }else fx()
+ if(modal==='history'||modal==='counter')details(modal)
+ scheduleBot(fresh?850:old.phase==='bid'&&g.phase==='play'?1400:820+Math.random()*410)
 }
 async function request(operation){
  if(pending)return
@@ -259,7 +440,7 @@ function solo(){
  me=0
  if(local){
   local.players[0].name=name
-  setGame(local.phase==='over'?step(local,{type:'next'}):local)
+  setGame(local.phase==='over'?step(local,{type:'next'}):local,local.phase!=='over')
  }else setGame(create([{name},{name:'钱掌柜',bot:true},{name:'红袖',bot:true}],{start:0}))
 }
 function hint(){
@@ -284,11 +465,14 @@ function copy(value){
 }
 function leave(){
  if(room)return request(()=>net.leave())
- clearTimeout(botTimer);g=null;choice=[];close();render()
+ clearTimeout(botTimer);endDeal();g=null;endFinale();choice=[];close();render()
 }
 function command(id){
  if(pending)return
- if(id==='sound'){sound=!sound;put('sound',sound);unlock();$('[data-do=sound]').innerHTML=icon(sound?'sound':'mute');fx();toast(sound?'音效已开启':'音效已关闭');return}
+ if(id==='music'||id==='sound'){toggleAudio(id);return}
+ if(id==='skip'){finishDeal(false);return}
+ if(showingLast&&!['back','result'].includes(id))return
+ if(dealing&&!['back','help','close','exit'].includes(id))return
  fx()
  if(id==='help')help()
  if(id==='close')close()
@@ -316,7 +500,8 @@ function command(id){
  }
  if(id==='exit')leave()
  if(id==='next')room?request(()=>net.ready()):act({type:'next'})
- if(id==='result')result()
+ if(id==='result')result(showingLast)
+ if(id==='replay'&&g?.phase==='over')showFinale()
  if(id==='history'||id==='counter')details(id)
  if(!g||me!==g.turn)return
  if(id.startsWith('bid'))act({type:'bid',value:+id.at(-1)})
@@ -329,10 +514,11 @@ root.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]')
  if(b){command(b.dataset.do);return}
  if(e.target.classList.contains('shade'))return close()
- if(e.detail===0&&e.target.closest('[data-card]')){const c=+e.target.closest('[data-card]').dataset.card;choice=choice.includes(c)?choice.filter(x=>x!==c):choice.concat(c);updateChoice()}
+ if(!dealing&&g?.phase!=='over'&&e.detail===0&&e.target.closest('[data-card]')){const c=+e.target.closest('[data-card]').dataset.card;choice=choice.includes(c)?choice.filter(x=>x!==c):choice.concat(c);updateChoice()}
  if(g&&!modal&&e.target.closest('.center,.tablecloth,.turn,.watermark')){choice=[];updateChoice()}
 })
 root.addEventListener('keydown',e=>{
+ unlock()
  if(e.key==='Escape')close()
  if(e.key==='Enter'&&e.target.id==='code')command('join')
  if(e.key==='Enter'&&modal==='name'&&e.target.id==='nick')command('save')
@@ -346,7 +532,7 @@ function swipe(index){
 root.addEventListener('pointerdown',e=>{
  unlock()
  const b=e.target.closest('[data-card]')
- if(!b||!e.isPrimary||!g||g.phase==='over'||pending)return
+ if(!b||!e.isPrimary||!g||dealing||g.phase==='over'||pending)return
  e.preventDefault();root.setPointerCapture(e.pointerId)
  const elements=Array.from(b.parentElement.children),ids=elements.map(el=>+el.dataset.card)
  drag={ids,start:ids.indexOf(+b.dataset.card),id:e.pointerId,before:choice.slice(),remove:choice.includes(+b.dataset.card),x:elements.map(el=>el.getBoundingClientRect().left)}

@@ -1,3 +1,4 @@
+import { dealCards } from '../ggb-deck.js'
 // 四人双副升级. Each deck has four 13-card suits (2..A), then small and big joker.
 const seats = [0, 1, 2, 3];
 const face = id => id % 54;
@@ -21,17 +22,10 @@ export function sortHand(s, ids) {
     || suit(a) - suit(b) || a - b);
 }
 function deal(number, levels, dealer) {
-  const deck = Array.from({ length: 108 }, (_, id) => id);
-  const rolls = new Uint32Array(107);
-  if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(rolls);
-  else for (let i = 0; i < 107; ++i) rolls[i] = Math.floor(Math.random() * 4294967296);
-  for (let i = 107; i > 0; --i) {
-    const j = Math.floor(rolls[i - 1] * (i + 1) / 4294967296);
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
+  const { hands, bottom } = dealCards(4, 25, 8, dealer);
   return {
     number, levels, dealer, turn: dealer, level: levels[dealer % 2], phase: 'bid',
-    hands: seats.map(i => deck.slice(25 * i, 25 * i + 25)), bottom: deck.slice(100),
+    hands, bottom,
     trump: -1, bid: null, shown: null, passes: 0, trick: [], last: null,
     count: 0, score: 0, result: null
   };
@@ -359,7 +353,11 @@ function chooseFollow(s, seat, hand, cost) {
   return pick;
 }
 
-export function hint(s, seat) {
+// The advisor can see its own cards and the current public trick only.
+// Legality checks (e.g. a throw) still run against the authoritative table.
+export function hint(state, seat) {
+  const { phase, turn, level, trump, bid, trick } = state;
+  const s = { phase, turn, level, trump, bid, trick, hands: { [seat]: state.hands[seat] } };
   if (s.phase === 'result') return { type: 'next' };
   if (s.turn !== seat) return null;
   const hand = s.hands[seat];

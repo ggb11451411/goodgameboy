@@ -1,3 +1,4 @@
+import { dealCards } from '../ggb-deck.js'
 // 斗地主 · game rules shared by the browser and the room service.
 export const INITIAL = 10_000, BASE = 100;
 export const names = {
@@ -176,19 +177,12 @@ function insist(ok,msg){if(!ok)throw new Error(msg);}
 const seatOK=i=>Number.isInteger(i)&&i>=0&&i<3;
 const inc=i=>(i+1)%3;
 function deal(players,start,round,dealNumber=1,supplements=[0,0,0]){
-  const deck=Array.from({length:54},(_,i)=>i);
-  const random=new Uint32Array(54);
-  globalThis.crypto.getRandomValues(random);
-  for(let i=53;i>0;i--){
-    const j=Math.floor(random[i]/4294967296*(i+1));
-    [deck[i],deck[j]]=[deck[j],deck[i]];
-  }
-  const first=seatOK(start)?start:Math.floor(random[0]/4294967296*3);
+  const {hands,bottom,first}=dealCards(3,17,3,seatOK(start)?start:undefined);
   const p=players.map(({name,bot,chips},id)=>({
-    id,name,bot,chips,hand:sorted(deck.slice(id*17,(id+1)*17)),count:17,bid:null,plays:0
+    id,name,bot,chips,hand:hands[id],count:17,bid:null,plays:0
   }));
   return {players:p,phase:'bid',turn:first,start:first,round,deal:dealNumber,landlord:-1,bid:0,
-    bottom:deck.slice(51),last:null,leader:-1,passes:0,actions:[null,null,null],bombs:0,mult:1,
+    bottom,last:null,leader:-1,passes:0,actions:[null,null,null],bombs:0,mult:1,
     history:[],result:null,supplements};
 }
 // Top up only at the start of a new round, including a fresh table opened
@@ -293,7 +287,7 @@ export function step(input,action,seat=input.turn){
       if(!s.bid)return deal(players,inc(s.start),s.round,s.deal+1,s.supplements);
       const landlord=s.players.find(q=>q.bid===s.bid);
       s.turn=s.landlord=landlord.id;
-      landlord.hand=sorted(landlord.hand.concat(s.bottom));
+      for(const q of s.players)q.hand=sorted(q===landlord?q.hand.concat(s.bottom):q.hand);
       landlord.count=landlord.hand.length;
       s.phase='play';s.actions=[null,null,null];
     }

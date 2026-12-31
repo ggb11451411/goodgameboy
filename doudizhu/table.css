@@ -162,7 +162,7 @@ h1{background:url(title.webp) center/contain no-repeat;width:min(75vw,66vh,650px
 .loading:after{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,#ffcc67,transparent);z-index:50;animation:pulse .75s alternate infinite}
 @keyframes pulse{from{opacity:.15}to{opacity:1}}
 @keyframes rise{from{opacity:0;translate:0 13px}to{opacity:1;translate:0 0}}
-@media(prefers-reduced-motion:no-preference){.played,.panel,.entry,.fan{animation:rise .24s ease-out both}}
+@media(prefers-reduced-motion:no-preference){.panel,.entry,.fan{animation:rise .24s ease-out both}}
 
 
 @media(max-width:780px) and (orientation:portrait){
@@ -262,11 +262,140 @@ h1{background:url(title.webp) center/contain no-repeat;width:min(75vw,66vh,650px
  .persontext{line-height:1.3}
 }
 @media(prefers-reduced-motion:no-preference){
- .board.deal .handcard{animation:deal .26s ease-out backwards;animation-delay:calc(22ms * var(--k))}
  .board.turnup .kitty .card{animation:turnup .44s ease-out backwards}
  .board.turnup .kitty .card:nth-child(2){animation-delay:.09s}
  .board.turnup .kitty .card:nth-child(3){animation-delay:.18s}
- @keyframes deal{from{opacity:0;transform:translate(16px,-25px) rotate(3deg)}to{opacity:1;transform:none}}
  @keyframes turnup{from{transform:rotateY(90deg)}to{transform:none}}
 }
 
+
+/* Deal and last play. The table is still visible behind the winning hand. */
+.shoe{width:clamp(29px,6.2dvh,47px);aspect-ratio:5/7}
+.counts b{font-variant-numeric:tabular-nums;min-width:1.1em}
+.gaming .tag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:block;line-height:32px}
+.gaming .tools{flex:none}
+.gaming [data-do=music][aria-label="开启配乐"]{color:#a9c3c9;border-color:#a9c3c986}
+.south{--throw-y:13dvh;--angle:-4deg}
+.eastward{--throw-x:26vw;--throw-y:-9dvh;--angle:10deg}
+.westward{--throw-x:-26vw;--throw-y:-9dvh;--angle:-10deg}
+.board.finishing-now .center,.board.finishing-now .buttons{visibility:hidden}
+.board.finishing-now .bottom,.board.finishing-now .rival,.board.finishing-now .kitty{opacity:.45}
+.closing{position:fixed;z-index:7;inset:0;pointer-events:auto;display:grid;place-items:center;text-align:center;isolation:isolate;
+ background:radial-gradient(ellipse closest-side,#0f5a4ec9,#012629e0 80%,#01171ec9 125%);padding:var(--up) 8px var(--safe)}
+.closing-light{position:absolute;width:min(124vw,95dvh);aspect-ratio:1;z-index:-1;border-radius:50%;pointer-events:none;
+ background:repeating-conic-gradient(from 10deg,#ffe28019 0 4deg,transparent 5deg 15deg);
+ mask-image:radial-gradient(closest-side,transparent 12%,black 38%,transparent 96%);-webkit-mask-image:radial-gradient(closest-side,transparent 12%,black 38%,transparent 96%)}
+.blast .closing-light{background:repeating-conic-gradient(from 8deg,#ffd98148 0 2deg,#ff962521 5deg,transparent 5deg 11deg)}
+.finishing{isolation:isolate;display:grid;justify-items:center;gap:clamp(10px,2.2dvh,23px)}
+.last-label,.finish-claim,.finish-who,.watch{display:flex;align-items:center;justify-content:center}
+.last-label{gap:16px;font:700 clamp(22px,4.5dvh,36px)/1.25 var(--serif);color:#ffdc8a;letter-spacing:.15em;text-shadow:0 2px 8px #021612}
+.last-label:before,.last-label:after{content:"";width:clamp(28px,9vw,80px);height:3px;border-block:1px solid #efbf728c}
+.finish-who{gap:9px;font-weight:500;font-size:clamp(15px,2.3dvh,21px);color:#fff7dd;line-height:1.45}
+.finish-who strong{max-width:40vw;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.finish-who>span:last-child{color:#ffe29d;white-space:nowrap}
+.finish-who .role{font-size:.85em}
+.last-cards{display:grid;gap:5px;justify-items:center}
+.last-cards .pile{--cw:min(118px,21dvh,26vw,88vw / var(--parts));margin:0;filter:drop-shadow(0 5px 9px #001e1e70)}
+.closing .last-cards:has(.pile+.pile) .pile{--cw:min(82px,14dvh,88vw / var(--parts))}
+.last-cards .card:not(:last-child) em{display:none}
+.last-cards .card{box-shadow:inset 0 0 0 1px #81592a60,0 4px 9px #0005}
+.finish-claim{color:#ffdf9d;font:700 clamp(18px,3.8dvh,32px)/1.4 var(--serif);text-shadow:0 2px 5px #001c1a}
+.go-score.btn{font-size:15px;min-height:40px;background:#001d218f;border:1px solid #ffeeb66e;border-radius:30px;color:#fff3cd;box-shadow:none}
+.scorecard{width:min(100%,455px);padding:22px clamp(14px,4.2vw,24px) 20px;scrollbar-width:thin;font-variant-numeric:tabular-nums}
+.scorecard.won{background:radial-gradient(ellipse 94% 44% at 50% 0,#95632e99,transparent),linear-gradient(#123e39,#06232c 70%,#061b27)}
+.scorecard.lost{background:radial-gradient(ellipse 100% 42% at 50% 0,#235872,transparent),linear-gradient(#062735,#061c28)}
+.scorecard h2{font-size:clamp(26px,4dvh,36px);margin:0 0 3px;letter-spacing:.08em;text-shadow:0 2px 3px #0006}
+.scorecard.lost h2{color:#d4e4ef}
+.scorecard .total{font-size:clamp(28px,4.6dvh,39px);line-height:1.25}
+.scorecard .decisive{margin:11px 0 4px;padding:10px 5px 5px;border-radius:14px;background:#00171c66;border:1px solid #eac36a38}
+.scorecard .finish-who{font-size:15px;gap:6px}
+.scorecard .finish-who strong{max-width:min(27vw,135px)}
+.scorecard .last-cards{margin:9px auto 4px}
+.scorecard .last-cards .pile{--cw:min(57px,8.8dvh,71vw / var(--parts))}
+.scorecard .last-cards:has(.pile+.pile) .pile{--cw:min(52px,7.6dvh,71vw / var(--parts))}
+@media(orientation:portrait) and (max-height:610px){
+ .scorecard:has(.pile+.pile){padding-block:11px}
+ .scorecard:has(.pile+.pile) .settle{padding-block:4px}
+ .scorecard:has(.pile+.pile) .watch{padding-block:3px}
+ .scorecard:has(.pile+.pile) .mathline{font-size:14px;line-height:1.27}
+ .scorecard:has(.pile+.pile) .last-cards{gap:2px}
+ .scorecard .last-cards:has(.pile+.pile) .pile{--cw:min(40px,6.95dvh,70vw / var(--parts))}
+}
+.watch{color:#ffdf98;background:none;gap:6px;padding:7px 12px;margin:auto;font-size:14px}
+.scorecard .mathline{font-size:14px;margin:8px 0 10px;line-height:1.47;text-align:center}
+.scorecard .settle{gap:8px;flex-wrap:nowrap;padding:10px 2px;font-size:15px}
+.scorecard .settle .role{font-size:13px;padding:.14em .4em}
+.scorecard .settle strong{min-width:max-content}
+.scorecard .settle .loss{color:#c0d8de}
+.scorecard .settle .wallet{flex:none;font-size:14px}
+.scorecard .my-score>span:nth-child(2){color:#ffda85;font-weight:bold}
+.scorecard .rowbtn{margin-top:12px}
+.scorecard details{margin:8px 0}
+.scorecard summary{min-height:32px;line-height:32px}
+@media(max-height:700px){
+ .scorecard{padding-block:15px}
+ .scorecard .settle{padding-block:7px}
+ .scorecard .mathline,.scorecard details{margin-block:5px}
+ .scorecard .decisive{margin-top:6px;padding-top:6px}
+ .scorecard .rowbtn{margin-top:6px}
+ .scorecard .last-cards{margin-block:5px 0}
+}
+@media(max-width:390px){
+ .gaming .tools{gap:5px}
+ .gaming header{gap:6px}
+ .gaming .tag{padding:0 7px;letter-spacing:0}
+ .scorecard .settle{gap:5px;font-size:14px}
+ .scorecard .settle .wallet{font-size:13px;gap:4px}
+}
+@media(max-width:355px){
+ .gaming .key{min-width:33px;height:33px}
+ .gaming .tag{font-size:12px}
+ .scorecard .finish-who{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .finishing{gap:7px}
+ .last-label{font-size:18px}
+ .finish-who{font-size:14px}
+ .finish-claim{font-size:17px}
+ .go-score.btn{min-height:34px;padding:4px 17px;font-size:14px}
+ .closing .last-cards:has(.pile+.pile) .pile{--cw:min(13dvh,88vw / var(--parts))}
+ .scorecard{width:min(96%,760px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.07fr);column-gap:18px;padding:16px 20px 14px;align-items:center}
+ .scorecard h2,.scorecard .total,.scorecard .decisive,.scorecard .mathline{grid-column:1}
+ .scorecard h2{font-size:23px}
+ .scorecard .total{font-size:26px}
+ .scorecard .decisive{grid-row:3/6}
+ .scorecard .last-cards .pile,.scorecard .last-cards:has(.pile+.pile) .pile{--cw:min(48px,11.2dvh,37vw / var(--parts))}
+ .scorecard .finish-who strong{max-width:11vw}
+ .scorecard .mathline{grid-row:6;margin:4px 0 0}
+ .scorecard .settle{grid-column:2;grid-row:calc(1 + var(--row));padding:7px 0;font-size:14px;margin-right:11px;gap:5px}
+ .scorecard .mathline+.settle{margin-right:33px}
+ .scorecard .settle .wallet{font-size:13px}
+ .scorecard details{grid-column:2;grid-row:4/6}
+ .scorecard .rowbtn{grid-column:2;grid-row:6;margin:0}
+ .scorecard .rowbtn button{min-height:39px;padding:6px;font-size:15px}
+ .scorecard p:not(.mathline){font-size:14px;margin:4px 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .played.land .pile,.closing .last-cards{animation:fromSeat .42s cubic-bezier(.18,.83,.21,1) both}
+ .closing .last-cards{animation-duration:.55s}
+ .closing{animation:feltDim .23s ease-out both}
+ .closing-light{animation:halo 3.3s ease-out both}
+ .closing .last-label{animation:badgeIn .48s .1s both}
+ .closing .finish-claim{animation:badgeIn .45s .5s both}
+ .go-score.btn{animation:rise .3s .82s both}
+ .scorecard.arrive{animation:balanceIn .48s cubic-bezier(.2,.78,.19,1) both}
+ .scorecard.arrive .total .coin{animation:chipLand .72s .14s cubic-bezier(.2,.76,.23,1) both}
+ .scorecard.arrive .settle{animation:rise .32s calc(.24s + var(--row) * .08s) both}
+ .scorecard.arrive .last-cards{animation:rise .33s .12s both}
+ @keyframes fromSeat{
+  0%{opacity:0;transform:translate(var(--throw-x,0),var(--throw-y,0)) scale(.47) rotate(var(--angle))}
+  62%{opacity:1;transform:translateY(-5px) scale(1.07)}
+  86%{transform:translateY(1px) scale(.99)}
+  100%{opacity:1;transform:none}
+ }
+ @keyframes halo{from{opacity:0;transform:scale(.5) rotate(-18deg)}25%{opacity:1}to{opacity:.65;transform:scale(1.08) rotate(16deg)}}
+ @keyframes badgeIn{from{opacity:0;transform:translateY(9px) scale(.9)}to{opacity:1;transform:none}}
+ @keyframes feltDim{from{opacity:0}to{opacity:1}}
+ @keyframes balanceIn{from{opacity:0;transform:translateY(34px) scale(.93)}68%{opacity:1;transform:translateY(-3px) scale(1.01)}to{transform:none}}
+ @keyframes chipLand{from{transform:translateY(-18px) rotateY(0) scale(.6)}to{transform:rotateY(720deg)}}
+}
