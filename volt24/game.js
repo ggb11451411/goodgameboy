@@ -756,6 +756,10 @@ async function launch(){
  arena=VoltArena({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx,campaign,
   progress:()=>({hand:state.hand,phase:state.phase,total:grouped(state.total),title:titleFor(state.hand)})})
  if(location.hash!=='#campaign')openModes()
+ if(window.GGBCloud?.active)import('/ggb-practice.js?v=1').then(({mount})=>mount('24',()=>{
+  if(!$('#campaign').hidden)return {host:$('#campaign nav'),position:state?.phase==='play'?state.ranks:null}
+  return {host:$('#arena[data-view="home"] .vLabel')}
+ })).catch(()=>{})
  window.ggbIsPlaying=()=>$('#campaign').hidden?arena.playing():!!lastAction&&performance.now()-lastAction<120000&&state.phase!=='end'&&(!modal.open||panel==='draft')
 }
 if(window.GGB)GGB.start({'游戏大厅':'Back to GGB','玩法':'How to play','设置':'Settings','超载24点 · Volt 24 | Good Game Boy':'Volt 24 | Good Game Boy','三步凑成 24，叠加倍率、连锁暴击，挑战 48 手和无尽模式。':'Make 24, stack multipliers and chain criticals over 48 hands and endless mode.'},launch)

@@ -366,3 +366,17 @@ if(incoming){savedInvite=incoming;friends();command(net.saved()===incoming?'resu
 else if(savedInvite||mode==='online')friends()
 else if(mode==='solo')solo()
 
+try{
+ if(sessionStorage.getItem('ggb.cloud.session.v1'))import('/ggb-practice.js?v=1').then(({mount})=>mount('ddz',()=>{
+   if(g?.phase==='over'||room&&!g)return null
+   const host=root.querySelector('header .tools')
+   const pilot=g?{
+     id:[room?.code||'local',g.round,me].join('/'),
+     stamp:[g.deal,g.phase,g.history.length,g.players[me].count].join('/'),
+     mine:g.turn===me,
+     blocked:pending||!!modal||!!room&&!room.online,
+     play:()=>{if(g?.turn===me)act(botAction(view(g,me)))}
+   }:null
+   return {host,online:!!room,position:room?null:g,wait:!!g&&g.turn!==me,pilot}
+ })).catch(()=>{})
+}catch{}

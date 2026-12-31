@@ -458,3 +458,17 @@ else if(/^[0-9]{5}$/.test(params.get('room')||''))form('join',params.get('room')
 else if(params.get('mode')==='solo')solo()
 else if(params.get('mode')==='online'&&net.resume())net.send('sync',{code:net.resume()})
 
+try{
+ if(sessionStorage.getItem('ggb.cloud.session.v1'))import('/ggb-practice.js?v=1').then(({mount})=>mount('80',()=>{
+   if(!['home','game'].includes(screen)||game?.phase==='result'||online&&!game)return null
+   const host=stage.querySelector('header .tools')
+   const pilot=game?{
+     id:[online?.code||'local',game.number,me].join('/'),
+     stamp:[game.phase,game.count,game.trick.length,game.passes,game.bid?.power,game.hands[me]?.length].join('/'),
+     mine:game.turn===me,
+     blocked:displayLast||sheet.open||online?.offline||root.classList.contains('busy'),
+     play:()=>{if(game?.turn===me)submit(hint(game,me),me)}
+   }:null
+   return {host,online:!!online,position:online?null:game,wait:!!game&&(game.turn!==me||displayLast),pilot}
+ })).catch(()=>{})
+}catch{}
