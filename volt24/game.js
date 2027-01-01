@@ -756,9 +756,9 @@ async function launch(){
  arena=VoltArena({t,svg,rank,cardHtml,board,signs,knobs,esc,read,write,calm,sfx,campaign,
   progress:()=>({hand:state.hand,phase:state.phase,total:grouped(state.total),title:titleFor(state.hand)})})
  if(location.hash!=='#campaign')openModes()
- if(window.GGBCloud?.active)import('/ggb-practice.js?v=1').then(({mount})=>mount('24',()=>{
-  if(!$('#campaign').hidden)return {host:$('#campaign nav'),position:state?.phase==='play'?state.ranks:null}
-  return {host:$('#arena[data-view="home"] .vLabel')}
+ if(window.GGBCloud?.active)import('/ggb-practice.js?v=2').then(({mount})=>mount('24',()=>{
+  if(!$('#campaign').hidden)return {host:$('#campaign header .logo'),position:state?.phase==='play'?state.ranks:null}
+  return {host:$('#arena[data-view="home"] header .logo')}
  })).catch(()=>{})
  window.ggbIsPlaying=()=>$('#campaign').hidden?arena.playing():!!lastAction&&performance.now()-lastAction<120000&&state.phase!=='end'&&(!modal.open||panel==='draft')
 }

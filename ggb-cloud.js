@@ -76,7 +76,7 @@
  const stamp=n=>new Date(n).toLocaleString(siteLang()|| (en?'en-CA':'zh-CN'),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
  const callback=!game&&location.hash.startsWith('#player?')?new URLSearchParams(location.hash.slice(8)):null
  if(callback)history.replaceState(null,'','/#me')
- let account=read(S),practice=false,saved={},draft={},reported='',expired=false,busy=false,loaded=false,details=false,leaving=false
+ let account=read(S),practiceBound=false,saved={},draft={},reported='',expired=false,busy=false,loaded=false,details=false,leaving=false
  const inflight={},timers={},conflict=new Set(),bad=new Set()
  const authAtLoad=!!account
  let banner,hideTimer,lastUpdate=0
@@ -163,7 +163,14 @@
   for(const [slot,row] of Object.entries(user.saved)){
    if(!valid(slot,row.data)||!Number.isSafeInteger(row.rev))throw Error('format')
   }
-  practice=user.practice===true&&typeof user.practiceLabel==='string'?safeName(user.practiceLabel):false
+  if(!game&&user.practice===true&&!practiceBound){
+   practiceBound=true
+   const token=account.token
+   import('/ggb-practice.js?v=2').then(({mount})=>{
+    if(account?.token!==token)return
+    mount('80',()=>loaded&&!expired&&!busy&&account?.token===token?{host:document.querySelector('.vault > h2')}:null)
+   }).catch(()=>{practiceBound=false})
+  }
   saved=user.saved;loaded=true;expired=false;reported=''
   for(const slot of all){
    const d=draft[slot]||read(key(slot),true)
@@ -303,24 +310,19 @@
   const more=details?t('收起','Hide'):t('管理存档','Manage saves')
   const action=expired?button('login',t('重新登录','Sign in again'),'',true):
    (loaded?button('details',more,'',!details):'')+button('sync',t('刷新同步','Sync now'))
-  const trainer=loaded&&!expired&&practice?button('practice',t(practice,'Practice tools')):''
   const panel=details&&loaded&&!expired?`<div class="vault-list">${count?button('all',t('仅导入空档位','Import to empty slots'),'',true):''}
    ${all.map(row).join('')}<small>${t('导入会复制进度，游客原档保留。双人房间需重新连接。','Import copies your guest saves. Reconnect to multiplayer rooms separately.')}</small>
    <div class="vault-actions">${button('change',t('修改密码','Change password'))}${button('delete',t('注销账号','Delete account'))}</div><small>${t('登录仅在当前标签页有效，最长 24 小时。','Signed in for up to 24 hours in this tab.')}</small></div>`:''
-  return wrap(`<small>${info}</small>${notice}<div class="vault-actions">${trainer}${action}${button('logout',t('退出登录','Sign out'))}</div>${panel}`)
+  return wrap(`<small>${info}</small>${notice}<div class="vault-actions">${action}${button('logout',t('退出登录','Sign out'))}</div>${panel}`)
  }
  async function handle(mode,s){
   if(['register','login','change','delete'].includes(mode))return begin(mode)
   if(!account)return
-  if(mode==='practice'&&loaded&&practice&&!expired){
-   const {launch}=await import('/ggb-practice.js?v=1')
-   return launch()
-  }
   if(mode==='details'){details=!details;return}
   if(mode==='logout'){
    if(Object.keys(draft).length&&!confirm(t('有待同步进度，退出后需在此浏览器重新登录才能同步。仍然退出？','Some progress is pending. You must sign in here again to sync it. Sign out?')))return
    try{await call('logout')}catch{reported=t('已在本页退出，远端会话会在到期时失效。','Signed out locally. The remote session will expire.')}
-   sessionStorage.removeItem(S);account=null;practice=false;saved={};draft={};expired=false;loaded=false;conflict.clear();details=false
+   sessionStorage.removeItem(S);account=null;practiceBound=false;saved={};draft={};expired=false;loaded=false;conflict.clear();details=false
    return
   }
   if(mode==='sync'){
